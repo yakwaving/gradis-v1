@@ -1,0 +1,155 @@
+{
+ "title": "Protection of Human Rights Quiz 1",
+ "chapter": "Chapter 9",
+ "description": "Civics, Ethics and Moral Education: Judiciary, legislature and human rights in Cameroon.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Judiciary, legislature and human rights in Cameroon",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 9: Judiciary, legislature and human rights in Cameroon.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Where are the constitutional safeguards of human rights in Cameroon found, according to the notes?",
+   "options": [
+    "Only the African Charter",
+    "Only local customs",
+    "Only the Civil Code",
+    "The Preamble of the 1996 Constitution, the Penal Code and the Criminal Procedure Code"
+   ],
+   "correct": 3,
+   "explanation": "Three sources are named in the notes.",
+   "id": "v090101"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A human rights violation is a criminal offence that can be prosecuted at national and international level.",
+   "correct": true,
+   "explanation": "It depends on the gravity or scale of the atrocity.",
+   "id": "v090102"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What threatens the separation of powers in the protection of human rights, according to the notes?",
+   "options": [
+    "Interference of the executive in the domain of the courts",
+    "Too many courts",
+    "Too many laws",
+    "Parliament meeting too often"
+   ],
+   "correct": 0,
+   "explanation": "The courts' efforts have sometimes been marred by executive interference.",
+   "id": "v090103"
+  },
+  {
+   "type": "matching",
+   "marks": 3,
+   "question": "Match each provision to what it says.",
+   "left": [
+    "Section 26(2)",
+    "Section 27",
+    "Section 28(1)"
+   ],
+   "right": [
+    "Legislature legislates on fundamental rights and guarantees of citizens",
+    "Matters not reserved to the legislature fall under the regulatory authority",
+    "Parliament may empower the President to legislate by ordinance"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "explanation": "Three sections, three roles.",
+   "id": "v090104"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Ordinances enter into force on the day of their {{1}} and are tabled before the National Assembly and the {{2}} for ratification.",
+   "blanks": [
+    {
+     "answers": [
+      "publication"
+     ]
+    },
+    {
+     "answers": [
+      "Senate"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v090105"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The Cameroon National Commission on Human Rights and Liberties was created by an act of Parliament.",
+   "correct": false,
+   "explanation": "It was created by a presidential decree.",
+   "id": "v090106"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which three organs of government share power, according to the notes?",
+   "options": [
+    "Ministry, court and commission",
+    "Executive, legislature and judiciary",
+    "President, army and police",
+    "Parliament, Senate and council"
+   ],
+   "correct": 1,
+   "explanation": "The division of power defines the roles of each organ.",
+   "id": "v090107"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "Explain the role of the judiciary and the legislature in the protection of human rights in Cameroon.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Role of the judiciary.",
+     "markScheme": [
+      "Human rights violation is a criminal offence that can be prosecuted",
+      "Safeguards in the Preamble, Penal Code and Criminal Procedure Code",
+      "Executive interference is a threat"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Role of the legislature.",
+     "markScheme": [
+      "Legislates on fundamental rights (S.26(2))",
+      "Regulatory authority for other matters (S.27)",
+      "May empower the President to legislate by ordinance (S.28(1))"
+     ]
+    }
+   ],
+   "id": "v090108"
+  }
+ ]
+}

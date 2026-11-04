@@ -1,0 +1,26 @@
+{
+ "kind": "summary",
+ "title": "Moral consciousness: absolutism and relativism",
+ "intro": "Two ways of thinking about moral rules.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the two positions",
+   "items": [
+    "**Moral:** has to do with the sense of right and wrong; a lesson from a story or principles on how to behave.",
+    "**Moral absolutism:** some moral rules are **always true** and apply to **everyone**. Immoral acts are wrong in themselves, whatever the circumstances or consequences.",
+    "**Moral relativism:** different cultures and different periods have **different moral rules**; it respects the diversity of societies and the circumstances of human acts."
+   ]
+  },
+  {
+   "kind": "remember",
+   "body": "Absolutism takes a **universal view of humanity**: one set of rules for everyone. That is what makes universal texts such as the **Declaration of Human Rights** possible."
+  },
+  {
+   "kind": "dont",
+   "title": "a typo in the notes",
+   "body": "The notes' sentence on relativism is garbled (it says relativists think some rules are objectively superior). Relativism is the view that rules **differ**; it is **absolutism** that holds universal rules."
+  }
+ ],
+ "chapter": "Chapter 4"
+}

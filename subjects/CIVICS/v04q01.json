@@ -1,0 +1,156 @@
+{
+ "title": "Moral Consciousness Quiz 1",
+ "chapter": "Chapter 4",
+ "description": "Civics, Ethics and Moral Education: Moral consciousness: absolutism and relativism.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Moral consciousness: absolutism and relativism",
+ "timerType": "wholeQuiz",
+ "totalTime": 900,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Moral consciousness: absolutism and relativism.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which statement describes moral absolutism?",
+   "options": [
+    "Some moral rules are always true and apply to everyone",
+    "Rules change whenever the consequences change",
+    "Each culture decides its own rules and none is better",
+    "Only the law decides what is right"
+   ],
+   "correct": 0,
+   "explanation": "Absolutism means universal, always-true rules. Watch out: the second option describes relativism.",
+   "id": "v040101"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "According to moral absolutism, an immoral act may become acceptable if its consequences are good.",
+   "correct": false,
+   "explanation": "For absolutists, such acts are wrong in themselves regardless of circumstances or consequences.",
+   "id": "v040102"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each idea to its description.",
+   "left": [
+    "Moral (the word)",
+    "Moral absolutism",
+    "Moral relativism",
+    "Universal declaration of human rights"
+   ],
+   "right": [
+    "The sense of right and wrong, or principles on how to behave",
+    "Some rules are always true for everyone",
+    "Different cultures and periods have different moral rules",
+    "An example of universal rules drafted for all people"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "The declaration is given as a product of the universal view of humanity.",
+   "id": "v040103"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which of these is given in the notes as an example of drafting universal rules?",
+   "options": [
+    "A school timetable",
+    "The declaration of human rights",
+    "A company dress code",
+    "A village custom on dowry"
+   ],
+   "correct": 1,
+   "explanation": "Universal rules need a universal view of humanity.",
+   "id": "v040104"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Moral relativists respect the diversity of human societies.",
+   "reason": "They observe that different cultures and periods have different moral rules.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v040105"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the true statements about moral absolutism.",
+   "options": [
+    "It applies the same rules to everyone",
+    "It allows universal texts such as the declaration of human rights",
+    "It takes a universal view of humanity",
+    "It says rules depend on the culture of the day"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Depending on culture is relativism.",
+   "id": "v040106"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "What is moral consciousness? Name and explain the various moral consciousness you know.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Explain the word moral.",
+     "markScheme": [
+      "Has to do with the sense of right and wrong",
+      "A lesson learned from an experience or story; principles on how to behave"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "Explain moral absolutism.",
+     "markScheme": [
+      "Universal rules that are always true and apply to everyone",
+      "Immoral acts are wrong regardless of circumstances or consequences"
+     ]
+    },
+    {
+     "label": "c",
+     "marks": 2,
+     "question": "Explain moral relativism.",
+     "markScheme": [
+      "Different cultures and periods have different moral rules",
+      "Respects the diversity of societies and responds to different circumstances"
+     ]
+    }
+   ],
+   "id": "v040107"
+  }
+ ]
+}

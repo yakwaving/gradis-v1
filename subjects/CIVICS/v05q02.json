@@ -1,0 +1,183 @@
+{
+ "title": "Fundamental Concepts Quiz 2",
+ "chapter": "Chapter 5",
+ "description": "Civics, Ethics and Moral Education: Ethics management and codes of conduct.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Ethics management and codes of conduct",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Ethics management and codes of conduct.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "ordering",
+   "marks": 3,
+   "scoring": "adjacent",
+   "question": "Put the steps of writing a code of ethics in order.",
+   "items": [
+    "Review your mission statement and core values",
+    "Talk to stakeholders",
+    "Review past ethical issues",
+    "See where other companies have faltered",
+    "Create a draft code for input and discussion",
+    "Create a final draft and share it"
+   ],
+   "correctOrder": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "explanation": "Start from values, gather views and lessons, draft, then share the final version.",
+   "id": "v050201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which document is **broader**?",
+   "options": [
+    "A code of ethics",
+    "A job advert",
+    "A trace table",
+    "A code of conduct"
+   ],
+   "correct": 0,
+   "explanation": "A code of ethics gives a general idea; a code of conduct is focused on specific situations.",
+   "id": "v050202"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each role to its task.",
+   "left": [
+    "Chief executive",
+    "Ethics committee at board level",
+    "Ethics management committee",
+    "Ethics officer",
+    "Ombudsperson"
+   ],
+   "right": [
+    "Fully supports and champions the programme",
+    "Oversees development and operation of the programme",
+    "Implements and administers the programme; made of senior officers",
+    "Trained in workplace ethics and resolves dilemmas",
+    "Coordinates policies that institutionalise moral values"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Each role has its own task.",
+   "id": "v050203"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "If an employee does not report for work and the company is not told for {{1}} days, it is typically a job {{2}}.",
+   "blanks": [
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    },
+    {
+     "answers": [
+      "abandonment"
+     ]
+    }
+   ],
+   "explanation": "Absence without notice for 3 days is typically job abandonment.",
+   "id": "v050204"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The sample template says personal cell phone use at work is completely forbidden.",
+   "correct": false,
+   "explanation": "It says it is discouraged, except in extreme cases such as an emergency.",
+   "id": "v050205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What may happen if the chief executive is not fully behind an ethics programme?",
+   "options": [
+    "The programme will run faster",
+    "The hypocrisy may cause cynicism and leave the organisation worse off than with no programme",
+    "The board will approve it automatically",
+    "Employees will follow the committee instead"
+   ],
+   "correct": 1,
+   "explanation": "Employees notice; the apparent hypocrisy harms the organisation.",
+   "id": "v050206"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the headings in the notes' sample code of ethics and professional conduct.",
+   "options": [
+    "Dress code",
+    "Conflicts of interest",
+    "Executive bonuses",
+    "Substance abuse"
+   ],
+   "correct": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Executive bonuses are not in the template.",
+   "id": "v050207"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A code of ethics improves decision making when there is no direct supervision.",
+   "reason": "It helps members decide in line with the values of the organisation and makes them more autonomous.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v050208"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Which role coordinates the policies and procedures that institutionalise moral values in the workplace?",
+   "accepted": [
+    "ombudsperson",
+    "ombudsman",
+    "ombuds person",
+    "ombudsperson"
+   ],
+   "explanation": "The ombudsperson, who also interprets policies to resolve dilemmas.",
+   "id": "v050209"
+  }
+ ]
+}

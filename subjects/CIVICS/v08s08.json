@@ -1,0 +1,30 @@
+{
+ "kind": "summary",
+ "title": "Good governance in the public service",
+ "intro": "Eight characteristics. Learn the key word of each one.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the eight characteristics",
+   "items": [
+    "**1. Participation:** all men and women have a say, directly or through legitimate representatives.",
+    "**2. Consensus oriented:** mediates different interests to reach a broad agreement.",
+    "**3. Accountability:** decision makers answer to the public for how resources are used.",
+    "**4. Transparency:** free flow of information in an easily understandable form.",
+    "**5. Responsiveness:** serves people within a reasonable timeframe.",
+    "**6. Effectiveness and efficiency:** results that meet needs with the best use of resources.",
+    "**7. Equitable and inclusive:** everyone can improve their well-being; no marginalisation.",
+    "**8. Rule of law:** fair, impartial enforcement, obeying court judgements."
+   ]
+  },
+  {
+   "kind": "remember",
+   "body": "**Governance** is broader than **government**: it includes the government sector, the business sector and civil society."
+  },
+  {
+   "kind": "dont",
+   "body": "Do not mix transparency (information is open) with accountability (answering for the use of resources)."
+  }
+ ],
+ "chapter": "Chapter 8"
+}

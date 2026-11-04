@@ -1,0 +1,25 @@
+{
+ "kind": "summary",
+ "title": "Climate change and environmental protection",
+ "intro": "Natural causes, human causes and the greenhouse effect.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the ideas",
+   "items": [
+    "**Climate:** average weather over a period of time. **Climate change:** a significant change in temperature, rainfall or wind lasting decades or longer.",
+    "**Natural factors:** changes in the sun's intensity; volcanic eruptions or slow changes in Earth's orbit; ocean current circulation.",
+    "**Human activities:** CO2 from burning coal, oil and gas; methane and nitrous oxide from agriculture; land use change (deforestation, urbanisation, desertification)."
+   ]
+  },
+  {
+   "kind": "remember",
+   "body": "The **greenhouse effect**: heat-trapping gases act somewhat like the glass panels of a greenhouse. The notes give an average rise of **0.8 °C** above pre-industrial levels."
+  },
+  {
+   "kind": "dont",
+   "body": "Earth's climate has changed many times. What is **different now** is the significant contribution of human activities."
+  }
+ ],
+ "chapter": "Chapter 12"
+}

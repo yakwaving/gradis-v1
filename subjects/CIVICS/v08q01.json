@@ -1,0 +1,193 @@
+{
+ "title": "Good Governance Quiz 1",
+ "chapter": "Chapter 8",
+ "description": "Civics, Ethics and Moral Education: Good governance in the public service.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Good governance in the public service",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 8: Good governance in the public service.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the characteristics of good governance in the notes.",
+   "options": [
+    "Secrecy",
+    "Participation",
+    "Transparency",
+    "Consensus orientation",
+    "Rule of law"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Secrecy is the opposite of transparency.",
+   "id": "v080101"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each characteristic to its meaning.",
+   "left": [
+    "Participation",
+    "Accountability",
+    "Transparency",
+    "Responsiveness",
+    "Rule of law"
+   ],
+   "right": [
+    "All men and women have a say in decisions",
+    "Answering to the public for how resources are used",
+    "Free flow of information that is easy to understand",
+    "Serving the people within a reasonable timeframe",
+    "Impartial enforcement of laws and obeying court orders"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "One key idea each.",
+   "id": "v080102"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the difference between governance and government?",
+   "options": [
+    "Governance is broader: it includes government, business and civil society",
+    "Governance covers only the political party in power",
+    "Government includes civil society",
+    "They mean exactly the same thing"
+   ],
+   "correct": 0,
+   "explanation": "Government describes the processes of the party in power; governance includes the business sector and civil society.",
+   "id": "v080103"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Good governance requires the government to enforce the law impartially and to obey court judgements and orders.",
+   "correct": true,
+   "explanation": "That is the rule of law.",
+   "id": "v080104"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Transparency is built on the free flow of {{1}}; accountability is rendering account of how material and {{2}} resources are used.",
+   "blanks": [
+    {
+     "answers": [
+      "information"
+     ]
+    },
+    {
+     "answers": [
+      "human"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v080105"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A ministry publishes its budget in plain language for the people affected. Which characteristic is this?",
+   "options": [
+    "Consensus orientation",
+    "Transparency",
+    "Accountability",
+    "Responsiveness"
+   ],
+   "correct": 1,
+   "explanation": "Making information available and easy to understand is transparency. Watch out: accountability is answering for the use of resources.",
+   "id": "v080106"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A regional office answers requests from citizens within a reasonable timeframe. Which characteristic is this?",
+   "options": [
+    "Participation",
+    "Equity",
+    "Responsiveness",
+    "Rule of law"
+   ],
+   "correct": 2,
+   "explanation": "Serving people in a reasonable timeframe is responsiveness.",
+   "id": "v080107"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A government that marginalises some groups is not equitable and inclusive.",
+   "reason": "Equity requires every stakeholder to be carried along so that all feel they belong.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v080108"
+  },
+  {
+   "type": "structured",
+   "marks": 5,
+   "aiMarking": "later",
+   "question": "What do you understand by good governance? What are its characteristics?",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Explain good governance in the public service.",
+     "markScheme": [
+      "Ministries, regional offices, divisions and sub-divisional offices should be participatory, consensus oriented, transparent, responsive, effective and efficient, equitable and inclusive and follow the rule of law"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "List six characteristics.",
+     "markScheme": [
+      "Participation",
+      "Consensus oriented",
+      "Accountability",
+      "Transparency",
+      "Responsiveness",
+      "Effectiveness and efficiency",
+      "Equitable and inclusive",
+      "Rule of law"
+     ]
+    }
+   ],
+   "id": "v080109"
+  }
+ ]
+}

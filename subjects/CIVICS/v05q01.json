@@ -1,0 +1,212 @@
+{
+ "title": "Fundamental Concepts Quiz 1",
+ "chapter": "Chapter 5",
+ "description": "Civics, Ethics and Moral Education: Property, ethics and law.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Property, ethics and law",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Property, ethics and law.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A school is owned by a local authority and educates citizens' children. Under which change would it probably become **private** property?",
+   "options": [
+    "It builds a new classroom block",
+    "It appoints a new head teacher",
+    "It is owned by a private company and the children's parents pay fees",
+    "It admits more pupils"
+   ],
+   "correct": 2,
+   "explanation": "Ownership and use decide. Watch out: size, buildings and staff do not change the kind of property.",
+   "id": "v050101"
+  },
+  {
+   "type": "matching",
+   "marks": 3,
+   "question": "Match each example to the kind of ownership.",
+   "left": [
+    "A public park open to everyone",
+    "A producer cooperative",
+    "A school owned by a local authority"
+   ],
+   "right": [
+    "Common ownership: open access",
+    "Collective ownership: jointly owned by agreement",
+    "Public (state) property"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "explanation": "Common means open to anyone; collective means owned jointly by agreement.",
+   "id": "v050102"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Common ownership and collective ownership mean exactly the same thing.",
+   "correct": false,
+   "explanation": "Common property is open to anyone; collective property is owned jointly by agreement.",
+   "id": "v050103"
+  },
+  {
+   "type": "grid",
+   "marks": 6,
+   "question": "Complete the table on ethics and law.",
+   "columns": [
+    "Feature",
+    "Ethics",
+    "Law"
+   ],
+   "rows": [
+    [
+     {
+      "given": "Source"
+     },
+     {
+      "answer": [
+       "People's awareness of right and wrong"
+      ],
+      "choices": [
+       "Written and approved by governments",
+       "People's awareness of right and wrong",
+       "Decided by the courts only"
+      ]
+     },
+     {
+      "answer": [
+       "Written and approved by governments"
+      ],
+      "choices": [
+       "Written and approved by governments",
+       "People's awareness of right and wrong",
+       "Decided by the courts only"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Punishment"
+     },
+     {
+      "answer": [
+       "No official punishment"
+      ],
+      "choices": [
+       "No official punishment",
+       "Punishment by relevant authorities",
+       "Fines only"
+      ]
+     },
+     {
+      "answer": [
+       "Punishment by relevant authorities"
+      ],
+      "choices": [
+       "No official punishment",
+       "Punishment by relevant authorities",
+       "Fines only"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Definition"
+     },
+     {
+      "answer": [
+       "Not always well defined"
+      ],
+      "choices": [
+       "Not always well defined",
+       "Defined and precise",
+       "Always written"
+      ]
+     },
+     {
+      "answer": [
+       "Defined and precise"
+      ],
+      "choices": [
+       "Not always well defined",
+       "Defined and precise",
+       "Always written"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Ethics is flexible and has no official punishment. Law is written, precise and enforced.",
+   "id": "v050104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which example do the notes give of an action that is **legal but morally wrong**?",
+   "options": [
+    "Paying a fine after breaking a rule",
+    "Robbing the rich to feed the poor",
+    "Driving on the left side of the road",
+    "Spending thousands of dollars on pets while poor people on the street lack food"
+   ],
+   "correct": 3,
+   "explanation": "Robbing the rich is illegal but considered morally right. Driving on the left is a law with nothing to do with ethics.",
+   "id": "v050105"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Laws represent the minimum standards of ethical behaviour.",
+   "reason": "Laws are generally made on the moral values of a particular society.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v050106"
+  },
+  {
+   "type": "structured",
+   "marks": 4,
+   "aiMarking": "later",
+   "question": "Differentiate between ethics and law.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "State two similarities.",
+     "markScheme": [
+      "Laws are based on the moral values of a society",
+      "Both maintain moral values and prevent people from violating them; both guide what may or may not be done"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "State two differences.",
+     "markScheme": [
+      "Ethics comes from awareness of right and wrong, law is written by governments",
+      "Nobody is punished for violating ethics, but law breakers are punished",
+      "Ethics is not well defined, law is precise"
+     ]
+    }
+   ],
+   "id": "v050107"
+  }
+ ]
+}

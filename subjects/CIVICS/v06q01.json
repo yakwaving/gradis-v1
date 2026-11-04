@@ -1,0 +1,253 @@
+{
+ "title": "Universal Declaration Quiz 1",
+ "chapter": "Chapter 6",
+ "description": "Civics, Ethics and Moral Education: The Universal Declaration of Human Rights.",
+ "difficulty": "Difficult",
+ "level": "TC / HND",
+ "topic": "The Universal Declaration of Human Rights",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 6: The Universal Declaration of Human Rights.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which events are at the origin of the Universal Declaration of Human Rights?",
+   "options": [
+    "The founding of the League of Nations",
+    "The independence of Cameroon",
+    "The end of the Cold War",
+    "The Second World War and its barbaric ideologies"
+   ],
+   "correct": 3,
+   "explanation": "The notes link the declaration to the Second World War and the punishment of Nazi leaders.",
+   "id": "v060101"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "The declaration was adopted on {{1}} December 1948 by resolution {{2}} at the Palais de {{3}} in Paris.",
+   "blanks": [
+    {
+     "answers": [
+      "10",
+      "10th",
+      "tenth"
+     ]
+    },
+    {
+     "answers": [
+      "217"
+     ]
+    },
+    {
+     "answers": [
+      "Chaillot"
+     ]
+    }
+   ],
+   "explanation": "10 December 1948, resolution 217, Palais de Chaillot.",
+   "id": "v060102"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many of the 56 UN members voted **for** the declaration?",
+   "correct": 48,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "48 voted for, 0 against and 8 abstained. Watch out: there were no votes against.",
+   "id": "v060103"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Why does the declaration have no legal force by itself?",
+   "options": [
+    "It is a resolution or recommendation, not a treaty or convention",
+    "It only applies to Europe",
+    "It was never voted on",
+    "It was adopted by only eight states"
+   ],
+   "correct": 0,
+   "explanation": "A resolution is not a treaty. The 1966 Covenants made its rights binding on states that signed.",
+   "id": "v060104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Whose draft text was finally retained by the UN General Assembly at its third session in Paris?",
+   "options": [
+    "Franklin D. Roosevelt",
+    "René Cassin",
+    "Eleanor Roosevelt",
+    "Winston Churchill"
+   ],
+   "correct": 1,
+   "explanation": "Eleanor Roosevelt chaired the Commission, but Cassin's text was retained. Watch out: the notes wrongly merge Franklin and Eleanor Roosevelt.",
+   "id": "v060105"
+  },
+  {
+   "type": "grid",
+   "marks": 6,
+   "question": "Give the year each treaty was adopted.",
+   "columns": [
+    "Treaty",
+    "Year adopted"
+   ],
+   "rows": [
+    [
+     {
+      "given": "CERD"
+     },
+     {
+      "answer": [
+       "1966"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CEDAW"
+     },
+     {
+      "answer": [
+       "1979"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CAT"
+     },
+     {
+      "answer": [
+       "1984"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CRC"
+     },
+     {
+      "answer": [
+       "1989"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CRPD"
+     },
+     {
+      "answer": [
+       "2006"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "ICRMW"
+     },
+     {
+      "answer": [
+       "1990"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Adoption years as in the notes.",
+   "id": "v060106"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each treaty to what it covers.",
+   "left": [
+    "CERD",
+    "CEDAW",
+    "CAT",
+    "CRC",
+    "CRPD"
+   ],
+   "right": [
+    "Racial discrimination",
+    "Discrimination against women",
+    "Torture",
+    "Rights of the child",
+    "Persons with disabilities"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Each abbreviation names its subject.",
+   "id": "v060107"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "The rights of the declaration gained binding force through the 1966 Covenants.",
+   "reason": "The ICCPR and ICESCR are binding on the states that have signed them.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v060108"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "What do you understand by the Universal Declaration of Human Rights? Name some of the rights enshrined in it.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Explain the declaration and how it was adopted.",
+     "markScheme": [
+      "Adopted on 10 December 1948 in Paris by resolution 217",
+      "48 for, 0 against, 8 abstentions",
+      "Result of the Second World War and Nuremberg"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Name three rights it contains.",
+     "markScheme": [
+      "Take part in government directly or through chosen representatives",
+      "Equal access to public service",
+      "Will of the people expressed in genuine periodic elections by secret vote"
+     ]
+    }
+   ],
+   "id": "v060109"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "kind": "summary",
+ "title": "Profession and vocation",
+ "intro": "Two words people use as if they were the same.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the two words",
+   "items": [
+    "**Profession:** an occupation in which **specialised training** is required; Webster: an occupation to which one devotes oneself; one's main paid job (mechanical engineering, agriculture).",
+    "**Vocation:** a **divine call** to exercise a function, for example a pastor or reverend father in the service of God. It can also describe a person skilled in a profession."
+   ]
+  },
+  {
+   "kind": "dont",
+   "body": "Pastor and reverend father are the notes' examples of **vocation**. Mechanical engineering and agriculture are the notes' examples of **profession**."
+  }
+ ],
+ "chapter": "Chapter 7"
+}

@@ -1,0 +1,31 @@
+{
+ "kind": "summary",
+ "title": "Protecting human rights in Cameroon: judiciary and legislature",
+ "intro": "Who does what under the 1996 Constitution, according to the notes.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the judiciary",
+   "items": [
+    "A human rights violation is a **criminal offence**, prosecuted nationally and internationally depending on its gravity.",
+    "Safeguards: **Preamble of the 1996 Constitution**, the **Penal Code** and the **Criminal Procedure Code**.",
+    "Problem: interference of the **executive** threatens the separation of powers."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "the legislature",
+   "items": [
+    "**Section 26(2):** the legislature legislates on fundamental rights, guarantees and obligations of citizens.",
+    "**Section 27:** matters not reserved to the legislature fall under the regulatory authority (President, Prime Minister, ministers, governors, divisional officers).",
+    "**Section 28(1):** Parliament may empower the President to legislate by **ordinance**, for a limited period and a given purpose.",
+    "Ordinances are tabled before the bureaux of the **National Assembly and the Senate** for ratification."
+   ]
+  },
+  {
+   "kind": "dont",
+   "body": "The National Commission on Human Rights and Liberties was created by a **presidential decree**, not by Parliament."
+  }
+ ],
+ "chapter": "Chapter 9"
+}

@@ -1,0 +1,36 @@
+{
+ "kind": "summary",
+ "title": "Key definitions: moral education, ethics, civics, deontology, human rights",
+ "intro": "Read this before the Chapter 1 quizzes. Five words, five different ideas. Most mistakes come from mixing them up.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the five definitions",
+   "items": [
+    "**Moral education:** teaches citizens what is **right and wrong**, their responsibilities, their rights, and how a good life looks.",
+    "**Ethics:** concepts, norms and principles that guide what behaviour **helps or harms** living creatures. From the Greek **ethos** (character).",
+    "**Civics:** a social science on the **rights and duties of citizens** and how government works to serve the common good.",
+    "**Deontology:** the **science of duty** or moral obligation. From Greek **deon** (duty) + **logos** (word, science).",
+    "**Human rights:** rights held by everyone **simply because they are human**. They are universal and equal."
+   ]
+  },
+  {
+   "kind": "example",
+   "body": "An older brother protects his younger sister at a busy road because it is his **duty**. That is deontology: a duty toward a specific person."
+  },
+  {
+   "kind": "dont",
+   "title": "UDHR and ICCPR numbers",
+   "items": [
+    "**UDHR Article 21:** take part in government, equal access to public service, will of the people expressed in periodic, genuine elections by secret vote.",
+    "**ICCPR Article 25:** take part in public affairs, vote and be elected, equal access to public service.",
+    "Do not swap the two numbers: **21 = UDHR**, **25 = ICCPR**."
+   ]
+  },
+  {
+   "kind": "hint",
+   "body": "Civics is a **living and dynamic** subject. It needs history, geography, economics and knowledge of government."
+  }
+ ],
+ "chapter": "Chapter 1"
+}

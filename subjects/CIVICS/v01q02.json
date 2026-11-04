@@ -1,0 +1,160 @@
+{
+ "title": "Definitions Quiz 2",
+ "chapter": "Chapter 1",
+ "description": "Civics, Ethics and Moral Education: Civics, citizens and the right to take part in government.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Civics, citizens and the right to take part in government",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Civics, citizens and the right to take part in government.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which of these is **not** stated in Article 21 of the Universal Declaration of Human Rights?",
+   "options": [
+    "The will of the people is the basis of the authority of government",
+    "Everyone has equal access to the public service of his country",
+    "Everyone may hold public office for life without elections",
+    "Everyone may take part in government directly or through chosen representatives"
+   ],
+   "correct": 2,
+   "explanation": "Article 21 asks for periodic and genuine elections. Watch out: lifetime office with no elections contradicts it.",
+   "id": "v010201"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Article 25 of the ICCPR gives every citizen which rights and opportunities? Select **all** that apply.",
+   "options": [
+    "To take part in the conduct of public affairs",
+    "To be exempt from paying taxes",
+    "To vote and be elected at genuine periodic elections",
+    "To have equal access to public service in his country"
+   ],
+   "correct": [
+    0,
+    2,
+    3
+   ],
+   "explanation": "Article 25 covers participation, voting and equal access to public service. Tax exemption is not mentioned.",
+   "id": "v010202"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Article {{1}} of the UDHR and Article {{2}} of the ICCPR both protect the right to take part in government.",
+   "blanks": [
+    {
+     "answers": [
+      "21"
+     ]
+    },
+    {
+     "answers": [
+      "25"
+     ]
+    }
+   ],
+   "explanation": "UDHR Article 21 and ICCPR Article 25. Watch out: do not swap the numbers.",
+   "id": "v010203"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The UDHR says elections must be by universal and equal suffrage and held by secret vote or an equivalent free voting procedure.",
+   "correct": true,
+   "explanation": "That is the third paragraph of Article 21.",
+   "id": "v010204"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the ways civic education helps a nation.",
+   "options": [
+    "It teaches individuals their rights and responsibilities",
+    "It helps citizens question how government uses its resources",
+    "It helps citizens hold government accountable and improves transparency",
+    "It protects government from public questions"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Civic education empowers citizens. Protecting government from questions is the opposite of its aim.",
+   "id": "v010205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The notes quote Newman: a person ignorant of his society is not truly free. Why?",
+   "options": [
+    "He cannot be punished for wrongdoing",
+    "He will never pay taxes",
+    "Without a vote, he cannot obey the law",
+    "Even with a vote, he is an easy prey for hidden persuaders"
+   ],
+   "correct": 3,
+   "explanation": "Knowing society protects you from manipulation. Watch out: having a vote is not enough on its own.",
+   "id": "v010206"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Which international covenant contains Article 25 on the right to take part in public affairs? (Give the abbreviation.)",
+   "accepted": [
+    "ICCPR",
+    "International Covenant on Civil and Political Rights"
+   ],
+   "explanation": "It is the ICCPR, the International Covenant on Civil and Political Rights.",
+   "id": "v010207"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Human rights apply to all individuals in all societies.",
+   "reason": "A human being has these rights simply because he or she is human.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both are true and the reason explains the assertion.",
+   "id": "v010208"
+  },
+  {
+   "type": "structured",
+   "marks": 4,
+   "aiMarking": "later",
+   "question": "Explain the importance of civics to the life of a nation.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Define civics.",
+     "markScheme": [
+      "The study of the theoretical and practical aspects of citizenship",
+      "Rights and duties of citizens to each other and to the government"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "Give two reasons why civic education matters.",
+     "markScheme": [
+      "Teaches people their rights and responsibilities so they take part in the community",
+      "Empowers citizens to hold government accountable, improving governance and transparency",
+      "An effective tool for democratic and development participation"
+     ]
+    }
+   ],
+   "id": "v010209"
+  }
+ ]
+}

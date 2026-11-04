@@ -1,0 +1,29 @@
+{
+ "kind": "summary",
+ "title": "General and professional ethics",
+ "intro": "Two layers of ethics: the one for everyone, and the one for a particular job.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "two senses of general ethics (Holman)",
+   "items": [
+    "**First:** ethics must give answers to questions so that ethical theories are **useful in practice** and change how people behave.",
+    "**Second:** ethics is the **study and development of one's own standards** so that they are reasonable and well founded.",
+    "If a person sees that something is morally good, it is **irrational** not to do it."
+   ]
+  },
+  {
+   "kind": "remember",
+   "title": "professional ethics",
+   "body": "Each profession has its own **standards, norms and values**. An action is normally right if it agrees with the **list of duties and obligations of that profession**."
+  },
+  {
+   "kind": "dont",
+   "items": [
+    "Professional ethics does not replace general ethics. It adds the rules of one job.",
+    "Different professions can have different norms."
+   ]
+  }
+ ],
+ "chapter": "Chapter 2"
+}

@@ -1,0 +1,232 @@
+{
+ "title": "Climate Change Quiz 1",
+ "chapter": "Chapter 12",
+ "description": "Civics, Ethics and Moral Education: Climate change and environmental protection.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Climate change and environmental protection",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 12: Climate change and environmental protection.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is climate change, according to the notes?",
+   "options": [
+    "A change in the calendar",
+    "Rain on one day of the year",
+    "A significant change in temperature, rainfall or wind lasting decades or longer",
+    "A change in the weather from morning to evening"
+   ],
+   "correct": 2,
+   "explanation": "Watch out: weather is short term; climate is the average over a period of time.",
+   "id": "v120101"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the **natural** factors of climate change.",
+   "options": [
+    "Burning coal, oil and gas",
+    "Changes in ocean current circulation",
+    "Volcanic eruptions or slow changes in Earth's orbit",
+    "Changes in the sun's intensity"
+   ],
+   "correct": [
+    1,
+    2,
+    3
+   ],
+   "explanation": "Burning fossil fuels is a human activity.",
+   "id": "v120102"
+  },
+  {
+   "type": "grid",
+   "marks": 5,
+   "question": "Classify each cause as natural or human.",
+   "columns": [
+    "Cause",
+    "Natural or human?"
+   ],
+   "rows": [
+    [
+     {
+      "given": "Volcanic eruptions"
+     },
+     {
+      "answer": [
+       "Natural"
+      ],
+      "choices": [
+       "Natural",
+       "Human"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Deforestation"
+     },
+     {
+      "answer": [
+       "Human"
+      ],
+      "choices": [
+       "Natural",
+       "Human"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Changes in the sun's intensity"
+     },
+     {
+      "answer": [
+       "Natural"
+      ],
+      "choices": [
+       "Natural",
+       "Human"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Methane from agriculture"
+     },
+     {
+      "answer": [
+       "Human"
+      ],
+      "choices": [
+       "Natural",
+       "Human"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Slow changes in Earth's orbit"
+     },
+     {
+      "answer": [
+       "Natural"
+      ],
+      "choices": [
+       "Natural",
+       "Human"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Natural: sun, volcanoes, orbit, ocean currents. Human: fossil fuels, agriculture, land use change.",
+   "id": "v120103"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The Earth's climate has never changed before human activities began.",
+   "correct": false,
+   "explanation": "It has changed many times, from ice ages to long warm periods. What is different now is the human contribution.",
+   "id": "v120104"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "By how many degrees centigrade has global temperature risen above pre-industrial levels, according to the notes?",
+   "correct": 0.8,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0.05
+   },
+   "explanation": "The notes give 0.8 °C. Watch out: more recent assessments report a larger figure, but the notes' figure is the one asked here.",
+   "unit": "°C",
+   "acceptedUnits": [
+    "°C",
+    "degrees",
+    "degrees centigrade",
+    "C"
+   ],
+   "id": "v120105"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The notes compare the greenhouse effect to what?",
+   "options": [
+    "A mirror reflecting light",
+    "A fan cooling a room",
+    "A filter cleaning water",
+    "The glass panels of a greenhouse trapping heat"
+   ],
+   "correct": 3,
+   "explanation": "Heat-trapping gases prevent heat from escaping to space.",
+   "id": "v120106"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "For the past {{1}} years the burning of fossil fuels such as coal and oil, and {{2}}, have increased the heat-trapping gases in the atmosphere.",
+   "blanks": [
+    {
+     "answers": [
+      "200",
+      "two hundred"
+     ]
+    },
+    {
+     "answers": [
+      "deforestation"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v120107"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "The present period of climate change is different from earlier ones.",
+   "reason": "Human activities are significantly contributing through greenhouse gas emissions.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v120108"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "What is climate change? What causes it?",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Define climate and climate change.",
+     "markScheme": [
+      "Climate: average weather over a period of time",
+      "Climate change: significant change in temperature, rainfall or wind lasting decades or longer"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 4,
+     "question": "Give examples of natural and human causes.",
+     "markScheme": [
+      "Natural: changes in the sun's intensity, volcanic eruptions, orbit, ocean currents",
+      "Human: CO2 from fossil fuels, methane and nitrous oxide from agriculture, deforestation and other land use changes"
+     ]
+    }
+   ],
+   "id": "v120109"
+  }
+ ]
+}

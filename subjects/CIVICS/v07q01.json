@@ -1,0 +1,129 @@
+{
+ "title": "Profession and Vocation Quiz 1",
+ "chapter": "Chapter 7",
+ "description": "Civics, Ethics and Moral Education: Profession and vocation.",
+ "difficulty": "Easy",
+ "level": "TC / HND",
+ "topic": "Profession and vocation",
+ "timerType": "wholeQuiz",
+ "totalTime": 800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 7: Profession and vocation.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is a profession?",
+   "options": [
+    "A call from God to serve",
+    "A job with no training",
+    "An occupation in which specialised training is required",
+    "A hobby done for pleasure"
+   ],
+   "correct": 2,
+   "explanation": "A profession needs specialised training. The second option describes a vocation.",
+   "id": "v070101"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does vocation refer to?",
+   "options": [
+    "Any paid job",
+    "A university degree",
+    "A government office",
+    "A divine action by which a person is called to exercise a function"
+   ],
+   "correct": 3,
+   "explanation": "Vocation is a call, often spiritual.",
+   "id": "v070102"
+  },
+  {
+   "type": "multiple",
+   "marks": 2,
+   "scoring": "partial",
+   "question": "Which of these are given in the notes as examples of **professions**? Select all that apply.",
+   "options": [
+    "Pastor",
+    "Mechanical engineering",
+    "Reverend father",
+    "Agriculture"
+   ],
+   "correct": [
+    1,
+    3
+   ],
+   "explanation": "Pastor and reverend father are examples of spiritual vocation.",
+   "id": "v070103"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A pastor and a reverend father are examples of people carrying out a vocation.",
+   "correct": true,
+   "explanation": "They are in the service of God, carrying out their divine vocation.",
+   "id": "v070104"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "A profession is an occupation in which {{1}} training is required, and is usually one's main {{2}} occupation or job.",
+   "blanks": [
+    {
+     "answers": [
+      "specialised",
+      "specialized"
+     ]
+    },
+    {
+     "answers": [
+      "paid"
+     ]
+    }
+   ],
+   "explanation": "Definition from the notes.",
+   "id": "v070105"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "The term vocation can apply to a profession.",
+   "reason": "Vocation can describe a person who is competent or skilled in a particular activity.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v070106"
+  },
+  {
+   "type": "structured",
+   "marks": 4,
+   "aiMarking": "later",
+   "question": "What do you understand by professional vocation?",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Define profession.",
+     "markScheme": [
+      "An occupation or calling in which specialised training is required",
+      "One's main paid occupation"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "Define vocation.",
+     "markScheme": [
+      "A divine action by which a person is called to exercise",
+      "Can also apply to a person who is skilled in a profession"
+     ]
+    }
+   ],
+   "id": "v070107"
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "title": "National Commission Quiz 1",
+ "chapter": "Chapter 10",
+ "description": "Civics, Ethics and Moral Education: The National Commission on Human Rights and Freedoms.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "The National Commission on Human Rights and Freedoms",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 10: The National Commission on Human Rights and Freedoms.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Where is the seat of the National Commission on Human Rights and Freedoms?",
+   "options": [
+    "Buea",
+    "Douala",
+    "Yaoundé",
+    "Bamenda"
+   ],
+   "correct": 2,
+   "explanation": "The seat is in the capital, Yaoundé.",
+   "id": "v100101"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "The Commission has branches in all {{1}} Regions, each headed by a regional {{2}}.",
+   "blanks": [
+    {
+     "answers": [
+      "ten",
+      "10"
+     ]
+    },
+    {
+     "answers": [
+      "president"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v100102"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the basic human rights listed in the notes.",
+   "options": [
+    "Presumption of innocence",
+    "Physical and moral integrity",
+    "Withholding taxes",
+    "A fair hearing"
+   ],
+   "correct": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Withholding taxes is not a right.",
+   "id": "v100103"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which of these is **not** a function of the Commission?",
+   "options": [
+    "Receiving complaints from victims",
+    "Organising public seminars",
+    "Visiting detention centres",
+    "Passing sentences on people who violate human rights"
+   ],
+   "correct": 3,
+   "explanation": "The courts sentence; the Commission watches, recommends and educates.",
+   "id": "v100104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Why does the Commission work with chiefs, Fons and lamidos?",
+   "options": [
+    "Abuses from outdated cultural practices are endemic, especially against women and children",
+    "They draft the Constitution",
+    "They sit on the courts",
+    "They collect taxes"
+   ],
+   "correct": 0,
+   "explanation": "Community leaders help sensitise their people.",
+   "id": "v100105"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The Preamble says the home is inviolable and that an accused is presumed innocent until guilt is legally established.",
+   "correct": true,
+   "explanation": "Both are stated in the Preamble, with all guarantees for the defence.",
+   "id": "v100106"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the instruments Cameroon has ratified, according to the notes.",
+   "options": [
+    "Convention on the status of refugees",
+    "Convention on the Rights of the Child",
+    "African Charter on Human and Peoples' Rights",
+    "European Convention on Human Rights"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "The European convention is not in the list.",
+   "id": "v100107"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "State the functions of the National Commission on Human Rights and Freedoms.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "List three functions.",
+     "markScheme": [
+      "Receives complaints from victims",
+      "Visits detention centres",
+      "Makes recommendations on detention conditions",
+      "Notifies the authority for legal redress"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Explain how it educates the public.",
+     "markScheme": [
+      "Organises seminars on human rights",
+      "Works with chiefs, Fons and lamidos through sensitisation",
+      "Targets outdated practices against women and children"
+     ]
+    }
+   ],
+   "id": "v100108"
+  }
+ ]
+}

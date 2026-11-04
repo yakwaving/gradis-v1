@@ -1,0 +1,51 @@
+{
+ "kind": "summary",
+ "title": "Fundamental concepts: property, ethics and law, codes, citizen and State",
+ "intro": "A big chapter with many small definitions. Learn the pairs that are easy to confuse.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "kinds of property",
+   "items": [
+    "**Public property:** dedicated to public use; owned collectively by the population of a state; a subset of **state property**.",
+    "**Private property:** owned by an individual or by artificial entities such as corporations.",
+    "**Collective ownership:** assets held **jointly by agreement** (producer cooperatives, corporations).",
+    "**Common ownership:** property **open to anyone** (a public park)."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "ethics and law",
+   "items": [
+    "**Ethics:** a system of moral principles concerned with what is good for individuals and society.",
+    "**Law:** rules enforced through social institutions to govern behaviour.",
+    "**Similar:** laws are made on the moral values of a society and give the **minimum** standards of ethical behaviour.",
+    "**Different:** ethics comes from awareness of right and wrong, law is written by governments; breaking ethics brings no official punishment, breaking law does; ethics is not always well defined, law is precise; ethics stresses positive aspects, law stresses negative actions."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "managing ethics in an organisation",
+   "items": [
+    "**1.** Chief executive fully supports the programme.",
+    "**2.** Ethics committee at board level.",
+    "**3.** Ethics management committee of senior officers.",
+    "**4.** Ethics officer, trained in workplace ethics.",
+    "**5.** Ombudsperson, who coordinates policies and interprets them."
+   ]
+  },
+  {
+   "kind": "format",
+   "title": "a code of ethics and a code of conduct",
+   "body": "A **code of ethics** is broad: what types of behaviour and decisions are acceptable. A **code of conduct** is more focused: how to act in **specific situations**."
+  },
+  {
+   "kind": "dont",
+   "items": [
+    "Writing a code: mission and values, stakeholders, past issues, other companies' failures, draft for input, final draft shared.",
+    "Absence with no notice for **3 days** is typically job abandonment."
+   ]
+  }
+ ],
+ "chapter": "Chapter 5"
+}

@@ -1,0 +1,30 @@
+{
+ "kind": "summary",
+ "title": "Deontology in education",
+ "intro": "How a teacher applies the science of duty to the job.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the three key questions",
+   "items": [
+    "**Moral duty:** What is my moral duty?",
+    "**Obligations:** What are my moral obligations?",
+    "**Weighing:** How do I weigh one moral duty against another?"
+   ]
+  },
+  {
+   "kind": "remember",
+   "title": "for a teacher",
+   "body": "The teacher asks the same three questions about the **learners**: duty in educating them, obligations toward them, and how to weigh one duty against another."
+  },
+  {
+   "kind": "dont",
+   "items": [
+    "Deontology judges the **duty**, not the outcome.",
+    "The teacher upholds duty toward the learner even when a favour is asked."
+   ]
+  }
+ ],
+ "chapter": "Chapter 3",
+ "builds": "Chapter 1"
+}

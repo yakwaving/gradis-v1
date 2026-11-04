@@ -1,0 +1,33 @@
+{
+ "kind": "summary",
+ "title": "The National Commission on Human Rights and Freedoms",
+ "intro": "Seat, structure and functions.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the facts",
+   "items": [
+    "**Created by** presidential decree, to act as a **watch dog** and to promote love, peace and social harmony.",
+    "**Seat:** Yaoundé, with a national president. Branches in **all ten Regions**, each headed by a regional president.",
+    "**Basic rights** in the Preamble: physical and moral integrity, fair hearing, to be heard, presumption of innocence, no torture, freedom of speech and association."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "functions",
+   "items": [
+    "Receives and processes **complaints** from victims.",
+    "Visits **detention centres** with the legal department.",
+    "Makes **recommendations** on conditions of detention.",
+    "Notifies the authority for **legal redress**.",
+    "Organises **seminars** to educate the public.",
+    "Works with **chiefs, Fons and lamidos** where abuses are endemic."
+   ]
+  },
+  {
+   "kind": "dont",
+   "body": "The Commission does **not** pass sentences. It watches, receives complaints, recommends and educates."
+  }
+ ],
+ "chapter": "Chapter 10"
+}

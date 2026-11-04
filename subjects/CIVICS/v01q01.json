@@ -1,0 +1,182 @@
+{
+ "title": "Definitions Quiz 1",
+ "chapter": "Chapter 1",
+ "description": "Civics, Ethics and Moral Education: Moral education, ethics, civics, deontology and human rights.",
+ "difficulty": "Easy",
+ "level": "TC / HND",
+ "topic": "Moral education, ethics, civics, deontology and human rights",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Moral education, ethics, civics, deontology and human rights.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which word does the term **ethics** come from, and what does it mean?",
+   "options": [
+    "Greek *ethos*, meaning character",
+    "Greek *deon*, meaning duty",
+    "Greek *logos*, meaning a word",
+    "Greek *polis*, meaning a city"
+   ],
+   "correct": 0,
+   "explanation": "Ethics comes from the Greek *ethos*, character. Watch out: *deon* (duty) gives deontology, not ethics.",
+   "id": "v010101"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Civics studies only the laws of the state and does not look at the role of citizens.",
+   "correct": false,
+   "explanation": "Civics also studies the role of citizens toward the government and among themselves. Watch out: the word *only* makes the statement false.",
+   "id": "v010102"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Deontology comes from the Greek words *deon*, meaning {{1}}, and *logos*, meaning a {{2}} or science.",
+   "blanks": [
+    {
+     "answers": [
+      "duty",
+      "obligation"
+     ]
+    },
+    {
+     "answers": [
+      "word"
+     ]
+    }
+   ],
+   "explanation": "Deon is duty and logos is a word or science, so deontology is the science of duty.",
+   "id": "v010103"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each term to its meaning.",
+   "left": [
+    "Moral education",
+    "Ethics",
+    "Civics",
+    "Deontology",
+    "Human rights"
+   ],
+   "right": [
+    "Teaches citizens what is right and what is wrong",
+    "Principles that guide what helps or harms living creatures",
+    "Study of the rights and duties of citizens and of government",
+    "The science of duty or moral obligation",
+    "Rights a person has simply because he or she is human"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Each term has one core idea. Watch out: ethics and moral education both deal with right and wrong, but ethics is the set of principles and moral education is the teaching.",
+   "id": "v010104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A deontologist always keeps promises to a friend and always follows the law. What is the reason?",
+   "options": [
+    "A friend might break a promise in return",
+    "Upholding duty is what is considered ethically correct",
+    "Breaking the law is punished by the police",
+    "Keeping promises always gives the best result"
+   ],
+   "correct": 1,
+   "explanation": "Deontology is about duty, not about results. Watch out: reasons based on outcomes or on punishment belong to other ways of thinking.",
+   "id": "v010105"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "According to the notes, moral education should teach us about which of these? Select **all** that apply.",
+   "options": [
+    "Our responsibilities",
+    "Our rights as citizens, such as the right to education",
+    "How to avoid being caught when we do wrong",
+    "How a good life should look and how to live it"
+   ],
+   "correct": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Moral education speaks the language of right and wrong, responsibilities, rights and the good life. It never teaches how to escape sanctions.",
+   "id": "v010106"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A person who follows deontology will produce very consistent decisions.",
+   "reason": "Such a person bases decisions on his or her set duty.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both are true and the reason explains the assertion: duty stays the same, so decisions stay consistent.",
+   "id": "v010107"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "Define the following: moral education; ethics; civics; deontology and human rights.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Define moral education and ethics.",
+     "markScheme": [
+      "Moral education: acceptable norms and behaviour in society; teaches what is right and wrong",
+      "Ethics: concepts, norms and principles that guide what behaviour helps or harms (from Greek ethos, character)"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "Define civics and deontology.",
+     "markScheme": [
+      "Civics: social science on the rights and duties of citizens and how government works for the common good",
+      "Deontology: the science of duty or moral obligation (deon + logos)"
+     ]
+    },
+    {
+     "label": "c",
+     "marks": 2,
+     "question": "Define human rights.",
+     "markScheme": [
+      "Rights and freedoms to which all human beings are entitled",
+      "Held simply because one is human; universal and equal"
+     ]
+    }
+   ],
+   "id": "v010108"
+  }
+ ]
+}

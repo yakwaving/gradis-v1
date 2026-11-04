@@ -1,0 +1,145 @@
+{
+ "title": "General and Professional Ethics Quiz 1",
+ "chapter": "Chapter 2",
+ "description": "Civics, Ethics and Moral Education: General and professional ethics.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "General and professional ethics",
+ "timerType": "wholeQuiz",
+ "totalTime": 900,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: General and professional ethics.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "According to Holman, why must general ethics provide answers to various questions?",
+   "options": [
+    "Ethical theories must be useful in practice and affect how people behave",
+    "Ethics must replace the laws of the state",
+    "Ethics exists only to punish wrongdoers",
+    "Every profession needs the same list of duties"
+   ],
+   "correct": 0,
+   "explanation": "Theories that do not change behaviour are not useful. Watch out: ethics does not punish; law does.",
+   "id": "v020101"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "In professional ethics, an action is normally right if it agrees with the duties and obligations of the profession.",
+   "correct": true,
+   "explanation": "Each profession has its own list of duties and obligations.",
+   "id": "v020102"
+  },
+  {
+   "type": "matching",
+   "marks": 3,
+   "question": "Match each idea to its description.",
+   "left": [
+    "First sense of ethics (Holman)",
+    "Second sense of ethics (Holman)",
+    "Professional ethics"
+   ],
+   "right": [
+    "Standards that impose reasonable obligations to refrain from wrong and do right",
+    "Studying and developing one's standards so that they are reasonable and well founded",
+    "Norms and values followed in carrying out the activity of a profession"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "explanation": "Holman gives two senses of general ethics; professional ethics belongs to one profession.",
+   "id": "v020103"
+  },
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "If a person realises that it is morally good to do something, it is {{1}} for that person not to do it.",
+   "blanks": [
+    {
+     "answers": [
+      "irrational"
+     ]
+    }
+   ],
+   "explanation": "That is the argument in the notes.",
+   "id": "v020104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which situation shows **professional** ethics rather than general ethics?",
+   "options": [
+    "A traveller thanks a driver for a lift",
+    "An accountant refuses to falsify a client's accounts because the profession forbids it",
+    "A neighbour returns a wallet found on the road",
+    "A child tells the truth to a parent at home"
+   ],
+   "correct": 1,
+   "explanation": "Professional ethics comes from the duties of a job. The other options are everyday general ethics.",
+   "id": "v020105"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A rule of professional ethics is always identical to a rule of general ethics.",
+   "reason": "Each profession has its own standards, norms and values.",
+   "correct": "D",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "The assertion is false because each profession has its own rules. The reason is true.",
+   "id": "v020106"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "What is the difference between general and professional ethics?",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Explain general ethics.",
+     "markScheme": [
+      "Standards that impose reasonable obligations to refrain from what is wrong and to do what is right",
+      "Study and development of one's ethical standards to make them well founded"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "Explain professional ethics.",
+     "markScheme": [
+      "Each profession has its own standards, norms and values",
+      "An action is right if it agrees with the duties and obligations of the profession"
+     ]
+    },
+    {
+     "label": "c",
+     "marks": 2,
+     "question": "State the main difference.",
+     "markScheme": [
+      "General ethics applies to everybody",
+      "Professional ethics applies to the members of one profession and its list of duties"
+     ]
+    }
+   ],
+   "id": "v020107"
+  }
+ ]
+}

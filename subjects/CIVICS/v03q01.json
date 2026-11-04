@@ -1,0 +1,156 @@
+{
+ "title": "Deontology in Education Quiz 1",
+ "chapter": "Chapter 3",
+ "description": "Civics, Ethics and Moral Education: Deontology in education.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Deontology in education",
+ "timerType": "wholeQuiz",
+ "totalTime": 1000,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Deontology in education.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which list gives the three key questions of a deontological ethical system?",
+   "options": [
+    "What is my right, what is my wage, how do I rest",
+    "What is the law, what is the penalty, who will find out",
+    "What is my duty, what are my obligations, how do I weigh one duty against another",
+    "What is my profit, what is my risk, how do I avoid blame"
+   ],
+   "correct": 2,
+   "explanation": "The three questions are about duty, obligations and weighing duties. Watch out: the others are about interest, not duty.",
+   "id": "v030101"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "What is my moral {{1}}? What are my moral {{2}}? How do I {{3}} one moral duty against another?",
+   "blanks": [
+    {
+     "answers": [
+      "duty"
+     ]
+    },
+    {
+     "answers": [
+      "obligations"
+     ]
+    },
+    {
+     "answers": [
+      "weigh"
+     ]
+    }
+   ],
+   "explanation": "These are the three key questions of deontology.",
+   "id": "v030102"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A deontologist makes decisions mainly by comparing the consequences of each act.",
+   "correct": false,
+   "explanation": "Deontology bases decisions on duty. Watch out: judging by consequences is a different approach.",
+   "id": "v030103"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Name the theory which states that people should adhere to their obligations and duties when analysing an ethical problem.",
+   "accepted": [
+    "deontology",
+    "deontological theory",
+    "deontological ethics"
+   ],
+   "explanation": "It is the deontological theory.",
+   "id": "v030104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A teacher is asked by a colleague to raise the marks of his nephew. A teacher guided by deontology refuses. Why?",
+   "options": [
+    "She thinks the nephew will fail anyway",
+    "She prefers to keep good relations with the colleague",
+    "She fears that the head of school will find out",
+    "Her duty to every learner is what is ethically correct, whatever the result"
+   ],
+   "correct": 3,
+   "explanation": "Duty toward the learner decides. Watch out: fear or relationships are not duty.",
+   "id": "v030105"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the questions a teacher asks when applying deontology to the profession.",
+   "options": [
+    "How do I weigh one moral duty with another when executing my duty?",
+    "What are my moral obligations towards the learners?",
+    "How can I earn the largest bonus?",
+    "What is my moral duty in educating the learners?"
+   ],
+   "correct": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "The first three are the teacher's questions. A bonus is not a duty.",
+   "id": "v030106"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A teacher who follows deontology will make consistent decisions.",
+   "reason": "The decisions are based on the teacher's set duty toward the learner.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true; the reason explains the assertion.",
+   "id": "v030107"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "What do you understand by deontology in education?",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Define deontology.",
+     "markScheme": [
+      "The science of duty",
+      "From Greek deon (duty) and logos (word or science)"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "State the three questions a teacher asks.",
+     "markScheme": [
+      "What is my moral duty in educating the learners",
+      "What are my moral obligations towards the learners",
+      "How do I weigh one moral duty with another"
+     ]
+    },
+    {
+     "label": "c",
+     "marks": 2,
+     "question": "Give one example of how a teacher upholds duty.",
+     "markScheme": [
+      "Following obligations to the learner",
+      "Upholding duty toward the learner whatever the pressure"
+     ]
+    }
+   ],
+   "id": "v030108"
+  }
+ ]
+}

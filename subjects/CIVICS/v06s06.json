@@ -1,0 +1,31 @@
+{
+ "kind": "summary",
+ "title": "The Universal Declaration of Human Rights (1948)",
+ "intro": "Dates, numbers and the difference between a declaration and a treaty.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the key facts",
+   "items": [
+    "**Origin:** the Second World War and barbaric ideologies; the Nuremberg trial.",
+    "**Adopted:** **10 December 1948**, Paris (Palais de Chaillot), by **resolution 217**.",
+    "**Vote:** 56 members; **48 for, 0 against, 8 abstentions**.",
+    "**Draft:** René Cassin's text was retained.",
+    "**Legal force:** none by itself: a resolution, not a treaty."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "binding treaties",
+   "items": [
+    "**ICCPR** and **ICESCR**: 1966, binding on states that have signed.",
+    "**CERD** 1966 · **CEDAW** 1979 · **CAT** 1984 · **CRC** 1989 · **CRPD** 2006 · **ICRMW** 1990."
+   ]
+  },
+  {
+   "kind": "dont",
+   "body": "A declaration is a recommendation. The **1966 Covenants** gave its rights binding force for the states that joined them."
+  }
+ ],
+ "chapter": "Chapter 6"
+}

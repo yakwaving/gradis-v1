@@ -1,0 +1,32 @@
+{
+ "kind": "summary",
+ "title": "CONAC and the fight against corruption",
+ "intro": "Forms, causes, consequences and the Cameroonian anti-corruption bodies.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "the lists",
+   "items": [
+    "**Forms:** bribery, fraud, embezzlement, nepotism, favouritism, tribalism, extortion, capital flight.",
+    "**Causes:** low salaries, poverty, imitation of wrong examples, pressure from superiors, greed, unemployment.",
+    "**Consequences:** drain on state coffers, no social amenities, slow economic development, mediocrity instead of meritocracy, a tarnished image."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "anti-corruption structures",
+   "items": [
+    "**Ad Hoc Committee:** sets guidelines and strategies, chaired by the **Prime Minister**.",
+    "**Observatory:** monitors and coordinates, gathers information, stirs the population.",
+    "**Ministerial units:** under ministers; preventive and repressive measures.",
+    "**CONAC:** investigates suspicious public servants, then sends cases to **court**.",
+    "**Operation Sparrowhawk** (*Épervier*): sanctions officials who embezzled public funds."
+   ]
+  },
+  {
+   "kind": "dont",
+   "body": "CONAC **investigates**; the **court** judges and sentences."
+  }
+ ],
+ "chapter": "Chapter 13"
+}

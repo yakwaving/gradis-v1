@@ -1,0 +1,32 @@
+{
+ "kind": "summary",
+ "title": "Civil society, NGOs and human rights",
+ "intro": "Why people obey laws, how ordinary people may violate rights, and how NGOs help.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "why people obey the law",
+   "items": [
+    "Threat of **sanction**.",
+    "**Deference** (polite submission) to the law giver or tradition.",
+    "**Sympathy** for one another.",
+    "**Fear** of punishment, human or divine.",
+    "**Reason**: the rule makes sense."
+   ]
+  },
+  {
+   "kind": "remember",
+   "title": "practices that violate rights (from the notes)",
+   "body": "Mob justice and lynching of suspected witches, female genital mutilation, denial of land inheritance to women, early marriage that stops girls' schooling, widow inheritance, exclusion of women from decision-making bodies. The notes blame **ignorance** or a perverted mentality."
+  },
+  {
+   "kind": "formula",
+   "title": "NGOs",
+   "items": [
+    "The government has facilitated NGOs whose mission is to protect human rights.",
+    "**CHRAPA** (Centre for Human Rights and Peace Advocacy) trains **paralegals** to give legal assistance and representation to victims."
+   ]
+  }
+ ],
+ "chapter": "Chapter 11"
+}

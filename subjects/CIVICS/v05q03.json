@@ -1,0 +1,186 @@
+{
+ "title": "Fundamental Concepts Quiz 3",
+ "chapter": "Chapter 5",
+ "description": "Civics, Ethics and Moral Education: Citizen, State, nation and morality.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Citizen, State, nation and morality",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Citizen, State, nation and morality.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each term to its definition.",
+   "left": [
+    "State",
+    "Nation",
+    "Citizen",
+    "Morality",
+    "Law"
+   ],
+   "right": [
+    "An organised community on a defined territory with a central government and sovereignty",
+    "A large community of people in an area who are members of a political community",
+    "A person who has the legal right to belong to a country",
+    "Living by a moral code or principles of right and wrong",
+    "Rules established by an authority and applicable to its people"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "State is about territory and government; nation is about people.",
+   "id": "v050301"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the ways in which a person may acquire citizenship, according to the notes.",
+   "options": [
+    "Naturalization",
+    "Marriage",
+    "Descent or blood",
+    "Buying land",
+    "Birth"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "Buying land does not give citizenship.",
+   "id": "v050302"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the ways in which citizenship may be lost, according to the notes.",
+   "options": [
+    "Treason or felony",
+    "Voting in an election",
+    "Divorce",
+    "Renunciation"
+   ],
+   "correct": [
+    0,
+    2,
+    3
+   ],
+   "explanation": "Voting is a duty, not a way to lose citizenship.",
+   "id": "v050303"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the duties of citizens listed in the notes.",
+   "options": [
+    "Choose to stay idle",
+    "Obey the laws",
+    "Contribute to the defence of the fatherland",
+    "Pay taxes, duties and levies"
+   ],
+   "correct": [
+    1,
+    2,
+    3
+   ],
+   "explanation": "The notes say laziness or idleness is not allowed.",
+   "id": "v050304"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which of these is **not** a function of the State listed in the notes?",
+   "options": [
+    "Licensing professions",
+    "Organising police and fire services",
+    "Fixing the price of every private product",
+    "Running public schools"
+   ],
+   "correct": 2,
+   "explanation": "The State plans roads, runs schools, provides water, organises police, zoning, licenses and elections.",
+   "id": "v050305"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A State needs only a population; clear borders are not important.",
+   "correct": false,
+   "explanation": "A State has clear, internationally recognised frontiers and a central government over the whole territory.",
+   "id": "v050306"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Ethics, morality and law should not be confused.",
+   "reason": "Law is established by an authority, while ethics and morality concern right and wrong.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true. The notes warn that people use morals and ethics interchangeably, but law is a different topic.",
+   "id": "v050307"
+  },
+  {
+   "type": "structured",
+   "marks": 4,
+   "aiMarking": "later",
+   "question": "List the duties of a citizen and the functions of the State.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "List four duties of a citizen.",
+     "markScheme": [
+      "Obey the laws",
+      "Pay taxes, duties and levies",
+      "Work",
+      "Defend the fatherland",
+      "Respect the environment",
+      "Choose or vote leaders"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "List four functions of the State.",
+     "markScheme": [
+      "Plan and pay for roads",
+      "Run public schools",
+      "Provide water",
+      "Organise police and fire services",
+      "Zoning regulations, license professions, arrange elections"
+     ]
+    }
+   ],
+   "id": "v050308"
+  }
+ ]
+}

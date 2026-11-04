@@ -1,0 +1,215 @@
+{
+ "title": "Corruption and CONAC Quiz 1",
+ "chapter": "Chapter 13",
+ "description": "Civics, Ethics and Moral Education: CONAC and the fight against corruption.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "CONAC and the fight against corruption",
+ "timerType": "wholeQuiz",
+ "totalTime": 1400,
+ "confidence": false,
+ "instructions": [
+  "Chapter 13: CONAC and the fight against corruption.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How do the notes define corruption?",
+   "options": [
+    "Illegal, bad or dishonest behaviour, especially by people in authority or influence",
+    "A tax paid late",
+    "A disagreement between colleagues",
+    "Any mistake made at work"
+   ],
+   "correct": 0,
+   "explanation": "It occurs when people refuse generally accepted rules because of selfish motives.",
+   "id": "v130101"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the forms of corruption listed in the notes.",
+   "options": [
+    "Nepotism",
+    "Embezzlement",
+    "Paying taxes",
+    "Voting",
+    "Bribery"
+   ],
+   "correct": [
+    0,
+    1,
+    4
+   ],
+   "explanation": "Voting and paying taxes are citizen duties.",
+   "id": "v130102"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each form of corruption to its description.",
+   "left": [
+    "Nepotism",
+    "Embezzlement",
+    "Extortion",
+    "Capital flight"
+   ],
+   "right": [
+    "Giving advantages to relatives",
+    "Stealing funds entrusted to one's care",
+    "Obtaining money by force or threat",
+    "Moving money illegally out of the country"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Descriptions of four forms from the notes.",
+   "id": "v130103"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the causes of corruption in the notes.",
+   "options": [
+    "Strong meritocracy",
+    "Pressure from superiors",
+    "Poverty",
+    "Low salaries"
+   ],
+   "correct": [
+    1,
+    2,
+    3
+   ],
+   "explanation": "Meritocracy is what corruption damages.",
+   "id": "v130104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which of these is a **consequence** of corruption?",
+   "options": [
+    "Rewards for merit",
+    "Slowing down of economic development",
+    "A better image of the country",
+    "More social amenities"
+   ],
+   "correct": 1,
+   "explanation": "The consequences listed are negative.",
+   "id": "v130105"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each structure to its role.",
+   "left": [
+    "Ad Hoc Committee",
+    "Observatory",
+    "Ministerial units",
+    "CONAC",
+    "Operation Sparrowhawk"
+   ],
+   "right": [
+    "Sets strategies and is chaired by the Prime Minister",
+    "Monitors implementation and gathers information",
+    "Under ministers, with preventive and repressive measures",
+    "Investigates suspicious public servants and sends cases to court",
+    "Sanctions officials who embezzled public funds"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five bodies, five roles.",
+   "id": "v130106"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "CONAC itself convicts and sentences public servants found guilty.",
+   "correct": false,
+   "explanation": "CONAC sends the case to the court for examination and possible prosecution.",
+   "id": "v130107"
+  },
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "Operation Sparrowhawk is known in French as operation {{1}}.",
+   "blanks": [
+    {
+     "answers": [
+      "Épervier",
+      "Epervier"
+     ]
+    }
+   ],
+   "explanation": "Opération Épervier.",
+   "id": "v130108"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "List the forms, causes and consequences of corruption and name the anti-corruption bodies.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Give three forms and three causes.",
+     "markScheme": [
+      "Forms: bribery, fraud, embezzlement, nepotism, favouritism, tribalism, extortion, capital flight",
+      "Causes: low salaries, poverty, imitation, pressure, greed, unemployment"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Name three consequences and two bodies.",
+     "markScheme": [
+      "Drain in state coffers, no social amenities, slow development, mediocrity, tarnished image",
+      "CONAC, Ad Hoc Committee, Observatory, ministerial units, Operation Sparrowhawk"
+     ]
+    }
+   ],
+   "id": "v130109"
+  }
+ ]
+}

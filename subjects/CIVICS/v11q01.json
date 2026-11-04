@@ -1,0 +1,163 @@
+{
+ "title": "Civil Society Quiz 1",
+ "chapter": "Chapter 11",
+ "description": "Civics, Ethics and Moral Education: Civil society, NGOs and human rights.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Civil society, NGOs and human rights",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 11: Civil society, NGOs and human rights.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the reasons the notes give for obeying the law.",
+   "options": [
+    "A reward from the government",
+    "Sympathy",
+    "Threat of sanction",
+    "Deference"
+   ],
+   "correct": [
+    1,
+    2,
+    3
+   ],
+   "explanation": "The notes also list fear and reason. Rewards are not mentioned.",
+   "id": "v110101"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes conclude that civil society always helps the protection of human rights.",
+   "correct": false,
+   "explanation": "It may violate human rights through ignorance or a perverted mentality.",
+   "id": "v110102"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each practice to the right it affects.",
+   "left": [
+    "Mob justice and lynching of suspected witches",
+    "Withdrawing girls from school for early marriage",
+    "Excluding women from decision-making bodies",
+    "Denying unmarried women a share of family land"
+   ],
+   "right": [
+    "Right to life and a fair hearing",
+    "Right to education",
+    "Right to take part in public affairs",
+    "Equal right to inherit property"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Each practice is linked to a basic right.",
+   "id": "v110103"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which organisation do the notes give as an NGO case in point for human rights protection?",
+   "options": [
+    "The Ad Hoc Committee",
+    "CHRAPA",
+    "CONAC",
+    "Operation Sparrowhawk"
+   ],
+   "correct": 1,
+   "explanation": "CONAC is the anti-corruption commission.",
+   "id": "v110104"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "The paralegal trainings aimed to give victims legal {{1}} and {{2}}.",
+   "blanks": [
+    {
+     "answers": [
+      "assistance"
+     ]
+    },
+    {
+     "answers": [
+      "representation"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v110105"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Some people obey the law because it makes sense to them or because they consider it the reasonable thing to do.",
+   "correct": true,
+   "explanation": "That is obedience from reason.",
+   "id": "v110106"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Ignorance has to be dealt with for civil society to protect human rights effectively.",
+   "reason": "Civil society often violates human rights ignorantly.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v110107"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "Explain how civil society and NGOs affect the protection of human rights.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Give three reasons why people obey the law.",
+     "markScheme": [
+      "Fear of sanction",
+      "Deference to authority or tradition",
+      "Sympathy",
+      "Reason: it makes sense"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "State the role of NGOs such as CHRAPA.",
+     "markScheme": [
+      "Protect human rights",
+      "Train paralegals",
+      "Give legal assistance and representation to victims"
+     ]
+    }
+   ],
+   "id": "v110108"
+  }
+ ]
+}
