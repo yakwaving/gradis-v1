@@ -1,0 +1,169 @@
+{
+ "title": "Fundamental Concepts Quiz 7",
+ "chapter": "Chapter 5",
+ "description": "Civics, Ethics and Moral Education: Details of management ethics, morality, citizen and State.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of management ethics, morality, citizen and State",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Details of management ethics, morality, citizen and State.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Management ethics is related to what?",
+   "options": [
+    "The social responsiveness of a firm",
+    "The colour of a logo",
+    "The size of a firm",
+    "The price of goods"
+   ],
+   "correct": 0,
+   "explanation": "It guides individual managers in their work.",
+   "id": "v050701"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Business ethics is the application of ethical principles to business {{1}} and {{2}}.",
+   "blanks": [
+    {
+     "answers": [
+      "relationships"
+     ]
+    },
+    {
+     "answers": [
+      "activities"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v050702"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A citizen of Cameroon is called what?",
+   "options": [
+    "A Camerounais only in law",
+    "A Cameroonian",
+    "A foreigner",
+    "A subject"
+   ],
+   "correct": 1,
+   "explanation": "A person with the legal right to belong to a country.",
+   "id": "v050703"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What must a State have, according to the notes?",
+   "options": [
+    "Only an army",
+    "Only a population",
+    "A central government whose authority stretches all over the entire territory",
+    "Only a flag"
+   ],
+   "correct": 2,
+   "explanation": "Also clear frontiers that are internationally recognised.",
+   "id": "v050704"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the acts that basic morality condemns, according to the notes.",
+   "options": [
+    "Adultery",
+    "Paying taxes",
+    "Lying",
+    "Murder",
+    "Stealing"
+   ],
+   "correct": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Paying taxes is a duty.",
+   "id": "v050705"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "According to the notes, ethics transcends what?",
+   "options": [
+    "Only the law",
+    "Nothing",
+    "Only money",
+    "Culture, religion and time"
+   ],
+   "correct": 3,
+   "explanation": "Ethics represents an innate knowledge of right and wrong.",
+   "id": "v050706"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say many people use morals and ethics interchangeably.",
+   "correct": true,
+   "explanation": "But the concept of law is another topic.",
+   "id": "v050707"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A responsibility or duty is the ability to act correctly and make decisions that promote what?",
+   "options": [
+    "Peace, love and development in one's own country",
+    "Foreign influence",
+    "Personal profit only",
+    "Silence"
+   ],
+   "correct": 0,
+   "explanation": "From the functions of citizens.",
+   "id": "v050708"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the duties of citizens that the notes list.",
+   "options": [
+    "Be idle when work is hard",
+    "Contribute to state expenditure by paying taxes, duties and levies",
+    "Choose or vote his or her leaders",
+    "Respect the environment"
+   ],
+   "correct": [
+    1,
+    2,
+    3
+   ],
+   "explanation": "Laziness or idleness is not allowed.",
+   "id": "v050709"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The law is based on what?",
+   "options": [
+    "Rumour",
+    "Principles and regulations established in a community by some authority and applicable to its people",
+    "Personal feelings",
+    "Family tradition only"
+   ],
+   "correct": 1,
+   "explanation": "Authority establishes law.",
+   "id": "v050710"
+  }
+ ]
+}

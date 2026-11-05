@@ -16,7 +16,7 @@ const curQ=()=>S.run.qz.questions[S.run.i];
 function mainAct(){const R=S.run,q=curQ();const needC=R.qz.confidence&&R.mode!=="study";
  if(R.mode==="study")return next();
  if(!R.checked&&(!answered(q,R.ans[R.i])||(needC&&R.conf[R.i]==null))){const b=$("main");b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast(!answered(q,R.ans[R.i])?"ANSWER FIRST":"PICK HOW SURE YOU ARE");return}
- if(R.mode==="practice"&&!R.checked){const before=liveCombo(R);R.sx=null;R.fbx={i:R.i,s:0};R.checked=true;R.res[R.i]=mark(q,R.ans[R.i]);const after=liveCombo(R);R.cbx=after>before?{k:after>=5&&after%5===0?"ms":"up",n:after,i:R.i}:before>=3?{k:"end",n:before,i:R.i}:null;renderQ();return}
+ if(R.mode==="practice"&&!R.checked){const before=liveCombo(R);R.sx=null;R.fbx={i:R.i,s:0};R.checked=true;R.res[R.i]=mark(q,R.ans[R.i]);Sfx.answer(q,R.res[R.i]);const after=liveCombo(R);R.cbx=after>before?{k:after>=5&&after%5===0?"ms":"up",n:after,i:R.i}:before>=3?{k:"end",n:before,i:R.i}:null;renderQ();return}
  next()}
 function prev(){const R=S.run;if(R.i<=0)return;R.sx=null;R.i--;R.hint=false;R.ui={};R.checked=R.mode==="practice"&&!!R.res[R.i];renderQ(-1)}
 function next(force){const R=S.run;R.sx=null;if(!R.res[R.i]||R.mode==="exam")R.res[R.i]=mark(curQ(),R.ans[R.i]);if(R.i>=R.qz.questions.length-1)return finish();R.i++;R.checked=R.mode==="practice"&&!!R.res[R.i];R.hint=false;R.ui={};if(R.qz.timerType==="perQuestion")R.left=R.qz.totalTime;renderQ(true)}
@@ -24,7 +24,7 @@ function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)
  if(R.mode==="study"){clearRun();scr("done");return}
  const got=R.res.reduce((a,r)=>a+r.got,0),max=R.res.reduce((a,r)=>a+r.max,0);R.got=got;R.max=max;R.pct=Math.round(got/max*100);
  R.cal=R.conf.length?R.qz.questions.reduce((a,q,i)=>{const c=R.conf[i];if(c==null)return a;const right=R.res[i].got>=R.res[i].max;return a+[[.5,1,2],[0,-1,-2]][right?0:1][c]},0):null;
- const pb=comboInfo().best;addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.mode,cal:R.cal,cb:comboOf(R.res)});R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();scr("result");Ads.afterQuiz(R.mode)}
+ const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.mode,cal:R.cal,cb:comboOf(R.res)});R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
 /* ---------- question screen ---------- */
 function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.innerHTML=SCR.q();if(slide)slideIn(A,old,slide!==-1);bind();if(typeof matchLines==="function"){matchLines();ordFlip()}persistRun();const b=document.querySelector(".body");if(b&&S.run.keepScroll){b.scrollTop=S.run.keepScroll}}
 SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=R.checked||R.mode==="study",rs=R.res[R.i]||mark(q,a),conf=qz.confidence&&R.mode!=="study";

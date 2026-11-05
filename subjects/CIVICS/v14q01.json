@@ -1,0 +1,262 @@
+{
+ "title": "Facts and Figures Quiz 1",
+ "chapter": "Revision",
+ "description": "Civics, Ethics and Moral Education: Years, numbers and article numbers across all chapters.",
+ "difficulty": "Difficult",
+ "level": "TC / HND",
+ "topic": "Years, numbers and article numbers across all chapters",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Revision: Years, numbers and article numbers across all chapters.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "In which year was the Universal Declaration of Human Rights adopted?",
+   "correct": 1948,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "10 December 1948.",
+   "id": "v140101"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "By which resolution number was it adopted?",
+   "correct": 217,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Resolution 217.",
+   "id": "v140102"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many UN members voted for the declaration?",
+   "correct": 48,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "48 for, 0 against, 8 abstentions.",
+   "id": "v140103"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "In which year were the ICCPR and the ICESCR adopted?",
+   "correct": 1966,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "1966.",
+   "id": "v140104"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "{{1}} of the UDHR and {{2}} of the ICCPR protect the right to take part in government. (Give the article numbers.)",
+   "blanks": [
+    {
+     "answers": [
+      "Article 21",
+      "21"
+     ]
+    },
+    {
+     "answers": [
+      "Article 25",
+      "25"
+     ]
+    }
+   ],
+   "explanation": "UDHR 21; ICCPR 25.",
+   "id": "v140105"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many Regions does Cameroon have, according to the notes, each with a Commission branch?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "All ten Regions.",
+   "id": "v140106"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "After how many days without notice is an absence typically considered job abandonment?",
+   "correct": 3,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Three days.",
+   "id": "v140107"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "In which year was the Constitution of Cameroon cited in the notes adopted?",
+   "correct": 1996,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "The 1996 Constitution.",
+   "id": "v140108"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many characteristics of good governance does the chapter list?",
+   "correct": 8,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Participation to rule of law.",
+   "id": "v140109"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many steps are given for writing a code of ethics?",
+   "correct": 6,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Mission and values to the final draft.",
+   "id": "v140110"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many roles are suggested for managing ethics in an organisation?",
+   "correct": 5,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Chief executive, board committee, management committee, ethics officer, ombudsperson.",
+   "id": "v140111"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many anti-corruption structures are listed for Cameroon in the notes?",
+   "correct": 5,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Ad Hoc Committee, Observatory, ministerial units, CONAC, Operation Sparrowhawk.",
+   "id": "v140112"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "By how many degrees centigrade has global temperature risen above pre-industrial levels, according to the notes?",
+   "correct": 0.8,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0.05
+   },
+   "explanation": "0.8 °C in the notes.",
+   "unit": "°C",
+   "acceptedUnits": [
+    "°C",
+    "degrees",
+    "C"
+   ],
+   "id": "v140113"
+  },
+  {
+   "type": "grid",
+   "marks": 6,
+   "question": "Give the year each treaty was adopted.",
+   "columns": [
+    "Treaty",
+    "Year adopted"
+   ],
+   "rows": [
+    [
+     {
+      "given": "ICCPR"
+     },
+     {
+      "answer": [
+       "1966"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CERD"
+     },
+     {
+      "answer": [
+       "1966"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CEDAW"
+     },
+     {
+      "answer": [
+       "1979"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CRC"
+     },
+     {
+      "answer": [
+       "1989"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CRPD"
+     },
+     {
+      "answer": [
+       "2006"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "ICRMW"
+     },
+     {
+      "answer": [
+       "1990"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Adoption years in the notes.",
+   "id": "v140114"
+  }
+ ]
+}

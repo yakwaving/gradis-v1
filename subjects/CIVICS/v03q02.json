@@ -1,0 +1,119 @@
+{
+ "title": "Deontology in Education Quiz 2",
+ "chapter": "Chapter 3",
+ "description": "Civics, Ethics and Moral Education: Details of deontology and the teacher.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of deontology and the teacher",
+ "timerType": "wholeQuiz",
+ "totalTime": 900,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Details of deontology and the teacher.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does the Greek word *deon* mean?",
+   "options": [
+    "Duty",
+    "Character",
+    "Word",
+    "City"
+   ],
+   "correct": 0,
+   "explanation": "Deon is duty; logos is a word or science.",
+   "id": "v030201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Deontology provides a basis for special duties and obligations to specific people. Which example does the notes give?",
+   "options": [
+    "Shop customers",
+    "Those within one's family, such as an older brother and a younger sister",
+    "Political rivals",
+    "Strangers on a bus"
+   ],
+   "correct": 1,
+   "explanation": "The older brother protects his younger sister when crossing a busy road.",
+   "id": "v030202"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say a deontologist will always follow the law and keep promises to a friend.",
+   "correct": true,
+   "explanation": "Upholding one's duty is what is considered ethically correct.",
+   "id": "v030203"
+  },
+  {
+   "type": "matching",
+   "marks": 3,
+   "question": "Match each key question to its focus.",
+   "left": [
+    "What is my moral duty in educating the learners?",
+    "What are my moral obligations towards the learners?",
+    "How do I weigh one moral duty with another in executing my duty as a teacher?"
+   ],
+   "right": [
+    "Duty",
+    "Obligations",
+    "Balancing duties"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "explanation": "Each question has its own focus.",
+   "id": "v030204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A teacher must choose between staying with a sick child and supervising an exam. Which question does the teacher ask?",
+   "options": [
+    "What is the law of another country?",
+    "What is my wage?",
+    "How do I weigh one moral duty against another?",
+    "Who will notice?"
+   ],
+   "correct": 2,
+   "explanation": "The conflict between two duties is the weighing question.",
+   "id": "v030205"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "A deontologist's decisions are consistent because they rest on the individual's set ___ . (One word.)",
+   "accepted": [
+    "duty"
+   ],
+   "explanation": "Decisions are based on duty.",
+   "id": "v030206"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Deontology provides a basis for special duties to specific people.",
+   "reason": "A teacher follows obligations to the learner, upholding duty towards the learner.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v030207"
+  }
+ ]
+}

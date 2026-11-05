@@ -1,0 +1,173 @@
+{
+ "title": "Good Governance Quiz 2",
+ "chapter": "Chapter 8",
+ "description": "Civics, Ethics and Moral Education: Details of the eight characteristics and the meaning of governance.",
+ "difficulty": "Difficult",
+ "level": "TC / HND",
+ "topic": "Details of the eight characteristics and the meaning of governance",
+ "timerType": "wholeQuiz",
+ "totalTime": 1400,
+ "confidence": false,
+ "instructions": [
+  "Chapter 8: Details of the eight characteristics and the meaning of governance.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Why do some countries do better than others, according to the research mentioned?",
+   "options": [
+    "They have larger armies",
+    "They have good governance and a good human rights record",
+    "They have older flags",
+    "They have more rain"
+   ],
+   "correct": 1,
+   "explanation": "Countries with similar resources show different performance.",
+   "id": "v080201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Governance refers to the process by which what is done?",
+   "options": [
+    "Taxes are lost",
+    "Children are taught",
+    "Decisions are implemented",
+    "Roads are painted"
+   ],
+   "correct": 2,
+   "explanation": "It is broader than government.",
+   "id": "v080202"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the contexts in which governance can be used, according to the notes.",
+   "options": [
+    "Private-hobby governance",
+    "Corporate governance",
+    "Local governance",
+    "National governance",
+    "International governance"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "The notes list four contexts.",
+   "id": "v080203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Broad participation is built on what?",
+   "options": [
+    "Silence",
+    "Secret meetings",
+    "Control of the media",
+    "Freedom of association and speech and capacities to participate constructively"
+   ],
+   "correct": 3,
+   "explanation": "Directly or through legitimate intermediate institutions.",
+   "id": "v080204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which characteristic means mediating different interests to reach a broad consensus on what is best for the whole community?",
+   "options": [
+    "Consensus oriented",
+    "Transparency",
+    "Rule of law",
+    "Accountability"
+   ],
+   "correct": 0,
+   "explanation": "Several actors have different points of view.",
+   "id": "v080205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Who is accountable to the public and institutional stakeholders?",
+   "options": [
+    "Only judges",
+    "Decision makers in government, the private sector and civil society organisations",
+    "Only students",
+    "Only soldiers"
+   ],
+   "correct": 1,
+   "explanation": "Accountability means rendering account of resources.",
+   "id": "v080206"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which characteristic means the government can respond or serve the people within a reasonable timeframe?",
+   "options": [
+    "Consensus",
+    "Participation",
+    "Responsiveness",
+    "Equity"
+   ],
+   "correct": 2,
+   "explanation": "Easy assessment of its activities.",
+   "id": "v080207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which characteristic means making the best use of available human and material resources to meet needs?",
+   "options": [
+    "Transparency",
+    "Participation",
+    "Accountability",
+    "Effectiveness and efficiency"
+   ],
+   "correct": 3,
+   "explanation": "Results that meet people's needs.",
+   "id": "v080208"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which characteristic requires a fair legal framework enforced impartially, particularly the laws of human rights?",
+   "options": [
+    "Rule of law",
+    "Consensus",
+    "Responsiveness",
+    "Participation"
+   ],
+   "correct": 0,
+   "explanation": "The government must also obey court judgements and orders.",
+   "id": "v080209"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Good governance in the public service concerns which offices?",
+   "options": [
+    "Foreign embassies only",
+    "Ministries, regional offices, divisions and sub-divisional offices",
+    "Schools only",
+    "Private shops only"
+   ],
+   "correct": 1,
+   "explanation": "They should follow all eight characteristics.",
+   "id": "v080210"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Government describes the political, social, economic and administrative processes carried out by the political party in power.",
+   "correct": true,
+   "explanation": "This is called the government sector.",
+   "id": "v080211"
+  }
+ ]
+}

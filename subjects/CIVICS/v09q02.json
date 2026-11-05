@@ -1,0 +1,132 @@
+{
+ "title": "Protection of Human Rights Quiz 2",
+ "chapter": "Chapter 9",
+ "description": "Civics, Ethics and Moral Education: Details of the judiciary and legislature.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of the judiciary and legislature",
+ "timerType": "wholeQuiz",
+ "totalTime": 1100,
+ "confidence": false,
+ "instructions": [
+  "Chapter 9: Details of the judiciary and legislature.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What role have the judiciary and the legislature been playing in the protection of human rights?",
+   "options": [
+    "Only a symbolic role",
+    "A vital role at national and international level",
+    "No role",
+    "Only a role abroad"
+   ],
+   "correct": 1,
+   "explanation": "From the opening of the chapter.",
+   "id": "v090201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Many countries have constitutional dispositions that give the judiciary power to adjudicate on what?",
+   "options": [
+    "Weather",
+    "Football matches",
+    "Issues relating to human rights violations",
+    "Prices"
+   ],
+   "correct": 2,
+   "explanation": "Cameroon's are in the Preamble, Penal Code and Criminal Procedure Code.",
+   "id": "v090202"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the persons empowered to issue rules and regulations on matters not reserved to the legislature (S.27).",
+   "options": [
+    "Ministers, governors and divisional officers",
+    "Members of the Senate only",
+    "The Prime Minister",
+    "The President of the Republic"
+   ],
+   "correct": [
+    0,
+    2,
+    3
+   ],
+   "explanation": "Senate members are not listed.",
+   "id": "v090203"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Ordinances are tabled before the bureaux of the National Assembly and the Senate for ratification within the time-limit laid down by the enabling law.",
+   "correct": true,
+   "explanation": "From the notes.",
+   "id": "v090204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How long do ordinances remain in force?",
+   "options": [
+    "Forever",
+    "For ten years always",
+    "Until the next election",
+    "As long as Parliament has not refused to ratify them"
+   ],
+   "correct": 3,
+   "explanation": "They are statutory in nature once ratified.",
+   "id": "v090205"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The National Assembly can accord some of its powers to the executive to legislate on issues of human rights.",
+   "correct": true,
+   "explanation": "Through the Constitution's provisions.",
+   "id": "v090206"
+  },
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "Ordinances are of statutory nature as long as they have been {{1}}.",
+   "blanks": [
+    {
+     "answers": [
+      "ratified"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v090207"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "In which year was the Constitution whose Preamble is cited adopted?",
+   "correct": 1996,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "The 1996 Constitution.",
+   "id": "v090208"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Which principle is threatened by interference of the executive in the domain of the courts?",
+   "accepted": [
+    "separation of power",
+    "separation of powers"
+   ],
+   "explanation": "Separation of powers.",
+   "id": "v090209"
+  }
+ ]
+}

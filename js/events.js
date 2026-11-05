@@ -42,6 +42,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"quit":return quitModal();
  case"keep":closeModal();return;
  case"settings":return settingsModal();
+ case"sfx":Sfx.set(!Sfx.isOn());closeModal();return settingsModal();
  case"export":if(!HIST.length){toast("NO RESULTS YET");return}exportResults();toast("RESULTS EXPORTED");return;
  case"clear":return modal(`<h3>Delete all results?</h3><p>This removes your scores and history from this device. It can't be undone.</p><button class="btn" data-a="clear2" style="background:var(--cor);box-shadow:1px 1px 0 var(--cord),2px 2px 0 var(--cord),3px 3px 0 var(--cord),4px 4px 0 var(--cord)">DELETE</button><button class="btn w" data-a="keep" style="margin-bottom:0">CANCEL</button>`);
  case"clear2":HIST=[];saveHist();clearRun();closeModal();S.tab="home";return scr("home");
@@ -104,6 +105,6 @@ function matchLines(){const mt=document.querySelector(".mt"),R=S.run;if(!mt||!R|
  if(ch)q.pairs.forEach(([l,r])=>{if(a[l]!==r){const p=pt(l,r);if(p)h+=path(p,"#2fb5a3","fix")}});
  Object.entries(a).forEach(([l,r])=>{const p=pt(l,r);if(!p)return;const fresh=!ch&&R.mx&&R.mx.l==l&&!R.mx.s;const ok=q.pairs.some(([x,y])=>x==l&&y===r);h+=path(p,ch?(ok?"#2fb5a3":"#ff7a59"):MC[l],fresh?"new":"")});
  if(R.mx)R.mx.s=1;svg.innerHTML=h}
-function settingsModal(){modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn" data-a="account" style="background:#fff;box-shadow:1px 1px 0 var(--sh),2px 2px 0 var(--sh),3px 3px 0 var(--sh),4px 4px 0 var(--sh)">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`)}
+function settingsModal(){modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn" data-a="account" style="background:#fff;box-shadow:1px 1px 0 var(--sh),2px 2px 0 var(--sh),3px 3px 0 var(--sh),4px 4px 0 var(--sh)">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`)}
 /* maths keypad: keep the cursor in the text box while keys are tapped */
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".mk"))e.preventDefault()});

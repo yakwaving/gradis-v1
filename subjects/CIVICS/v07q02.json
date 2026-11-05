@@ -1,0 +1,124 @@
+{
+ "title": "Profession and Vocation Quiz 2",
+ "chapter": "Chapter 7",
+ "description": "Civics, Ethics and Moral Education: Details of profession and vocation.",
+ "difficulty": "Easy",
+ "level": "TC / HND",
+ "topic": "Details of profession and vocation",
+ "timerType": "wholeQuiz",
+ "totalTime": 800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 7: Details of profession and vocation.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How does Webster New Collegiate Dictionary define profession?",
+   "options": [
+    "A sport",
+    "A holiday",
+    "A hobby",
+    "An occupation to which one devotes oneself"
+   ],
+   "correct": 3,
+   "explanation": "It requires special knowledge.",
+   "id": "v070201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A person who is competent or skilled in a particular activity which is one's main paid occupation is described as having what?",
+   "options": [
+    "A profession",
+    "A sport",
+    "A holiday",
+    "A debt"
+   ],
+   "correct": 0,
+   "explanation": "A profession can also be the skill itself.",
+   "id": "v070202"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say vocation can also apply to a person who is competent or skilled in a profession.",
+   "correct": true,
+   "explanation": "Besides its spiritual meaning.",
+   "id": "v070203"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Vocation refers to a {{1}} action by which a person is called to {{2}}.",
+   "blanks": [
+    {
+     "answers": [
+      "divine"
+     ]
+    },
+    {
+     "answers": [
+      "exercise"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v070204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Where does one profess to acquire special knowledge of education, in the notes' examples?",
+   "options": [
+    "Football and music",
+    "Mechanical engineering and agriculture",
+    "Pastor and reverend father",
+    "Cooking only"
+   ],
+   "correct": 1,
+   "explanation": "Spiritual functions are the examples of vocation.",
+   "id": "v070205"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each example to the term.",
+   "left": [
+    "Mechanical engineering",
+    "Agriculture",
+    "A pastor",
+    "A reverend father"
+   ],
+   "right": [
+    "Profession",
+    "Profession",
+    "Vocation",
+    "Vocation"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Spiritual functions are vocation; the first two are professions.",
+   "id": "v070206"
+  }
+ ]
+}

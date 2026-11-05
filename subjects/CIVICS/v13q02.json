@@ -1,0 +1,161 @@
+{
+ "title": "Corruption and CONAC Quiz 2",
+ "chapter": "Chapter 13",
+ "description": "Civics, Ethics and Moral Education: Details of corruption and the anti-corruption bodies.",
+ "difficulty": "Difficult",
+ "level": "TC / HND",
+ "topic": "Details of corruption and the anti-corruption bodies",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 13: Details of corruption and the anti-corruption bodies.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "Corruption occurs when someone or a group refuses to abide by the generally accepted rules because of {{1}} motives.",
+   "blanks": [
+    {
+     "answers": [
+      "selfish"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v130201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What phrase do the notes use for corruption in Cameroon?",
+   "options": [
+    "A canker worm that has eaten deep into all fabrics of public life",
+    "A foreign tradition",
+    "A rare event",
+    "A small problem"
+   ],
+   "correct": 0,
+   "explanation": "It is a widespread problem.",
+   "id": "v130202"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "People pass huge sums of money under the table in exchange for what?",
+   "options": [
+    "Taxes",
+    "Undeserved rewards, jobs and positions of influence",
+    "Fines",
+    "School fees"
+   ],
+   "correct": 1,
+   "explanation": "Advantages given to people who do not merit them.",
+   "id": "v130203"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the consequences of corruption listed in the notes.",
+   "options": [
+    "Drain in state coffers",
+    "Slow down of economic development",
+    "The image of the country is tarnished",
+    "No provision of social amenities",
+    "Promotion of meritocracy"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "It promotes mediocrity, not meritocracy.",
+   "id": "v130204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which body is chaired by the Prime Minister and meets periodically to assess progress and adopt new strategies?",
+   "options": [
+    "CONAC",
+    "The Observatory",
+    "The Ad Hoc Committee",
+    "A ministerial unit"
+   ],
+   "correct": 2,
+   "explanation": "It lays down guidelines and controls implementation.",
+   "id": "v130205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which body gathers and analyses information on acts of corruption and stirs the population on anti-corruption drives?",
+   "options": [
+    "The judiciary",
+    "The Ad Hoc Committee",
+    "CONAC",
+    "The anti-corruption observatory"
+   ],
+   "correct": 3,
+   "explanation": "It also coordinates ministerial units.",
+   "id": "v130206"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What right do members of ministerial anti-corruption units have?",
+   "options": [
+    "To access all services of the ministry, all information and documents",
+    "To print money",
+    "To arrest ministers",
+    "To close ministries"
+   ],
+   "correct": 0,
+   "explanation": "They are under the direct authority of ministers.",
+   "id": "v130207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does CONAC do once it has gathered information and evidence?",
+   "options": [
+    "Imprisons the suspect itself",
+    "If guilt is found, sends the case to court for examination and possible prosecution",
+    "Destroys the file",
+    "Asks for a bribe"
+   ],
+   "correct": 1,
+   "explanation": "The court judges.",
+   "id": "v130208"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Imitation or copying wrong examples is listed as what?",
+   "options": [
+    "An anti-corruption structure",
+    "A consequence of corruption",
+    "A cause of corruption",
+    "A form of corruption"
+   ],
+   "correct": 2,
+   "explanation": "Causes: low salaries, poverty, imitation, pressure, greed, unemployment.",
+   "id": "v130209"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Corruption promotes mediocrity at the expense of meritocracy.",
+   "reason": "Advantages are given to people who do not merit them.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v130210"
+  }
+ ]
+}

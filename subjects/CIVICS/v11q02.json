@@ -1,0 +1,157 @@
+{
+ "title": "Civil Society Quiz 2",
+ "chapter": "Chapter 11",
+ "description": "Civics, Ethics and Moral Education: Details of civil society and NGOs.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of civil society and NGOs",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 11: Details of civil society and NGOs.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Why does the law compel obedience?",
+   "options": [
+    "Because of the threat of sanction",
+    "Because it is old",
+    "Because it pays",
+    "Because it is short"
+   ],
+   "correct": 0,
+   "explanation": "Obedience also from deference, sympathy, fear and reason.",
+   "id": "v110201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Why do many people willingly accept laws, according to the notes?",
+   "options": [
+    "They have read every law",
+    "They are too lazy or indolent to question the rulers or the ruled",
+    "They are paid to obey",
+    "They never meet officials"
+   ],
+   "correct": 1,
+   "explanation": "Indolence.",
+   "id": "v110202"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is deference?",
+   "options": [
+    "Laziness",
+    "Anger",
+    "Polite submission and respect",
+    "Silence"
+   ],
+   "correct": 2,
+   "explanation": "To the authority of the law giver or tradition.",
+   "id": "v110203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The fear of punishment may come from which sources?",
+   "options": [
+    "Only the army",
+    "Only the media",
+    "Only neighbours",
+    "Human authority or Divine intervention"
+   ],
+   "correct": 3,
+   "explanation": "Fear is an important element of the habit of obedience.",
+   "id": "v110204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which decision-making bodies do the notes say women are not allowed to take part in?",
+   "options": [
+    "The House of Ngwifor and the House of Ngumba",
+    "CONAC",
+    "The Senate",
+    "The Supreme Court"
+   ],
+   "correct": 0,
+   "explanation": "Decisions affecting women are taken without their voice.",
+   "id": "v110205"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Widow inheritance is a customary practice where the brother of a deceased man has the right to inherit his property, including his widow.",
+   "correct": true,
+   "explanation": "The notes describe it as widespread in some communities.",
+   "id": "v110206"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Girls withdrawn from school for early marriage are deprived of which right?",
+   "options": [
+    "The right to strike",
+    "The right to education",
+    "The right to a passport",
+    "The right to vote"
+   ],
+   "correct": 1,
+   "explanation": "Education is often preferred for the boy child.",
+   "id": "v110207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What was a goal of one of the CHRAPA trainings?",
+   "options": [
+    "To train soldiers",
+    "To sell land",
+    "To build paralegal staff on the legal instruments that guarantee the rights of Cameroonians, especially women and children",
+    "To train football coaches"
+   ],
+   "correct": 2,
+   "explanation": "To increase legal services and justice in local communities.",
+   "id": "v110208"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the issues the seminar particularly dwelt on.",
+   "options": [
+    "Inheritance rights",
+    "Violence against women",
+    "Children and the law",
+    "Stock trading"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Monitoring was also covered.",
+   "id": "v110209"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What did the seminar offer to the target communities?",
+   "options": [
+    "Tax exemption",
+    "Free land",
+    "Free cars",
+    "Alternative dispute resolutions"
+   ],
+   "correct": 3,
+   "explanation": "It aimed to sensitise and educate groups about their rights.",
+   "id": "v110210"
+  }
+ ]
+}

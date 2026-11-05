@@ -1,0 +1,146 @@
+{
+ "title": "Climate Change Quiz 2",
+ "chapter": "Chapter 12",
+ "description": "Civics, Ethics and Moral Education: Details of climate change.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of climate change",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 12: Details of climate change.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The scientific community and governments across the world agree that the climate is changing.",
+   "correct": true,
+   "explanation": "The notes begin with that agreement.",
+   "id": "v120201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How is climate described in the notes?",
+   "options": [
+    "A storm",
+    "The rain of one week",
+    "The average weather over a period of time",
+    "The weather today"
+   ],
+   "correct": 2,
+   "explanation": "Climate change is a significant change lasting decades or longer.",
+   "id": "v120202"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the consequences of the interference with the climate listed in the notes.",
+   "options": [
+    "Falling sea levels",
+    "Drought",
+    "Increased air and ocean temperatures",
+    "Rising sea levels",
+    "Melting ice and snow"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Also increased rainfall and flooding.",
+   "id": "v120203"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the land use changes listed as human activities contributing to climate change.",
+   "options": [
+    "Desertification",
+    "Urbanisation",
+    "Deforestation",
+    "Rainfall"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Rainfall is a weather element.",
+   "id": "v120204"
+  },
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "The emissions that are changing the composition of the earth's atmosphere are termed the {{1}} effect.",
+   "blanks": [
+    {
+     "answers": [
+      "greenhouse"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v120205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which gas comes from burning fossil fuels?",
+   "options": [
+    "Oxygen",
+    "Helium",
+    "Neon",
+    "Carbon dioxide"
+   ],
+   "correct": 3,
+   "explanation": "Burning coal, oil, gas and peat.",
+   "id": "v120206"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Methane and nitrous oxide emissions come mainly from which activity?",
+   "options": [
+    "Agriculture",
+    "Singing",
+    "Fishing",
+    "Teaching"
+   ],
+   "correct": 0,
+   "explanation": "From the notes' list of human activities.",
+   "id": "v120207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What would continued emissions at or above current levels cause?",
+   "options": [
+    "A cooler world",
+    "Further warming, very likely larger than that of the 20th century",
+    "No change",
+    "More ice ages"
+   ],
+   "correct": 1,
+   "explanation": "In the 21st century.",
+   "id": "v120208"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "The Earth's climate has changed many times, from ice ages to long periods of ___ . (One word.)",
+   "accepted": [
+    "warmth"
+   ],
+   "explanation": "From the notes.",
+   "id": "v120209"
+  }
+ ]
+}

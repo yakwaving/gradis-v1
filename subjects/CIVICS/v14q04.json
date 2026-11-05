@@ -1,0 +1,268 @@
+{
+ "title": "Final Mock Exam Quiz 1",
+ "chapter": "Revision",
+ "description": "Civics, Ethics and Moral Education: Mixed questions on every chapter.",
+ "difficulty": "Difficult",
+ "level": "TC / HND",
+ "topic": "Mixed questions on every chapter",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": true,
+ "instructions": [
+  "Revision: Mixed questions on every chapter.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which word comes from the Greek *ethos*?",
+   "options": [
+    "Profession",
+    "Civics",
+    "Ethics",
+    "Deontology"
+   ],
+   "correct": 2,
+   "explanation": "Deon gives deontology.",
+   "id": "v140401"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which statement about deontology is correct?",
+   "options": [
+    "It bases decisions on profit",
+    "It bases decisions on custom only",
+    "It bases decisions on fear only",
+    "It bases decisions on duty and obligation"
+   ],
+   "correct": 3,
+   "explanation": "A deontologist keeps promises and follows the law.",
+   "id": "v140402"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each concept to its definition.",
+   "left": [
+    "Moral absolutism",
+    "Moral relativism",
+    "Profession",
+    "Vocation",
+    "Corruption"
+   ],
+   "right": [
+    "Some rules are always true for everyone",
+    "Different cultures and periods have different rules",
+    "An occupation requiring specialised training",
+    "A divine call to exercise a function",
+    "Illegal or dishonest behaviour, especially by people in authority"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five concepts from five chapters.",
+   "id": "v140403"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The UDHR has legal force by itself.",
+   "correct": false,
+   "explanation": "It is a resolution; the 1966 Covenants made its rights binding on states that signed.",
+   "id": "v140404"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which pair is correct?",
+   "options": [
+    "Article 21 of the UDHR and Article 25 of the ICCPR",
+    "Article 21 of the ICCPR only",
+    "Article 25 of the UDHR only",
+    "Article 25 of the UDHR and Article 21 of the ICCPR"
+   ],
+   "correct": 0,
+   "explanation": "UDHR 21; ICCPR 25.",
+   "id": "v140405"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A government publishes its accounts in plain language. Which characteristic is this?",
+   "options": [
+    "Responsiveness",
+    "Transparency",
+    "Equity",
+    "Consensus orientation"
+   ],
+   "correct": 1,
+   "explanation": "Open and understandable information.",
+   "id": "v140406"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A company's code states that an employee absent for three days without notice has abandoned the job. Which heading is this?",
+   "options": [
+    "Cell phone use",
+    "Substance abuse",
+    "Absence without notice",
+    "Dress code"
+   ],
+   "correct": 2,
+   "explanation": "Notify your supervisor of illness or accident.",
+   "id": "v140407"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which body was created by presidential decree to act as a watch dog on human rights?",
+   "options": [
+    "The Senate",
+    "CONAC",
+    "The Ad Hoc Committee",
+    "The National Commission on Human Rights and Freedoms"
+   ],
+   "correct": 3,
+   "explanation": "Seat in Yaoundé.",
+   "id": "v140408"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Collective ownership and common ownership are different.",
+   "reason": "Common property is open to anyone, while collective property is owned jointly by agreement.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v140409"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the natural factors of climate change.",
+   "options": [
+    "Deforestation",
+    "Volcanic eruptions",
+    "Ocean current circulation",
+    "Changes in the sun's intensity"
+   ],
+   "correct": [
+    1,
+    2,
+    3
+   ],
+   "explanation": "Deforestation is human.",
+   "id": "v140410"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does CONAC do after gathering evidence against a public servant?",
+   "options": [
+    "Sends the case to court if guilt is found",
+    "Pays him",
+    "Dismisses the case without reading",
+    "Sentences him"
+   ],
+   "correct": 0,
+   "explanation": "The court judges.",
+   "id": "v140411"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Ethics and laws sometimes do not overlap, but together they define how people should behave.",
+   "correct": true,
+   "explanation": "Laws represent minimum ethical standards.",
+   "id": "v140412"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "An action is legal but morally wrong. Which example do the notes give?",
+   "options": [
+    "Driving on the left",
+    "Spending thousands on pets while the poor lack food",
+    "Paying taxes",
+    "Robbing the rich to feed the poor"
+   ],
+   "correct": 1,
+   "explanation": "Robbing the rich is illegal but considered morally right.",
+   "id": "v140413"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Operation Sparrowhawk is known in French as operation {{1}}, and CONAC stands for the National {{2}} Commission.",
+   "blanks": [
+    {
+     "answers": [
+      "Épervier",
+      "Epervier"
+     ]
+    },
+    {
+     "answers": [
+      "anti-corruption",
+      "anticorruption",
+      "Anti-Corruption"
+     ]
+    }
+   ],
+   "explanation": "Operation Épervier; National Anti-Corruption Commission.",
+   "id": "v140414"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "Explain the role of the State, the citizen and the law in a modern society.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Define the State and the citizen.",
+     "markScheme": [
+      "State: organised community on a territory with central government and sovereignty",
+      "Citizen: person with the legal right to belong to a country"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Explain how ethics and law differ.",
+     "markScheme": [
+      "Ethics from people's awareness; law written by governments",
+      "Ethics has no official punishment; law is punished",
+      "Law is precise; ethics is not always well defined"
+     ]
+    }
+   ],
+   "id": "v140415"
+  }
+ ]
+}

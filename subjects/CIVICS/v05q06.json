@@ -1,0 +1,193 @@
+{
+ "title": "Fundamental Concepts Quiz 6",
+ "chapter": "Chapter 5",
+ "description": "Civics, Ethics and Moral Education: Details of codes of ethics and conduct.",
+ "difficulty": "Difficult",
+ "level": "TC / HND",
+ "topic": "Details of codes of ethics and conduct",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Details of codes of ethics and conduct.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "A code of ethics and professional conduct outlines the ethical principles that govern decisions and behaviour at a company or {{1}}.",
+   "blanks": [
+    {
+     "answers": [
+      "organization",
+      "organisation"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v050601"
+  },
+  {
+   "type": "matching",
+   "marks": 6,
+   "question": "Match each heading of the sample code to its rule.",
+   "left": [
+    "Conflicts of interest",
+    "Protecting company assets",
+    "Anti-bribery and corruption",
+    "Attendance and punctuality",
+    "Absence without notice",
+    "Dress code"
+   ],
+   "right": [
+    "Avoid relationships that hurt, or seem to hurt, objective and fair decisions",
+    "Protect physical, intellectual and electronic property",
+    "Work fairly, honestly and legally",
+    "Be in the office, ready to work, at starting time",
+    "Notify your supervisor of illness or accident",
+    "Be well groomed and dressed appropriately for the position"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "explanation": "Six headings, six rules.",
+   "id": "v050602"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The sample code says actions, words, jokes or comments based on sex, race, ethnicity, age or religion are not tolerated.",
+   "correct": true,
+   "explanation": "General and sexual harassment.",
+   "id": "v050603"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which of these is prohibited by the sample code?",
+   "options": [
+    "Drinking tea at the desk",
+    "Taking a lunch break",
+    "Working while under the influence of prescription drugs that impair performance",
+    "Using the internet for company business"
+   ],
+   "correct": 2,
+   "explanation": "Impairing prescription drugs are covered, as well as illegal drugs and alcohol.",
+   "id": "v050604"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Where is the use of tobacco products prohibited?",
+   "options": [
+    "Only in the director's office",
+    "Only on holidays",
+    "Everywhere in the world",
+    "On company property outside permitted areas"
+   ],
+   "correct": 3,
+   "explanation": "Outside permitted areas on company property.",
+   "id": "v050605"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The sample code says use of the internet must not do what?",
+   "options": [
+    "Disrupt or injure the company network or interfere with productivity",
+    "Be switched on",
+    "Be used to find information",
+    "Be used for company business"
+   ],
+   "correct": 0,
+   "explanation": "Employees may use the internet when appropriate for company business.",
+   "id": "v050606"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** reasons a code of ethics is important.",
+   "options": [
+    "It makes it easier for employees to be autonomous",
+    "It helps decisions in line with company values when there is no clear rule or direct supervision",
+    "It can improve decision making at a business",
+    "It replaces all laws"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "A code does not replace laws.",
+   "id": "v050607"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "In step 2 of writing a code, whom do you talk to?",
+   "options": [
+    "Tax officers only",
+    "Management, employees and clients",
+    "Competitors only",
+    "No one"
+   ],
+   "correct": 1,
+   "explanation": "Get input from everyone involved.",
+   "id": "v050608"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What should be done with the final draft once approved?",
+   "options": [
+    "Keep it secret",
+    "Delete it",
+    "Share it throughout the organisation and add it to the employee handbook",
+    "Send it to competitors"
+   ],
+   "correct": 2,
+   "explanation": "Step 6.",
+   "id": "v050609"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the goal of a code of ethics?",
+   "options": [
+    "To punish clients",
+    "To increase taxes",
+    "To avoid training",
+    "To help employees make decisions in line with the values of the organisation"
+   ],
+   "correct": 3,
+   "explanation": "Start with the mission statement and core values.",
+   "id": "v050610"
+  }
+ ]
+}

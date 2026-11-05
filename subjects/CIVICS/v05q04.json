@@ -1,0 +1,157 @@
+{
+ "title": "Fundamental Concepts Quiz 4",
+ "chapter": "Chapter 5",
+ "description": "Civics, Ethics and Moral Education: Details of public, collective and common property.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of public, collective and common property",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Details of public, collective and common property.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Public property is a subset of which kind of property?",
+   "options": [
+    "State property",
+    "Personal property",
+    "Private property",
+    "Common property"
+   ],
+   "correct": 0,
+   "explanation": "Public property is dedicated to public use and is a subset of state property.",
+   "id": "v050401"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The term public property is always easy to define.",
+   "correct": false,
+   "explanation": "Each asset needs to be considered separately on its merits.",
+   "id": "v050402"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the questions in the notes on which the definition of real property hinges.",
+   "options": [
+    "Is the property used for defence or business?",
+    "Is the property an owner-occupied property?",
+    "Is the property painted white?",
+    "Is the property more than 100 years old?",
+    "Is the property an investment?"
+   ],
+   "correct": [
+    0,
+    1,
+    4
+   ],
+   "explanation": "Age and colour are not in the notes.",
+   "id": "v050403"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Roads, drainage and water supply are examples of property put to which kind of use?",
+   "options": [
+    "Dealing assets",
+    "Use that provides basic services",
+    "Owner-occupied homes",
+    "Person-related direct services"
+   ],
+   "correct": 1,
+   "explanation": "School, college, orphanage and hospital are person-related direct services.",
+   "id": "v050404"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "School, college, orphanage and hospital are examples of property put to which kind of use?",
+   "options": [
+    "Defence",
+    "Basic services",
+    "Person-related direct services",
+    "Investment"
+   ],
+   "correct": 2,
+   "explanation": "Roads and water are basic services.",
+   "id": "v050405"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Public property is dedicated to {{1}} use. Private property is owned by an individual or by {{2}} entities such as corporations.",
+   "blanks": [
+    {
+     "answers": [
+      "public"
+     ]
+    },
+    {
+     "answers": [
+      "artificial"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v050406"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "State ownership, also called public ownership or government ownership, means property interests vested in whom?",
+   "options": [
+    "Companies",
+    "Individuals",
+    "Communities",
+    "The state, rather than individuals or communities"
+   ],
+   "correct": 3,
+   "explanation": "Vested in the state.",
+   "id": "v050407"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Collective ownership is a principle under which the assets of an organisation or community are held how?",
+   "options": [
+    "Indivisibly, rather than in the names of individual members",
+    "In each member's own name",
+    "By the army",
+    "Free for any outsider to use"
+   ],
+   "correct": 0,
+   "explanation": "The produce belongs indivisibly to all members.",
+   "id": "v050408"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say common ownership of the means of production is advocated by communism and some forms of socialism.",
+   "correct": true,
+   "explanation": "Holding the means of production in common is a central goal of many socialist movements.",
+   "id": "v050409"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The notes define an ethical issue as what?",
+   "options": [
+    "A meeting",
+    "A situation that requires choosing between alternatives evaluated as right or wrong",
+    "A written law",
+    "A company profit"
+   ],
+   "correct": 1,
+   "explanation": "It is evaluated as right (ethical) or wrong (unethical).",
+   "id": "v050410"
+  }
+ ]
+}

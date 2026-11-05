@@ -1,0 +1,140 @@
+{
+ "title": "Fundamental Concepts Quiz 5",
+ "chapter": "Chapter 5",
+ "description": "Civics, Ethics and Moral Education: Details of ethics and law.",
+ "difficulty": "Difficult",
+ "level": "TC / HND",
+ "topic": "Details of ethics and law",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Details of ethics and law.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Ethics is also described as moral ___ . (One word.)",
+   "accepted": [
+    "philosophy"
+   ],
+   "explanation": "Ethics is moral philosophy.",
+   "id": "v050501"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How do the notes define ethics?",
+   "options": [
+    "A list of fines",
+    "A government department",
+    "A system of moral principles concerned with what is good for individuals and society",
+    "A school subject only"
+   ],
+   "correct": 2,
+   "explanation": "Moral philosophy.",
+   "id": "v050502"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How do the notes define law?",
+   "options": [
+    "A family tradition",
+    "A religious feeling",
+    "A personal opinion",
+    "A system of rules and guidelines enforced through social institutions to govern behaviour"
+   ],
+   "correct": 3,
+   "explanation": "Enforced through social institutions.",
+   "id": "v050503"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the similarities between ethics and law.",
+   "options": [
+    "Laws represent the minimum standards of ethical behaviour",
+    "Both are written and approved by governments",
+    "Laws are made on the moral values of a particular society",
+    "Both prevent people from violating a set of moral values"
+   ],
+   "correct": [
+    0,
+    2,
+    3
+   ],
+   "explanation": "Only law is written and approved by governments.",
+   "id": "v050504"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the true differences between ethics and law.",
+   "options": [
+    "Laws describe clearly what is illegal",
+    "Nobody is punished by authorities for violating ethics",
+    "Ethics may vary from person to person",
+    "Ethics emphasises negative actions"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Ethics emphasises positive aspects; laws are more concerned with negative actions.",
+   "id": "v050505"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which example do the notes give of an action that is illegal but morally right?",
+   "options": [
+    "In ancient China, taking from the rich to give to the poor",
+    "Driving too fast",
+    "Paying late taxes",
+    "Parking in the wrong place"
+   ],
+   "correct": 0,
+   "explanation": "It is illegal but considered morally right.",
+   "id": "v050506"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which example shows a law that has nothing to do with ethics?",
+   "options": [
+    "Keep promises",
+    "Cars should go on the left side of roads",
+    "Do not steal",
+    "Do not murder"
+   ],
+   "correct": 1,
+   "explanation": "Traffic side is a convention.",
+   "id": "v050507"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say ethics and laws sometimes do not overlap, but together they define how people should behave in society.",
+   "correct": true,
+   "explanation": "Their conclusion.",
+   "id": "v050508"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "An action can be illegal but morally right.",
+   "reason": "Ethics comes from people's awareness of right and wrong, while laws are written and approved by governments.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v050509"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "title": "Moral Consciousness Quiz 2",
+ "chapter": "Chapter 4",
+ "description": "Civics, Ethics and Moral Education: Details of absolutism and relativism.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of absolutism and relativism",
+ "timerType": "wholeQuiz",
+ "totalTime": 900,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Details of absolutism and relativism.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say moral can be a lesson learned from an experience or story.",
+   "correct": true,
+   "explanation": "Moral also means principles or ideas on how to behave.",
+   "id": "v040201"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Immoral acts that break moral rules are wrong in {{1}}, regardless of the circumstances or the {{2}} of the acts.",
+   "blanks": [
+    {
+     "answers": [
+      "themselves",
+      "themselves."
+     ]
+    },
+    {
+     "answers": [
+      "consequences"
+     ]
+    }
+   ],
+   "explanation": "That is the absolutist view.",
+   "id": "v040202"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A person says that a practice is right in one country and wrong in another because cultures differ. Which view is this?",
+   "options": [
+    "Moral absolutism",
+    "Moral relativism",
+    "Civics",
+    "Deontology"
+   ],
+   "correct": 1,
+   "explanation": "Different cultures have different rules.",
+   "id": "v040203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A person says torture is wrong everywhere, whatever the circumstances. Which view is this?",
+   "options": [
+    "Moral relativism",
+    "Management ethics",
+    "Moral absolutism",
+    "Business ethics"
+   ],
+   "correct": 2,
+   "explanation": "Always-true rules for everyone.",
+   "id": "v040204"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Absolutism takes a universal view of humanity and says there is one set of rules for everyone.",
+   "correct": true,
+   "explanation": "It enables universal rules.",
+   "id": "v040205"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Name the text given in the notes as an example of universal rules. (Short answer.)",
+   "accepted": [
+    "declaration of human rights",
+    "universal declaration of human rights",
+    "UDHR"
+   ],
+   "explanation": "The declaration of human rights.",
+   "id": "v040206"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Absolutism enables the drafting of universal rules.",
+   "reason": "There is one set of rules for everyone.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v040207"
+  }
+ ]
+}

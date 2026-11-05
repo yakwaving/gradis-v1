@@ -1,0 +1,157 @@
+{
+ "title": "National Commission Quiz 2",
+ "chapter": "Chapter 10",
+ "description": "Civics, Ethics and Moral Education: Details of the Preamble and the Commission.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of the Preamble and the Commission",
+ "timerType": "wholeQuiz",
+ "totalTime": 1100,
+ "confidence": false,
+ "instructions": [
+  "Chapter 10: Details of the Preamble and the Commission.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "To which texts does the Preamble affirm Cameroon's attachment?",
+   "options": [
+    "Only the Civil Code",
+    "Only the African Union",
+    "Only the Penal Code",
+    "The UDHR, the UN Charter, the African Charter and duly ratified conventions"
+   ],
+   "correct": 3,
+   "explanation": "Fundamental freedoms.",
+   "id": "v100201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The Commission was created to serve as what in the protection of human rights violations?",
+   "options": [
+    "A watch dog",
+    "A parliament",
+    "A court",
+    "A police force"
+   ],
+   "correct": 0,
+   "explanation": "It also promotes love, peace and social harmony.",
+   "id": "v100202"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the rights the Preamble states.",
+   "options": [
+    "Everyone has equal rights and obligations",
+    "The home is inviolable",
+    "The right to carry weapons freely",
+    "The right to settle in any place and move about freely"
+   ],
+   "correct": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Weapons are not mentioned.",
+   "id": "v100203"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the purposes of the Commission's visits to detention centres.",
+   "options": [
+    "To ensure inmates are in contact with their families",
+    "To check that detainees are not illegally detained",
+    "To ensure access to legal representation and health care",
+    "To release prisoners itself"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "It notifies authorities; it does not release prisoners.",
+   "id": "v100204"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each instrument ratified by Cameroon to its subject.",
+   "left": [
+    "African Charter on the Rights of the Child",
+    "Convention on the elimination of all forms of discrimination against women",
+    "Convention against torture and other cruel and degrading punishment",
+    "Convention on the status of refugees"
+   ],
+   "right": [
+    "Children",
+    "Women",
+    "Torture",
+    "Refugees"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "From the notes' list.",
+   "id": "v100205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Who heads the Commission's national office and its regional branches?",
+   "options": [
+    "The Senate and the Assembly",
+    "A national president and regional presidents",
+    "The Prime Minister and governors",
+    "Judges"
+   ],
+   "correct": 1,
+   "explanation": "Seat in Yaoundé.",
+   "id": "v100206"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The President of the Republic signed a decree creating the Commission.",
+   "correct": true,
+   "explanation": "To safeguard basic rights.",
+   "id": "v100207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does the Preamble require before a suspect's guilt is established?",
+   "options": [
+    "The accused is silent",
+    "The accused pays a fine",
+    "The accused is presumed innocent, with all necessary guarantees for defence",
+    "The accused is imprisoned"
+   ],
+   "correct": 2,
+   "explanation": "Until guilt is legally established in a trial.",
+   "id": "v100208"
+  }
+ ]
+}

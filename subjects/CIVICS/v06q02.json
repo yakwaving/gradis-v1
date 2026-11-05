@@ -1,0 +1,248 @@
+{
+ "title": "Universal Declaration Quiz 2",
+ "chapter": "Chapter 6",
+ "description": "Civics, Ethics and Moral Education: Dates, numbers, states and treaties of the UDHR.",
+ "difficulty": "Difficult",
+ "level": "TC / HND",
+ "topic": "Dates, numbers, states and treaties of the UDHR",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 6: Dates, numbers, states and treaties of the UDHR.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "On the {{1}} of June 1947 the representatives of France met the president of the UN sub-commission, {{2}} Roosevelt.",
+   "blanks": [
+    {
+     "answers": [
+      "20",
+      "20th",
+      "twentieth"
+     ]
+    },
+    {
+     "answers": [
+      "Eleanor"
+     ]
+    }
+   ],
+   "explanation": "From the notes. Watch out: the notes write Franklin Eleanor Roosevelt; it is Eleanor.",
+   "id": "v060201"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many members did the UN have at the time of the vote?",
+   "correct": 56,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "56 members.",
+   "id": "v060202"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many abstentions were there?",
+   "correct": 8,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "8 abstentions; 48 voted for and none against.",
+   "id": "v060203"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many votes were cast **against** the declaration?",
+   "correct": 0,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "None. Watch out: the notes also say Saudi Arabia was against, which contradicts the vote count.",
+   "id": "v060204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "At which place was the third session of the UN General Assembly held?",
+   "options": [
+    "Westminster, London",
+    "Chaillot Palace, Paris",
+    "New York",
+    "Geneva"
+   ],
+   "correct": 1,
+   "explanation": "The declaration was adopted in Paris.",
+   "id": "v060205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What was the first reason given for the relative success of the declaration?",
+   "options": [
+    "It was signed by all states",
+    "It was a binding treaty",
+    "It does not have legal force; it is a simple resolution or recommendation",
+    "It was written by a court"
+   ],
+   "correct": 2,
+   "explanation": "Not being binding made adoption easier.",
+   "id": "v060206"
+  },
+  {
+   "type": "matching",
+   "marks": 3,
+   "question": "Match each state or group to the reason given in the notes.",
+   "left": [
+    "South Africa",
+    "Saudi Arabia",
+    "The USSR and satellite states"
+   ],
+   "right": [
+    "Practised racial discrimination and failed to provide equality",
+    "Held that change of religion is incompatible with Sharia",
+    "Held that the declaration did not harmonise two conceptions"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "explanation": "Three different reasons.",
+   "id": "v060207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What did the Nuremberg trial lead to, according to the notes?",
+   "options": [
+    "The founding of the UN",
+    "The end of the Second World War",
+    "The CERD treaty",
+    "A new era marked by the adoption of the Universal Declaration in 1948 in Paris"
+   ],
+   "correct": 3,
+   "explanation": "The leaders of Nazi Germany were punished.",
+   "id": "v060208"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Crimes against humanity are described as collective crimes meant for what?",
+   "options": [
+    "The suppression of a whole group for political, religious or racial reasons",
+    "A tax error",
+    "A single thief",
+    "A road accident"
+   ],
+   "correct": 0,
+   "explanation": "Ethnic, tribal, political, religious or racial reasons.",
+   "id": "v060209"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "In which year were the ICCPR and ICESCR adopted?",
+   "correct": 1966,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "1966. They made the rights binding on states that signed.",
+   "id": "v060210"
+  },
+  {
+   "type": "grid",
+   "marks": 4,
+   "question": "Complete the entry into force dates given in the notes.",
+   "columns": [
+    "Treaty",
+    "Entry into force"
+   ],
+   "rows": [
+    [
+     {
+      "given": "CERD"
+     },
+     {
+      "answer": [
+       "1969"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CEDAW"
+     },
+     {
+      "answer": [
+       "1981"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "CRPD"
+     },
+     {
+      "answer": [
+       "2008"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "ICRMW"
+     },
+     {
+      "answer": [
+       "2003"
+      ]
+     }
+    ]
+   ],
+   "explanation": "CERD 1969, CEDAW 1981, CRPD 2008, ICRMW 2003.",
+   "id": "v060211"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Give the full name of CEDAW.",
+   "accepted": [
+    "Convention on the Elimination of All Forms of Discrimination Against Women",
+    "Convention on the Elimination of All Forms of Discrimination against Women"
+   ],
+   "explanation": "Adopted 1979.",
+   "id": "v060212"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Give the full name of the CRC.",
+   "accepted": [
+    "Convention on the Rights of the Child"
+   ],
+   "explanation": "Adopted 1989.",
+   "id": "v060213"
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "title": "General and Professional Ethics Quiz 2",
+ "chapter": "Chapter 2",
+ "description": "Civics, Ethics and Moral Education: Details of general and professional ethics.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Details of general and professional ethics",
+ "timerType": "wholeQuiz",
+ "totalTime": 900,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: Details of general and professional ethics.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Which philosopher is cited in the notes for the idea that general ethics must provide answers to various questions? (Surname.)",
+   "accepted": [
+    "Holman",
+    "Geoffrey Holman"
+   ],
+   "explanation": "Geoffrey Holman.",
+   "id": "v020201"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Ethics refers to the standards that impose reasonable {{1}} to refrain from what is bad or wrong and {{2}} people to do what is right.",
+   "blanks": [
+    {
+     "answers": [
+      "obligations"
+     ]
+    },
+    {
+     "answers": [
+      "enables"
+     ]
+    }
+   ],
+   "explanation": "From the notes.",
+   "id": "v020202"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Holman says ethical theories need to affect the way human beings behave.",
+   "correct": true,
+   "explanation": "That is why general ethics needs to provide answers.",
+   "id": "v020203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "According to the notes, the second meaning of ethics is the study and development of what?",
+   "options": [
+    "One's ethical standards, so that they are reasonable and well founded",
+    "The history of a profession",
+    "The rules of a game",
+    "The laws of a country"
+   ],
+   "correct": 0,
+   "explanation": "Standards must be reasonable and well founded.",
+   "id": "v020204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The ethical standards of a profession are edified for what purpose?",
+   "options": [
+    "Punishing customers",
+    "The carrying out of the activity of the profession",
+    "Replacing the Constitution",
+    "Setting salaries"
+   ],
+   "correct": 1,
+   "explanation": "They guide the carrying out of the activity.",
+   "id": "v020205"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the true statements about professional ethics.",
+   "options": [
+    "Standards follow the ethical standards linked to the activity",
+    "An action is right if it accords with the profession's list of duties",
+    "Each profession has its standards, norms and values",
+    "All professions share exactly the same list of duties"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "The notes do not say all professions share the same duties.",
+   "id": "v020206"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Ethical theories need to affect the way human beings behave.",
+   "reason": "To be useful in practice, general ethics must provide answers to various questions.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "v020207"
+  }
+ ]
+}

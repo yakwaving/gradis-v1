@@ -1,0 +1,205 @@
+{
+ "title": "Definitions Quiz 3",
+ "chapter": "Chapter 1",
+ "description": "Civics, Ethics and Moral Education: Introduction, course objectives and civics details.",
+ "difficulty": "Medium",
+ "level": "TC / HND",
+ "topic": "Introduction, course objectives and civics details",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Introduction, course objectives and civics details.",
+  "Read each question carefully, then check your answer.",
+  "Every question has a trap. Read every word."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "According to the general introduction, a society is made up of which two classes of people?",
+   "options": [
+    "The ruling class (governors) and the masses (the governed)",
+    "Citizens and foreigners",
+    "Teachers and students",
+    "Employers and employees"
+   ],
+   "correct": 0,
+   "explanation": "Regulation by the government implies a ruling class and the masses.",
+   "id": "v010301"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "In return for the authority to make and enforce laws, what must citizens do?",
+   "options": [
+    "Make their own laws",
+    "Respect the government in place",
+    "Elect a new government each year",
+    "Pay no taxes"
+   ],
+   "correct": 1,
+   "explanation": "The government has obligations to the people; citizens have duties toward the government.",
+   "id": "v010302"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "In modern times, what extra attribute must a government have, according to the introduction?",
+   "options": [
+    "A written code of dress",
+    "Control of all private property",
+    "Recognition by other governments as representing the interest of its people",
+    "A very large army"
+   ],
+   "correct": 2,
+   "explanation": "International recognition as representing its people is the additional attribute.",
+   "id": "v010303"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the general objectives of the course.",
+   "options": [
+    "Have a keener conscience of general interest",
+    "Respect the rights of other citizens",
+    "Develop a negative attitude to public property",
+    "Develop national consciousness",
+    "Develop environmental consciousness"
+   ],
+   "correct": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "explanation": "The objective is a **positive** attitude to public property.",
+   "id": "v010304"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "According to Thomas Paul and Linda Elder, ethics is a set of concepts, norms and {{1}} that guide us in determining what behaviour {{2}} or harms living creatures.",
+   "blanks": [
+    {
+     "answers": [
+      "principles"
+     ]
+    },
+    {
+     "answers": [
+      "helps"
+     ]
+    }
+   ],
+   "explanation": "Paul and Elder's definition.",
+   "id": "v010305"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The Cambridge dictionary of philosophy says the word ethics is commonly used interchangeably with which word?",
+   "options": [
+    "Citizenship",
+    "Civics",
+    "Legality",
+    "Morality"
+   ],
+   "correct": 3,
+   "explanation": "Sometimes it is used more narrowly for the moral principles of a particular group or individual.",
+   "id": "v010306"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each person or source to the idea in the notes.",
+   "left": [
+    "Thomas Paul and Linda Elder",
+    "Newman",
+    "Cambridge dictionary of philosophy",
+    "Geoffrey Holman"
+   ],
+   "right": [
+    "Ethics guides what behaviour helps or harms living creatures",
+    "A person ignorant of his society is not truly free",
+    "Ethics is commonly used interchangeably with morality",
+    "General ethics must provide answers to various questions"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Four sources, four ideas.",
+   "id": "v010307"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say acceptable moral norms are rooted in religion, that is, religious beliefs and philosophical teachings.",
+   "correct": true,
+   "explanation": "That is stated in the definition of moral education.",
+   "id": "v010308"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Civics is a fixed subject that never changes.",
+   "correct": false,
+   "explanation": "Since civics is a social science, it is a living and dynamic subject.",
+   "id": "v010309"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "To better understand civics and moral education, one must have knowledge of which fields?",
+   "options": [
+    "History, geography, economics, government and its institutions",
+    "Music and sport only",
+    "Chemistry and physics only",
+    "Law only"
+   ],
+   "correct": 0,
+   "explanation": "Students should also be informed about political, social and economic developments in their country.",
+   "id": "v010310"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Civics includes the study of which of these?",
+   "options": [
+    "Only company accounts",
+    "Civil law, the civil code and government",
+    "Only foreign languages",
+    "Only criminal trials"
+   ],
+   "correct": 1,
+   "explanation": "It looks at the role of citizens to the government and among themselves.",
+   "id": "v010311"
+  },
+  {
+   "type": "short",
+   "marks": 1,
+   "question": "Civics is defined as a ___ science dealing with the rights and duties of citizens. (One word.)",
+   "accepted": [
+    "social"
+   ],
+   "explanation": "Civics is a social science.",
+   "id": "v010312"
+  }
+ ]
+}
