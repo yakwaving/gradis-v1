@@ -1,0 +1,188 @@
+{
+ "title": "Fund of Commerce Quiz 2",
+ "chapter": "Chapter 3",
+ "description": "Law on Commercial Companies 1: Sale of the business: formal aspects.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Sale of the business: formal aspects",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Sale of the business: formal aspects.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How is the sale of a business made?",
+   "options": [
+    "Only by court order",
+    "Only orally",
+    "Only by a bank",
+    "By private contract or notarised deed"
+   ],
+   "correct": 3,
+   "explanation": "With the required information.",
+   "id": "l030201"
+  },
+  {
+   "type": "multiple",
+   "marks": 9,
+   "scoring": "partial",
+   "question": "Select **all** the information the sale must include.",
+   "options": [
+    "Agreed price and location",
+    "Names and details of seller and purchaser",
+    "The buyer's favourite colour",
+    "Turnover of the last three years",
+    "Lease information",
+    "Preferential rights and charges taken by creditors",
+    "RCCM registration numbers",
+    "Components of the business sold",
+    "The seller's holiday plans",
+    "The previous owners if relevant",
+    "Commercial results over the same period"
+   ],
+   "correct": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10
+   ],
+   "explanation": "Plus the escrow bank in a private contract.",
+   "id": "l030202"
+  },
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "The sale contract must give the turnover of the last {{1}} years of operation (or since acquisition or creation).",
+   "blanks": [
+    {
+     "answers": [
+      "three",
+      "3"
+     ]
+    }
+   ],
+   "explanation": "Turnover during the last three years.",
+   "id": "l030203"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Within how many days of signature must notice of the agreement be published in a legal journal?",
+   "correct": 15,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Fifteen days.",
+   "id": "l030204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What must be filed with the RCCM after the sale?",
+   "options": [
+    "Certified copies of the agreement; seller and purchaser amend their registrations",
+    "Nothing",
+    "Only the buyer's name",
+    "Only the price"
+   ],
+   "correct": 0,
+   "explanation": "Formal aspects.",
+   "id": "l030205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "When a sale is by private contract, what must it name?",
+   "options": [
+    "A police station",
+    "A bank designated as escrow agent",
+    "A ship",
+    "A school"
+   ],
+   "correct": 1,
+   "explanation": "Name and address of the bank.",
+   "id": "l030206"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each item to the details it includes.",
+   "left": [
+    "Seller and purchaser",
+    "Lease information",
+    "Turnover",
+    "Components"
+   ],
+   "right": [
+    "Personal details, or corporate name, legal form, registered office, corporate purpose",
+    "Date, duration, names and addresses of lessor and seller",
+    "Last three years of operation",
+    "Elements of the business included in the sale"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Formal aspects.",
+   "id": "l030207"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "State and explain five items that must be included in a contract for the sale of a business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Five items.",
+     "markScheme": [
+      "Seller and purchaser details",
+      "RCCM numbers",
+      "Creditors' charges",
+      "Turnover and results of three years",
+      "Lease information",
+      "Price, location, components, escrow bank"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Publication.",
+     "markScheme": [
+      "Legal journal within 15 days",
+      "Certified copies filed at the RCCM",
+      "Parties amend their RCCM registrations"
+     ]
+    }
+   ],
+   "id": "l030208"
+  }
+ ]
+}

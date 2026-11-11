@@ -1,0 +1,185 @@
+{
+ "title": "Commercial Contracts Quiz 6",
+ "chapter": "Chapter 4",
+ "description": "Law on Commercial Companies 1: Agency or brokerage agreements.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Agency or brokerage agreements",
+ "timerType": "wholeQuiz",
+ "totalTime": 1600,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Agency or brokerage agreements.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "When is an agency relation established?",
+   "options": [
+    "When a lawyer is hired",
+    "When an agent is empowered to act for a principal to conclude commercial sales contracts with third parties",
+    "When two traders share a shop",
+    "When a bank lends money"
+   ],
+   "correct": 1,
+   "explanation": "Article 137.",
+   "id": "l040601"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "The three duties of an agent are {{1}}, {{2}}, {{3}}.",
+   "blanks": [
+    {
+     "answers": [
+      "loyalty"
+     ]
+    },
+    {
+     "answers": [
+      "accountability"
+     ]
+    },
+    {
+     "answers": [
+      "confidentiality"
+     ]
+    }
+   ],
+   "explanation": "Loyalty, accountability, confidentiality.",
+   "id": "l040602"
+  },
+  {
+   "type": "matching",
+   "marks": 3,
+   "question": "Match each duty to its source or content.",
+   "left": [
+    "Loyalty",
+    "Accountability",
+    "Confidentiality"
+   ],
+   "right": [
+    "Obey the principal's orders and instructions, but not illegal orders",
+    "Render accounts whenever called to do so (Article 217)",
+    "Not use or reveal information even after the contract ends (Article 219)"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "explanation": "Three duties.",
+   "id": "l040603"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does Article 217 UAGCL say?",
+   "options": [
+    "Agents pay no tax",
+    "Agents may keep secrets",
+    "Agents and principals are bound by loyalty and information",
+    "Principals may not speak"
+   ],
+   "correct": 2,
+   "explanation": "The agent must account for all transactions.",
+   "id": "l040604"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What punishment does Penal Code 311 give for revealing a confidential commercial fact?",
+   "options": [
+    "A free licence",
+    "A warning",
+    "Life imprisonment",
+    "3 months to 3 years' imprisonment and a fine of 100,000 to 5,000,000 CFA, or both"
+   ],
+   "correct": 3,
+   "explanation": "Also extends to trade secrets and commercial strategy.",
+   "id": "l040605"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the ways an agency agreement may end.",
+   "options": [
+    "Death, incapacity or insolvency of either party",
+    "Resignation by the agent",
+    "A change of weather",
+    "The agent's birthday",
+    "Mutual agreement",
+    "Full performance of the instructions",
+    "Revocation by the principal"
+   ],
+   "correct": [
+    0,
+    1,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Articles 157 and 158.",
+   "id": "l040606"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Compensation is payable in the event of an abusive revocation or resignation.",
+   "correct": true,
+   "explanation": "Article 156.",
+   "id": "l040607"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "An agent must obey any order from his principal, even an unlawful one.",
+   "correct": false,
+   "explanation": "Sdn Bhd v Mount Kamel: obedience has limits.",
+   "id": "l040608"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain the duties of a commercial agent (three points) and how an agency ends.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 6,
+     "question": "Duties.",
+     "markScheme": [
+      "Loyalty: obey orders, act in line with the mission, not obey unlawful orders",
+      "Accountability: render accounts (Art 217)",
+      "Confidentiality (Art 219; Penal Code 311)"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 4,
+     "question": "Termination.",
+     "markScheme": [
+      "Mutual agreement",
+      "Full performance",
+      "Revocation or resignation",
+      "Death, incapacity or insolvency; compensation for abuse"
+     ]
+    }
+   ],
+   "id": "l040609"
+  }
+ ]
+}

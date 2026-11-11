@@ -1,0 +1,267 @@
+{
+ "title": "Status of the Trader Quiz 2",
+ "chapter": "Chapter 1",
+ "description": "Law on Commercial Companies 1: Conditions to qualify as a trader and company forms.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Conditions to qualify as a trader and company forms",
+ "timerType": "wholeQuiz",
+ "totalTime": 1400,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Conditions to qualify as a trader and company forms.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five conditions to qualify as a trader are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "perform commercial acts regularly",
+      "regular commercial acts",
+      "regularly"
+     ]
+    },
+    {
+     "answers": [
+      "act independently",
+      "act independently, not as an employee"
+     ]
+    },
+    {
+     "answers": [
+      "have legal capacity",
+      "legal capacity"
+     ]
+    },
+    {
+     "answers": [
+      "profit-making intentions",
+      "profit-making intention",
+      "profit making"
+     ]
+    },
+    {
+     "answers": [
+      "registered in the rccm",
+      "registration in the rccm",
+      "rccm registration"
+     ]
+    }
+   ],
+   "explanation": "Learn the five in order.",
+   "id": "l010201"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each condition to its explanation.",
+   "left": [
+    "Perform commercial acts regularly",
+    "Act independently",
+    "Have legal capacity",
+    "Profit-making intentions",
+    "Registered in the RCCM"
+   ],
+   "right": [
+    "Carry out trading activities daily or weekly",
+    "Act in his own capacity and authority without subordination",
+    "Of age, sound mind, not under guardianship and not banned",
+    "Aim at earnings in the form of profit or gain and not charity",
+    "Gives a company legal personality, name, legal form, address, activities, duration and management details"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five conditions.",
+   "id": "l010202"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "What age of majority do the notes give for a trader?",
+   "correct": 21,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "The notes state 21 years.",
+   "id": "l010203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "An employee carrying out trading for his boss under orders fails which condition?",
+   "options": [
+    "Regularly",
+    "RCCM",
+    "Act independently",
+    "Profit-making"
+   ],
+   "correct": 2,
+   "explanation": "A trader acts in his own capacity without subordination.",
+   "id": "l010204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A charity running humanitarian projects fails which condition?",
+   "options": [
+    "Independence",
+    "Regularity",
+    "Legal capacity",
+    "Profit-making intentions"
+   ],
+   "correct": 3,
+   "explanation": "Traders aim at profit, not charity.",
+   "id": "l010205"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "After RCCM registration companies are classified under the forms {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "sa",
+      "societe anonyme",
+      "société anonyme"
+     ]
+    },
+    {
+     "answers": [
+      "sarl",
+      "societe a responsabilite limitee"
+     ]
+    },
+    {
+     "answers": [
+      "scs",
+      "societe en commandite simple"
+     ]
+    },
+    {
+     "answers": [
+      "sca",
+      "societe en commandite par actions"
+     ]
+    },
+    {
+     "answers": [
+      "snc",
+      "societe en nom collectif"
+     ]
+    }
+   ],
+   "explanation": "SA, SARL, SCS, SCA, SNC.",
+   "id": "l010206"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each abbreviation to its meaning.",
+   "left": [
+    "SA",
+    "SARL",
+    "SCS",
+    "SCA",
+    "SNC"
+   ],
+   "right": [
+    "Société Anonyme (public limited company)",
+    "Société à Responsabilité Limitée (private limited company)",
+    "Société en Commandite Simple",
+    "Société en Commandite par Actions",
+    "Société en Nom Collectif"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "The five company forms in the notes.",
+   "id": "l010207"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Registration at the RCCM gives a company legal personality, a name, a legal form and an address.",
+   "correct": true,
+   "explanation": "It also gives transparency and information to the public.",
+   "id": "l010208"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five conditions to qualify as a trader.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five conditions.",
+     "markScheme": [
+      "Regular commercial acts",
+      "Independence",
+      "Legal capacity",
+      "Profit-making intention",
+      "RCCM registration"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Daily or weekly trading",
+      "No subordination",
+      "Of age, sound mind, not banned",
+      "Earnings not charity",
+      "Gives legal personality"
+     ]
+    }
+   ],
+   "id": "l010209"
+  }
+ ]
+}

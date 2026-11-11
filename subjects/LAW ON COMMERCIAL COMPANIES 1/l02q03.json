@@ -1,0 +1,188 @@
+{
+ "title": "Acts of Commerce Quiz 3",
+ "chapter": "Chapter 2",
+ "description": "Law on Commercial Companies 1: Civil acts versus commercial acts and the chapter drill.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Civil acts versus commercial acts and the chapter drill",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: Civil acts versus commercial acts and the chapter drill.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "grid",
+   "marks": 8,
+   "question": "Compare civil acts and commercial acts.",
+   "columns": [
+    "Feature",
+    "Civil acts",
+    "Commercial acts"
+   ],
+   "rows": [
+    [
+     {
+      "given": "Purpose"
+     },
+     {
+      "answer": [
+       "Personal or non-commercial"
+      ],
+      "choices": [
+       "Personal or non-commercial",
+       "Trading and profit making"
+      ]
+     },
+     {
+      "answer": [
+       "Trading and profit making"
+      ],
+      "choices": [
+       "Personal or non-commercial",
+       "Trading and profit making"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Proof"
+     },
+     {
+      "answer": [
+       "Written proof often required"
+      ],
+      "choices": [
+       "Written proof often required",
+       "By any means"
+      ]
+     },
+     {
+      "answer": [
+       "By any means"
+      ],
+      "choices": [
+       "Written proof often required",
+       "By any means"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Disputes"
+     },
+     {
+      "answer": [
+       "Civil court"
+      ],
+      "choices": [
+       "Civil court",
+       "Commercial courts"
+      ]
+     },
+     {
+      "answer": [
+       "Commercial courts"
+      ],
+      "choices": [
+       "Civil court",
+       "Commercial courts"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "RCCM"
+     },
+     {
+      "answer": [
+       "Not subject"
+      ],
+      "choices": [
+       "Not subject",
+       "Subject"
+      ]
+     },
+     {
+      "answer": [
+       "Subject"
+      ],
+      "choices": [
+       "Not subject",
+       "Subject"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Eight marks.",
+   "id": "l020301"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Disputes over civil acts are settled in the commercial courts.",
+   "correct": false,
+   "explanation": "Civil acts go to the civil court.",
+   "id": "l020302"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A shopkeeper buys goods to resell. Which kind of act is this?",
+   "options": [
+    "Commercial act, subject to the RCCM",
+    "Charitable act",
+    "Private act",
+    "Civil act"
+   ],
+   "correct": 0,
+   "explanation": "Trading and profit making.",
+   "id": "l020303"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the differences between legal (civil) acts and commercial acts (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five differences.",
+     "markScheme": [
+      "Purpose: personal versus trading and profit",
+      "Proof: written versus any means",
+      "Courts: civil versus commercial",
+      "RCCM: not subject versus subject",
+      "Limitation: longer versus shorter (5 or 2 years)"
+     ]
+    }
+   ],
+   "id": "l020304"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Define acts of commerce and state their classification and effects.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Legal acts classified commercial by nature, form or purpose",
+      "By nature, accessory, form",
+      "Shorter limitation",
+      "Flexible proof",
+      "Joint liability and accounting records"
+     ]
+    }
+   ],
+   "id": "l020305"
+  }
+ ]
+}

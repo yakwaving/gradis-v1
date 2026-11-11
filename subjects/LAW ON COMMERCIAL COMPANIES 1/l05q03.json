@@ -1,0 +1,283 @@
+{
+ "title": "Lists Quiz 1",
+ "chapter": "Revision",
+ "description": "Law on Commercial Companies 1: The long lists you must be able to state in order.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The long lists you must be able to state in order",
+ "timerType": "wholeQuiz",
+ "totalTime": 2400,
+ "confidence": false,
+ "instructions": [
+  "Revision: The long lists you must be able to state in order.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five conditions to qualify as a trader are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "regular commercial acts",
+      "perform commercial acts regularly",
+      "regularly"
+     ]
+    },
+    {
+     "answers": [
+      "independence",
+      "act independently"
+     ]
+    },
+    {
+     "answers": [
+      "legal capacity"
+     ]
+    },
+    {
+     "answers": [
+      "profit-making intention",
+      "profit making intentions",
+      "profit-making intentions"
+     ]
+    },
+    {
+     "answers": [
+      "rccm registration",
+      "registered in the rccm"
+     ]
+    }
+   ],
+   "explanation": "Chapter 1.",
+   "id": "l050301"
+  },
+  {
+   "type": "fill",
+   "marks": 7,
+   "question": "The seven obligations of a trader are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}.",
+   "blanks": [
+    {
+     "answers": [
+      "rccm registration",
+      "registration"
+     ]
+    },
+    {
+     "answers": [
+      "accounting"
+     ]
+    },
+    {
+     "answers": [
+      "tax"
+     ]
+    },
+    {
+     "answers": [
+      "jurisdiction",
+      "subjection to commercial law jurisdiction"
+     ]
+    },
+    {
+     "answers": [
+      "bankruptcy and insolvency"
+     ]
+    },
+    {
+     "answers": [
+      "proof of evidence",
+      "proof"
+     ]
+    },
+    {
+     "answers": [
+      "shorter limitation periods",
+      "limitation"
+     ]
+    }
+   ],
+   "explanation": "Chapter 1.",
+   "id": "l050302"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five rights of a trader are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "legal recognition"
+     ]
+    },
+    {
+     "answers": [
+      "access to commercial courts",
+      "access to courts"
+     ]
+    },
+    {
+     "answers": [
+      "credit",
+      "ability to obtain credit"
+     ]
+    },
+    {
+     "answers": [
+      "protection under commercial law",
+      "protection"
+     ]
+    },
+    {
+     "answers": [
+      "competition",
+      "ability to engage in competition and business opportunities"
+     ]
+    }
+   ],
+   "explanation": "Chapter 1.",
+   "id": "l050303"
+  },
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "The four legal consequences of acts of commerce are {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "shorter limitation",
+      "shorter limitation periods"
+     ]
+    },
+    {
+     "answers": [
+      "flexible proof",
+      "proof"
+     ]
+    },
+    {
+     "answers": [
+      "joint liability"
+     ]
+    },
+    {
+     "answers": [
+      "accounting records"
+     ]
+    }
+   ],
+   "explanation": "Chapter 2.",
+   "id": "l050304"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "The three operations on the fund of commerce are {{1}}, {{2}}, {{3}}.",
+   "blanks": [
+    {
+     "answers": [
+      "sale of the business",
+      "sale"
+     ]
+    },
+    {
+     "answers": [
+      "lease-management",
+      "lease management",
+      "gerance libre"
+     ]
+    },
+    {
+     "answers": [
+      "pledge"
+     ]
+    }
+   ],
+   "explanation": "Chapter 3.",
+   "id": "l050305"
+  },
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "The four types of commercial contract are {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "sales contracts",
+      "sales"
+     ]
+    },
+    {
+     "answers": [
+      "commercial leases",
+      "leases"
+     ]
+    },
+    {
+     "answers": [
+      "franchise",
+      "distribution and franchise contracts"
+     ]
+    },
+    {
+     "answers": [
+      "agency",
+      "agency or brokerage agreements"
+     ]
+    }
+   ],
+   "explanation": "Chapter 4.",
+   "id": "l050306"
+  },
+  {
+   "type": "multiple",
+   "marks": 6,
+   "scoring": "partial",
+   "question": "Select **all** the persons disqualified from trading.",
+   "options": [
+    "Notaries",
+    "Private employees",
+    "Insolvent persons previously banned",
+    "Minors",
+    "Foreigners without permits",
+    "Retired teachers",
+    "Civil servants in incompatible business",
+    "Persons under judicial protection"
+   ],
+   "correct": [
+    0,
+    2,
+    3,
+    4,
+    6,
+    7
+   ],
+   "explanation": "Chapter 1.",
+   "id": "l050307"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the components of a business that a pledge must cover.",
+   "options": [
+    "Operating permits",
+    "Commercial lease",
+    "Clientele",
+    "Commercial name and logo",
+    "Employees' homes",
+    "Customers' cars"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Chapter 3.",
+   "id": "l050308"
+  }
+ ]
+}

@@ -1,0 +1,160 @@
+{
+ "title": "Commercial Contracts Quiz 3",
+ "chapter": "Chapter 4",
+ "description": "Law on Commercial Companies 1: Commercial lease: renewal, transfer and sub-leasing.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Commercial lease: renewal, transfer and sub-leasing",
+ "timerType": "wholeQuiz",
+ "totalTime": 1600,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Commercial lease: renewal, transfer and sub-leasing.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "The tenant must have carried on the business for at least {{1}} years for a renewal; the renewal is usually for {{2}} years; notice of {{3}} months must be given before expiry.",
+   "blanks": [
+    {
+     "answers": [
+      "2",
+      "two"
+     ]
+    },
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    },
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    }
+   ],
+   "explanation": "Renewal rules.",
+   "id": "l040301"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does silence from the landlord mean in a renewal request?",
+   "options": [
+    "Termination",
+    "Refusal",
+    "Nothing",
+    "Acceptance"
+   ],
+   "correct": 3,
+   "explanation": "Silence counts as acceptance.",
+   "id": "l040302"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "What notice (in months) ends an indefinite lease?",
+   "correct": 6,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Six months.",
+   "id": "l040303"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the cases where no eviction compensation is owed when the landlord refuses renewal.",
+   "options": [
+    "Landlord simply prefers another tenant",
+    "Premises needed by the landlord and his family",
+    "Serious breach such as non-payment of rent",
+    "Tenant asks for compensation",
+    "Demolition for rebuilding (tenant gets priority after reconstruction)"
+   ],
+   "correct": [
+    1,
+    2,
+    4
+   ],
+   "explanation": "Otherwise the landlord pays an eviction fee for turnover, investments and moving costs.",
+   "id": "l040304"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "When does a transfer of the lease occur?",
+   "options": [
+    "When business ownership changes hands, such as the sale of the entire business",
+    "When the roof is repaired",
+    "When the tenant is on holiday",
+    "When rent is paid"
+   ],
+   "correct": 0,
+   "explanation": "Notified to the landlord in writing.",
+   "id": "l040305"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Within how many month(s) of notification may the landlord object by applying to court?",
+   "correct": 1,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "One month, with legitimate reasons such as breach.",
+   "id": "l040306"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which article governs sub-leasing?",
+   "options": [
+    "Article 311",
+    "Article 121 of the UAGCL",
+    "Article 137",
+    "Article 2"
+   ],
+   "correct": 1,
+   "explanation": "Prohibited unless expressly authorised.",
+   "id": "l040307"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The law allows clauses restricting the renewal rights of the tenant.",
+   "correct": false,
+   "explanation": "The law does not allow such clauses.",
+   "id": "l040308"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain the rules on renewal and transfer of a commercial lease (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five points.",
+     "markScheme": [
+      "Both parties may renew; tenant ran the business two years",
+      "Renewal usually three years; notice three months before expiry",
+      "Landlord's silence is acceptance; indefinite lease ended by six months notice",
+      "Eviction fee unless breach, rebuilding or own use",
+      "Transfer notified in writing; one month to object; sub-lease prohibited unless authorised (Art 121)"
+     ]
+    }
+   ],
+   "id": "l040309"
+  }
+ ]
+}

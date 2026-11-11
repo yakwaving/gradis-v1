@@ -1,0 +1,189 @@
+{
+ "title": "Final Mock Exam Quiz 2",
+ "chapter": "Revision",
+ "description": "Law on Commercial Companies 1: Mixed state and explain questions on every chapter.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Mixed state and explain questions on every chapter",
+ "timerType": "wholeQuiz",
+ "totalTime": 3000,
+ "confidence": false,
+ "instructions": [
+  "Revision: Mixed state and explain questions on every chapter.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five conditions to qualify as a trader.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Regular commercial acts",
+      "Independence",
+      "Legal capacity",
+      "Profit-making intention",
+      "RCCM registration"
+     ]
+    }
+   ],
+   "id": "l050501"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five obligations of a trader.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "RCCM",
+      "Accounting",
+      "Tax",
+      "Jurisdiction",
+      "Bankruptcy rules",
+      "Proof",
+      "Limitation periods"
+     ]
+    }
+   ],
+   "id": "l050502"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the differences between civil acts and commercial acts (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Purpose",
+      "Proof",
+      "Courts",
+      "RCCM",
+      "Limitation"
+     ]
+    }
+   ],
+   "id": "l050503"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Define the fund of commerce and state five components.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Definition (Article 103)",
+      "Clientele",
+      "Trade name",
+      "Equipment",
+      "Stock",
+      "Lease rights, licences, patents"
+     ]
+    }
+   ],
+   "id": "l050504"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Explain the sale of a business (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Private contract or notarised deed",
+      "Required information",
+      "Publication within 15 days",
+      "Price held 30 days; creditors may object",
+      "Cancellation and guarantees; tax and employment"
+     ]
+    }
+   ],
+   "id": "l050505"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Explain the obligations of the lessor and the lessee in a commercial lease.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Delivery in good condition",
+      "Major repairs",
+      "Rent",
+      "Diligent use",
+      "Maintenance"
+     ]
+    }
+   ],
+   "id": "l050506"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain the obligations of a franchisor and a franchisee.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Franchisor: premises plans, training, assistance",
+      "Franchisee: full time, standards, licences, courteous service",
+      "Fees and royalties",
+      "Inspection",
+      "Termination for default"
+     ]
+    }
+   ],
+   "id": "l050507"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the duties of a commercial agent and the ways an agency ends.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Loyalty",
+      "Accountability",
+      "Confidentiality",
+      "Mutual agreement, performance, revocation, resignation",
+      "Death, incapacity or insolvency"
+     ]
+    }
+   ],
+   "id": "l050508"
+  }
+ ]
+}

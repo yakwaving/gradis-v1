@@ -1,0 +1,154 @@
+{
+ "title": "Fund of Commerce Quiz 4",
+ "chapter": "Chapter 3",
+ "description": "Law on Commercial Companies 1: Lease-management (gérance libre).",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Lease-management (gérance libre)",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Lease-management (gérance libre).",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is a management lease?",
+   "options": [
+    "A franchise",
+    "An agreement by which the owner of a business gives a manager the right to operate it at his own risk",
+    "A sale of the business",
+    "A bank loan"
+   ],
+   "correct": 1,
+   "explanation": "The manager (locataire-gérant) pays a fee.",
+   "id": "l030401"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the requirements for a management lease.",
+   "options": [
+    "The owner must be a civil servant",
+    "The manager must be registered at the RCCM",
+    "The owner must have operated the business for at least one year",
+    "The owner must have been a trader or general, commercial or technical manager for at least two years",
+    "The manager must have commercial status",
+    "The manager must be a foreigner"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "A court may reduce or lift the periods.",
+   "id": "l030402"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "The owner must have operated the business for at least {{1}} year and been a trader or manager for at least {{2}} years.",
+   "blanks": [
+    {
+     "answers": [
+      "1",
+      "one"
+     ]
+    },
+    {
+     "answers": [
+      "2",
+      "two"
+     ]
+    }
+   ],
+   "explanation": "One and two years.",
+   "id": "l030403"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Who may reduce or lift the qualifying periods?",
+   "options": [
+    "The bank",
+    "The landlord",
+    "A court, if the owner shows it was impossible to operate",
+    "The notary"
+   ],
+   "correct": 2,
+   "explanation": "Personally or through intermediaries.",
+   "id": "l030404"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What must the manager state on all invoices, orders and documents?",
+   "options": [
+    "Nothing",
+    "Only his name",
+    "The owner's age",
+    "His own commercial details, RCCM number and that he is the locataire-gérant"
+   ],
+   "correct": 3,
+   "explanation": "Otherwise criminal penalties may be imposed.",
+   "id": "l030405"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Within how many months of publication may interested parties apply to court to protect their interest?",
+   "correct": 3,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Three months.",
+   "id": "l030406"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "If the court finds the lease may jeopardise recovery of the owner's debts, it may declare those debts immediately payable.",
+   "correct": true,
+   "explanation": "Effects of the management lease.",
+   "id": "l030407"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "State and explain the requirements and effects of a management lease.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 4,
+     "question": "Requirements.",
+     "markScheme": [
+      "Manager has commercial status and RCCM registration",
+      "Owner operated the business at least one year",
+      "Owner a trader or manager at least two years",
+      "Court may reduce or lift the periods"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 4,
+     "question": "Effects.",
+     "markScheme": [
+      "Manager states his details and 'locataire-gérant' on documents",
+      "Owner amends his RCCM details",
+      "Three months for interested parties to apply to court",
+      "Debts may become immediately payable"
+     ]
+    }
+   ],
+   "id": "l030408"
+  }
+ ]
+}

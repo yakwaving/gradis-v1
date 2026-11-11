@@ -1,0 +1,218 @@
+{
+ "title": "Status of the Trader Quiz 3",
+ "chapter": "Chapter 1",
+ "description": "Law on Commercial Companies 1: Persons disqualified from trading.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Persons disqualified from trading",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Persons disqualified from trading.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "multiple",
+   "marks": 6,
+   "scoring": "partial",
+   "question": "Select **all** the persons disqualified from trading.",
+   "options": [
+    "Adult private employees",
+    "Civil servants performing incompatible business activities",
+    "Notaries and bailiffs",
+    "Foreigners without the required business permit",
+    "Persons under judicial protection",
+    "Minors, except authorised emancipated minors",
+    "Insolvent persons previously banned by court",
+    "Citizens aged 30 with no record"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Eight categories in the notes.",
+   "id": "l010301"
+  },
+  {
+   "type": "fill",
+   "marks": 8,
+   "question": "The eight disqualified categories are: {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}, {{8}}.",
+   "blanks": [
+    {
+     "answers": [
+      "minors"
+     ]
+    },
+    {
+     "answers": [
+      "persons under judicial protection",
+      "judicial protection"
+     ]
+    },
+    {
+     "answers": [
+      "civil servants and employees of public bodies",
+      "civil servants"
+     ]
+    },
+    {
+     "answers": [
+      "persons sentenced to imprisonment",
+      "persons sentenced"
+     ]
+    },
+    {
+     "answers": [
+      "accountants, auditors, appraisers and ship brokers",
+      "accountants and auditors"
+     ]
+    },
+    {
+     "answers": [
+      "lawyers, bailiffs, auctioneers, stockbrokers, notaries",
+      "lawyers and notaries"
+     ]
+    },
+    {
+     "answers": [
+      "insolvent persons previously banned",
+      "insolvent persons"
+     ]
+    },
+    {
+     "answers": [
+      "foreigners without business permits",
+      "foreigners without permits"
+     ]
+    }
+   ],
+   "explanation": "Learn them in order.",
+   "id": "l010302"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each category to its detail.",
+   "left": [
+    "Minors",
+    "Persons under judicial protection",
+    "Civil servants",
+    "Sentenced persons",
+    "Foreigners"
+   ],
+   "right": [
+    "Except emancipated minors with authorisation",
+    "Guardianship or mental incapacity",
+    "Employees of public bodies and state-owned entities in incompatible business",
+    "More than three months for economic or financial offences or offences against property",
+    "Without the required business permits in Cameroon"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five of the eight.",
+   "id": "l010303"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which professionals are listed with accountants, statutory auditors and ship brokers?",
+   "options": [
+    "In-kind contribution appraisers",
+    "Farmers",
+    "Drivers",
+    "Teachers"
+   ],
+   "correct": 0,
+   "explanation": "Chartered and non-chartered accountants, statutory auditors, in-kind contributions appraisers and ship brokers.",
+   "id": "l010304"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "After a minimum of how many years may a temporary ban of more than five years or a permanent ban be lifted by the court?",
+   "correct": 5,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "After a minimum period of five years.",
+   "id": "l010305"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Third parties acting in good faith may rely on transactions by banned persons against those persons.",
+   "correct": true,
+   "explanation": "They are protected.",
+   "id": "l010306"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A person sentenced to any term of imprisonment for a serious criminal offence is disqualified.",
+   "correct": true,
+   "explanation": "Or to more than three months for economic and financial offences or offences against property.",
+   "id": "l010307"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "State and explain five categories of persons disqualified from trading.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five categories.",
+     "markScheme": [
+      "Minors",
+      "Persons under judicial protection",
+      "Civil servants",
+      "Sentenced persons",
+      "Accountants and auditors",
+      "Lawyers and notaries",
+      "Insolvent persons banned",
+      "Foreigners without permits"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Say how a ban may be lifted.",
+     "markScheme": [
+      "Temporary ban over five years or permanent ban lifted by the court after at least five years",
+      "Insolvency ban without time limit lifted if conditions fulfilled"
+     ]
+    }
+   ],
+   "id": "l010308"
+  }
+ ]
+}

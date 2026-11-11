@@ -1,0 +1,89 @@
+{
+ "kind": "summary",
+ "title": "The status of the trader (AUDCG Articles 2 to 3)",
+ "intro": "Who is a trader, who may not trade, and what a trader must do. Learn the lists in order.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "definition",
+   "items": [
+    "A **trader** is any natural or legal person who carries out **acts of commerce** and makes it their **habitual profession** (Article 2 AUDCG).",
+    "Notes: moves goods he produces or purchases with the intent of making **monetary profit**."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "7 activities deemed commercial (Articles 3 and 4)",
+   "items": [
+    "Purchase of movable and immovable goods **for resale**",
+    "Banking, capital markets, exchange, brokerage, insurance or forwarding",
+    "Contracts between commercial operators for the needs of their business",
+    "Manufacture, transportation and telecommunications",
+    "Commercial intermediaries (factors, brokers, commercial agents) and intermediaries in sale or rental of immovable property, business or shareholdings",
+    "Transactions carried out by commercial companies",
+    "Issuing bills of exchange and promissory notes"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "5 conditions to qualify as a trader",
+   "items": [
+    "Perform commercial acts **regularly** (daily or weekly)",
+    "Act **independently** (not as an employee)",
+    "Have **legal capacity** (age of majority **21** in the notes, sound mind, not banned)",
+    "**Profit-making** intention (not charity)",
+    "**Registered in the RCCM** (companies gain legal personality)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "company forms after RCCM registration",
+   "items": [
+    "**SA** (public limited) · **SARL** (private limited) · **SCS** (simple limited partnership) · **SCA** (partnership limited by shares) · **SNC** (general partnership)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "8 categories disqualified from trading",
+   "items": [
+    "Minors (except authorised emancipated minors)",
+    "Persons under judicial protection (guardianship, mental incapacity)",
+    "Civil servants and employees of public bodies and state entities in incompatible business",
+    "Persons sentenced for a serious offence, or to more than 3 months for economic or financial offences or offences against property",
+    "Chartered and non-chartered accountants, statutory auditors, in-kind contribution appraisers, ship brokers",
+    "Lawyers, bailiffs, official auctioneers, stockbrokers, notaries, court clerks, administrators, liquidators",
+    "Insolvent persons previously banned by court",
+    "Foreigners without the required business permit in Cameroon"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "7 obligations of the trader",
+   "items": [
+    "RCCM registration",
+    "Accounting (SYSCOHADA: journal, ledger, inventory; keep at least **10 years**)",
+    "Tax (NIU, VAT, company tax, patente, returns)",
+    "Subjection to commercial law jurisdiction",
+    "Bankruptcy and insolvency rules",
+    "Proof of evidence (any means; his books can be used against him)",
+    "Shorter limitation periods (**5 years**; commercial sales **2 years**)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "5 rights of the trader",
+   "items": [
+    "Legal recognition (trade name, trademarks, distinctive signs, premises protection)",
+    "Access to commercial courts",
+    "Ability to obtain credit",
+    "Protection under commercial law",
+    "Ability to engage in competition and business opportunities"
+   ]
+  },
+  {
+   "kind": "dont",
+   "body": "A temporary ban of **more than five years** or a permanent ban may be lifted by the court after a minimum of **five years**. Good-faith third parties can rely on transactions by banned persons."
+  }
+ ],
+ "chapter": "Chapter 1"
+}

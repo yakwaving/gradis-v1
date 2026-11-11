@@ -1,0 +1,180 @@
+{
+ "title": "Fund of Commerce Quiz 3",
+ "chapter": "Chapter 3",
+ "description": "Law on Commercial Companies 1: Obligations and guarantees in a sale, payment, employment and tax.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Obligations and guarantees in a sale, payment, employment and tax",
+ "timerType": "wholeQuiz",
+ "totalTime": 1600,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Obligations and guarantees in a sale, payment, employment and tax.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the obligations of the seller.",
+   "options": [
+    "Pay the purchaser's taxes",
+    "Indemnify the purchaser against third-party claims",
+    "Close the business",
+    "Refrain from actions that adversely affect the business",
+    "Place the business at the purchaser's disposal on the agreed date"
+   ],
+   "correct": [
+    1,
+    3,
+    4
+   ],
+   "explanation": "Obligations of the seller.",
+   "id": "l030301"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "When may the purchaser seek a court order cancelling the sale?",
+   "options": [
+    "If he changes his mind",
+    "If the price is paid",
+    "If third parties hold rights purportedly transferred, or undisclosed charges or hidden defects affect him so much that he would not have contracted",
+    "If the seller is old"
+   ],
+   "correct": 2,
+   "explanation": "Cancellation is possible if rights are affected to that extent.",
+   "id": "l030302"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "For how many days must the notary or bank retain the purchase price from publication of the sale?",
+   "correct": 30,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Thirty days, to protect the seller's creditors.",
+   "id": "l030303"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "By how much must a creditor's bid exceed the purchase price?",
+   "options": [
+    "Double",
+    "One-tenth",
+    "One-half",
+    "At least one-sixth"
+   ],
+   "correct": 3,
+   "explanation": "Then the court organises a resale by public auction.",
+   "id": "l030304"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each right to its holder.",
+   "left": [
+    "Preferential right over the business until paid",
+    "Application for cancellation if price unpaid",
+    "Objection to payment within 30 days",
+    "Bid exceeding the price by one-sixth"
+   ],
+   "right": [
+    "The seller",
+    "The seller (with notice to creditors and publication in the RCCM)",
+    "The seller's creditors",
+    "A creditor who registered a charge and opposed"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Payment of the price.",
+   "id": "l030305"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Where is the price paid when the sale is by private contract?",
+   "options": [
+    "To the designated bank as escrow agent",
+    "To the seller directly",
+    "To the registrar",
+    "To the landlord"
+   ],
+   "correct": 0,
+   "explanation": "Or to the notary who drew up the agreement.",
+   "id": "l030306"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the consequences of a sale beyond the contract itself.",
+   "options": [
+    "The purchaser may have to take on existing employees",
+    "A transfer tax is imposed on the price paid",
+    "Employees are dismissed automatically",
+    "The purchaser should check national employment regulations and collective agreements",
+    "Nobody pays tax"
+   ],
+   "correct": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Employment and tax consequences.",
+   "id": "l030307"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "State and explain the obligations of the seller and the purchaser in the sale of a business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 4,
+     "question": "Seller.",
+     "markScheme": [
+      "Deliver the business on the agreed date",
+      "Do nothing harmful to its operation",
+      "Indemnify against third-party claims",
+      "Preferential right until price paid"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 4,
+     "question": "Purchaser.",
+     "markScheme": [
+      "Pay the price to the notary or escrow bank",
+      "Price held for 30 days",
+      "Creditors may object",
+      "May seek cancellation for undisclosed charges or defects"
+     ]
+    }
+   ],
+   "id": "l030308"
+  }
+ ]
+}

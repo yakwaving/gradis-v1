@@ -1,0 +1,130 @@
+{
+ "title": "Commercial Contracts Quiz 7",
+ "chapter": "Chapter 4",
+ "description": "Law on Commercial Companies 1: Characteristics of commercial contracts and the chapter drill.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Characteristics of commercial contracts and the chapter drill",
+ "timerType": "wholeQuiz",
+ "totalTime": 1600,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Characteristics of commercial contracts and the chapter drill.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "The four characteristics of commercial contracts are {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "binding good faith requirement",
+      "good faith",
+      "binding good faith"
+     ]
+    },
+    {
+     "answers": [
+      "shorter prescription",
+      "shorter prescription (2-5 years)",
+      "shorter limitation"
+     ]
+    },
+    {
+     "answers": [
+      "proof by any means"
+     ]
+    },
+    {
+     "answers": [
+      "flexibility in negotiation",
+      "flexibility"
+     ]
+    }
+   ],
+   "explanation": "Learn the four.",
+   "id": "l040701"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "State and explain: match each characteristic to its explanation.",
+   "left": [
+    "Binding good faith",
+    "Shorter prescription",
+    "Proof by any means",
+    "Flexibility in negotiation"
+   ],
+   "right": [
+    "Remedies and termination are available if duties are neglected or boycotted",
+    "Legal proceedings must be started within one to two years in many cases (2 to 5 years)",
+    "Evidence, presumption, invoice or message",
+    "No static terms; give what you can afford provided you fulfil the obligations"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Section 4.3.",
+   "id": "l040702"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "State the characteristics of commercial contracts (four points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 8,
+     "question": "Four points.",
+     "markScheme": [
+      "Binding good faith requirement",
+      "Shorter prescription (2 to 5 years)",
+      "Proof by any means",
+      "Flexibility in negotiation"
+     ]
+    }
+   ],
+   "id": "l040703"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Define a commercial contract and state its main types with five points on one of them.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Answer.",
+     "markScheme": [
+      "Contract between traders for the needs of their business",
+      "Sales, leases, franchise, agency",
+      "Sales: oral or written, offer and acceptance",
+      "Seller delivers; buyer pays and takes delivery",
+      "One year to claim non-conformity"
+     ]
+    }
+   ],
+   "id": "l040704"
+  }
+ ]
+}

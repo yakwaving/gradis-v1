@@ -1,0 +1,190 @@
+{
+ "title": "Final Mock Exam Quiz 1",
+ "chapter": "Revision",
+ "description": "Law on Commercial Companies 1: Mixed objective questions on every chapter.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Mixed objective questions on every chapter",
+ "timerType": "wholeQuiz",
+ "totalTime": 2400,
+ "confidence": true,
+ "instructions": [
+  "Revision: Mixed objective questions on every chapter.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which of these is a condition to qualify as a trader?",
+   "options": [
+    "Having no clients",
+    "Registration in the RCCM",
+    "Being a civil servant",
+    "Being a minor"
+   ],
+   "correct": 1,
+   "explanation": "Chapter 1.",
+   "id": "l050401"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "An employee acting under orders for a salary fails which condition?",
+   "options": [
+    "Capital",
+    "Registration",
+    "Independence",
+    "Profit"
+   ],
+   "correct": 2,
+   "explanation": "A trader acts in his own capacity.",
+   "id": "l050402"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which act is commercial by form?",
+   "options": [
+    "A marriage",
+    "A rent payment",
+    "A grocery sale",
+    "A bill of exchange"
+   ],
+   "correct": 3,
+   "explanation": "Even a non-trader performing it is carrying out a commercial act.",
+   "id": "l050403"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How may a commercial act be proved?",
+   "options": [
+    "By any means",
+    "Only in writing",
+    "Only by a judge",
+    "Only by a notary"
+   ],
+   "correct": 0,
+   "explanation": "Flexible proof.",
+   "id": "l050404"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A fund of commerce can be mortgaged as real property.",
+   "correct": false,
+   "explanation": "It cannot.",
+   "id": "l050405"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "For how many days is the purchase price retained after publication of a sale?",
+   "correct": 30,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Thirty.",
+   "id": "l050406"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Who is the locataire-gérant?",
+   "options": [
+    "The seller",
+    "The manager who operates a business at his own risk under a management lease",
+    "The notary",
+    "The landlord"
+   ],
+   "correct": 1,
+   "explanation": "Gérance libre.",
+   "id": "l050407"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "By how much must a creditor's bid exceed the price?",
+   "options": [
+    "One-tenth",
+    "One-half",
+    "One-sixth",
+    "Double"
+   ],
+   "correct": 2,
+   "explanation": "Then a public auction.",
+   "id": "l050408"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A lease for a fixed term is renewed usually for how long?",
+   "options": [
+    "Ten years",
+    "One year",
+    "Six months",
+    "Three years"
+   ],
+   "correct": 3,
+   "explanation": "Chapter 4.",
+   "id": "l050409"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which article prohibits sub-leasing unless expressly authorised?",
+   "options": [
+    "Article 121",
+    "Article 311",
+    "Article 2",
+    "Article 103"
+   ],
+   "correct": 0,
+   "explanation": "UAGCL.",
+   "id": "l050410"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the agent's duty under Article 219?",
+   "options": [
+    "Profit only",
+    "Confidentiality, even after the contract ends",
+    "Accounts only",
+    "Loyalty only"
+   ],
+   "correct": 1,
+   "explanation": "Penal Code 311 punishes breach.",
+   "id": "l050411"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "The fund of commerce can be pledged.",
+   "reason": "It is a movable intangible property.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "l050412"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Silence from the landlord on a transfer of the lease is deemed acceptance.",
+   "correct": true,
+   "explanation": "Chapter 4.",
+   "id": "l050413"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A commercial sales claim for non-conformity must be brought within one year of discovery unless a warranty says otherwise.",
+   "correct": true,
+   "explanation": "Article 225.",
+   "id": "l050414"
+  }
+ ]
+}

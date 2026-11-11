@@ -1,0 +1,197 @@
+{
+ "title": "Acts of Commerce Quiz 1",
+ "chapter": "Chapter 2",
+ "description": "Law on Commercial Companies 1: Definition and classification of acts of commerce.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Definition and classification of acts of commerce",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: Definition and classification of acts of commerce.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How are acts of commerce defined?",
+   "options": [
+    "Any act done on a Monday",
+    "Any contract in writing",
+    "Any act done by a company",
+    "Legal acts that the law classifies as commercial, by nature, form or purpose"
+   ],
+   "correct": 3,
+   "explanation": "Nature, form or purpose.",
+   "id": "l020101"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "Acts of commerce are classified by {{1}}, {{2}}, {{3}}.",
+   "blanks": [
+    {
+     "answers": [
+      "nature"
+     ]
+    },
+    {
+     "answers": [
+      "accessory"
+     ]
+    },
+    {
+     "answers": [
+      "form"
+     ]
+    }
+   ],
+   "explanation": "By nature, by accessory, by form.",
+   "id": "l020102"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the acts of commerce by nature in the notes.",
+   "options": [
+    "Industrial activities",
+    "Transport of goods",
+    "Brokerage",
+    "Buying goods to resell",
+    "A parent buying school shoes",
+    "A teacher grading papers",
+    "Banking and insurance"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3,
+    6
+   ],
+   "explanation": "Five by nature.",
+   "id": "l020103"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each act to the category.",
+   "left": [
+    "A trader leases a warehouse for stock",
+    "Storage contract linked to a commercial transaction",
+    "Bill of exchange",
+    "Buying goods to resell"
+   ],
+   "right": [
+    "Personal accessory",
+    "Material accessory",
+    "By form",
+    "By nature"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Categories.",
+   "id": "l020104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A civil act performed by a registered trader becomes commercial. Which category is this?",
+   "options": [
+    "Acts by accessory (personal)",
+    "Acts by purpose only",
+    "Acts by nature",
+    "Acts by form"
+   ],
+   "correct": 0,
+   "explanation": "Personal accessory acts.",
+   "id": "l020105"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "An act is commercial because it is linked to a commercial operation, whoever performs it. Which category?",
+   "options": [
+    "Personal accessory",
+    "Material accessory",
+    "Nature",
+    "Form"
+   ],
+   "correct": 1,
+   "explanation": "Examples: storage contracts, buying airtime.",
+   "id": "l020106"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the key acts of commerce by form.",
+   "options": [
+    "Wedding gifts",
+    "Bills of exchange",
+    "Promissory notes",
+    "Donations to a church",
+    "Share transactions of commercial companies",
+    "Operation of commercial companies"
+   ],
+   "correct": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "explanation": "Even a non-trader performing them is carrying out a commercial act.",
+   "id": "l020107"
+  },
+  {
+   "type": "structured",
+   "marks": 9,
+   "aiMarking": "later",
+   "question": "State and explain the classification of acts of commerce.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Three classes.",
+     "markScheme": [
+      "By nature",
+      "By accessory (personal and material)",
+      "By form"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 6,
+     "question": "Explain each with an example.",
+     "markScheme": [
+      "Nature: buying to resell, banking, transport",
+      "Personal accessory: a trader taking a bank loan",
+      "Material accessory: storage contract linked to a transaction",
+      "Form: bills of exchange, promissory notes"
+     ]
+    }
+   ],
+   "id": "l020108"
+  }
+ ]
+}

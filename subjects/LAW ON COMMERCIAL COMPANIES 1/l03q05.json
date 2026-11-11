@@ -1,0 +1,146 @@
+{
+ "title": "Fund of Commerce Quiz 5",
+ "chapter": "Chapter 3",
+ "description": "Law on Commercial Companies 1: Pledge of the fund.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Pledge of the fund",
+ "timerType": "wholeQuiz",
+ "totalTime": 1400,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Pledge of the fund.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which texts regulate the pledge of a business?",
+   "options": [
+    "UAGCL (Articles 46 to 50) and the Uniform Act on Securities (Articles 69 to 72 and 77 to 90)",
+    "The Penal Code only",
+    "The Constitution only",
+    "The Labour Code only"
+   ],
+   "correct": 0,
+   "explanation": "Both Uniform Acts.",
+   "id": "l030501"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the components a pledge must cover.",
+   "options": [
+    "The commercial name and logo",
+    "The clientele",
+    "The operating permits",
+    "The owner's car",
+    "The owner's house",
+    "The commercial lease"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    5
+   ],
+   "explanation": "It may also cover patents and trademarks.",
+   "id": "l030502"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the forms in which a pledge may be given.",
+   "options": [
+    "Notarised deed",
+    "Verbal promise",
+    "Newspaper advertisement",
+    "Private contract",
+    "Court order"
+   ],
+   "correct": [
+    0,
+    3,
+    4
+   ],
+   "explanation": "Three forms.",
+   "id": "l030503"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the details a pledge must indicate.",
+   "options": [
+    "The due date of payment",
+    "The interest",
+    "The components of the business covered",
+    "Details of the parties",
+    "The creditor's hobbies",
+    "The amount of the debt guaranteed",
+    "The debtor's religion"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "explanation": "Five details.",
+   "id": "l030504"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "For how many years is a pledge over a business valid (renewable)?",
+   "correct": 5,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Five years, renewable.",
+   "id": "l030505"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Where is the pledge filed so third parties can obtain information?",
+   "options": [
+    "The town hall",
+    "The registry of the court, for filing with the RCCM",
+    "The bank vault",
+    "The market"
+   ],
+   "correct": 1,
+   "explanation": "Once registered it is safe from challenge by third parties.",
+   "id": "l030506"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain the rules on the pledge of a business (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five points.",
+     "markScheme": [
+      "Regulated by UAGCL Arts 46-50 and Securities Act Arts 69-72, 77-90",
+      "Must cover clientele, name and logo, lease, operating permits",
+      "May cover other components such as patents and trademarks",
+      "Notarised deed, private contract or court order",
+      "Details of parties, debt, components, due date, interest",
+      "Filed at RCCM; valid five years renewable"
+     ]
+    }
+   ],
+   "id": "l030507"
+  }
+ ]
+}

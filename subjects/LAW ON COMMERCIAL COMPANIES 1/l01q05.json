@@ -1,0 +1,188 @@
+{
+ "title": "Status of the Trader Quiz 5",
+ "chapter": "Chapter 1",
+ "description": "Law on Commercial Companies 1: Rights of the trader.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Rights of the trader",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Rights of the trader.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five rights of a trader are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "legal recognition"
+     ]
+    },
+    {
+     "answers": [
+      "access to commercial courts",
+      "access to courts"
+     ]
+    },
+    {
+     "answers": [
+      "ability to obtain credit",
+      "obtain credit",
+      "credit"
+     ]
+    },
+    {
+     "answers": [
+      "protection under commercial law",
+      "protection"
+     ]
+    },
+    {
+     "answers": [
+      "ability to engage in competition and business opportunities",
+      "competition and business opportunities",
+      "competition"
+     ]
+    }
+   ],
+   "explanation": "Learn the five in order.",
+   "id": "l010501"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each right to its explanation.",
+   "left": [
+    "Legal recognition",
+    "Access to commercial courts",
+    "Ability to obtain credit",
+    "Protection under commercial law",
+    "Competition and business opportunities"
+   ],
+   "right": [
+    "A trade name, trademarks, distinctive signs and premises protection after registration",
+    "The right to sue before the appropriate courts on business matters",
+    "Loans for investment and banking services after obtaining legal personality",
+    "Operating under a licence in any area covered by commercial law",
+    "The right to trade on existing goods and invest in other opportunities"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five rights.",
+   "id": "l010502"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the things a trader's right to legal recognition covers.",
+   "options": [
+    "Free housing",
+    "Trade or commercial name",
+    "Trademarks",
+    "Tax exemption for life",
+    "Distinctive signs",
+    "Commercial premises protection"
+   ],
+   "correct": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "explanation": "Examples in the notes.",
+   "id": "l010503"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A trader obtains a bank loan for investment. Which right is this?",
+   "options": [
+    "Legal recognition",
+    "Access to courts",
+    "Ability to obtain credit",
+    "Competition"
+   ],
+   "correct": 2,
+   "explanation": "After obtaining legal personality.",
+   "id": "l010504"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A trader may sue before commercial courts on business activities under commercial legal principles.",
+   "correct": true,
+   "explanation": "Access to commercial courts.",
+   "id": "l010505"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Registration in the RCCM gives a trader legal recognition.",
+   "reason": "Registration gives legal personality and the right to a trade name.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "l010506"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five rights of a trader.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five rights.",
+     "markScheme": [
+      "Legal recognition",
+      "Access to commercial courts",
+      "Obtain credit",
+      "Protection under commercial law",
+      "Competition and opportunities"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Trade name, trademarks",
+      "Sue in commercial courts",
+      "Loans and savings",
+      "Operate under a licence",
+      "Trade existing goods and invest"
+     ]
+    }
+   ],
+   "id": "l010507"
+  }
+ ]
+}

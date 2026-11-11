@@ -1,0 +1,124 @@
+{
+ "title": "Chapter 3 State and Explain Drill",
+ "chapter": "Chapter 3",
+ "description": "Law on Commercial Companies 1: Chapter 3 objectives with five-point answers.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Chapter 3 objectives with five-point answers",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Chapter 3 objectives with five-point answers.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "marks": 4,
+   "aiMarking": "later",
+   "question": "Define the fund of commerce.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 4,
+     "question": "Definition.",
+     "markScheme": [
+      "Set of tangible and intangible movable assets",
+      "Assembled by a trader",
+      "To attract and retain customers",
+      "Article 103"
+     ]
+    }
+   ],
+   "id": "l030601"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the components of the fund of commerce (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five components.",
+     "markScheme": [
+      "Clientele",
+      "Logo or trading name",
+      "Installations, shop fittings, equipment",
+      "Furniture and stock",
+      "Lease agreements, licenses",
+      "Trademarks, patents, drawings, models, IP"
+     ]
+    }
+   ],
+   "id": "l030602"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "State the legal characteristics of the fund of commerce.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 6,
+     "question": "Three characteristics.",
+     "markScheme": [
+      "Movable intangible property",
+      "Cannot be mortgaged as real property",
+      "Can be sold, leased, pledged"
+     ]
+    }
+   ],
+   "id": "l030603"
+  },
+  {
+   "type": "structured",
+   "marks": 15,
+   "aiMarking": "later",
+   "question": "State the operations under the fund (sale, lease-management, pledge) with five points on each.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Sale.",
+     "markScheme": [
+      "Private contract or notarised deed",
+      "Information required",
+      "Publication within 15 days",
+      "Price held 30 days",
+      "Cancellation or guarantees"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Lease-management.",
+     "markScheme": [
+      "Owner gives manager right to operate at own risk",
+      "Manager has commercial status",
+      "Owner operated one year, manager two",
+      "Manager's details on documents",
+      "Three months to apply to court"
+     ]
+    },
+    {
+     "label": "c",
+     "marks": 5,
+     "question": "Pledge.",
+     "markScheme": [
+      "Articles 46-50 and 69-72, 77-90",
+      "Clientele, name, lease, permits",
+      "Notarised deed, private contract, court order",
+      "Filed at RCCM",
+      "Valid five years renewable"
+     ]
+    }
+   ],
+   "id": "l030604"
+  }
+ ]
+}

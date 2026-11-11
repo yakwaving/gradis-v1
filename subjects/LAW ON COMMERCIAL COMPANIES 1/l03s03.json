@@ -1,0 +1,64 @@
+{
+ "kind": "summary",
+ "title": "The fund of commerce (Fonds de commerce)",
+ "intro": "A bundle of movable assets used to attract and keep customers, and the three operations on it: sale, lease-management and pledge.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "definition (Article 103)",
+   "items": [
+    "A collection of **tangible and intangible movable assets** which as a whole lets a commercial operator **attract and retain clientele**."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "components",
+   "items": [
+    "Always: **clientele** and a **logo or trading name** (Article 104).",
+    "May include: installations, shop fittings, equipment, furniture, stock, lease agreements, licenses, trademarks and patents, drawings and models and other IP rights (Article 105).",
+    "**Intangible:** clients and goodwill, trade name, lease rights, licenses and patents, commercial signs.",
+    "**Tangible:** equipment, tools, stock."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "3 legal characteristics",
+   "items": [
+    "A **movable intangible** property",
+    "**Cannot be mortgaged** as real property",
+    "Can be **sold, leased, pledged**"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "sale of the business",
+   "items": [
+    "By **private contract or notarised deed**.",
+    "Content: seller and purchaser details; RCCM numbers; previous owners; creditors' preferential rights and charges; **turnover of the last 3 years**; commercial results; lease information; agreed price; location; components sold; **escrow bank** if private contract.",
+    "Notice published in a legal journal within **15 days**; certified copies filed at the RCCM; both parties amend their RCCM entries.",
+    "Price paid to the notary or escrow bank, held **30 days** from publication; creditors may object. A creditor who opposed can bid at least **one-sixth** above the price; court organises a **public auction**.",
+    "Seller: preferential right until paid; may seek cancellation if the buyer does not pay. Buyer: may seek cancellation for undisclosed charges, third-party rights or hidden defects.",
+    "Also: employment consequences (taking on staff) and a **transfer tax** on the price."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "lease-management (gérance libre)",
+   "items": [
+    "Owner gives a **manager (locataire-gérant)** the right to operate at his **own risk**.",
+    "Manager must have commercial status and RCCM registration; owner must have operated **1 year** and been a trader or general/commercial/technical manager for **2 years** (a court may reduce or lift).",
+    "Manager shows his details and 'locataire-gérant' on all documents; owner amends the RCCM; within **3 months** of publication interested parties may go to court."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "pledge of the fund",
+   "items": [
+    "UAGCL **Articles 46 to 50** and Uniform Act on Securities **Articles 69 to 72 and 77 to 90**.",
+    "Covers: clientele, commercial name and logo, commercial lease, operating permits (may add patents and trademarks).",
+    "By notarised deed, private contract or court order; filed with the RCCM; valid **5 years**, renewable."
+   ]
+  }
+ ],
+ "chapter": "Chapter 3"
+}

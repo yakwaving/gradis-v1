@@ -1,0 +1,271 @@
+{
+ "title": "Facts and Figures Quiz 1",
+ "chapter": "Revision",
+ "description": "Law on Commercial Companies 1: Numbers, periods and articles across all chapters.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Numbers, periods and articles across all chapters",
+ "timerType": "wholeQuiz",
+ "totalTime": 2400,
+ "confidence": false,
+ "instructions": [
+  "Revision: Numbers, periods and articles across all chapters.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "What age of majority do the notes give for a trader?",
+   "correct": 21,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Twenty-one.",
+   "id": "l050101"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Minimum number of years after which a ban of more than five years may be lifted by the court?",
+   "correct": 5,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Five years.",
+   "id": "l050102"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Imprisonment of more than how many months for economic or financial offences disqualifies a trader?",
+   "correct": 3,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "More than three months.",
+   "id": "l050103"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Accounting records must be preserved for at least how many years?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Ten years.",
+   "id": "l050104"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "The limitation period for commercial obligations is {{1}} years; for commercial sales it is {{2}} years.",
+   "blanks": [
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    },
+    {
+     "answers": [
+      "2",
+      "two"
+     ]
+    }
+   ],
+   "explanation": "Chapter 1 and 2.",
+   "id": "l050105"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Turnover for the last how many years must be stated in a sale of a business?",
+   "correct": 3,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Three years.",
+   "id": "l050106"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Notice of a sale of a business must be published within how many days?",
+   "correct": 15,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Fifteen days.",
+   "id": "l050107"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "The price of a business sale is retained for how many days?",
+   "correct": 30,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Thirty days from publication.",
+   "id": "l050108"
+  },
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "A creditor's bid must exceed the price by at least {{1}}.",
+   "blanks": [
+    {
+     "answers": [
+      "one-sixth",
+      "one sixth",
+      "1/6"
+     ]
+    }
+   ],
+   "explanation": "One-sixth.",
+   "id": "l050109"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "A management lease needs the owner to have operated the business {{1}} year(s) and held a management role for {{2}} years.",
+   "blanks": [
+    {
+     "answers": [
+      "1",
+      "one"
+     ]
+    },
+    {
+     "answers": [
+      "2",
+      "two"
+     ]
+    }
+   ],
+   "explanation": "Gérance libre.",
+   "id": "l050110"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "A pledge over a business is valid for how many years (renewable)?",
+   "correct": 5,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Five years.",
+   "id": "l050111"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Within how many months may a spouse request continuation of a lease after a death?",
+   "correct": 3,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Three months.",
+   "id": "l050112"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "A lease renewal needs {{1}} years of business, is usually for {{2}} years and needs {{3}} months' notice.",
+   "blanks": [
+    {
+     "answers": [
+      "2",
+      "two"
+     ]
+    },
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    },
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    }
+   ],
+   "explanation": "Renewal.",
+   "id": "l050113"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "An indefinite lease is ended with how many months' notice?",
+   "correct": 6,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Six months.",
+   "id": "l050114"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Within how many month(s) may a landlord object to a transfer of the lease?",
+   "correct": 1,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "One month.",
+   "id": "l050115"
+  },
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "The purchaser must act on non-conformity within {{1}} year(s) of discovery.",
+   "blanks": [
+    {
+     "answers": [
+      "1",
+      "one"
+     ]
+    }
+   ],
+   "explanation": "Article 225.",
+   "id": "l050116"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Penal Code 311 punishes breach of confidentiality with {{1}} months to {{2}} years' imprisonment.",
+   "blanks": [
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    },
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    }
+   ],
+   "explanation": "And a fine of 100,000 to 5,000,000 CFA.",
+   "id": "l050117"
+  }
+ ]
+}

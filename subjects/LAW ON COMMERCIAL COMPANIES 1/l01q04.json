@@ -1,0 +1,258 @@
+{
+ "title": "Status of the Trader Quiz 4",
+ "chapter": "Chapter 1",
+ "description": "Law on Commercial Companies 1: Obligations of the trader.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Obligations of the trader",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Obligations of the trader.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 7,
+   "question": "The seven obligations of a trader are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}.",
+   "blanks": [
+    {
+     "answers": [
+      "rccm registration",
+      "registration"
+     ]
+    },
+    {
+     "answers": [
+      "accounting obligations",
+      "accounting"
+     ]
+    },
+    {
+     "answers": [
+      "tax obligations",
+      "tax"
+     ]
+    },
+    {
+     "answers": [
+      "subjection to commercial law jurisdiction",
+      "commercial law jurisdiction"
+     ]
+    },
+    {
+     "answers": [
+      "bankruptcy and insolvency rules",
+      "bankruptcy and insolvency"
+     ]
+    },
+    {
+     "answers": [
+      "proof of evidence",
+      "proof"
+     ]
+    },
+    {
+     "answers": [
+      "shorter limitation periods",
+      "limitation periods"
+     ]
+    }
+   ],
+   "explanation": "Learn the seven in order.",
+   "id": "l010401"
+  },
+  {
+   "type": "matching",
+   "marks": 7,
+   "question": "State and explain: match each obligation to its content.",
+   "left": [
+    "RCCM registration",
+    "Accounting",
+    "Tax",
+    "Jurisdiction",
+    "Bankruptcy and insolvency",
+    "Proof of evidence",
+    "Shorter limitation periods"
+   ],
+   "right": [
+    "Registered at the Registre du Commerce et du Crédit Mobilier to have legal existence",
+    "Books (journal, ledger, inventory) kept in SYSCOHADA form for at least ten years",
+    "Taxpayer number (NIU), VAT, company tax, patente and returns",
+    "Contracts and disputes under commercial law",
+    "Preventive settlements, re-organisation, liquidation and sanctions for mismanagement",
+    "Any means; his accounting books can be used against him",
+    "Five years, two for commercial sales"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "explanation": "Seven obligations.",
+   "id": "l010402"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "For at least how many years must accounting records be preserved?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "At least ten years.",
+   "id": "l010403"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the tax obligations of a trader in Cameroon.",
+   "options": [
+    "Leave returns to customers",
+    "Obtain a taxpayer number (NIU)",
+    "Pay the business licence (patente)",
+    "File monthly and yearly tax returns",
+    "Pay no tax in the first ten years",
+    "Declare VAT and company tax"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "explanation": "Four tax obligations.",
+   "id": "l010404"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "The limitation period for commercial obligations is {{1}} years, and for commercial sales only {{2}} years.",
+   "blanks": [
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    },
+    {
+     "answers": [
+      "2",
+      "two"
+     ]
+    }
+   ],
+   "explanation": "Unless shorter periods are specified.",
+   "id": "l010405"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the collective proceedings a trader is subject to.",
+   "options": [
+    "Tax holidays",
+    "Free pardon",
+    "Re-organisation",
+    "Preventive settlements",
+    "Liquidation",
+    "Professional sanctions for mismanagement"
+   ],
+   "correct": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "explanation": "Bankruptcy and insolvency rules.",
+   "id": "l010406"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A commercial operator's accounting books may be relied upon as evidence against him.",
+   "correct": true,
+   "explanation": "Proof of evidence.",
+   "id": "l010407"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does RCCM stand for?",
+   "options": [
+    "Registre Central des Commerçants Moraux",
+    "Registre du Commerce et du Crédit Mobilier",
+    "Régime du Commerce et du Capital Mixte",
+    "Registre des Comptes et Contrats Maritimes"
+   ],
+   "correct": 1,
+   "explanation": "Trade and Personal Property Credit Register.",
+   "id": "l010408"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five obligations of a trader.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five obligations.",
+     "markScheme": [
+      "RCCM registration",
+      "Accounting (SYSCOHADA)",
+      "Tax obligations",
+      "Subjection to commercial law jurisdiction",
+      "Bankruptcy rules",
+      "Proof of evidence",
+      "Shorter limitation periods"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Legal existence and public information",
+      "Journal, ledger, inventory kept ten years",
+      "NIU, VAT, patente, returns",
+      "Commercial courts",
+      "Proof by any means"
+     ]
+    }
+   ],
+   "id": "l010409"
+  }
+ ]
+}

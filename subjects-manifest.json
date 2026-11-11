@@ -314,6 +314,53 @@
         "n08q06"
       ]
     },
+    "LAW ON COMMERCIAL COMPANIES 1": {
+      "description": "Law on Commercial Companies 1 \u00b7 OHADA \u00b7 HND",
+      "color": "#2f6fb3",
+      "dark": "#1f4f86",
+      "icon": "book",
+      "chapters": {
+        "Chapter 1": "The status of the trader",
+        "Chapter 2": "Acts of commerce",
+        "Chapter 3": "The fund of commerce",
+        "Chapter 4": "Commercial contracts",
+        "Revision": "Mixed revision"
+      },
+      "book": "subjects/LAW ON COMMERCIAL COMPANIES 1/master-book.md",
+      "quizzes": [
+        "l01s01",
+        "l01q01",
+        "l01q02",
+        "l01q03",
+        "l01q04",
+        "l01q05",
+        "l01q06",
+        "l02s02",
+        "l02q01",
+        "l02q02",
+        "l02q03",
+        "l03s03",
+        "l03q01",
+        "l03q02",
+        "l03q03",
+        "l03q04",
+        "l03q05",
+        "l03q06",
+        "l04s04",
+        "l04q01",
+        "l04q02",
+        "l04q03",
+        "l04q04",
+        "l04q05",
+        "l04q06",
+        "l04q07",
+        "l05q01",
+        "l05q02",
+        "l05q03",
+        "l05q04",
+        "l05q05"
+      ]
+    },
     "Quiz Types": {
       "description": "One quiz for each question type",
       "sample": true,

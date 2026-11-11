@@ -1,0 +1,42 @@
+{
+ "kind": "summary",
+ "title": "Acts of commerce",
+ "intro": "Three ways an act becomes commercial, and four legal effects.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "definition",
+   "items": [
+    "Acts of commerce are legal acts that the law classifies as commercial, by their **nature, form or purpose**."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "classification",
+   "items": [
+    "**By nature:** buying goods to resell; banking, insurance; transport of goods; brokerage; industrial activities.",
+    "**By accessory:** a civil act that becomes commercial through its link to a trader or commercial activity. **Personal accessory:** performed by a registered trader (leasing a warehouse for stock, a bank loan to finance the business). **Material accessory:** connected to a commercial operation whoever performs it (storage contracts linked to a transaction, buying airtime).",
+    "**By form:** commercial by legal form even if done by a non-trader: bills of exchange, promissory notes, share transactions of commercial companies, operation of commercial companies."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "4 legal consequences",
+   "items": [
+    "**Shorter limitation:** 5 years; 2 years for commercial sales",
+    "**Flexible proof:** any means (presumptions, witnesses, emails, invoices, messages)",
+    "**Joint liability** among partners in partnerships",
+    "**Accounting records:** journal, general ledger, annual accounting ledger; annual financial statements"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "civil acts versus commercial acts",
+   "items": [
+    "Civil: personal or non-commercial purpose · written proof often required · civil court · not subject to RCCM",
+    "Commercial: trading and profit · proof by any means · commercial courts under commercial law · subject to RCCM"
+   ]
+  }
+ ],
+ "chapter": "Chapter 2"
+}

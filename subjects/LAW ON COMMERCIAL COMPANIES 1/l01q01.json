@@ -1,0 +1,188 @@
+{
+ "title": "Status of the Trader Quiz 1",
+ "chapter": "Chapter 1",
+ "description": "Law on Commercial Companies 1: Definition of a trader and activities deemed commercial.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Definition of a trader and activities deemed commercial",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Definition of a trader and activities deemed commercial.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How does Article 2 AUDCG define a trader?",
+   "options": [
+    "Any natural or legal person who carries out acts of commerce and makes it their habitual profession",
+    "Any employee of a company",
+    "Any person who owns land",
+    "Anyone who sells goods once a year"
+   ],
+   "correct": 0,
+   "explanation": "Habitual profession is the key. Watch out: occasional sales do not make a trader.",
+   "id": "l010101"
+  },
+  {
+   "type": "fill",
+   "marks": 7,
+   "question": "The seven activities deemed commercial begin with: {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}.",
+   "blanks": [
+    {
+     "answers": [
+      "purchase of goods for resale",
+      "purchase of moveable and immovable goods for resale",
+      "buying for resale"
+     ]
+    },
+    {
+     "answers": [
+      "banking, capital markets, exchange, brokerage, insurance or forwarding",
+      "banking and insurance",
+      "banking"
+     ]
+    },
+    {
+     "answers": [
+      "contracts between commercial operators",
+      "contracts between commercial operators for business needs"
+     ]
+    },
+    {
+     "answers": [
+      "manufacture, transportation and telecommunications",
+      "manufacture, transport and telecommunications"
+     ]
+    },
+    {
+     "answers": [
+      "commercial intermediaries",
+      "business of commercial intermediaries"
+     ]
+    },
+    {
+     "answers": [
+      "transactions by commercial companies",
+      "transactions carried out by commercial companies"
+     ]
+    },
+    {
+     "answers": [
+      "bills of exchange and promissory notes",
+      "issuance of bills of exchange and promissory notes"
+     ]
+    }
+   ],
+   "explanation": "Learn the seven in order (Articles 3 and 4).",
+   "id": "l010102"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the activities deemed commercial in the notes.",
+   "options": [
+    "Purchase of moveable and immovable goods for resale",
+    "Working as a salaried teacher",
+    "Manufacture, transportation and telecommunications",
+    "Charitable giving",
+    "Banking, insurance and brokerage",
+    "Transactions carried out by commercial companies",
+    "Issuing bills of exchange and promissory notes"
+   ],
+   "correct": [
+    0,
+    2,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Charity and salaried work are not commercial activities.",
+   "id": "l010103"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which business is deemed a commercial intermediary?",
+   "options": [
+    "Teachers",
+    "Factors, brokers and commercial agents",
+    "Farmers selling to family",
+    "Nurses"
+   ],
+   "correct": 1,
+   "explanation": "Also intermediaries in sale or rental of immovable property, business or shares.",
+   "id": "l010104"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The Uniform Act on Commercial Companies and EIGs deems most types of companies commercial operators by their form, regardless of their actual activity.",
+   "correct": true,
+   "explanation": "Form decides, not activity.",
+   "id": "l010105"
+  },
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "Under the notes, a trader moves goods that he produces or purchases with the intent of making {{1}} profits.",
+   "blanks": [
+    {
+     "answers": [
+      "monetary"
+     ]
+    }
+   ],
+   "explanation": "Intent of profit.",
+   "id": "l010106"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A person who sells goods once to a friend is not a trader.",
+   "reason": "A trader must make acts of commerce his habitual profession.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion.",
+   "id": "l010107"
+  },
+  {
+   "type": "structured",
+   "marks": 7,
+   "aiMarking": "later",
+   "question": "Define a trader and state five activities deemed commercial.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Define a trader.",
+     "markScheme": [
+      "Natural or legal person",
+      "Carries out acts of commerce as a habitual profession",
+      "For profit"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "State five commercial activities.",
+     "markScheme": [
+      "Purchase for resale",
+      "Banking, insurance, brokerage",
+      "Contracts between commercial operators",
+      "Manufacture, transportation, telecommunications",
+      "Commercial intermediaries",
+      "Transactions by commercial companies",
+      "Bills of exchange and promissory notes"
+     ]
+    }
+   ],
+   "id": "l010108"
+  }
+ ]
+}

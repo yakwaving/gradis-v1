@@ -1,0 +1,206 @@
+{
+ "title": "Commercial Contracts Quiz 4",
+ "chapter": "Chapter 4",
+ "description": "Law on Commercial Companies 1: Obligations of the lessor and the lessee, and termination.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Obligations of the lessor and the lessee, and termination",
+ "timerType": "wholeQuiz",
+ "totalTime": 1700,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Obligations of the lessor and the lessee, and termination.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "The lessor has two main obligations: {{1}}, {{2}}.",
+   "blanks": [
+    {
+     "answers": [
+      "delivering the leased property",
+      "deliver the premises in good condition",
+      "delivery of the premises"
+     ]
+    },
+    {
+     "answers": [
+      "carrying out major repairs",
+      "major repairs"
+     ]
+    }
+   ],
+   "explanation": "Delivery and major repairs.",
+   "id": "l040401"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the works counted as major repairs at the landlord's expense (Article 106).",
+   "options": [
+    "Supporting and enclosing walls",
+    "Beams and roofs",
+    "Vaults",
+    "Septic and drainage tanks",
+    "Repairing a tenant's chair",
+    "Painting a room",
+    "Major walls"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3,
+    6
+   ],
+   "explanation": "Minor maintenance is the tenant's duty.",
+   "id": "l040402"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "If major repairs make occupation impossible, what may the tenant do?",
+   "options": [
+    "Move in anyway",
+    "Sell the building",
+    "Request suspension or termination of the lease",
+    "Stop paying forever"
+   ],
+   "correct": 2,
+   "explanation": "Otherwise the rent is reduced in proportion.",
+   "id": "l040403"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "The lessee has three obligations: {{1}}, {{2}}, {{3}}.",
+   "blanks": [
+    {
+     "answers": [
+      "rent payment",
+      "payment of rent",
+      "pay rent"
+     ]
+    },
+    {
+     "answers": [
+      "diligent use of the premises",
+      "diligence in the use of the premises",
+      "diligent use"
+     ]
+    },
+    {
+     "answers": [
+      "maintenance of the premises",
+      "maintaining the leased premises",
+      "maintenance"
+     ]
+    }
+   ],
+   "explanation": "Rent, diligent use, maintenance.",
+   "id": "l040404"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the primary obligation of the tenant?",
+   "options": [
+    "Painting",
+    "Selling goods",
+    "Hiring staff",
+    "Payment of rent"
+   ],
+   "correct": 3,
+   "explanation": "Olabiyun v Shotimah: rent must be certain.",
+   "id": "l040405"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the ways rent may be paid, according to the notes.",
+   "options": [
+    "Bank cheque",
+    "Electronic means",
+    "Cash",
+    "Credit",
+    "Only by barter",
+    "Only in gold"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Payable monthly.",
+   "id": "l040406"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What happens if the lessee fails to pay rent?",
+   "options": [
+    "Criminal sanctions and landlord's refusal to grant transfer or renewal",
+    "A prize",
+    "Nothing",
+    "Automatic renewal"
+   ],
+   "correct": 0,
+   "explanation": "Consequences.",
+   "id": "l040407"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Neither the sale of the leased premises nor the death of one of the parties terminates the lease.",
+   "correct": true,
+   "explanation": "NB in the notes.",
+   "id": "l040408"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A fixed-term lease ends on its due date if the lessee has not given three months' notice of intention to renew.",
+   "correct": true,
+   "explanation": "An indefinite lease needs six months' notice by a bailiff.",
+   "id": "l040409"
+  },
+  {
+   "type": "structured",
+   "marks": 9,
+   "aiMarking": "later",
+   "question": "State and explain the obligations of the lessor and the lessee (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 4,
+     "question": "Lessor.",
+     "markScheme": [
+      "Deliver the premises in good condition, with a signed inventory",
+      "Carry out major repairs at his own expense (Art 106)",
+      "Reduce rent or allow termination if occupation impossible",
+      "Reimburse the tenant if he fails to repair"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Lessee.",
+     "markScheme": [
+      "Pay the rent",
+      "Use the premises diligently as agreed",
+      "Maintain the premises",
+      "Answer for damage or negligence",
+      "No alterations or sub-letting without consent"
+     ]
+    }
+   ],
+   "id": "l040410"
+  }
+ ]
+}

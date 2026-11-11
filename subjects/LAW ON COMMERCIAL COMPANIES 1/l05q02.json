@@ -1,0 +1,181 @@
+{
+ "title": "Articles and Cases Quiz 1",
+ "chapter": "Revision",
+ "description": "Law on Commercial Companies 1: Articles, acts and cases to remember.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Articles, acts and cases to remember",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Revision: Articles, acts and cases to remember.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "matching",
+   "marks": 8,
+   "question": "Match each article to its subject.",
+   "left": [
+    "Article 2 AUDCG",
+    "Article 103",
+    "Article 104",
+    "Article 121 UAGCL",
+    "Article 106",
+    "Article 137",
+    "Article 217",
+    "Article 219"
+   ],
+   "right": [
+    "Definition of a trader",
+    "Definition of the business (fund of commerce)",
+    "Components always present (clientele and name)",
+    "Prohibition of sub-leasing unless authorised",
+    "Landlord's major repairs",
+    "Agency relation",
+    "Agents and principals bound by loyalty and information",
+    "Confidentiality of the agent"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     7
+    ]
+   ],
+   "explanation": "Eight articles.",
+   "id": "l050201"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each case to its point.",
+   "left": [
+    "Westminster (Duke) v Swinton",
+    "Akerele v Akerele",
+    "Olabiyun v Shotimah",
+    "Sdn Bhd v Mount Kamel"
+   ],
+   "right": [
+    "Failure to remove fixtures makes the tenant liable",
+    "Tenant cannot claim ownership of permanent improvements",
+    "Rent must be certain",
+    "Obedience to an unlawful order is not a defence"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Four cases.",
+   "id": "l050202"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each term to its meaning.",
+   "left": [
+    "AUDCG",
+    "UAGCL",
+    "RCCM",
+    "SYSCOHADA",
+    "NIU"
+   ],
+   "right": [
+    "French-style abbreviation of the Uniform Act on General Commercial Law",
+    "English abbreviation of the Uniform Act on General Commercial Law (used in the notes for sales and leases)",
+    "Trade and Personal Property Credit Register",
+    "OHADA accounting system",
+    "Taxpayer number"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Abbreviations.",
+   "id": "l050203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which maxim explains that permanent improvements become the landlord's property?",
+   "options": [
+    "Quic quid plantatur solo cedit",
+    "Ubi jus ibi remedium",
+    "Pacta sunt servanda",
+    "Nemo dat"
+   ],
+   "correct": 0,
+   "explanation": "Whatever is affixed to the soil belongs to the soil.",
+   "id": "l050204"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes use 'UAGCL' and 'AUDCG' for the same Uniform Act on General Commercial Law.",
+   "correct": true,
+   "explanation": "The notes write UAGCL in Chapters 3 and 4.",
+   "id": "l050205"
+  }
+ ]
+}

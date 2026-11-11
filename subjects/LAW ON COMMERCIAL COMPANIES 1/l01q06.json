@@ -1,0 +1,131 @@
+{
+ "title": "Chapter 1 State and Explain Drill",
+ "chapter": "Chapter 1",
+ "description": "Law on Commercial Companies 1: Chapter 1 objectives with five-point answers.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Chapter 1 objectives with five-point answers",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Chapter 1 objectives with five-point answers.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Define a trader and the activities that qualify him.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Definition and seven activities.",
+     "markScheme": [
+      "Natural or legal person who carries out acts of commerce habitually",
+      "Purchase for resale",
+      "Banking, insurance, brokerage",
+      "Contracts between operators",
+      "Manufacture, transport, telecommunications",
+      "Commercial intermediaries",
+      "Transactions by commercial companies",
+      "Bills of exchange and promissory notes"
+     ]
+    }
+   ],
+   "id": "l010601"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the conditions to qualify as a trader (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five conditions.",
+     "markScheme": [
+      "Regular commercial acts",
+      "Independence",
+      "Legal capacity (age 21, sound mind, not banned)",
+      "Profit-making intention",
+      "RCCM registration"
+     ]
+    }
+   ],
+   "id": "l010602"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the persons disqualified from trading (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five categories.",
+     "markScheme": [
+      "Minors",
+      "Judicial protection",
+      "Civil servants",
+      "Sentenced persons",
+      "Accountants and auditors",
+      "Lawyers and notaries",
+      "Insolvent persons",
+      "Foreigners without permits"
+     ]
+    }
+   ],
+   "id": "l010603"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the obligations of a trader (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five obligations.",
+     "markScheme": [
+      "RCCM registration",
+      "Accounting",
+      "Tax",
+      "Jurisdiction",
+      "Bankruptcy",
+      "Proof",
+      "Limitation periods"
+     ]
+    }
+   ],
+   "id": "l010604"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the rights of a trader (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five rights.",
+     "markScheme": [
+      "Legal recognition",
+      "Access to courts",
+      "Credit",
+      "Protection",
+      "Competition"
+     ]
+    }
+   ],
+   "id": "l010605"
+  }
+ ]
+}

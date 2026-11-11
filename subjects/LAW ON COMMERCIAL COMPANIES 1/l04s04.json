@@ -1,0 +1,78 @@
+{
+ "kind": "summary",
+ "title": "Commercial contracts",
+ "intro": "Contracts between traders: sales, commercial leases, franchise and agency. Learn the periods and articles.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "definition and 4 types",
+   "items": [
+    "Contracts concluded **between traders for the needs of their business**.",
+    "**A.** Sales contracts · **B.** Commercial leases · **C.** Distribution and franchise contracts · **D.** Agency or brokerage agreements"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "commercial sale",
+   "items": [
+    "In writing **or orally**; proof by any means.",
+    "Formed by **offer and acceptance**; the offer describes the goods and fixes or allows determining **quantity and price**.",
+    "Seller: deliver the goods with documents; liable for non-conformity and latent defects. Buyer: pay the price and take delivery (Article 240); claim non-conformity (Article 225) within **one year** of discovery unless a warranty period (Article 221) says otherwise.",
+    "**Payment and delivery are simultaneous**; the seller may refuse to deliver if not paid the price plus storage costs."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "commercial lease (UAGCL Art 101, 103)",
+   "items": [
+    "Letting of premises for **commercial, industrial, handicraft or professional** use. Written or unwritten; if unwritten it is **unspecified in duration** and needs prior notice to end.",
+    "**Lessor** (landlord) · **lessee** (tenant) · **rent** (compensation for use)."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "5 rights of the parties",
+   "items": [
+    "**1.** Compensation for improvements and right to remove fixtures (compensation only if the landlord consented; 'whatever is affixed to the soil belongs to the soil')",
+    "**2.** Lease continues after the death of a party (spouse, ascendants or descendants must request within **3 months**)",
+    "**3.** Free agreement on rent (court fixes it by premises state, surface area, dilapidation, local rents)",
+    "**4.** Renewal: tenant ran the business **2 years**; renewal usually **3 years**; notice **3 months** before expiry; landlord silence is acceptance; indefinite lease ended by **6 months** notice; eviction fee if landlord refuses",
+    "**5.** Transfer: notified in writing; landlord may object within **1 month**; silence is acceptance; sub-letting prohibited unless authorised (Article 121)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "obligations in a lease",
+   "items": [
+    "**Lessor:** deliver the premises in good condition (Article 73; inventory signed by both) and carry out **major repairs** (Article 106: walls, beams, roofs, vaults, septic and drainage tanks).",
+    "**Lessee:** pay rent (primary obligation), use the premises diligently (Article 80), maintain them (Article 82); no alterations without informing the landlord."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "franchise",
+   "items": [
+    "Right to use the franchisor's trade name or trademark and system; exclusive or non-exclusive; territory clearly defined.",
+    "Franchisor: plans for premises if agreed, training before opening, advice and assistance; pays instruction costs.",
+    "Franchisee: devote full time, follow standards, secure licences, prompt courteous service, maintain premises and allow inspection; pay **fees and continuity royalties** (flat monthly fee or percentage)."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "agency (Article 137)",
+   "items": [
+    "Agent acts for a **principal** to conclude commercial sales contracts with third parties.",
+    "Duties: **loyalty**, **accountability** (Article 217), **confidentiality** (Article 219; Penal Code 311: 3 months to 3 years and 100,000 to 5,000,000 CFA).",
+    "Ends by: mutual agreement, full performance, revocation, resignation, death, incapacity or insolvency; compensation for abusive revocation or resignation."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "4 characteristics of commercial contracts",
+   "items": [
+    "Binding good faith · Shorter prescription (2 to 5 years) · Proof by any means · Flexibility in negotiation"
+   ]
+  }
+ ],
+ "chapter": "Chapter 4"
+}

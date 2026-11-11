@@ -1,0 +1,214 @@
+{
+ "title": "Acts of Commerce Quiz 2",
+ "chapter": "Chapter 2",
+ "description": "Law on Commercial Companies 1: Legal consequences of acts of commerce.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Legal consequences of acts of commerce",
+ "timerType": "wholeQuiz",
+ "totalTime": 1300,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: Legal consequences of acts of commerce.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "The four legal consequences of acts of commerce are {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "shorter limitation periods",
+      "shorter statute of limitation",
+      "limitation"
+     ]
+    },
+    {
+     "answers": [
+      "flexible proof",
+      "proof is flexible",
+      "proof"
+     ]
+    },
+    {
+     "answers": [
+      "joint liability among partners",
+      "joint liability"
+     ]
+    },
+    {
+     "answers": [
+      "accounting records",
+      "accounting"
+     ]
+    }
+   ],
+   "explanation": "Learn the four.",
+   "id": "l020201"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Commercial obligations between operators have a limitation period of {{1}} years, and commercial sales only {{2}} years.",
+   "blanks": [
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    },
+    {
+     "answers": [
+      "2",
+      "two"
+     ]
+    }
+   ],
+   "explanation": "Unless shorter periods are specified.",
+   "id": "l020202"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the means of proof allowed for commercial acts.",
+   "options": [
+    "Evidence of witnesses",
+    "Messages",
+    "Presumptions",
+    "Only a handwritten will",
+    "Invoices",
+    "Only a notarised deed",
+    "Emails"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    4,
+    6
+   ],
+   "explanation": "Not necessarily writing.",
+   "id": "l020203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "In a partnership, partners are jointly accountable for losses especially in what event?",
+   "options": [
+    "Marriage",
+    "Retirement",
+    "Bankruptcy",
+    "A holiday"
+   ],
+   "correct": 2,
+   "explanation": "Solidarity among partners.",
+   "id": "l020204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How are interests or gains shared among partners?",
+   "options": [
+    "To the eldest partner",
+    "Equally always",
+    "By lottery",
+    "According to the level of contribution of shares"
+   ],
+   "correct": 3,
+   "explanation": "As stated in the notes.",
+   "id": "l020205"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the accounting books a commercial operator must keep.",
+   "options": [
+    "Journal",
+    "A diary of customers' birthdays",
+    "A guest book",
+    "Annual accounting ledger",
+    "General ledger"
+   ],
+   "correct": [
+    0,
+    3,
+    4
+   ],
+   "explanation": "Plus annual financial statements under the Uniform Act on Accounting.",
+   "id": "l020206"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each rule to the one who applies it.",
+   "left": [
+    "Accounting books must bear the registration number",
+    "Books must be initialled",
+    "No blank spaces or alterations",
+    "Annual financial statements"
+   ],
+   "right": [
+    "Of the commercial operator",
+    "By the president of the competent court or a delegated judge",
+    "In the books",
+    "Prepared as the Uniform Act on Accounting Law requires"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Page 12 of the notes.",
+   "id": "l020207"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "State and explain the four legal consequences of acts of commerce.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 4,
+     "question": "State four.",
+     "markScheme": [
+      "Shorter limitation periods",
+      "Flexible proof",
+      "Joint liability",
+      "Accounting records"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 4,
+     "question": "Explain each.",
+     "markScheme": [
+      "5 years, 2 for sales",
+      "Any means",
+      "Partners jointly accountable",
+      "Journal, ledger, statements"
+     ]
+    }
+   ],
+   "id": "l020208"
+  }
+ ]
+}

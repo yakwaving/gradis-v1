@@ -1,0 +1,183 @@
+{
+ "title": "Commercial Contracts Quiz 1",
+ "chapter": "Chapter 4",
+ "description": "Law on Commercial Companies 1: Definition, types and commercial sales contracts.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Definition, types and commercial sales contracts",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Definition, types and commercial sales contracts.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is a commercial contract?",
+   "options": [
+    "A marriage contract",
+    "A contract with a government",
+    "A contract concluded between traders for the needs of their business",
+    "Any contract in writing"
+   ],
+   "correct": 2,
+   "explanation": "Definition 4.1.",
+   "id": "l040101"
+  },
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "The four major types of commercial contract in the notes are {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "sales contracts",
+      "sales"
+     ]
+    },
+    {
+     "answers": [
+      "commercial leases",
+      "commercial lease",
+      "leases"
+     ]
+    },
+    {
+     "answers": [
+      "distribution and franchise contracts",
+      "franchise contracts",
+      "franchise"
+     ]
+    },
+    {
+     "answers": [
+      "agency or brokerage agreements",
+      "agency",
+      "agency/brokerage"
+     ]
+    }
+   ],
+   "explanation": "A, B, C, D.",
+   "id": "l040102"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A commercial sales agreement may be made in writing or orally.",
+   "correct": true,
+   "explanation": "No condition is laid down as to the form.",
+   "id": "l040103"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "When is a commercial sale formed?",
+   "options": [
+    "When the goods are delivered",
+    "When the price is paid",
+    "When a lawyer signs",
+    "When an offer describing the goods and fixing or allowing quantity and price is accepted"
+   ],
+   "correct": 3,
+   "explanation": "Offer and acceptance.",
+   "id": "l040104"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the obligations of the seller.",
+   "options": [
+    "Collect the buyer's taxes",
+    "Be liable for non-conformity",
+    "Be liable for latent defects",
+    "Deliver the goods with relevant documents",
+    "Pay the buyer's rent",
+    "Take steps to ensure the goods reach the buyer"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "explanation": "Seller's obligations.",
+   "id": "l040105"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Within how many year(s) of discovery must the purchaser act on non-conformity, unless a contractual warranty says otherwise?",
+   "correct": 1,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "One year; otherwise he loses the right to sue (Articles 225 and 221).",
+   "id": "l040106"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the obligations of the purchaser.",
+   "options": [
+    "Repair the seller's shop",
+    "Pay the seller's rent",
+    "Take delivery of the goods",
+    "Pay the price",
+    "Allow the seller to deliver and remove the goods at the agreed point (Article 240)"
+   ],
+   "correct": [
+    2,
+    3,
+    4
+   ],
+   "explanation": "Buyer's obligations.",
+   "id": "l040107"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Payment of the price and delivery are to occur simultaneously.",
+   "correct": true,
+   "explanation": "The seller may refuse to deliver if unpaid, plus storage cost.",
+   "id": "l040108"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "State and explain the obligations of the parties to a commercial sale.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 4,
+     "question": "Seller.",
+     "markScheme": [
+      "Deliver the goods and documents",
+      "Ensure goods reach the buyer",
+      "Liable for non-conformity",
+      "Liable for latent defects"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 4,
+     "question": "Purchaser.",
+     "markScheme": [
+      "Pay the price",
+      "Take delivery (Art 240)",
+      "Claim non-conformity within one year (Art 225)",
+      "Unless a warranty period (Art 221)"
+     ]
+    }
+   ],
+   "id": "l040109"
+  }
+ ]
+}

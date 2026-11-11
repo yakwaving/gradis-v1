@@ -1,0 +1,161 @@
+{
+ "title": "Commercial Contracts Quiz 5",
+ "chapter": "Chapter 4",
+ "description": "Law on Commercial Companies 1: Distribution and franchise contracts.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Distribution and franchise contracts",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Distribution and franchise contracts.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is a franchise?",
+   "options": [
+    "A land title",
+    "The right to use a trade name or trademark or operate a business under the franchisor's system",
+    "A type of tax",
+    "A bank loan"
+   ],
+   "correct": 1,
+   "explanation": "Defines the relationship between franchisee and franchisor.",
+   "id": "l040501"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which agreement defines the relationship between franchisor and franchisee?",
+   "options": [
+    "A lease",
+    "A pledge",
+    "The franchise agreement",
+    "The sales agreement"
+   ],
+   "correct": 2,
+   "explanation": "The principal contract.",
+   "id": "l040502"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the obligations of the franchisor in the notes.",
+   "options": [
+    "Pay the franchisee's rent",
+    "Run the franchisee's shop",
+    "Prepare plans for the premises if he agrees to",
+    "Provide training at or before opening",
+    "Offer advice and assistance as needed",
+    "Pay the cost of instruction and learning materials"
+   ],
+   "correct": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "explanation": "Obligations of the franchisor.",
+   "id": "l040503"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the obligations of the franchisee in the notes.",
+   "options": [
+    "Sell the trademark",
+    "Devote full time and attention to the business",
+    "Provide prompt, courteous and efficient service",
+    "Ignore the system",
+    "Maintain premises and allow the franchisor to inspect",
+    "Comply with mandatory specifications and standards",
+    "Secure and maintain licences and permits"
+   ],
+   "correct": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Five provisions.",
+   "id": "l040504"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the most important obligation of the franchisee?",
+   "options": [
+    "To hire a lawyer",
+    "To rent a house",
+    "To advertise",
+    "To pay fees and continuing royalties"
+   ],
+   "correct": 3,
+   "explanation": "The most important element of the consideration.",
+   "id": "l040505"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How are continuity royalties calculated?",
+   "options": [
+    "On a flat monthly fee or a percentage basis",
+    "By lottery",
+    "By the franchisee's age",
+    "By the franchisor's mood"
+   ],
+   "correct": 0,
+   "explanation": "Including payment method, interest and tax.",
+   "id": "l040506"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "In most agreements the franchise fee is non-refundable, but a portion must be returned if the agreement ends before operations because of unsatisfactory training or no premises.",
+   "correct": true,
+   "explanation": "Fair dealing and good faith.",
+   "id": "l040507"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain the obligations of the franchisor and the franchisee (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Franchisor.",
+     "markScheme": [
+      "Plans for premises if agreed",
+      "Training of franchisee and key employees",
+      "Refresher courses and new products",
+      "Advice and assistance as needed",
+      "Cost of instruction and materials"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Franchisee.",
+     "markScheme": [
+      "Full time and attention",
+      "Comply with standards",
+      "Licences and permits",
+      "Courteous service",
+      "Fees and royalties"
+     ]
+    }
+   ],
+   "id": "l040508"
+  }
+ ]
+}

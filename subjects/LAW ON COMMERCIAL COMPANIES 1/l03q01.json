@@ -1,0 +1,181 @@
+{
+ "title": "Fund of Commerce Quiz 1",
+ "chapter": "Chapter 3",
+ "description": "Law on Commercial Companies 1: Definition, components and legal characteristics.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Definition, components and legal characteristics",
+ "timerType": "wholeQuiz",
+ "totalTime": 1400,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Definition, components and legal characteristics.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How does Article 103 define a business (fund of commerce)?",
+   "options": [
+    "A bank account",
+    "A collection of tangible and intangible movable assets which lets a commercial operator attract and retain clientele",
+    "A building owned by a trader",
+    "A list of customers only"
+   ],
+   "correct": 1,
+   "explanation": "Movable assets assembled to attract and retain customers.",
+   "id": "l030101"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which two components does any business necessarily comprise?",
+   "options": [
+    "Patents and drawings",
+    "Stock and furniture",
+    "A clientele and a logo or trading name",
+    "A lease and a licence"
+   ],
+   "correct": 2,
+   "explanation": "Article 104. The others may be included (Article 105).",
+   "id": "l030102"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the intangible elements of a business.",
+   "options": [
+    "Stock",
+    "Trade name",
+    "Licenses and patents",
+    "Equipment",
+    "Commercial signs",
+    "Lease rights",
+    "Clients and goodwill"
+   ],
+   "correct": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Equipment and stock are tangible.",
+   "id": "l030103"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the tangible elements of a business.",
+   "options": [
+    "Goodwill",
+    "Stock",
+    "Tools",
+    "Trade name",
+    "Equipment"
+   ],
+   "correct": [
+    1,
+    2,
+    4
+   ],
+   "explanation": "Three tangible elements.",
+   "id": "l030104"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "The three legal characteristics are: it is a {{1}}, {{2}}, {{3}}.",
+   "blanks": [
+    {
+     "answers": [
+      "movable intangible property",
+      "movable intangible"
+     ]
+    },
+    {
+     "answers": [
+      "cannot be mortgaged as real property",
+      "cannot be mortgaged"
+     ]
+    },
+    {
+     "answers": [
+      "can be sold, leased, pledged",
+      "sold, leased, pledged"
+     ]
+    }
+   ],
+   "explanation": "Learn the three.",
+   "id": "l030105"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A fund of commerce can be mortgaged as real property.",
+   "correct": false,
+   "explanation": "It cannot; it can be sold, leased or pledged.",
+   "id": "l030106"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** components a business may comprise according to Article 105.",
+   "options": [
+    "Stock",
+    "A competitor's accounts",
+    "Equipment and furniture",
+    "A neighbour's land",
+    "Trademarks, patents, drawings and models",
+    "Lease agreements and licenses",
+    "Installations and shop fittings"
+   ],
+   "correct": [
+    0,
+    2,
+    4,
+    5,
+    6
+   ],
+   "explanation": "And other intellectual property rights.",
+   "id": "l030107"
+  },
+  {
+   "type": "structured",
+   "marks": 9,
+   "aiMarking": "later",
+   "question": "Define the fund of commerce and state its components and characteristics.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Definition and characteristics.",
+     "markScheme": [
+      "Collection of tangible and intangible movable assets",
+      "Attracts and retains clientele",
+      "Movable intangible property",
+      "Cannot be mortgaged",
+      "Can be sold, leased, pledged"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 4,
+     "question": "Components.",
+     "markScheme": [
+      "Clientele and logo or name (always)",
+      "Installations, fittings, equipment, furniture, stock",
+      "Leases, licenses, trademarks, patents",
+      "Drawings, models, IP rights"
+     ]
+    }
+   ],
+   "id": "l030108"
+  }
+ ]
+}

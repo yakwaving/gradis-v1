@@ -1,0 +1,158 @@
+{
+ "title": "Commercial Contracts Quiz 2",
+ "chapter": "Chapter 4",
+ "description": "Law on Commercial Companies 1: Commercial lease: definitions and rights 1 to 3.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Commercial lease: definitions and rights 1 to 3",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Commercial lease: definitions and rights 1 to 3.",
+  "Read each question carefully, then check your answer.",
+  "Law answers need exact words: learn the lists, the numbers and the articles."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is a commercial lease?",
+   "options": [
+    "The letting of premises for commercial, industrial, handicraft or professional purposes",
+    "A sale of land",
+    "A loan of cash",
+    "A franchise"
+   ],
+   "correct": 0,
+   "explanation": "UAGCL Article 103 as cited.",
+   "id": "l040201"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A commercial lease is not in writing. What is it deemed to be?",
+   "options": [
+    "A sale",
+    "Unspecified in duration, needing prior notice to end",
+    "Void",
+    "A one-day lease"
+   ],
+   "correct": 1,
+   "explanation": "Prior notice is needed for termination.",
+   "id": "l040202"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each term to its meaning.",
+   "left": [
+    "Lease",
+    "Lessee",
+    "Rent",
+    "Lessor"
+   ],
+   "right": [
+    "A contract granting a user the right to use an asset for a period in exchange for regular payment",
+    "A tenant, natural or corporate person, who signed a tenancy agreement",
+    "Compensation paid for the use or occupation of a property",
+    "The property owner or landlord"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Definitions.",
+   "id": "l040203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "May a tenant claim ownership of permanent improvements such as fencing or tiling?",
+   "options": [
+    "Yes always",
+    "Only after one year",
+    "No: they become the landlord's property (whatever is affixed to the soil belongs to the soil)",
+    "Only if the rent is paid"
+   ],
+   "correct": 2,
+   "explanation": "Akerele v Akerele. Under the Act, compensation only if the landlord consented.",
+   "id": "l040204"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A tenant may remove fixtures such as ornaments at the end of the tenancy provided it is done before or within a reasonable period after expiration without leaving the premises in disrepair.",
+   "correct": true,
+   "explanation": "Otherwise he is liable for repairs and loss of rent (Westminster (Duke) v Swinton).",
+   "id": "l040205"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Within how many months of the death of a party may the spouse, ascendants or descendants request the continuation of the lease?",
+   "correct": 3,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Three months, by a judicial or extra-judicial act.",
+   "id": "l040206"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the factors a court considers when fixing a new rent.",
+   "options": [
+    "State of the premises",
+    "Rent commonly charged in the area or vicinity",
+    "Surface area",
+    "The landlord's mood",
+    "State of dilapidation",
+    "The tenant's age"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "Rent agreement.",
+   "id": "l040207"
+  },
+  {
+   "type": "structured",
+   "marks": 9,
+   "aiMarking": "later",
+   "question": "State and explain the rights of the parties to a commercial lease (three points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 9,
+     "question": "Three rights.",
+     "markScheme": [
+      "Compensation for improvements only with landlord's consent and right to remove fixtures",
+      "Lease continues after death with spouse, ascendants or descendants within three months",
+      "Rent freely agreed; court fixes it using premises state, surface area, dilapidation, local rents"
+     ]
+    }
+   ],
+   "id": "l040208"
+  }
+ ]
+}
