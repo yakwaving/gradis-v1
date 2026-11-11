@@ -1,0 +1,288 @@
+{
+ "title": "Reasons for Business Creation Quiz 1",
+ "chapter": "Chapter 2",
+ "description": "Creation of Enterprise: Ten reasons why people start businesses.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Ten reasons why people start businesses",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: Ten reasons why people start businesses.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The first five reasons for starting a business are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "freedom",
+      "you can find freedom"
+     ]
+    },
+    {
+     "answers": [
+      "source of pride",
+      "build a source of pride",
+      "pride"
+     ]
+    },
+    {
+     "answers": [
+      "do things better",
+      "you can do things better"
+     ]
+    },
+    {
+     "answers": [
+      "make money",
+      "you can make money",
+      "money"
+     ]
+    },
+    {
+     "answers": [
+      "learn new skills",
+      "you will learn new skills",
+      "skills"
+     ]
+    }
+   ],
+   "explanation": "Reasons 1 to 5.",
+   "id": "n020101"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The other five reasons are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "create jobs",
+      "you could create jobs",
+      "jobs"
+     ]
+    },
+    {
+     "answers": [
+      "follow your passion",
+      "passion"
+     ]
+    },
+    {
+     "answers": [
+      "live a fulfilled life",
+      "fulfilled life"
+     ]
+    },
+    {
+     "answers": [
+      "escape the rat race",
+      "rat race"
+     ]
+    },
+    {
+     "answers": [
+      "innovate",
+      "you can innovate"
+     ]
+    }
+   ],
+   "explanation": "Reasons 6 to 10.",
+   "id": "n020102"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each reason to its explanation.",
+   "left": [
+    "Freedom",
+    "Source of pride",
+    "Do things better",
+    "Make money",
+    "Learn new skills"
+   ],
+   "right": [
+    "Autonomy and independence, the golden promise of entrepreneurship",
+    "Accomplishing tough things gives a sense of achievement and bolsters self-worth",
+    "No company does everything right; waste and inefficiency can be corrected",
+    "A successful business can earn lots of money",
+    "Financial literacy, influence, project management, communication and more"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five reasons, five explanations.",
+   "id": "n020103"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each reason to its explanation (second half).",
+   "left": [
+    "Create jobs",
+    "Follow your passion",
+    "Live a fulfilled life",
+    "Escape the rat race",
+    "Innovate"
+   ],
+   "right": [
+    "Start thinking of hiring employees and inventing positions",
+    "Do something that thrills you or that you care about",
+    "Overcoming challenges gives meaning to your life",
+    "Spared the stress of rushing to work, meetings and appointments",
+    "Drives the economy forward with new technology and solutions"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Reasons 6 to 10.",
+   "id": "n020104"
+  },
+  {
+   "type": "multiple",
+   "marks": 8,
+   "scoring": "partial",
+   "question": "Select **all** the skills the notes say you learn as you start a business.",
+   "options": [
+    "Financial literacy",
+    "Project management",
+    "Self-awareness",
+    "Relationship building",
+    "Influence (the psychology of persuasion)",
+    "Aircraft piloting",
+    "Laboratory chemistry",
+    "Communication",
+    "Measuring risk taking",
+    "Imagination"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7,
+    8,
+    9
+   ],
+   "explanation": "Eight skills under reason 5.",
+   "id": "n020105"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A woman starts a business because she wants no boss and wants to decide for herself. Which reason is this?",
+   "options": [
+    "Source of pride",
+    "Innovate",
+    "Make money",
+    "Freedom"
+   ],
+   "correct": 3,
+   "explanation": "Autonomy and independence.",
+   "id": "n020106"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A man sees that the existing firm in his town wastes materials and starts a better one. Which reason is this?",
+   "options": [
+    "Do things better",
+    "Create jobs",
+    "Follow your passion",
+    "Escape the rat race"
+   ],
+   "correct": 0,
+   "explanation": "Waste and inefficiency destroy private-sector firms.",
+   "id": "n020107"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say pride is only a deadly sin and has no value.",
+   "correct": false,
+   "explanation": "Pride is not just a deadly sin: it bolsters self-worth.",
+   "id": "n020108"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Give reasons why people decide to go into business (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five reasons.",
+     "markScheme": [
+      "Freedom",
+      "Source of pride",
+      "Do things better",
+      "Make money",
+      "Learn new skills",
+      "Create jobs",
+      "Follow passion",
+      "Innovate"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each reason in one sentence.",
+     "markScheme": [
+      "Freedom: autonomy and independence",
+      "Pride: sense of achievement",
+      "Better: removes waste and inefficiency",
+      "Money: earnings",
+      "Skills: financial literacy, communication, project management"
+     ]
+    }
+   ],
+   "id": "n020109"
+  }
+ ]
+}

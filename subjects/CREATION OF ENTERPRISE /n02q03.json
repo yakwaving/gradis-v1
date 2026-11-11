@@ -1,0 +1,172 @@
+{
+ "title": "Natural Resources Quiz 2",
+ "chapter": "Chapter 2",
+ "description": "Creation of Enterprise: Details and examples inside each category.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Details and examples inside each category",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: Details and examples inside each category.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the businesses listed under **water resources**.",
+   "options": [
+    "Water bottling",
+    "Timber processing",
+    "Water distribution",
+    "Aquaculture (fish, shellfish, aquatic plants)",
+    "Water purification",
+    "Oil refining"
+   ],
+   "correct": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Freshwater and aquaculture.",
+   "id": "n020301"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the businesses listed under **agricultural resources**.",
+   "options": [
+    "Organic farming for healthy, sustainable food",
+    "Geothermal heating",
+    "Crops: staple crops, fruits, vegetables",
+    "Gold mining",
+    "Livestock for meat and dairy"
+   ],
+   "correct": [
+    0,
+    2,
+    4
+   ],
+   "explanation": "Crops, livestock, organic farming.",
+   "id": "n020302"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Soil amendments are described as what?",
+   "options": [
+    "Producing organic fertilisers or soil conditioners to support sustainable agriculture",
+    "Mining sand",
+    "Drilling for oil",
+    "Selling land"
+   ],
+   "correct": 0,
+   "explanation": "Composting converts organic waste into compost.",
+   "id": "n020303"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which two items are listed under tourism resources?",
+   "options": [
+    "Timber and resins",
+    "Natural landscapes (eco-tourism) and cultural heritage",
+    "Crops and livestock",
+    "Solar and wind"
+   ],
+   "correct": 1,
+   "explanation": "Culture and traditions attract visitors.",
+   "id": "n020304"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Medicinal plants and biodiversity belong to which category?",
+   "options": [
+    "Waste resources",
+    "Energy resources",
+    "Biological resources",
+    "Soil resources"
+   ],
+   "correct": 2,
+   "explanation": "Pharmaceuticals, cosmetics, health supplements.",
+   "id": "n020305"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which category covers 'exploiting geothermal heat for energy production or direct heating'?",
+   "options": [
+    "Energy: oil and gas",
+    "Water",
+    "Forestry",
+    "Geothermal resources"
+   ],
+   "correct": 3,
+   "explanation": "A sustainable energy source.",
+   "id": "n020306"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Recycling businesses can contribute to sustainability while generating profits.",
+   "correct": true,
+   "explanation": "Plastics, metals and electronics are examples.",
+   "id": "n020307"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Natural resources provide a wealth of opportunities for entrepreneurs.",
+   "reason": "By using sustainable practices and innovative approaches, businesses can meet market demands and protect the environment.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "The summary of the section.",
+   "id": "n020308"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five natural resources an entrepreneur can exploit.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five categories.",
+     "markScheme": [
+      "Minerals and metals",
+      "Energy",
+      "Forestry",
+      "Water",
+      "Agriculture",
+      "Soil",
+      "Tourism",
+      "Biological",
+      "Geothermal",
+      "Waste"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Give a business opportunity for each.",
+     "markScheme": [
+      "Mining and processing precious metals",
+      "Solar or wind energy business",
+      "Sustainable logging and timber processing",
+      "Water purification and bottling",
+      "Organic farming"
+     ]
+    }
+   ],
+   "id": "n020309"
+  }
+ ]
+}

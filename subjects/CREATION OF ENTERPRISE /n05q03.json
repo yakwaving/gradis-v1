@@ -1,0 +1,201 @@
+{
+ "title": "Choice of Legal Status Quiz 3",
+ "chapter": "Chapter 5",
+ "description": "Creation of Enterprise: Control and listing: holding, subsidiary, listed and unlisted companies.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Control and listing: holding, subsidiary, listed and unlisted companies",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Control and listing: holding, subsidiary, listed and unlisted companies.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the ways a holding company controls another company.",
+   "options": [
+    "Controlling a holding company which controls it",
+    "Controlling the composition of its board of directors",
+    "Lending it a small sum",
+    "Renting its offices",
+    "Acquiring more than half of its equity shares"
+   ],
+   "correct": [
+    0,
+    1,
+    4
+   ],
+   "explanation": "Three ways.",
+   "id": "n050301"
+  },
+  {
+   "type": "matching",
+   "marks": 2,
+   "question": "Match each holding company to its subsidiary.",
+   "left": [
+    "Société Nationale d'Investissement (SNI)",
+    "Castel Group"
+   ],
+   "right": [
+    "Société Immobilière du Cameroun (SIC)",
+    "Société des Eaux Minérales du Cameroun (SEMC)"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "explanation": "Examples in the notes.",
+   "id": "n050302"
+  },
+  {
+   "type": "multiple",
+   "marks": 6,
+   "scoring": "partial",
+   "question": "Select **all** the benefits a subsidiary gains from its parent, according to the notes.",
+   "options": [
+    "Brand recognition",
+    "Managerial style",
+    "The culture of the parent",
+    "Advertisement",
+    "Possible increased market share",
+    "Total independence",
+    "No rules at all",
+    "Method of operation"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "explanation": "Six benefits.",
+   "id": "n050303"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the setback of being a subsidiary?",
+   "options": [
+    "No profit",
+    "No shareholders",
+    "No brand",
+    "Bureaucracy, because problems go through various chains of command"
+   ],
+   "correct": 3,
+   "explanation": "Decisions are slower.",
+   "id": "n050304"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A subsidiary is also called a daughter company and the controlling company is the parent company.",
+   "correct": true,
+   "explanation": "The parent is the holding company.",
+   "id": "n050305"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How is a listed company defined?",
+   "options": [
+    "A company whose securities trade on a major stock exchange after being admitted to its list",
+    "A company with a long name",
+    "A government company",
+    "A company listed in a phone book"
+   ],
+   "correct": 0,
+   "explanation": "It files an application with the stock exchange.",
+   "id": "n050306"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the listed companies in the notes.",
+   "options": [
+    "MTN",
+    "SAFACAM",
+    "UBA",
+    "SEMC",
+    "Ecobank",
+    "SOCAPALM"
+   ],
+   "correct": [
+    1,
+    3,
+    5
+   ],
+   "explanation": "SOCAPALM, SAFACAM, SEMC.",
+   "id": "n050307"
+  },
+  {
+   "type": "multiple",
+   "marks": 6,
+   "scoring": "partial",
+   "question": "Select **all** the unlisted companies in the notes.",
+   "options": [
+    "SAFACAM",
+    "MTN",
+    "SOCAPALM",
+    "Union Bank of Cameroon (UBC)",
+    "United Bank for Africa (UBA)",
+    "Afriland First Bank",
+    "Standard Chartered Bank",
+    "Ecobank"
+   ],
+   "correct": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "explanation": "Securities do not appear on the stock exchange list.",
+   "id": "n050308"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "Outline the differences between holding companies and subsidiary companies.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Holding company.",
+     "markScheme": [
+      "Controls another company",
+      "By more than half of its equity shares or its board",
+      "Also called the parent company"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Subsidiary company.",
+     "markScheme": [
+      "Owned or controlled by another company",
+      "Gains brand recognition, market share, culture, management style",
+      "Suffers bureaucracy"
+     ]
+    }
+   ],
+   "id": "n050309"
+  }
+ ]
+}

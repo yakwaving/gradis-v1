@@ -1,0 +1,270 @@
+{
+ "title": "Sources of Finance Quiz 5",
+ "chapter": "Chapter 4",
+ "description": "Creation of Enterprise: External sources, part 2: leasing, hire purchase, mortgage, trade credit, grants.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "External sources, part 2: leasing, hire purchase, mortgage, trade credit, grants",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: External sources, part 2: leasing, hire purchase, mortgage, trade credit, grants.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the main difference between leasing and hire purchase?",
+   "options": [
+    "There is no difference",
+    "Hire purchase is long-term; leasing is short-term",
+    "With hire purchase the business owns the asset after all repayments; with leasing the asset belongs to the finance company",
+    "Leasing needs a deposit; hire purchase does not"
+   ],
+   "correct": 2,
+   "explanation": "Both are medium-term sources, arranged without a large lump sum.",
+   "id": "n040501"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "A mortgage is typically repaid in instalments over how many years?",
+   "correct": 25,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Typically 25 years. The business owns the property after the final payment.",
+   "unit": "years",
+   "acceptedUnits": [
+    "years",
+    "year"
+   ],
+   "id": "n040502"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "A typical trade credit period is how many days?",
+   "correct": 30,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "'Buy now pay later'; a short-term source.",
+   "unit": "days",
+   "acceptedUnits": [
+    "days",
+    "day"
+   ],
+   "id": "n040503"
+  },
+  {
+   "type": "grid",
+   "marks": 4,
+   "question": "Give the term of each source.",
+   "columns": [
+    "Source",
+    "Term"
+   ],
+   "rows": [
+    [
+     {
+      "given": "Leasing or renting"
+     },
+     {
+      "answer": [
+       "Medium-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Hire purchase"
+     },
+     {
+      "answer": [
+       "Medium-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Mortgage"
+     },
+     {
+      "answer": [
+       "Long-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Trade credit"
+     },
+     {
+      "answer": [
+       "Short-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Leasing and hire purchase: medium. Mortgage: long. Trade credit: short.",
+   "id": "n040504"
+  },
+  {
+   "type": "multiple",
+   "marks": 2,
+   "scoring": "partial",
+   "question": "Select **all** the sources after which the business owns the asset once repayments are finished.",
+   "options": [
+    "Leasing or renting",
+    "Trade credit",
+    "Mortgage",
+    "Hire purchase",
+    "Government grants"
+   ],
+   "correct": [
+    2,
+    3
+   ],
+   "explanation": "The asset in leasing belongs to the finance company.",
+   "id": "n040505"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is a risk of a mortgage?",
+   "options": [
+    "Interest is never payable",
+    "The house is lost at once",
+    "The lender owns the business",
+    "If repayments are not kept up the property could be repossessed"
+   ],
+   "correct": 3,
+   "explanation": "Also expensive compared with buying with cash.",
+   "id": "n040506"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each source to its advantage.",
+   "left": [
+    "Leasing",
+    "Hire purchase",
+    "Mortgage",
+    "Trade credit",
+    "Government grants"
+   ],
+   "right": [
+    "Up-to-date equipment can be used immediately",
+    "Once all repayments are made the business owns the asset",
+    "The business has the use of the property while paying",
+    "Goods can be sold first and paid for later, with no interest within the agreed time",
+    "They do not have to be repaid"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five advantages.",
+   "id": "n040507"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the disadvantages of trade credit and government grants.",
+   "options": [
+    "Cash flow must be managed to have money when the debt is due",
+    "Trade credit has no due date",
+    "The discount given for cash payment is lost",
+    "The grant must be repaid with interest",
+    "Not all businesses may be eligible",
+    "Certain conditions may apply, e.g. location"
+   ],
+   "correct": [
+    0,
+    2,
+    4,
+    5
+   ],
+   "explanation": "Four disadvantages.",
+   "id": "n040508"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Explain five external sources of finance with an advantage and a disadvantage of each.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Five sources with advantages.",
+     "markScheme": [
+      "Leasing: up-to-date equipment; spread payments",
+      "Hire purchase: ownership after repayments",
+      "Mortgage: use of the property",
+      "Trade credit: good for cash flow",
+      "Grants: not repaid"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Five matching disadvantages.",
+     "markScheme": [
+      "Leasing: expensive; asset belongs to the finance company",
+      "Hire purchase: expensive compared with cash",
+      "Mortgage: property could be repossessed",
+      "Trade credit: lose cash discount",
+      "Grants: conditions and eligibility"
+     ]
+    }
+   ],
+   "id": "n040509"
+  }
+ ]
+}

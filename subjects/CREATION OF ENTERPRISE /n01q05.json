@@ -1,0 +1,237 @@
+{
+ "title": "Importance of Entrepreneurship Quiz 2",
+ "chapter": "Chapter 1",
+ "description": "Creation of Enterprise: Importance of entrepreneurship, points 7 to 11.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Importance of entrepreneurship, points 7 to 11",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Importance of entrepreneurship, points 7 to 11.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The last five points on the importance of entrepreneurship are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "spawns entrepreneurship"
+     ]
+    },
+    {
+     "answers": [
+      "enhances standard of living",
+      "standard of living"
+     ]
+    },
+    {
+     "answers": [
+      "adds to national income",
+      "national income",
+      "entrepreneurs add to national income"
+     ]
+    },
+    {
+     "answers": [
+      "creates social change",
+      "social change",
+      "entrepreneurs also create social change"
+     ]
+    },
+    {
+     "answers": [
+      "promotes research and development",
+      "research and development"
+     ]
+    }
+   ],
+   "explanation": "1.2.7 to 1.2.11.",
+   "id": "n010501"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How do the notes define standard of living?",
+   "options": [
+    "The salary of a civil servant",
+    "The size of a country's army",
+    "The number of banks in a town",
+    "The increasing amount of consumption of a variety of goods and services by a household over a period"
+   ],
+   "correct": 3,
+   "explanation": "It depends on availability of diversified products.",
+   "id": "n010502"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the ways entrepreneurs add to national income.",
+   "options": [
+    "They keep markets limited",
+    "New products enable new markets",
+    "They reduce all tax revenue",
+    "They generate new wealth",
+    "The government can retrain workers made redundant",
+    "Higher government spending can invest in struggling sectors",
+    "Higher employment and earnings raise tax revenue"
+   ],
+   "correct": [
+    1,
+    3,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Section 1.2.9.",
+   "id": "n010503"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which example do the notes use to show how entrepreneurs create social change?",
+   "options": [
+    "An innovative, automatic, low-cost, flow-based water pump",
+    "A school uniform",
+    "A road toll",
+    "A new tax law"
+   ],
+   "correct": 0,
+   "explanation": "People focus on core jobs instead of carrying water.",
+   "id": "n010504"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which contemporary example do the notes give?",
+   "options": [
+    "Printing presses",
+    "Smartphones and smart apps",
+    "Steam engines",
+    "Telegrams"
+   ],
+   "correct": 1,
+   "explanation": "China's smartphone industry is cited.",
+   "id": "n010505"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Why can a young entrepreneur from a developing country compete with developed-country products?",
+   "options": [
+    "He has more capital",
+    "He pays no tax",
+    "Access to the same tools and a lower cost of living",
+    "He has no competitors"
+   ],
+   "correct": 2,
+   "explanation": "Globalization of tech.",
+   "id": "n010506"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say entrepreneurship acts as an incubator to entrepreneurs.",
+   "correct": true,
+   "explanation": "A person can start an idea that grows into a giant enterprise.",
+   "id": "n010507"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Why does entrepreneurship promote research and development?",
+   "options": [
+    "It bans experiments",
+    "It replaces schools",
+    "It avoids universities",
+    "Innovated ideas must be tested by experimentation, so it provides funds with universities and research institutions"
+   ],
+   "correct": 3,
+   "explanation": "Section 1.2.11.",
+   "id": "n010508"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each point to its explanation.",
+   "left": [
+    "Spawns entrepreneurship",
+    "Enhances standard of living",
+    "Adds to national income",
+    "Creates social change",
+    "Promotes research and development"
+   ],
+   "right": [
+    "Acts as a nursing ground and incubator for new adventurers",
+    "Increases the variety of goods and services and the income of employees",
+    "Generates new wealth, higher taxes and government spending",
+    "Breaks away from tradition and reduces dependence on obsolete systems",
+    "Funds experiments with universities and research institutions"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five points, five explanations.",
+   "id": "n010509"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five reasons why entrepreneurship is important to a country.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five reasons.",
+     "markScheme": [
+      "Creates employment",
+      "Spawns entrepreneurship",
+      "Enhances standard of living",
+      "Adds to national income",
+      "Creates social change",
+      "Promotes research and development"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each reason in one sentence.",
+     "markScheme": [
+      "Incubator for new ventures",
+      "More goods and income to consume",
+      "Taxes and spending",
+      "Breaks away from obsolete systems",
+      "Funds experimentation"
+     ]
+    }
+   ],
+   "id": "n010510"
+  }
+ ]
+}

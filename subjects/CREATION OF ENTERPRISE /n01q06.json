@@ -1,0 +1,267 @@
+{
+ "title": "The State and Entrepreneurship Quiz 1",
+ "chapter": "Chapter 1",
+ "description": "Creation of Enterprise: Ten ways the state fosters entrepreneurship.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Ten ways the state fosters entrepreneurship",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Ten ways the state fosters entrepreneurship.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The first five ways the state fosters entrepreneurship are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "regulatory framework"
+     ]
+    },
+    {
+     "answers": [
+      "access to finance"
+     ]
+    },
+    {
+     "answers": [
+      "infrastructure development",
+      "infrastructure"
+     ]
+    },
+    {
+     "answers": [
+      "education and training"
+     ]
+    },
+    {
+     "answers": [
+      "support services"
+     ]
+    }
+   ],
+   "explanation": "Numbers 1 to 5.",
+   "id": "n010601"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The other five ways are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "market access"
+     ]
+    },
+    {
+     "answers": [
+      "research and development",
+      "r&d"
+     ]
+    },
+    {
+     "answers": [
+      "social entrepreneurship support"
+     ]
+    },
+    {
+     "answers": [
+      "networking and community building",
+      "networking"
+     ]
+    },
+    {
+     "answers": [
+      "policy and advocacy"
+     ]
+    }
+   ],
+   "explanation": "Numbers 6 to 10.",
+   "id": "n010602"
+  },
+  {
+   "type": "matching",
+   "marks": 6,
+   "question": "Match each state action to the way it belongs to.",
+   "left": [
+    "Tax breaks or credits",
+    "Grants, loans and subsidies",
+    "Transport, communication and utilities",
+    "Integrating entrepreneurship into school curricula",
+    "Incubators and accelerators",
+    "Trade fairs and exhibitions"
+   ],
+   "right": [
+    "Regulatory framework",
+    "Access to finance",
+    "Infrastructure development",
+    "Education and training",
+    "Support services",
+    "Market access"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "explanation": "Each action sits under one of the ten ways.",
+   "id": "n010603"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each state action to the way it belongs to (second set).",
+   "left": [
+    "Technology transfer from research institutions",
+    "Incentives for social enterprises",
+    "Entrepreneurial competitions and networking events",
+    "Acting as a voice for entrepreneurs in legislative discussions"
+   ],
+   "right": [
+    "Research and development",
+    "Social entrepreneurship support",
+    "Networking and community building",
+    "Policy and advocacy"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Second set.",
+   "id": "n010604"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the things the regulatory framework includes, according to the notes.",
+   "options": [
+    "Simplifying the process of starting and operating a business",
+    "Banning new businesses",
+    "Tax incentives that encourage investment and innovation",
+    "Protecting property rights",
+    "Ensuring fair competition",
+    "Closing all incubators"
+   ],
+   "correct": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Business environment and tax policies.",
+   "id": "n010605"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which two actions come under 'Infrastructure development'?",
+   "options": [
+    "Physical infrastructure and digital infrastructure",
+    "Funding programs and PPPs",
+    "Advisory services and incubators",
+    "Export support and local product promotion"
+   ],
+   "correct": 0,
+   "explanation": "Physical: transport, communication, utilities. Digital: internet access and technology.",
+   "id": "n010606"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Public-private partnerships can enhance access to funding and reduce financial barriers for entrepreneurs.",
+   "correct": true,
+   "explanation": "Collaboration between government and the private sector.",
+   "id": "n010607"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does a long-term vision do for entrepreneurship?",
+   "options": [
+    "Removes the need for finance",
+    "Guides strategic investments and initiatives that support sustainable growth",
+    "Stops all innovation",
+    "Replaces the Constitution"
+   ],
+   "correct": 1,
+   "explanation": "Policy and advocacy, point 10.",
+   "id": "n010608"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five ways in which the state fosters entrepreneurship.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five ways.",
+     "markScheme": [
+      "Regulatory framework",
+      "Access to finance",
+      "Infrastructure development",
+      "Education and training",
+      "Support services",
+      "Market access"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Regulation: simpler start-up, property rights, fair competition, tax incentives",
+      "Finance: grants, loans, subsidies, PPPs",
+      "Infrastructure: physical and digital",
+      "Education: skill programs and entrepreneurship education",
+      "Support: advisory services, incubators and accelerators"
+     ]
+    }
+   ],
+   "id": "n010609"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "kind": "summary",
+ "title": "Search for ideas and the business life cycle",
+ "intro": "Ten methods of finding ideas and four life cycle stages. For each stage learn key characteristics, activities and challenges.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "10 methods of generating ideas",
+   "items": [
+    "**1.** Identify personal passions and skills (self-reflection, skill inventory)",
+    "**2.** Market research (industry trends, consumer surveys, competitor analysis)",
+    "**3.** Brainstorming sessions (mind mapping, group brainstorming)",
+    "**4.** Idea generation tools (business idea generators, trend analysis tools such as Google Trends)",
+    "**5.** Explore problems to solve (pain points, feedback from potential customers)",
+    "**6.** Look for gaps in the market (underserved niches, product improvement)",
+    "**7.** Study successful entrepreneurs (biographies and case studies, networking)",
+    "**8.** Leverage technology and social media (online communities such as Reddit and Quora, follow influencers)",
+    "**9.** Experiment and prototype (MVP, pilot programs)",
+    "**10.** Stay curious and open-minded (continuous learning, diverse interests)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "the four stages of the business life cycle",
+   "items": [
+    "**Startup:** create the business, product, target market, brand. Activities: validate by market research, write the plan, secure funding. Challenges: limited resources, high uncertainty, need a customer base.",
+    "**Growth:** rising sales and market presence. Activities: marketing, scaling, customer relationships. Challenges: cash flow, competition, operational efficiency.",
+    "**Maturity:** peak market penetration, growth stabilises, market saturated. Activities: retention and loyalty, enhancement or diversification, cut costs. Challenges: intense competition, saturation, stagnation.",
+    "**Decline:** sales and profits fall (market change, preferences, competition). Activities: find turnaround, cut costs or niche markets, exit strategies. Challenges: falling revenue while keeping operations and morale."
+   ]
+  },
+  {
+   "kind": "dont",
+   "body": "The introduction says 'seven ways' but the notes list **ten** methods. Learn ten."
+  }
+ ],
+ "chapter": "Chapter 3"
+}

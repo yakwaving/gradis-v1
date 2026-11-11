@@ -1,0 +1,219 @@
+{
+ "title": "Business Plan Quiz 3",
+ "chapter": "Chapter 7",
+ "description": "Creation of Enterprise: Importance of a business plan, points 1 to 4.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Importance of a business plan, points 1 to 4",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 7: Importance of a business plan, points 1 to 4.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 8,
+   "question": "The eight reasons a business plan is important are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}, {{8}}.",
+   "blanks": [
+    {
+     "answers": [
+      "clarifies vision and goals"
+     ]
+    },
+    {
+     "answers": [
+      "attracts funding"
+     ]
+    },
+    {
+     "answers": [
+      "identifies potential challenges",
+      "identifies challenges"
+     ]
+    },
+    {
+     "answers": [
+      "guides decision-making",
+      "guides decision making"
+     ]
+    },
+    {
+     "answers": [
+      "improves management and operations"
+     ]
+    },
+    {
+     "answers": [
+      "enhances market understanding"
+     ]
+    },
+    {
+     "answers": [
+      "facilitates growth and expansion"
+     ]
+    },
+    {
+     "answers": [
+      "promotes accountability"
+     ]
+    }
+   ],
+   "explanation": "Learn all eight in order.",
+   "id": "n070301"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each sub-point to its reason.",
+   "left": [
+    "Direction and focus",
+    "Investor appeal and funding justification",
+    "Risk management and contingency planning",
+    "Strategic framework and performance measurement"
+   ],
+   "right": [
+    "Clarifies vision and goals",
+    "Attracts funding",
+    "Identifies potential challenges",
+    "Guides decision-making"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Reasons 1 to 4.",
+   "id": "n070302"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each sub-point to its explanation.",
+   "left": [
+    "Direction",
+    "Focus",
+    "Investor appeal",
+    "Funding justification",
+    "Contingency planning"
+   ],
+   "right": [
+    "Defines the vision and long-term objectives and gives a roadmap",
+    "Keeps the business on its core mission and reduces distractions",
+    "Shows the viability and profit potential, essential for loans and investors",
+    "Explains how funds will be used, so lenders understand the needs",
+    "Encourages planning for unforeseen circumstances"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five sub-points.",
+   "id": "n070303"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How does a plan help identify potential challenges?",
+   "options": [
+    "By ignoring competitors",
+    "By avoiding customers",
+    "By removing all risks",
+    "By analysing the market and competition to identify risks and develop strategies to mitigate them"
+   ],
+   "correct": 3,
+   "explanation": "Risk management.",
+   "id": "n070304"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does 'performance measurement' provide?",
+   "options": [
+    "Benchmarks and KPIs to measure progress and make informed adjustments",
+    "A legal form",
+    "Free finance",
+    "A new logo"
+   ],
+   "correct": 0,
+   "explanation": "Guides decision-making.",
+   "id": "n070305"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "A business plan serves as a reference point for decision-making, helping owners assess options against the overall strategy.",
+   "correct": true,
+   "explanation": "Strategic framework.",
+   "id": "n070306"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the importance of a business plan to a company (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five points.",
+     "markScheme": [
+      "Clarifies vision and goals",
+      "Attracts funding",
+      "Identifies challenges",
+      "Guides decision-making",
+      "Improves management and operations",
+      "Guides a company to avoid errors (notes' model answer)"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Roadmap and focus",
+      "Demonstrates viability to investors and lenders",
+      "Risk management and contingency",
+      "Strategic framework and KPIs",
+      "Operational roadmap and team alignment"
+     ]
+    }
+   ],
+   "id": "n070307"
+  }
+ ]
+}

@@ -1,0 +1,308 @@
+{
+ "title": "Choice of Legal Status Quiz 2",
+ "chapter": "Chapter 5",
+ "description": "Creation of Enterprise: Ownership: private, public, government and foreign companies.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Ownership: private, public, government and foreign companies",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Ownership: private, public, government and foreign companies.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "On the basis of ownership, companies are {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "private"
+     ]
+    },
+    {
+     "answers": [
+      "public"
+     ]
+    },
+    {
+     "answers": [
+      "government"
+     ]
+    },
+    {
+     "answers": [
+      "foreign"
+     ]
+    }
+   ],
+   "explanation": "Private, public, government, foreign.",
+   "id": "n050201"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "A private company limits the number of its members to how many (excluding past and present employees)?",
+   "correct": 50,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Fifty.",
+   "id": "n050202"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "A private company needs a minimum of {{1}} shareholders; a public company needs a minimum of {{2}} members.",
+   "blanks": [
+    {
+     "answers": [
+      "2",
+      "two"
+     ]
+    },
+    {
+     "answers": [
+      "7",
+      "seven"
+     ]
+    }
+   ],
+   "explanation": "Private: two. Public: seven, with no maximum.",
+   "id": "n050203"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "A government company is one in which not less than {{1}}% of paid-up capital is held by the {{2}} Government.",
+   "blanks": [
+    {
+     "answers": [
+      "51"
+     ]
+    },
+    {
+     "answers": [
+      "central",
+      "Central"
+     ]
+    }
+   ],
+   "explanation": "51% held by the Central Government.",
+   "id": "n050204"
+  },
+  {
+   "type": "grid",
+   "marks": 8,
+   "question": "Compare private and public companies.",
+   "columns": [
+    "Feature",
+    "Private company",
+    "Public company"
+   ],
+   "rows": [
+    [
+     {
+      "given": "Maximum members"
+     },
+     {
+      "answer": [
+       "50"
+      ],
+      "choices": [
+       "50",
+       "No maximum",
+       "7"
+      ]
+     },
+     {
+      "answer": [
+       "No maximum"
+      ],
+      "choices": [
+       "50",
+       "No maximum",
+       "7"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Invitation to the public to subscribe"
+     },
+     {
+      "answer": [
+       "Prohibited"
+      ],
+      "choices": [
+       "Prohibited",
+       "Allowed"
+      ]
+     },
+     {
+      "answer": [
+       "Allowed"
+      ],
+      "choices": [
+       "Prohibited",
+       "Allowed"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Share transfer"
+     },
+     {
+      "answer": [
+       "Restricted"
+      ],
+      "choices": [
+       "Restricted",
+       "Freely transferable"
+      ]
+     },
+     {
+      "answer": [
+       "Freely transferable"
+      ],
+      "choices": [
+       "Restricted",
+       "Freely transferable"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Name must end with"
+     },
+     {
+      "answer": [
+       "private limited"
+      ],
+      "choices": [
+       "private limited",
+       "Limited",
+       "SA"
+      ]
+     },
+     {
+      "answer": [
+       "Limited"
+      ],
+      "choices": [
+       "private limited",
+       "Limited",
+       "SA"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Eight marks: the four features of each type.",
+   "id": "n050205"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the examples of government companies in the notes.",
+   "options": [
+    "SOCAPALM",
+    "CAMPOST",
+    "ANAFOR",
+    "Camair-Co",
+    "MTN",
+    "Camrail",
+    "ORANGE Cameroon"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "explanation": "MTN and Orange are foreign companies.",
+   "id": "n050206"
+  },
+  {
+   "type": "multiple",
+   "marks": 6,
+   "scoring": "partial",
+   "question": "Select **all** the foreign companies operating in Cameroon in the notes.",
+   "options": [
+    "MTN",
+    "NEXTEL",
+    "Camrail",
+    "Standard Chartered Bank",
+    "New Age Africa",
+    "ORANGE Cameroon",
+    "Euro Oil",
+    "CAMPOST"
+   ],
+   "correct": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Six examples.",
+   "id": "n050207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which company does the notes give as an example of a public company?",
+   "options": [
+    "SNI",
+    "Ndawara Tea Estate",
+    "MTN",
+    "Camrail"
+   ],
+   "correct": 1,
+   "explanation": "Family businesses fall under this category.",
+   "id": "n050208"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is a foreign company?",
+   "options": [
+    "A company owned by the State",
+    "A company with no shareholders",
+    "A company that carries out business in a state other than where it was originally incorporated",
+    "A company with foreign visitors"
+   ],
+   "correct": 2,
+   "explanation": "MTN, Orange, NEXTEL, etc.",
+   "id": "n050209"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the differences between a private company and a public company (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five differences.",
+     "markScheme": [
+      "Private: maximum 50 members; public: no maximum",
+      "Private: minimum 2; public: minimum 7",
+      "Private: share transfer restricted; public: freely transferable",
+      "Private: no invitation to the public; public: may invite subscription",
+      "Private adds 'private limited'; public adds 'Limited'"
+     ]
+    }
+   ],
+   "id": "n050210"
+  }
+ ]
+}

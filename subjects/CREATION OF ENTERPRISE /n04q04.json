@@ -1,0 +1,275 @@
+{
+ "title": "Sources of Finance Quiz 4",
+ "chapter": "Chapter 4",
+ "description": "Creation of Enterprise: External sources, part 1: list, loan, overdraft, partners, shares.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "External sources, part 1: list, loan, overdraft, partners, shares",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: External sources, part 1: list, loan, overdraft, partners, shares.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The first five external sources are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "bank loan or overdraft",
+      "bank loan",
+      "bank loan/overdraft"
+     ]
+    },
+    {
+     "answers": [
+      "additional partners",
+      "partners"
+     ]
+    },
+    {
+     "answers": [
+      "share issue",
+      "shares"
+     ]
+    },
+    {
+     "answers": [
+      "leasing or renting",
+      "leasing"
+     ]
+    },
+    {
+     "answers": [
+      "hire purchase"
+     ]
+    }
+   ],
+   "explanation": "External sources 1 to 5.",
+   "id": "n040401"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The other five external sources are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "mortgage"
+     ]
+    },
+    {
+     "answers": [
+      "trade credit"
+     ]
+    },
+    {
+     "answers": [
+      "government grants",
+      "grants"
+     ]
+    },
+    {
+     "answers": [
+      "security finance"
+     ]
+    },
+    {
+     "answers": [
+      "debentures"
+     ]
+    }
+   ],
+   "explanation": "External sources 6 to 10.",
+   "id": "n040402"
+  },
+  {
+   "type": "grid",
+   "marks": 3,
+   "question": "Give the term of each external source.",
+   "columns": [
+    "Source",
+    "Term"
+   ],
+   "rows": [
+    [
+     {
+      "given": "Bank loan"
+     },
+     {
+      "answer": [
+       "Medium or long-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium or long-term",
+       "Long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Bank overdraft"
+     },
+     {
+      "answer": [
+       "Short-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium or long-term",
+       "Long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Share issue"
+     },
+     {
+      "answer": [
+       "Long-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium or long-term",
+       "Long-term"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Loan: medium or long. Overdraft: short. Share issue: long.",
+   "id": "n040403"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each source to its key feature.",
+   "left": [
+    "Bank loan",
+    "Bank overdraft",
+    "Additional partners",
+    "Share issue",
+    "Government grants"
+   ],
+   "right": [
+    "Money borrowed at an agreed rate of interest over a set period",
+    "The business may write cheques even without enough money in the account",
+    "Suitable for a partnership; new partners contribute extra capital",
+    "Suitable for a limited company; involves issuing more shares",
+    "Offered by government organisations, usually with conditions such as location"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five sources.",
+   "id": "n040404"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the disadvantages of a bank loan or overdraft.",
+   "options": [
+    "Interest is payable on the amount overdrawn",
+    "An overdraft can be expensive over a longer period",
+    "The bank may require security on a loan",
+    "There is no cost at all",
+    "It never has to be repaid",
+    "A loan can be expensive due to interest payments"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    5
+   ],
+   "explanation": "Advantages: set repayments good for budgeting; overdraft covers the gap in cash flow and is usually cheaper than a loan if short-term.",
+   "id": "n040405"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What are the disadvantages of a share issue?",
+   "options": [
+    "It must be repaid in a year",
+    "Profits are paid as dividends to more shareholders and ownership could change hands",
+    "Interest is payable",
+    "It needs collateral"
+   ],
+   "correct": 1,
+   "explanation": "Advantages: no repayment, no interest.",
+   "id": "n040406"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "An overdraft is usually cheaper than a bank loan if it is used in the short term.",
+   "correct": true,
+   "explanation": "But it can be expensive if used over a longer period.",
+   "id": "n040407"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five external sources of finance with an advantage of each.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five external sources.",
+     "markScheme": [
+      "Bank loan",
+      "Overdraft",
+      "Additional partners",
+      "Share issue",
+      "Leasing",
+      "Hire purchase",
+      "Mortgage",
+      "Trade credit",
+      "Government grants",
+      "Debentures"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Give an advantage for each.",
+     "markScheme": [
+      "Loan: set repayments help budgeting",
+      "Overdraft: covers cash flow gaps",
+      "Partners: no repayment, no interest",
+      "Shares: no repayment, no interest",
+      "Grants: do not have to be repaid"
+     ]
+    }
+   ],
+   "id": "n040408"
+  }
+ ]
+}

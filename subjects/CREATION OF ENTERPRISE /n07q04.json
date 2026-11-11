@@ -1,0 +1,166 @@
+{
+ "title": "Business Plan Quiz 4",
+ "chapter": "Chapter 7",
+ "description": "Creation of Enterprise: Importance of a business plan, points 5 to 8.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Importance of a business plan, points 5 to 8",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 7: Importance of a business plan, points 5 to 8.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each sub-point to its reason.",
+   "left": [
+    "Operational roadmap and team alignment",
+    "Market research and customer insights",
+    "Future planning and investor relations",
+    "Tracking progress and responsibility"
+   ],
+   "right": [
+    "Improves management and operations",
+    "Enhances market understanding",
+    "Facilitates growth and expansion",
+    "Promotes accountability"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Reasons 5 to 8.",
+   "id": "n070401"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each sub-point to its explanation.",
+   "left": [
+    "Operational roadmap",
+    "Team alignment",
+    "Customer insights",
+    "Future planning",
+    "Tracking progress"
+   ],
+   "right": [
+    "Outlines operational processes and management structures for efficiency and clarity",
+    "All team members understand their roles and responsibilities",
+    "Knowledge that informs marketing and product development",
+    "A framework for growth strategies through new products, services or markets",
+    "Clear goals and timelines allow regular evaluation of progress"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five sub-points.",
+   "id": "n070402"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How does the plan help with investor relations?",
+   "options": [
+    "It stops growth",
+    "A solid plan reassures investors and stakeholders of the business's potential for growth and sustainability",
+    "It replaces investors",
+    "It hides the accounts"
+   ],
+   "correct": 1,
+   "explanation": "Facilitates growth and expansion.",
+   "id": "n070403"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How does the plan promote accountability?",
+   "options": [
+    "By removing goals",
+    "By removing staff",
+    "By setting clear goals and timelines and establishing who is responsible for each aspect",
+    "By hiding results"
+   ],
+   "correct": 2,
+   "explanation": "Creating a culture of ownership.",
+   "id": "n070404"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Creating a business plan involves thorough market analysis that helps the entrepreneur understand the target audience and the competitive landscape.",
+   "correct": true,
+   "explanation": "Enhances market understanding.",
+   "id": "n070405"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A business plan communicates the business's potential to investors and stakeholders.",
+   "reason": "A well-structured plan addresses all critical aspects of the venture.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "The summary of the elements.",
+   "id": "n070406"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the challenges faced by companies that do not adopt a business plan (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five challenges.",
+     "markScheme": [
+      "May go out of the market (notes' model answer)",
+      "No clear vision and direction",
+      "Difficulty attracting investors or loans",
+      "Unmanaged risks and no contingency plan",
+      "Poor decisions and no way to measure performance",
+      "Confused roles, no accountability"
+     ]
+    }
+   ],
+   "id": "n070407"
+  }
+ ]
+}

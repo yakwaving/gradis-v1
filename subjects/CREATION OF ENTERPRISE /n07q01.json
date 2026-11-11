@@ -1,0 +1,244 @@
+{
+ "title": "Business Plan Quiz 1",
+ "chapter": "Chapter 7",
+ "description": "Creation of Enterprise: Elements 1 to 5 of a business plan.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Elements 1 to 5 of a business plan",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 7: Elements 1 to 5 of a business plan.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How does the notes define a business plan?",
+   "options": [
+    "A tax return",
+    "A comprehensive document that outlines the strategy and operational framework for a business",
+    "A list of employees",
+    "A bank statement"
+   ],
+   "correct": 1,
+   "explanation": "Purposes: securing funding, guiding management and communicating goals to stakeholders.",
+   "id": "n070101"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The first five elements of a business plan are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "executive summary"
+     ]
+    },
+    {
+     "answers": [
+      "business description"
+     ]
+    },
+    {
+     "answers": [
+      "market analysis"
+     ]
+    },
+    {
+     "answers": [
+      "organization and management",
+      "organisation and management"
+     ]
+    },
+    {
+     "answers": [
+      "products and services"
+     ]
+    }
+   ],
+   "explanation": "Elements 1 to 5.",
+   "id": "n070102"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each sub-point to its element.",
+   "left": [
+    "Overview and contents",
+    "Business concept, vision and mission, legal structure",
+    "Industry overview, target market, competitive analysis",
+    "Business structure, management team, ownership",
+    "Description and development"
+   ],
+   "right": [
+    "Executive summary",
+    "Business description",
+    "Market analysis",
+    "Organization and management",
+    "Products and services"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five elements.",
+   "id": "n070103"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each sub-point to its explanation.",
+   "left": [
+    "Business concept",
+    "Vision and mission statements",
+    "Industry overview",
+    "Target market",
+    "Competitive analysis"
+   ],
+   "right": [
+    "A detailed explanation of the business idea, including products or services offered",
+    "The long-term vision for the company and its core mission",
+    "Analysis of trends, growth potential and key players",
+    "Identification and segmentation of the audience by demographics, needs and preferences",
+    "Evaluation of competitors' strengths, weaknesses and market positioning"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five sub-points.",
+   "id": "n070104"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the things the executive summary contains, according to the notes.",
+   "options": [
+    "The full appendix",
+    "The target market",
+    "A brief description of the business",
+    "Competitive advantages",
+    "Employee payslips",
+    "Financial projections"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "explanation": "It highlights the business concept, key objectives and importance of the plan.",
+   "id": "n070105"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does the 'management team' sub-point contain?",
+   "options": [
+    "A list of customers",
+    "Only the logo",
+    "Profiles of the founders and management team, highlighting their experience and expertise",
+    "The bank balance"
+   ],
+   "correct": 2,
+   "explanation": "Organisation and management.",
+   "id": "n070106"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does 'ownership' describe in the plan?",
+   "options": [
+    "The price of products",
+    "The loan interest",
+    "The rent paid",
+    "Details about ownership, including stakeholders and their respective shares"
+   ],
+   "correct": 3,
+   "explanation": "Organisation and management.",
+   "id": "n070107"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The products and services element includes features, benefits and unique selling propositions.",
+   "correct": true,
+   "explanation": "Plus plans for future development.",
+   "id": "n070108"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Bring out the different steps of a business plan (the first five).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five elements.",
+     "markScheme": [
+      "Executive summary",
+      "Business description",
+      "Market analysis",
+      "Organization and management",
+      "Products and services"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Concise overview of the plan",
+      "Concept, vision, mission, legal structure",
+      "Industry, target market, competitors",
+      "Structure, team, ownership",
+      "Features, benefits, unique selling points"
+     ]
+    }
+   ],
+   "id": "n070109"
+  }
+ ]
+}

@@ -1,0 +1,250 @@
+{
+ "title": "Entrepreneur Quiz 1",
+ "chapter": "Chapter 1",
+ "description": "Creation of Enterprise: Definition and characteristics of an entrepreneur.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Definition and characteristics of an entrepreneur",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Definition and characteristics of an entrepreneur.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How do the notes define an entrepreneur?",
+   "options": [
+    "A business organisation formed for profit",
+    "An individual who identifies opportunities in the market and takes the initiative to create a venture, often taking financial risks",
+    "A person who works for a large company for a salary",
+    "A process of creating and managing a new business"
+   ],
+   "correct": 1,
+   "explanation": "Watch out: the third option is entrepreneurship, the fourth is an enterprise.",
+   "id": "n010201"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The first five characteristics of an entrepreneur are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "innovation"
+     ]
+    },
+    {
+     "answers": [
+      "risk-taking",
+      "risk taking"
+     ]
+    },
+    {
+     "answers": [
+      "vision and strategy"
+     ]
+    },
+    {
+     "answers": [
+      "leadership and management"
+     ]
+    },
+    {
+     "answers": [
+      "problem-solving",
+      "problem solving"
+     ]
+    }
+   ],
+   "explanation": "Characteristics 1, 2, 3, 5 and 6 in the notes (the notes skip number 4).",
+   "id": "n010202"
+  },
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "The other four characteristics are {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "networking and relationships",
+      "networking"
+     ]
+    },
+    {
+     "answers": [
+      "adaptability"
+     ]
+    },
+    {
+     "answers": [
+      "social impact"
+     ]
+    },
+    {
+     "answers": [
+      "diversity of types"
+     ]
+    }
+   ],
+   "explanation": "Numbers 7, 8, 9 and 10 in the notes.",
+   "id": "n010203"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each characteristic to its explanation.",
+   "left": [
+    "Innovation",
+    "Risk-taking",
+    "Vision and strategy",
+    "Leadership and management",
+    "Problem-solving"
+   ],
+   "right": [
+    "Introducing new products, services or processes that meet unmet needs",
+    "Investing time, resources and capital while accepting uncertainty and potential failure",
+    "A clear vision, goals, business models and plans adapted to changing markets",
+    "Guiding teams, making crucial decisions and motivating employees",
+    "Spotting problems and finding creative solutions"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Each characteristic has one core idea.",
+   "id": "n010204"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each characteristic to its explanation (second half).",
+   "left": [
+    "Networking and relationships",
+    "Adaptability",
+    "Social impact",
+    "Diversity of types"
+   ],
+   "right": [
+    "Building contacts that provide support, resources, information, funding and partnerships",
+    "Adjusting to changes in the market, consumer preferences and technology",
+    "Creating positive social change and community development, balancing profit and purpose",
+    "Entrepreneurs exist in many sectors, from traditional to tech-driven businesses"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Four more explanations.",
+   "id": "n010205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A shop owner switches to mobile payments when customers stop carrying cash. Which characteristic is this?",
+   "options": [
+    "Social impact",
+    "Diversity of types",
+    "Adaptability",
+    "Risk-taking"
+   ],
+   "correct": 2,
+   "explanation": "Pivoting strategies with market, consumer and technology changes.",
+   "id": "n010206"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A founder invests her savings knowing the shop could fail. Which characteristic is this?",
+   "options": [
+    "Networking",
+    "Vision and strategy",
+    "Innovation",
+    "Risk-taking"
+   ],
+   "correct": 3,
+   "explanation": "Willingness to take risks is fundamental.",
+   "id": "n010207"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes' model answer to 'characteristics of a successful entrepreneur' is: patient, honest, determined.",
+   "correct": true,
+   "explanation": "That is the short answer given in the notes; add the ten characteristics for full marks.",
+   "id": "n010208"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five characteristics of a successful entrepreneur.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five characteristics.",
+     "markScheme": [
+      "Innovation",
+      "Risk-taking",
+      "Vision and strategy",
+      "Leadership and management",
+      "Problem-solving",
+      "Networking",
+      "Adaptability",
+      "Social impact"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each of them in one sentence.",
+     "markScheme": [
+      "Innovation: new products, services or processes",
+      "Risk-taking: invests time, resources and capital despite uncertainty",
+      "Vision: clear goals and plans",
+      "Leadership: guides and motivates teams",
+      "Problem-solving: creative solutions"
+     ]
+    }
+   ],
+   "id": "n010209"
+  }
+ ]
+}

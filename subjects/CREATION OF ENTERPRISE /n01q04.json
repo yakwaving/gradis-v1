@@ -1,0 +1,240 @@
+{
+ "title": "Importance of Entrepreneurship Quiz 1",
+ "chapter": "Chapter 1",
+ "description": "Creation of Enterprise: Importance of entrepreneurship, points 1 to 6.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Importance of entrepreneurship, points 1 to 6",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Importance of entrepreneurship, points 1 to 6.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 6,
+   "question": "The first six points on the importance of entrepreneurship are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}.",
+   "blanks": [
+    {
+     "answers": [
+      "growth of entrepreneur",
+      "growth of entrepreneurs"
+     ]
+    },
+    {
+     "answers": [
+      "creation of job opportunities",
+      "job creation"
+     ]
+    },
+    {
+     "answers": [
+      "innovation"
+     ]
+    },
+    {
+     "answers": [
+      "impact on community development",
+      "community development"
+     ]
+    },
+    {
+     "answers": [
+      "causes and consequence of business failure",
+      "business failure"
+     ]
+    },
+    {
+     "answers": [
+      "political and economic integration of outsiders",
+      "integration of outsiders"
+     ]
+    }
+   ],
+   "explanation": "1.2.1 to 1.2.6 in the notes.",
+   "id": "n010401"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "In Sub-Saharan Africa the SME sector accounts for more than what percentage of all firms?",
+   "correct": 90,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "More than 90% of all firms.",
+   "id": "n010402"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Between {{1}}% and {{2}}% of SMEs are micro-firms or very small firms.",
+   "blanks": [
+    {
+     "answers": [
+      "70"
+     ]
+    },
+    {
+     "answers": [
+      "80"
+     ]
+    }
+   ],
+   "explanation": "From section 1.2.1.",
+   "id": "n010403"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "After subsistence farming, what is the main source of jobs and income for Africans?",
+   "options": [
+    "Small and medium enterprises",
+    "Large industries",
+    "Government offices",
+    "Foreign aid"
+   ],
+   "correct": 0,
+   "explanation": "SMEs, mostly micro-firms.",
+   "id": "n010404"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "State and explain: select **all** the ways entrepreneurial ventures create job opportunities.",
+   "options": [
+    "Employing only skilled foreign workers",
+    "A cascading effect or virtuous circle in the economy",
+    "Providing entry-level jobs for unskilled workers",
+    "Small enterprises generating a large part of total employment each year",
+    "Reducing jobs in related sectors",
+    "Stimulating related businesses or sectors",
+    "Supplying experienced labour to large industries"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "explanation": "Five points from 1.2.2.",
+   "id": "n010405"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the benefits for community development listed in the notes.",
+   "options": [
+    "Higher expenditure on education, recreation and religious activities",
+    "A higher level of home ownership",
+    "Lower spending on education",
+    "More slums",
+    "Better sanitation standards",
+    "Abundant retail facilities",
+    "Fewer slums"
+   ],
+   "correct": [
+    0,
+    1,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Section 1.2.4.",
+   "id": "n010406"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the consequences of the collapse of a large industry, according to the notes.",
+   "options": [
+    "The incumbents lose their jobs",
+    "The government loses taxes",
+    "Customers pay lower prices",
+    "The economy gains new jobs",
+    "Suppliers and financial institutions face a crisis of recovery",
+    "Customers are deprived of goods and services"
+   ],
+   "correct": [
+    0,
+    1,
+    4,
+    5
+   ],
+   "explanation": "Section 1.2.5.",
+   "id": "n010407"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which country do the notes use to show that high self-employment can be inefficient?",
+   "options": [
+    "Cameroon",
+    "Italy",
+    "China",
+    "Nigeria"
+   ],
+   "correct": 1,
+   "explanation": "'Too many chefs and not enough cooks spoil the soup.'",
+   "id": "n010408"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Who does entrepreneurship integrate into the economy, according to section 1.2.6?",
+   "options": [
+    "Only civil servants",
+    "Only large corporations",
+    "Minorities, migrants and women",
+    "Only foreign investors"
+   ],
+   "correct": 2,
+   "explanation": "Those who feel disposed and alienated.",
+   "id": "n010409"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Identify the importance of entrepreneurship in an economy (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five points.",
+     "markScheme": [
+      "Growth of small enterprises",
+      "Creation of jobs",
+      "Innovation",
+      "Community development",
+      "Integration of outsiders",
+      "Raising standard of living",
+      "Adding to national income"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each point in one sentence.",
+     "markScheme": [
+      "Jobs: cascading effect and entry-level jobs",
+      "Innovation: implementation and commercialisation of ideas that raise GDP",
+      "Community: fewer slums, better sanitation, more retail",
+      "Outsiders: minorities, migrants and women are integrated",
+      "Growth: SMEs are over 90% of firms in SSA"
+     ]
+    }
+   ],
+   "id": "n010410"
+  }
+ ]
+}

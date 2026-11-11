@@ -1,0 +1,201 @@
+{
+ "title": "Chapter 6 State and Explain Drill",
+ "chapter": "Chapter 6",
+ "description": "Creation of Enterprise: Ethical and unethical values and the three end-of-chapter questions.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Ethical and unethical values and the three end-of-chapter questions",
+ "timerType": "wholeQuiz",
+ "totalTime": 2000,
+ "confidence": false,
+ "instructions": [
+  "Chapter 6: Ethical and unethical values and the three end-of-chapter questions.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A shop advertises a product as new but sells old stock. Which ethical consideration is broken?",
+   "options": [
+    "Legal adherence",
+    "Integrity and honesty",
+    "Corporate governance",
+    "Sustainable practices"
+   ],
+   "correct": 1,
+   "explanation": "Honesty in advertising, pricing and customer interactions.",
+   "id": "n060401"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A factory dumps waste in a river to save money. Which consideration is broken?",
+   "options": [
+    "Financial integrity",
+    "Board oversight",
+    "Corporate social responsibility (environmental stewardship)",
+    "Fair competition"
+   ],
+   "correct": 2,
+   "explanation": "Companies should minimise their environmental impact.",
+   "id": "n060402"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A manager approves a contract with his own brother's firm without telling anyone. Which consideration is broken?",
+   "options": [
+    "Consumer protection",
+    "Informed decision-making",
+    "Fair labor practices",
+    "Avoiding conflicts of interest"
+   ],
+   "correct": 3,
+   "explanation": "Employees should disclose conflicting personal interests.",
+   "id": "n060403"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "An accountant hides losses in the books. Which consideration is broken?",
+   "options": [
+    "Financial integrity",
+    "Product safety",
+    "Diversity",
+    "Listening to feedback"
+   ],
+   "correct": 0,
+   "explanation": "Accurate reporting prevents fraud.",
+   "id": "n060404"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the ethical practices in the list.",
+   "options": [
+    "Safe products that meet standards",
+    "Selling customers' data",
+    "Protecting customer data",
+    "Misleading advertising",
+    "Fair wages and safe working conditions",
+    "Truthful reporting of financial performance",
+    "Listening to stakeholder feedback"
+   ],
+   "correct": [
+    0,
+    2,
+    4,
+    5,
+    6
+   ],
+   "explanation": "The last two are unethical.",
+   "id": "n060405"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "Bring out the differences between ethical and unethical values in business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Ethical values.",
+     "markScheme": [
+      "Boost the company's image (notes' model answer)",
+      "Build trust and reputation",
+      "Honest, fair, law-abiding"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Unethical values.",
+     "markScheme": [
+      "Destroy the company's image (notes' model answer)",
+      "Lose customers and investors",
+      "Fraud, deception, breaking the law"
+     ]
+    }
+   ],
+   "id": "n060406"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the importance of business ethics to a company (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five points.",
+     "markScheme": [
+      "Attract investors (notes' model answer)",
+      "Build trust",
+      "Enhance brand reputation",
+      "Contribute positively to society",
+      "A healthier, more equitable economy",
+      "Sustainable and reputable business"
+     ]
+    }
+   ],
+   "id": "n060407"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the challenges faced by companies that do not uphold business ethics (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five challenges.",
+     "markScheme": [
+      "Shut down of business (notes' model answer)",
+      "Loss of trust and reputation",
+      "Loss of investors",
+      "Legal penalties for breaking laws",
+      "Loss of customers"
+     ]
+    }
+   ],
+   "id": "n060408"
+  },
+  {
+   "type": "matching",
+   "marks": 3,
+   "question": "Match each model answer in the notes to its question.",
+   "left": [
+    "Differences between ethical and unethical values",
+    "Importance of business ethics",
+    "Challenges of companies without ethics"
+   ],
+   "right": [
+    "Ethical values boost the company's image while unethical values destroy it",
+    "Attract investors",
+    "Shut down of business"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "explanation": "The notes' one-line answers.",
+   "id": "n060409"
+  }
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "title": "Sources of Finance Quiz 6",
+ "chapter": "Chapter 4",
+ "description": "Creation of Enterprise: Debentures and bonds.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Debentures and bonds",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Debentures and bonds.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How do the notes define a debenture?",
+   "options": [
+    "A document or certificate issued by the company under its seal acknowledging a debt",
+    "A government grant",
+    "A bank overdraft",
+    "A share giving ownership"
+   ],
+   "correct": 0,
+   "explanation": "Debentures come from individuals; bonds from government.",
+   "id": "n040601"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five features of debentures are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "maturity period"
+     ]
+    },
+    {
+     "answers": [
+      "residual claims in income"
+     ]
+    },
+    {
+     "answers": [
+      "residual claims on asset",
+      "residual claims on assets"
+     ]
+    },
+    {
+     "answers": [
+      "no voting rights"
+     ]
+    },
+    {
+     "answers": [
+      "fixed rate of interest"
+     ]
+    }
+   ],
+   "explanation": "Maturity period, residual claims in income, residual claims on asset, no voting rights, fixed rate of interest.",
+   "id": "n040602"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five advantages of debentures are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "long-term source",
+      "long term source",
+      "long-term sources"
+     ]
+    },
+    {
+     "answers": [
+      "fixed rate of interest"
+     ]
+    },
+    {
+     "answers": [
+      "trade on equity"
+     ]
+    },
+    {
+     "answers": [
+      "income tax deduction"
+     ]
+    },
+    {
+     "answers": [
+      "protection"
+     ]
+    }
+   ],
+   "explanation": "Long-term source, fixed rate of interest, trade on equity, income tax deduction, protection.",
+   "id": "n040603"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five disadvantages of debentures are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "fixed rate of interest"
+     ]
+    },
+    {
+     "answers": [
+      "no voting rights"
+     ]
+    },
+    {
+     "answers": [
+      "creditors of the company",
+      "creditors"
+     ]
+    },
+    {
+     "answers": [
+      "high risk"
+     ]
+    },
+    {
+     "answers": [
+      "restrictions of further issues",
+      "restrictions on further issues"
+     ]
+    }
+   ],
+   "explanation": "Fixed rate of interest, no voting rights, creditors of the company, high risk, restrictions of further issues.",
+   "id": "n040604"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Debentures normally have a maturity period of {{1}} to {{2}} years and are repayable with the principal at the end.",
+   "blanks": [
+    {
+     "answers": [
+      "10"
+     ]
+    },
+    {
+     "answers": [
+      "20"
+     ]
+    }
+   ],
+   "explanation": "Long-term fixed maturity.",
+   "id": "n040605"
+  },
+  {
+   "type": "matching",
+   "marks": 2,
+   "question": "Match each charge to the way debenture holders are treated.",
+   "left": [
+    "Specific charge",
+    "Floating charge"
+   ],
+   "right": [
+    "Debenture holders are treated as secured creditors",
+    "Debenture holders are treated as unsecured creditors"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "explanation": "Specific charge vs floating charge.",
+   "id": "n040606"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does 'trade on equity' mean?",
+   "options": [
+    "Selling shares on the stock market",
+    "Mixing debentures in the capital structure to increase earnings per share, so cost of capital falls and value rises",
+    "Giving voting rights to creditors",
+    "Paying no interest"
+   ],
+   "correct": 1,
+   "explanation": "An advantage of debentures.",
+   "id": "n040607"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Debenture holders have voting rights and control the management.",
+   "correct": false,
+   "explanation": "They are creditors, not owners, so they have no voting rights.",
+   "id": "n040608"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Debenture interest reduces the tax burden of a company.",
+   "reason": "Interest payable to debenture holders can be deducted from the total profit.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Income tax deduction.",
+   "id": "n040609"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five advantages and five disadvantages of debentures.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Five advantages with a short explanation.",
+     "markScheme": [
+      "Long-term source",
+      "Fixed rate of interest, suitable if earnings are high",
+      "Trade on equity",
+      "Interest is tax deductible",
+      "Protected by the trust deed and guidelines"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Five disadvantages with a short explanation.",
+     "markScheme": [
+      "Interest must be paid even without profit",
+      "No voting rights",
+      "Holders are creditors with no claim on surplus profit",
+      "Every additional issue is riskier and costlier",
+      "Cannot raise more through debentures because assets are already secured"
+     ]
+    }
+   ],
+   "id": "n040610"
+  }
+ ]
+}

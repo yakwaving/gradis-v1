@@ -1,0 +1,130 @@
+{
+ "title": "Chapter 5 State and Explain Drill",
+ "chapter": "Chapter 5",
+ "description": "Creation of Enterprise: The four end-of-chapter questions with five-point answers.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The four end-of-chapter questions with five-point answers",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: The four end-of-chapter questions with five-point answers.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Bring out the differences between limited and unlimited liability company.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five points.",
+     "markScheme": [
+      "Limited: liable only to extent of contributions",
+      "Unlimited: personally liable for all debts (standard knowledge)",
+      "Limited: rights shown by shares",
+      "Limited can be formed by natural or legal persons",
+      "Examples of Ltd: RENAPROV Ltd, Human Resource Ltd"
+     ]
+    }
+   ],
+   "id": "n050501"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Identify the type of legal status in a business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five types with description.",
+     "markScheme": [
+      "Statutory",
+      "Registered",
+      "Limited liability (SARL)",
+      "Public limited (SA)",
+      "Private, public, government, foreign",
+      "Holding and subsidiary",
+      "Listed and unlisted"
+     ]
+    }
+   ],
+   "id": "n050502"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the challenges faced by statutory companies (the notes give no answer; use general knowledge).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five challenges.",
+     "markScheme": [
+      "Government control and political interference",
+      "Bureaucracy and slow decisions",
+      "Dependence on State funds",
+      "Limited autonomy",
+      "Weak efficiency or accountability"
+     ]
+    }
+   ],
+   "id": "n050503"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Outline the differences between holding companies and subsidiary companies.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five points.",
+     "markScheme": [
+      "Holding controls; subsidiary is controlled",
+      "Holding owns more than half the equity or controls the board",
+      "Subsidiary gains brand recognition and market share",
+      "Subsidiary copies the parent's culture and methods",
+      "Subsidiary suffers bureaucracy"
+     ]
+    }
+   ],
+   "id": "n050504"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "A private company limits its members to {{1}}; a public company needs at least {{2}}; a government company has at least {{3}}% state capital.",
+   "blanks": [
+    {
+     "answers": [
+      "50",
+      "fifty"
+     ]
+    },
+    {
+     "answers": [
+      "7",
+      "seven"
+     ]
+    },
+    {
+     "answers": [
+      "51"
+     ]
+    }
+   ],
+   "explanation": "The three numbers of the chapter.",
+   "id": "n050505"
+  }
+ ]
+}

@@ -1,0 +1,217 @@
+{
+ "title": "Search for Ideas Quiz 1",
+ "chapter": "Chapter 3",
+ "description": "Creation of Enterprise: Methods 1 to 5 of generating business ideas.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Methods 1 to 5 of generating business ideas",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Methods 1 to 5 of generating business ideas.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The first five methods of generating ideas are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "identify personal passions and skills",
+      "personal passions and skills"
+     ]
+    },
+    {
+     "answers": [
+      "market research"
+     ]
+    },
+    {
+     "answers": [
+      "brainstorming sessions",
+      "brainstorming"
+     ]
+    },
+    {
+     "answers": [
+      "use idea generation tools",
+      "idea generation tools"
+     ]
+    },
+    {
+     "answers": [
+      "explore problems to solve",
+      "problems to solve"
+     ]
+    }
+   ],
+   "explanation": "Methods 1 to 5.",
+   "id": "n030101"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each technique to its method.",
+   "left": [
+    "Self-reflection",
+    "Industry trends",
+    "Mind mapping",
+    "Google Trends",
+    "Feedback from potential customers"
+   ],
+   "right": [
+    "Identify personal passions and skills",
+    "Market research",
+    "Brainstorming sessions",
+    "Idea generation tools",
+    "Explore problems to solve"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Each method has two techniques.",
+   "id": "n030102"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the market research techniques in the notes.",
+   "options": [
+    "Competitor analysis",
+    "Consumer surveys",
+    "Mind mapping",
+    "Industry trends",
+    "MVP development"
+   ],
+   "correct": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Section 2.",
+   "id": "n030103"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the purpose of competitor analysis?",
+   "options": [
+    "To set tax rates",
+    "To copy competitors exactly",
+    "To identify gaps in the market or areas for improvement",
+    "To avoid all customers"
+   ],
+   "correct": 2,
+   "explanation": "Analyse successful businesses in your area of interest.",
+   "id": "n030104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What do consumer surveys gather?",
+   "options": [
+    "Loan documents",
+    "Court judgements",
+    "Tax records",
+    "Insights into consumer needs, preferences and pain points"
+   ],
+   "correct": 3,
+   "explanation": "Section 2.",
+   "id": "n030105"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does a skill inventory involve?",
+   "options": [
+    "Listing your skills and experiences to identify business opportunities related to your background",
+    "Auditing accounts",
+    "Counting stock in a shop",
+    "Hiring staff"
+   ],
+   "correct": 0,
+   "explanation": "Section 1.",
+   "id": "n030106"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Business idea generators are online tools that give random ideas based on keywords or interests.",
+   "correct": true,
+   "explanation": "Section 4.",
+   "id": "n030107"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What do group brainstorming sessions use?",
+   "options": [
+    "Government officials only",
+    "Collaboration with friends, family or colleagues so different perspectives spark new insights",
+    "One person alone",
+    "A bank manager"
+   ],
+   "correct": 1,
+   "explanation": "Section 3.",
+   "id": "n030108"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five methods of generating business ideas.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five methods.",
+     "markScheme": [
+      "Identify personal passions and skills",
+      "Market research",
+      "Brainstorming sessions",
+      "Idea generation tools",
+      "Explore problems to solve",
+      "Look for gaps in the market"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Passions: hobbies and expertise that can be monetised",
+      "Market research: trends, surveys, competitors",
+      "Brainstorming: mind maps and groups",
+      "Tools: idea generators and Google Trends",
+      "Problems: pain points and customer feedback"
+     ]
+    }
+   ],
+   "id": "n030109"
+  }
+ ]
+}

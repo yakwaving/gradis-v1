@@ -1,0 +1,237 @@
+{
+ "title": "Sources of Finance Quiz 1",
+ "chapter": "Chapter 4",
+ "description": "Creation of Enterprise: Types of finance by term and the factors affecting the choice.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Types of finance by term and the factors affecting the choice",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Types of finance by term and the factors affecting the choice.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "Short-term finance is repaid in less than {{1}} year; medium-term is more than one year but less than {{2}} years; long-term is {{3}} years and more.",
+   "blanks": [
+    {
+     "answers": [
+      "1",
+      "one"
+     ]
+    },
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    },
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    }
+   ],
+   "explanation": "The basic difference is the repayment term or maturity period.",
+   "id": "n040101"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each term to its description.",
+   "left": [
+    "Short-term financing",
+    "Medium-term financing",
+    "Long-term financing",
+    "Secured credit"
+   ],
+   "right": [
+    "Repayment period of less than one year",
+    "Maturity of more than one year but less than five",
+    "Maturity of five years and more",
+    "Credit that requires collateral backing"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Four ideas.",
+   "id": "n040102"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Unsecured credit is also called what?",
+   "options": [
+    "Clean credit",
+    "Collateral credit",
+    "Bond credit",
+    "Term credit"
+   ],
+   "correct": 0,
+   "explanation": "Unsecured credit has no collateral requirements.",
+   "id": "n040103"
+  },
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "The four factors affecting the choice of source of finance are {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "purpose"
+     ]
+    },
+    {
+     "answers": [
+      "time period",
+      "time"
+     ]
+    },
+    {
+     "answers": [
+      "amount"
+     ]
+    },
+    {
+     "answers": [
+      "ownership and size",
+      "ownership and size of the business"
+     ]
+    }
+   ],
+   "explanation": "Purpose, time period, amount, ownership and size.",
+   "id": "n040104"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "State and explain: match each factor to its meaning.",
+   "left": [
+    "Purpose",
+    "Time period",
+    "Amount",
+    "Ownership and size"
+   ],
+   "right": [
+    "What the finance is to be used for",
+    "How long the finance will be needed for",
+    "How much money the business needs",
+    "The legal ownership and the scale of the business"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Four factors.",
+   "id": "n040105"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the instruments the notes say are usually medium-term or long-term.",
+   "options": [
+    "Bank overdraft",
+    "Trade credit",
+    "Other securities",
+    "Bonds",
+    "Lease financing"
+   ],
+   "correct": [
+    2,
+    3,
+    4
+   ],
+   "explanation": "Trade credit and overdrafts are short-term.",
+   "id": "n040106"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Finance is the lifeblood of a business.",
+   "reason": "If finance is not properly managed, the business system stops, as the body stops if blood circulation is not proper.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "The notes' analogy.",
+   "id": "n040107"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Medium-term and long-term financing are customarily called what?",
+   "options": [
+    "Clean financing",
+    "Term financing",
+    "Secured financing",
+    "Floating financing"
+   ],
+   "correct": 1,
+   "explanation": "Short-term loans, medium-term loans and long-term loans exist.",
+   "id": "n040108"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "Outline the factors affecting the choice of finance in business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 4,
+     "question": "State the four factors.",
+     "markScheme": [
+      "Purpose",
+      "Time period",
+      "Amount",
+      "Ownership and size of the business"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "Explain two of them.",
+     "markScheme": [
+      "Purpose: what the finance is to be used for",
+      "Amount: how much money the business needs"
+     ]
+    }
+   ],
+   "id": "n040109"
+  }
+ ]
+}

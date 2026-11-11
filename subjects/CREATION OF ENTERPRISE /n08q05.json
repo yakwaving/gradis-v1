@@ -1,0 +1,224 @@
+{
+ "title": "Final Mock Exam Quiz 1",
+ "chapter": "Revision",
+ "description": "Creation of Enterprise: Mixed objective questions on every chapter.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Mixed objective questions on every chapter",
+ "timerType": "wholeQuiz",
+ "totalTime": 2400,
+ "confidence": true,
+ "instructions": [
+  "Revision: Mixed objective questions on every chapter.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which pair is correct?",
+   "options": [
+    "Enterprise: process; entrepreneur: venture; entrepreneurship: person",
+    "Enterprise: person; entrepreneur: process; entrepreneurship: venture",
+    "Enterprise: venture; entrepreneur: person; entrepreneurship: process",
+    "All three: person"
+   ],
+   "correct": 2,
+   "explanation": "Chapter 1.",
+   "id": "n080501"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A restaurant is classified as which type of business?",
+   "options": [
+    "Online",
+    "Manufacturing",
+    "Merchandising",
+    "Service, because of its major business interest"
+   ],
+   "correct": 3,
+   "explanation": "A hybrid classified by major interest.",
+   "id": "n080502"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which type of entrepreneurship is associated with franchises?",
+   "options": [
+    "Imitative",
+    "Incubative",
+    "Mass",
+    "Public"
+   ],
+   "correct": 0,
+   "explanation": "Adapting successful products to local markets.",
+   "id": "n080503"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A freelance designer wants to escape the daily rush to work. Which reason for starting a business is this?",
+   "options": [
+    "Make money",
+    "Escape the rat race",
+    "Create jobs",
+    "Source of pride"
+   ],
+   "correct": 1,
+   "explanation": "Reason 9.",
+   "id": "n080504"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which natural resource category covers composting?",
+   "options": [
+    "Water resources",
+    "Forestry",
+    "Soil resources",
+    "Waste resources"
+   ],
+   "correct": 2,
+   "explanation": "Soil amendments and composting.",
+   "id": "n080505"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which life cycle stage involves cutting costs and exploring exit strategies?",
+   "options": [
+    "Growth",
+    "Maturity",
+    "Startup",
+    "Decline"
+   ],
+   "correct": 3,
+   "explanation": "Chapter 3.",
+   "id": "n080506"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which source of finance is short-term and covers the gap between money going out and coming in?",
+   "options": [
+    "Bank overdraft",
+    "Debentures",
+    "Share issue",
+    "Mortgage"
+   ],
+   "correct": 0,
+   "explanation": "Chapter 4.",
+   "id": "n080507"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "After all repayments, who owns the asset under hire purchase?",
+   "options": [
+    "The bank",
+    "The business",
+    "The finance company",
+    "The State"
+   ],
+   "correct": 1,
+   "explanation": "Different from leasing.",
+   "id": "n080508"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which company is a holding company with SIC as its subsidiary?",
+   "options": [
+    "MTN",
+    "Castel Group",
+    "SNI",
+    "Camrail"
+   ],
+   "correct": 2,
+   "explanation": "Chapter 5.",
+   "id": "n080509"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "A government company has at least what percentage of paid-up capital held by the Central Government?",
+   "correct": 51,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "51%.",
+   "id": "n080510"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A manufacturer hides defects from customers. Which ethical consideration is broken?",
+   "options": [
+    "Corporate governance",
+    "Stakeholder engagement",
+    "Compliance only",
+    "Consumer protection"
+   ],
+   "correct": 3,
+   "explanation": "Product safety.",
+   "id": "n080511"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which stage of business creation comes right after financing?",
+   "options": [
+    "Legal structure and registration",
+    "Planning",
+    "Idea generation",
+    "Launch"
+   ],
+   "correct": 0,
+   "explanation": "Order: idea generation, planning, financing, legal structure.",
+   "id": "n080512"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which element of a business plan contains pro forma income statements and break-even analysis?",
+   "options": [
+    "Executive summary",
+    "Financial projections",
+    "Appendix",
+    "Operational plan"
+   ],
+   "correct": 1,
+   "explanation": "Chapter 7.",
+   "id": "n080513"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Debenture holders have voting rights.",
+   "correct": false,
+   "explanation": "They are creditors.",
+   "id": "n080514"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Retained profits are available to a business that has been trading for less than a year.",
+   "correct": false,
+   "explanation": "Only available after more than one year.",
+   "id": "n080515"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A business plan attracts funding.",
+   "reason": "It shows investors and lenders the viability and profit potential, with financial projections.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Importance 2.",
+   "id": "n080516"
+  }
+ ]
+}

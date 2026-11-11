@@ -1,0 +1,120 @@
+{
+ "title": "Chapter 7 State and Explain Drill",
+ "chapter": "Chapter 7",
+ "description": "Creation of Enterprise: The end-of-chapter questions with five-point answers.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The end-of-chapter questions with five-point answers",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 7: The end-of-chapter questions with five-point answers.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Bring out the different steps of a business plan.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State the ten elements in order.",
+     "markScheme": [
+      "Executive summary",
+      "Business description",
+      "Market analysis",
+      "Organization and management",
+      "Products and services",
+      "Marketing strategy",
+      "Operational plan",
+      "Financial projections",
+      "Funding request",
+      "Appendix"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain any five.",
+     "markScheme": [
+      "One sentence each"
+     ]
+    }
+   ],
+   "id": "n070501"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the importance of a business plan to a company (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five points.",
+     "markScheme": [
+      "Guides a company to avoid errors (notes' model answer)",
+      "Clarifies vision and goals",
+      "Attracts funding",
+      "Identifies challenges",
+      "Guides decision-making",
+      "Improves operations",
+      "Enhances market understanding",
+      "Promotes accountability"
+     ]
+    }
+   ],
+   "id": "n070502"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the challenges faced by companies that do not adopt a business plan.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Five challenges.",
+     "markScheme": [
+      "May go out of the market (notes' model answer)",
+      "No direction",
+      "No funding",
+      "Unmanaged risks",
+      "Poor decisions",
+      "No accountability"
+     ]
+    }
+   ],
+   "id": "n070503"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The specific objectives mention 'different types of business plan', but the notes do not describe any types.",
+   "correct": true,
+   "explanation": "Learn the ten elements and the eight reasons instead.",
+   "id": "n070504"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What are the three purposes of a business plan?",
+   "options": [
+    "Advertising, branding and packaging",
+    "Selling shares, closing the business and merging",
+    "Paying tax, hiring staff and buying stock",
+    "Securing funding, guiding management and communicating goals to stakeholders"
+   ],
+   "correct": 3,
+   "explanation": "From the opening paragraph.",
+   "id": "n070505"
+  }
+ ]
+}

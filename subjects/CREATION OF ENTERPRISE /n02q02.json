@@ -1,0 +1,277 @@
+{
+ "title": "Natural Resources Quiz 1",
+ "chapter": "Chapter 2",
+ "description": "Creation of Enterprise: Ten categories of natural resources and their business opportunities.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Ten categories of natural resources and their business opportunities",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: Ten categories of natural resources and their business opportunities.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The first five categories of natural resources are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "minerals and metals"
+     ]
+    },
+    {
+     "answers": [
+      "energy resources",
+      "energy"
+     ]
+    },
+    {
+     "answers": [
+      "forestry products",
+      "forestry"
+     ]
+    },
+    {
+     "answers": [
+      "water resources",
+      "water"
+     ]
+    },
+    {
+     "answers": [
+      "agricultural resources",
+      "agriculture"
+     ]
+    }
+   ],
+   "explanation": "Categories 1 to 5.",
+   "id": "n020201"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The other five categories are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "soil resources",
+      "soil"
+     ]
+    },
+    {
+     "answers": [
+      "tourism resources",
+      "tourism"
+     ]
+    },
+    {
+     "answers": [
+      "biological resources",
+      "biological"
+     ]
+    },
+    {
+     "answers": [
+      "geothermal resources",
+      "geothermal"
+     ]
+    },
+    {
+     "answers": [
+      "waste resources",
+      "waste"
+     ]
+    }
+   ],
+   "explanation": "Categories 6 to 10.",
+   "id": "n020202"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each business activity to its category.",
+   "left": [
+    "Mining gold, silver and gemstones",
+    "Exploration and refining of oil and gas",
+    "Sustainable timber processing",
+    "Aquaculture",
+    "Livestock farming"
+   ],
+   "right": [
+    "Minerals and metals",
+    "Energy resources",
+    "Forestry products",
+    "Water resources",
+    "Agricultural resources"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five categories.",
+   "id": "n020203"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each business activity to its category (second half).",
+   "left": [
+    "Composting organic waste",
+    "Eco-tourism",
+    "Cosmetics from local biodiversity",
+    "Geothermal heat for energy",
+    "Recycling plastics and metals"
+   ],
+   "right": [
+    "Soil resources",
+    "Tourism resources",
+    "Biological resources",
+    "Geothermal resources",
+    "Waste resources"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five categories.",
+   "id": "n020204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Limestone, clay and sand are examples of what?",
+   "options": [
+    "Non-timber forest products",
+    "Industrial minerals, essential for construction and manufacturing",
+    "Soil amendments",
+    "Renewable energy"
+   ],
+   "correct": 1,
+   "explanation": "Gold, silver and precious stones are the other minerals.",
+   "id": "n020205"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the non-timber forest products named in the notes.",
+   "options": [
+    "Medicinal plants",
+    "Logs",
+    "Nuts",
+    "Fruits",
+    "Sawn planks",
+    "Resins"
+   ],
+   "correct": [
+    0,
+    2,
+    3,
+    5
+   ],
+   "explanation": "Harvested sustainably.",
+   "id": "n020206"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which three renewable energy sources do the notes name?",
+   "options": [
+    "Nuclear, coal and gas",
+    "Coal, oil and gas",
+    "Solar, wind and hydroelectric power",
+    "Peat, diesel and petrol"
+   ],
+   "correct": 2,
+   "explanation": "Offer opportunities for sustainable energy businesses.",
+   "id": "n020207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the 'dual benefit' of waste-to-energy?",
+   "options": [
+    "Water and soil",
+    "Tourism and farming",
+    "Tax relief and free land",
+    "Waste management and energy production"
+   ],
+   "correct": 3,
+   "explanation": "Converting waste into energy.",
+   "id": "n020208"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "Identify the importance of natural resources to an economy (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five points.",
+     "markScheme": [
+      "Provide opportunities for entrepreneurs across sectors",
+      "Enhance productivity (notes' model answer)",
+      "Meet market demands",
+      "Promote economic growth",
+      "Contribute to environmental sustainability"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Give one business example for each of three categories.",
+     "markScheme": [
+      "Mining gold",
+      "Water bottling",
+      "Eco-tourism",
+      "Recycling"
+     ]
+    }
+   ],
+   "id": "n020209"
+  }
+ ]
+}

@@ -1,0 +1,237 @@
+{
+ "title": "Business Plan Quiz 2",
+ "chapter": "Chapter 7",
+ "description": "Creation of Enterprise: Elements 6 to 10 of a business plan.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Elements 6 to 10 of a business plan",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 7: Elements 6 to 10 of a business plan.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The other five elements are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "marketing strategy"
+     ]
+    },
+    {
+     "answers": [
+      "operational plan"
+     ]
+    },
+    {
+     "answers": [
+      "financial projections"
+     ]
+    },
+    {
+     "answers": [
+      "funding request"
+     ]
+    },
+    {
+     "answers": [
+      "appendix"
+     ]
+    }
+   ],
+   "explanation": "Elements 6 to 10.",
+   "id": "n070201"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each sub-point to its element.",
+   "left": [
+    "Marketing plan and customer acquisition",
+    "Operations overview and supply chain management",
+    "Financial statements, funding requirements and break-even analysis",
+    "Funding needs and future funding plans",
+    "Supporting documents"
+   ],
+   "right": [
+    "Marketing strategy",
+    "Operational plan",
+    "Financial projections",
+    "Funding request",
+    "Appendix"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five elements.",
+   "id": "n070202"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the things included in the financial projections.",
+   "options": [
+    "Break-even analysis",
+    "Product photos only",
+    "Balance sheets",
+    "Funding requirements",
+    "Staff holiday rota",
+    "Cash flow statements",
+    "Pro forma income statements"
+   ],
+   "correct": [
+    0,
+    2,
+    3,
+    5,
+    6
+   ],
+   "explanation": "Financial statements are for at least three to five years.",
+   "id": "n070203"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Financial statements should cover at least {{1}} to {{2}} years.",
+   "blanks": [
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    },
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    }
+   ],
+   "explanation": "Pro forma statements.",
+   "id": "n070204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does a break-even analysis calculate?",
+   "options": [
+    "The break-even point, to determine when the business will become profitable",
+    "Staff salaries",
+    "Next year's tax",
+    "The price of rent"
+   ],
+   "correct": 0,
+   "explanation": "Financial projections.",
+   "id": "n070205"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the supporting documents named in the appendix.",
+   "options": [
+    "Legal documents",
+    "Unrelated photos",
+    "Permits",
+    "Detailed market research",
+    "Gossip",
+    "Resumes"
+   ],
+   "correct": [
+    0,
+    2,
+    3,
+    5
+   ],
+   "explanation": "Additional materials that support the plan.",
+   "id": "n070206"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does the operational plan describe?",
+   "options": [
+    "Only the vision",
+    "Day-to-day operations including production, facilities and technology, plus suppliers, logistics and inventory",
+    "Only the logo",
+    "Only taxes"
+   ],
+   "correct": 1,
+   "explanation": "Operations overview and supply chain management.",
+   "id": "n070207"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does the marketing plan outline?",
+   "options": [
+    "The funding",
+    "The legal form",
+    "Marketing and sales strategies, including pricing, promotion and distribution channels",
+    "Only the founders' CVs"
+   ],
+   "correct": 2,
+   "explanation": "Customer acquisition covers attracting and retaining customers.",
+   "id": "n070208"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Bring out the different steps of a business plan (the last five).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five elements.",
+     "markScheme": [
+      "Marketing strategy",
+      "Operational plan",
+      "Financial projections",
+      "Funding request",
+      "Appendix"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Pricing, promotion, distribution, customer acquisition",
+      "Operations, production, suppliers, inventory",
+      "Statements, funding needs, break-even",
+      "Amount needed and future plans",
+      "Supporting documents"
+     ]
+    }
+   ],
+   "id": "n070209"
+  }
+ ]
+}

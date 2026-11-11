@@ -1,0 +1,57 @@
+{
+ "kind": "summary",
+ "title": "Sources of finance",
+ "intro": "The biggest list chapter. Learn the terms, then each source with its advantages and disadvantages.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "types of finance by term",
+   "items": [
+    "**Short-term:** repayment less than **1 year**. Credit can be **secured** (collateral) or **unsecured** (clean credit, no collateral).",
+    "**Medium-term:** more than 1 year but less than **5 years**.",
+    "**Long-term:** **5 years** and more.",
+    "Medium and long-term are called **term financing**. Bonds, lease financing and other securities are usually medium or long-term."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "4 factors affecting the choice of finance",
+   "items": [
+    "**Purpose** (what it is for)",
+    "**Time period** (how long it is needed)",
+    "**Amount** (how much money)",
+    "**Ownership and size** of the business"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "5 internal sources (and their term)",
+   "items": [
+    "**Owner's investment** (long-term) · **Retained profits** (medium or long-term, only after trading more than a year) · **Sales of stock or goods** (short-term) · **Sales of fixed assets** (medium-term) · **Debt collection** (short-term)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "10 external sources",
+   "items": [
+    "Bank loan or overdraft · Additional partners · Share issue · Leasing or renting · Hire purchase",
+    "Mortgage · Trade credit · Government grants · Security finance · Debentures"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "terms of the external sources",
+   "items": [
+    "Bank loan: medium or long · Overdraft: short · Share issue: long · Leasing: medium · Hire purchase: medium · Mortgage: long (typically 25 years) · Trade credit: short (typically 30 days) · Debentures: long (10 to 20 years)"
+   ]
+  },
+  {
+   "kind": "dont",
+   "items": [
+    "**Leasing:** the asset belongs to the finance company. **Hire purchase:** the business owns the asset after all repayments.",
+    "Debenture holders are **creditors**, not owners; they have **no voting rights**."
+   ]
+  }
+ ],
+ "chapter": "Chapter 4"
+}

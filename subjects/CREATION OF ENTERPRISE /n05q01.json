@@ -1,0 +1,230 @@
+{
+ "title": "Choice of Legal Status Quiz 1",
+ "chapter": "Chapter 5",
+ "description": "Creation of Enterprise: Bases of classification, formation and liability.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Bases of classification, formation and liability",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Bases of classification, formation and liability.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five bases on which companies are classified are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "formation"
+     ]
+    },
+    {
+     "answers": [
+      "liability"
+     ]
+    },
+    {
+     "answers": [
+      "ownership"
+     ]
+    },
+    {
+     "answers": [
+      "control"
+     ]
+    },
+    {
+     "answers": [
+      "listing"
+     ]
+    }
+   ],
+   "explanation": "Formation, liability, ownership, control, listing.",
+   "id": "n050101"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each type to its definition.",
+   "left": [
+    "Statutory company",
+    "Registered company",
+    "Limited liability company",
+    "Public limited company"
+   ],
+   "right": [
+    "Formed by a Special Act of parliament or state legislature",
+    "Formed and registered under the Companies Act",
+    "Partners are liable for debts only up to their contributions",
+    "May make calls for capital from the public"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Four types.",
+   "id": "n050102"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the statutory companies in the notes.",
+   "options": [
+    "AZUR SA",
+    "ENAM",
+    "KADJI SA",
+    "Regional Hospital",
+    "CAM WATER",
+    "CONGELCAM SA",
+    "IRIC"
+   ],
+   "correct": [
+    1,
+    3,
+    4,
+    6
+   ],
+   "explanation": "The others are registered companies.",
+   "id": "n050103"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the registered companies in the notes.",
+   "options": [
+    "IRIC",
+    "ENAM",
+    "CAM WATER",
+    "KADJI SA",
+    "IUEs/INSAM",
+    "EXPRESS UNION",
+    "AZUR SA",
+    "CONGELCAM SA"
+   ],
+   "correct": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "explanation": "Five registered companies.",
+   "id": "n050104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does SARL stand for?",
+   "options": [
+    "Société Africaine de Ressources Légales",
+    "Société d'Action et de Responsabilité Libre",
+    "Société à Responsabilité Limitée",
+    "Société Anonyme Régionale Locale"
+   ],
+   "correct": 2,
+   "explanation": "Limited liability company (Ltd).",
+   "id": "n050105"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How are the rights of partners in a limited liability company represented?",
+   "options": [
+    "By their age",
+    "By their salary",
+    "By the number of years served",
+    "By the number of shares held"
+   ],
+   "correct": 3,
+   "explanation": "Liability limited to contributions.",
+   "id": "n050106"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "How is a public limited company (Plc or SA) managed?",
+   "options": [
+    "By a general administration or by a board of directors depending on the number of shareholders",
+    "By the State",
+    "By employees only",
+    "By a bank"
+   ],
+   "correct": 0,
+   "explanation": "Family businesses in Cameroon fall under this category, e.g. AZUR SA and CONGELCAM SA.",
+   "id": "n050107"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the examples of limited liability companies in the notes.",
+   "options": [
+    "RENAPROV Ltd",
+    "Bamenda Police Credit Union Ltd",
+    "Buea Police Credit Union Ltd",
+    "Human Resource Ltd",
+    "AZUR SA",
+    "CONGELCAM SA"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "The last two are public limited companies (SA).",
+   "id": "n050108"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "Bring out the differences between limited and unlimited liability companies.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 3,
+     "question": "Limited liability company.",
+     "markScheme": [
+      "Partners liable for debts only to the extent of their contributions",
+      "Rights represented by number of shares",
+      "Can be formed by a natural or legal person"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Unlimited liability (standard knowledge; not defined in the notes).",
+     "markScheme": [
+      "Owners are personally liable for all the debts of the business",
+      "Personal assets can be used to pay debts",
+      "Examples: sole proprietorship and ordinary partnership"
+     ]
+    }
+   ],
+   "id": "n050109"
+  }
+ ]
+}

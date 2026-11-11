@@ -1,0 +1,201 @@
+{
+ "title": "Chapter 4 State and Explain Drill",
+ "chapter": "Chapter 4",
+ "description": "Creation of Enterprise: The four end-of-chapter questions with five-point answers.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The four end-of-chapter questions with five-point answers",
+ "timerType": "wholeQuiz",
+ "totalTime": 2000,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: The four end-of-chapter questions with five-point answers.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "marks": 12,
+   "aiMarking": "later",
+   "question": "Bring out the differences between internal and external sources of finance.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 6,
+     "question": "Internal sources: definition and five examples.",
+     "markScheme": [
+      "Raised from within the organisation",
+      "Owner's investment",
+      "Retained profits",
+      "Sales of stock",
+      "Sales of fixed assets",
+      "Debt collection"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 6,
+     "question": "External sources: definition and five examples.",
+     "markScheme": [
+      "Raised from an outside source",
+      "Bank loan or overdraft",
+      "Additional partners",
+      "Share issue",
+      "Leasing or hire purchase",
+      "Mortgage, trade credit, grants, debentures"
+     ]
+    }
+   ],
+   "id": "n040701"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Identify the importance of short financial resources to a business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five points.",
+     "markScheme": [
+      "Quick: selling stock raises finance fast",
+      "Covers the gap between money going out and coming in (overdraft)",
+      "Good for cash flow (trade credit)",
+      "No extra cost (debt collection)",
+      "Cheaper than a loan when used short-term",
+      "Boosts the business (notes' model answer)"
+     ]
+    }
+   ],
+   "id": "n040702"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the challenges faced by entrepreneurs in securing finance for their own business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five challenges.",
+     "markScheme": [
+      "Lack of finance (notes' model answer)",
+      "Limit to what the owner can invest",
+      "Loans are expensive because of interest",
+      "Banks may require security",
+      "Government grants have conditions and eligibility rules",
+      "Small firms cannot attract venture capital",
+      "Risk of repossession if repayments fail"
+     ]
+    }
+   ],
+   "id": "n040703"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "Outline the factors affecting the choice of finance in business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 8,
+     "question": "Give the four factors and explain each.",
+     "markScheme": [
+      "Purpose",
+      "Time period (payment duration)",
+      "Amount",
+      "Ownership and size of the business"
+     ]
+    }
+   ],
+   "id": "n040704"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each model answer in the notes to its question.",
+   "left": [
+    "Differences between internal and external sources",
+    "Importance of short financial resources",
+    "Challenges in securing finance",
+    "Factors affecting the choice of finance"
+   ],
+   "right": [
+    "Internal is raised by the individual while external is from the bank",
+    "It helps to boost the business",
+    "Finance",
+    "Payment duration"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "The notes' one-line model answers.",
+   "id": "n040705"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the short-term sources of finance.",
+   "options": [
+    "Debt collection",
+    "Mortgage",
+    "Share issue",
+    "Sales of stock",
+    "Trade credit",
+    "Debentures",
+    "Bank overdraft"
+   ],
+   "correct": [
+    0,
+    3,
+    4,
+    6
+   ],
+   "explanation": "Four short-term sources.",
+   "id": "n040706"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the long-term sources of finance.",
+   "options": [
+    "Share issue",
+    "Mortgage",
+    "Owner's investment",
+    "Sales of stock",
+    "Trade credit",
+    "Debentures",
+    "Bank overdraft"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    5
+   ],
+   "explanation": "Four long-term sources.",
+   "id": "n040707"
+  }
+ ]
+}

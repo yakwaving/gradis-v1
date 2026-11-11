@@ -1,0 +1,267 @@
+{
+ "title": "Final Mock Exam Quiz 2",
+ "chapter": "Revision",
+ "description": "Creation of Enterprise: Mixed state and explain questions on every chapter.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Mixed state and explain questions on every chapter",
+ "timerType": "wholeQuiz",
+ "totalTime": 3000,
+ "confidence": false,
+ "instructions": [
+  "Revision: Mixed state and explain questions on every chapter.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five characteristics of a successful entrepreneur.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five characteristics with a one-sentence explanation each.",
+     "markScheme": [
+      "Innovation",
+      "Risk-taking",
+      "Vision and strategy",
+      "Leadership and management",
+      "Problem-solving",
+      "Networking",
+      "Adaptability",
+      "Social impact"
+     ]
+    }
+   ],
+   "id": "n080601"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five types of business or five types of entrepreneurship.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five with a one-sentence explanation each.",
+     "markScheme": [
+      "Service, merchandising, manufacturing, hybrid, online",
+      "Small business, scalable startup, social, imitative, public"
+     ]
+    }
+   ],
+   "id": "n080602"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five importances of entrepreneurship to an economy.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five with a one-sentence explanation each.",
+     "markScheme": [
+      "Jobs",
+      "Innovation",
+      "Community development",
+      "National income",
+      "Standard of living",
+      "Social change",
+      "Research and development"
+     ]
+    }
+   ],
+   "id": "n080603"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Give five reasons why people start a business and explain each.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five with explanations.",
+     "markScheme": [
+      "Freedom",
+      "Pride",
+      "Do things better",
+      "Make money",
+      "Learn skills",
+      "Create jobs",
+      "Passion",
+      "Innovate"
+     ]
+    }
+   ],
+   "id": "n080604"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Describe the four stages of the business life cycle with their activities and challenges.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Startup and growth.",
+     "markScheme": [
+      "Startup: market research, plan, funding; limited resources, uncertainty",
+      "Growth: marketing, scaling; cash flow, competition"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Maturity and decline.",
+     "markScheme": [
+      "Maturity: retention, diversification, cost cutting; saturation",
+      "Decline: turnaround, restructuring, exit; falling revenue and morale"
+     ]
+    }
+   ],
+   "id": "n080605"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Differentiate between internal and external sources of finance, giving five examples of each.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Internal.",
+     "markScheme": [
+      "Raised within the organisation",
+      "Owner's investment",
+      "Retained profits",
+      "Sales of stock",
+      "Sales of fixed assets",
+      "Debt collection"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "External.",
+     "markScheme": [
+      "Raised outside",
+      "Bank loan or overdraft",
+      "Share issue",
+      "Leasing and hire purchase",
+      "Trade credit, mortgage, grants, debentures"
+     ]
+    }
+   ],
+   "id": "n080606"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the differences between a private company and a public company, and between a holding and a subsidiary company.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Private versus public.",
+     "markScheme": [
+      "50 members versus no maximum",
+      "2 versus 7 minimum",
+      "Restricted versus free transfer",
+      "No public subscription versus public subscription",
+      "'private limited' versus 'Limited'"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Holding versus subsidiary.",
+     "markScheme": [
+      "Controls versus controlled",
+      "More than half the equity",
+      "Controls the board",
+      "Subsidiary benefits from brand",
+      "Subsidiary suffers bureaucracy"
+     ]
+    }
+   ],
+   "id": "n080607"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Explain five ethical aspects of business and the importance of business ethics.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Five aspects.",
+     "markScheme": [
+      "Integrity and honesty",
+      "CSR",
+      "Fair labor practices",
+      "Consumer protection",
+      "Financial integrity"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Importance.",
+     "markScheme": [
+      "Attract investors",
+      "Trust",
+      "Reputation",
+      "Contribute to society",
+      "Healthier economy"
+     ]
+    }
+   ],
+   "id": "n080608"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State the elements of a business plan and the importance of the plan.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Five elements.",
+     "markScheme": [
+      "Executive summary",
+      "Business description",
+      "Market analysis",
+      "Marketing strategy",
+      "Financial projections"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Five importances.",
+     "markScheme": [
+      "Clarifies vision",
+      "Attracts funding",
+      "Identifies challenges",
+      "Guides decisions",
+      "Promotes accountability"
+     ]
+    }
+   ],
+   "id": "n080609"
+  }
+ ]
+}

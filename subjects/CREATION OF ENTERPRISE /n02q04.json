@@ -1,0 +1,297 @@
+{
+ "title": "Business Ideas Quiz 1",
+ "chapter": "Chapter 2",
+ "description": "Creation of Enterprise: The 13 sectors of business ideas.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "The 13 sectors of business ideas",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: The 13 sectors of business ideas.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 6,
+   "question": "The first six business idea sectors are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}.",
+   "blanks": [
+    {
+     "answers": [
+      "e-commerce",
+      "ecommerce"
+     ]
+    },
+    {
+     "answers": [
+      "technology"
+     ]
+    },
+    {
+     "answers": [
+      "health and wellness"
+     ]
+    },
+    {
+     "answers": [
+      "sustainable businesses"
+     ]
+    },
+    {
+     "answers": [
+      "food and beverage"
+     ]
+    },
+    {
+     "answers": [
+      "education and training"
+     ]
+    }
+   ],
+   "explanation": "Sectors 1 to 6.",
+   "id": "n020401"
+  },
+  {
+   "type": "fill",
+   "marks": 7,
+   "question": "The other seven sectors are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}.",
+   "blanks": [
+    {
+     "answers": [
+      "digital marketing"
+     ]
+    },
+    {
+     "answers": [
+      "home and lifestyle"
+     ]
+    },
+    {
+     "answers": [
+      "travel and tourism"
+     ]
+    },
+    {
+     "answers": [
+      "real estate"
+     ]
+    },
+    {
+     "answers": [
+      "arts and crafts"
+     ]
+    },
+    {
+     "answers": [
+      "pet services"
+     ]
+    },
+    {
+     "answers": [
+      "consulting services",
+      "consulting"
+     ]
+    }
+   ],
+   "explanation": "Sectors 7 to 13.",
+   "id": "n020402"
+  },
+  {
+   "type": "matching",
+   "marks": 7,
+   "question": "Match each idea to its sector.",
+   "left": [
+    "Online store",
+    "App development",
+    "Health coaching",
+    "Eco-friendly products",
+    "Food truck",
+    "Online courses",
+    "Social media management"
+   ],
+   "right": [
+    "E-commerce",
+    "Technology",
+    "Health and wellness",
+    "Sustainable businesses",
+    "Food and beverage",
+    "Education and training",
+    "Digital marketing"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "explanation": "Sectors 1 to 7.",
+   "id": "n020403"
+  },
+  {
+   "type": "matching",
+   "marks": 6,
+   "question": "Match each idea to its sector (second half).",
+   "left": [
+    "Interior design consulting",
+    "Travel agency",
+    "Property management",
+    "Handmade products",
+    "Pet grooming",
+    "Financial consulting"
+   ],
+   "right": [
+    "Home and lifestyle",
+    "Travel and tourism",
+    "Real estate",
+    "Arts and crafts",
+    "Pet services",
+    "Consulting services"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "explanation": "Sectors 8 to 13.",
+   "id": "n020404"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which pair belongs to food and beverage?",
+   "options": [
+    "Food truck and meal prep service",
+    "Pet sitting and pet grooming",
+    "Personal training and health coaching",
+    "Online courses and tutoring"
+   ],
+   "correct": 0,
+   "explanation": "Unique gourmet dishes; healthy meal kits.",
+   "id": "n020405"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "On which platforms do the notes suggest selling online courses and handmade products?",
+   "options": [
+    "Alibaba only",
+    "Udemy or Teachable; Etsy",
+    "Amazon only",
+    "Facebook only"
+   ],
+   "correct": 1,
+   "explanation": "Udemy/Teachable for courses, Etsy for crafts.",
+   "id": "n020406"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the things the summary says entrepreneurs can base these ideas on.",
+   "options": [
+    "Rumours",
+    "Government orders",
+    "Personal expertise",
+    "Emerging trends",
+    "Local demand"
+   ],
+   "correct": [
+    2,
+    3,
+    4
+   ],
+   "explanation": "Adapt the concepts to demand, expertise and trends.",
+   "id": "n020407"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Content creation (writing, graphic design, video production) is listed under digital marketing.",
+   "correct": true,
+   "explanation": "Along with social media management.",
+   "id": "n020408"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Give five business ideas from different sectors and explain how each serves customers.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Five ideas from five sectors.",
+     "markScheme": [
+      "Online store (e-commerce)",
+      "App development (technology)",
+      "Food truck (food and beverage)",
+      "Tutoring (education)",
+      "Cleaning services (home and lifestyle)",
+      "Travel agency"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Say whom each idea serves.",
+     "markScheme": [
+      "Customers wanting niche products",
+      "Audiences with a particular problem",
+      "Customers wanting unique dishes",
+      "Learners",
+      "Residential or commercial clients"
+     ]
+    }
+   ],
+   "id": "n020409"
+  }
+ ]
+}

@@ -1,0 +1,232 @@
+{
+ "title": "Ethical Aspects Quiz 2",
+ "chapter": "Chapter 6",
+ "description": "Creation of Enterprise: Ethical considerations 6 to 10.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Ethical considerations 6 to 10",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 6: Ethical considerations 6 to 10.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The other five ethical considerations are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "financial integrity"
+     ]
+    },
+    {
+     "answers": [
+      "compliance with laws and regulations",
+      "compliance with laws"
+     ]
+    },
+    {
+     "answers": [
+      "sustainable practices"
+     ]
+    },
+    {
+     "answers": [
+      "stakeholder engagement"
+     ]
+    },
+    {
+     "answers": [
+      "corporate governance"
+     ]
+    }
+   ],
+   "explanation": "Considerations 6 to 10.",
+   "id": "n060201"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each pair of sub-points to its consideration.",
+   "left": [
+    "Accurate reporting and ethical accounting practices",
+    "Legal adherence and ethical guidelines",
+    "Resource management and supply chain ethics",
+    "Informed decision-making and listening to feedback",
+    "Accountability and board oversight"
+   ],
+   "right": [
+    "Financial integrity",
+    "Compliance with laws and regulations",
+    "Sustainable practices",
+    "Stakeholder engagement",
+    "Corporate governance"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five considerations.",
+   "id": "n060202"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each sub-point to its explanation.",
+   "left": [
+    "Accurate reporting",
+    "Legal adherence",
+    "Supply chain ethics",
+    "Listening to feedback",
+    "Board oversight"
+   ],
+   "right": [
+    "Truthful financial reporting to prevent fraud and keep stakeholder trust",
+    "Complying with all applicable laws, regulations and industry standards",
+    "Ensuring suppliers and partners follow ethical standards, including fair labor and environmental responsibility",
+    "Actively seeking and addressing stakeholder feedback",
+    "A diverse and independent board that oversees ethical practice and prevents misconduct"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five sub-points.",
+   "id": "n060203"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the stakeholders named under stakeholder engagement.",
+   "options": [
+    "Competitors only",
+    "Employees",
+    "Investors",
+    "The community",
+    "Customers",
+    "Rivals' spies"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Engaging them fosters transparency and accountability.",
+   "id": "n060204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What do ethical accounting practices avoid?",
+   "options": [
+    "Keeping records",
+    "Practices that misrepresent financial health",
+    "Paying taxes",
+    "Hiring auditors"
+   ],
+   "correct": 1,
+   "explanation": "Financial integrity.",
+   "id": "n060205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What can internal codes of ethics do?",
+   "options": [
+    "Replace the law",
+    "Hide errors",
+    "Guide employee behaviour and decision-making",
+    "Remove accountability"
+   ],
+   "correct": 2,
+   "explanation": "Ethical guidelines under compliance.",
+   "id": "n060206"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Ethical considerations are fundamental to building a sustainable and reputable business.",
+   "reason": "Integrity, social responsibility and compliance foster trust and enhance brand reputation.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Summary of the section.",
+   "id": "n060207"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five more ethical aspects of business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five aspects.",
+     "markScheme": [
+      "Financial integrity",
+      "Compliance with laws",
+      "Sustainable practices",
+      "Stakeholder engagement",
+      "Corporate governance"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Accurate reporting",
+      "Obey laws and regulations",
+      "Use resources responsibly",
+      "Involve stakeholders",
+      "Accountable management and board oversight"
+     ]
+    }
+   ],
+   "id": "n060208"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "summary",
+ "title": "The business plan",
+ "intro": "A comprehensive document: ten elements and eight reasons why it matters.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "10 elements of a business plan",
+   "items": [
+    "**1.** Executive summary (overview; contents)",
+    "**2.** Business description (business concept; vision and mission statements; legal structure)",
+    "**3.** Market analysis (industry overview; target market; competitive analysis)",
+    "**4.** Organization and management (business structure; management team; ownership)",
+    "**5.** Products and services (description; development)",
+    "**6.** Marketing strategy (marketing plan; customer acquisition)",
+    "**7.** Operational plan (operations overview; supply chain management)",
+    "**8.** Financial projections (financial statements for at least 3 to 5 years; funding requirements; break-even analysis)",
+    "**9.** Funding request, if applicable (funding needs; future funding plans)",
+    "**10.** Appendix (supporting documents)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "8 reasons a business plan is important",
+   "items": [
+    "**1.** Clarifies vision and goals (direction; focus)",
+    "**2.** Attracts funding (investor appeal; funding justification)",
+    "**3.** Identifies potential challenges (risk management; contingency planning)",
+    "**4.** Guides decision-making (strategic framework; performance measurement)",
+    "**5.** Improves management and operations (operational roadmap; team alignment)",
+    "**6.** Enhances market understanding (market research; customer insights)",
+    "**7.** Facilitates growth and expansion (future planning; investor relations)",
+    "**8.** Promotes accountability (tracking progress; responsibility)"
+   ]
+  },
+  {
+   "kind": "hint",
+   "body": "Purposes: **securing funding, guiding management, communicating goals to stakeholders**. Notes' model answers: guides a company to **avoid errors**; without it a company **may go out of the market**."
+  }
+ ],
+ "chapter": "Chapter 7"
+}

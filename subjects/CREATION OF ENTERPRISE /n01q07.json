@@ -1,0 +1,186 @@
+{
+ "title": "Chapter 1 State and Explain Drill",
+ "chapter": "Chapter 1",
+ "description": "Creation of Enterprise: The four end-of-chapter questions with five-point answers.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The four end-of-chapter questions with five-point answers",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: The four end-of-chapter questions with five-point answers.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "An enterprise is a business {{1}}; an entrepreneur is a {{2}}; entrepreneurship is a {{3}}.",
+   "blanks": [
+    {
+     "answers": [
+      "venture"
+     ]
+    },
+    {
+     "answers": [
+      "person",
+      "individual"
+     ]
+    },
+    {
+     "answers": [
+      "process"
+     ]
+    }
+   ],
+   "explanation": "The notes' model answer.",
+   "id": "n010701"
+  },
+  {
+   "type": "structured",
+   "marks": 6,
+   "aiMarking": "later",
+   "question": "State the differences between enterprise, entrepreneur and entrepreneurship.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 2,
+     "question": "Define enterprise.",
+     "markScheme": [
+      "A business venture / another name for business",
+      "Business-oriented organisation formed so founders can pursue entrepreneurial endeavours for profit"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "Define entrepreneur.",
+     "markScheme": [
+      "An individual who identifies market opportunities",
+      "Takes the initiative, often with financial risk, to create a business"
+     ]
+    },
+    {
+     "label": "c",
+     "marks": 2,
+     "question": "Define entrepreneurship.",
+     "markScheme": [
+      "The process of creating, developing and managing a new business",
+      "Aims at profit while addressing market needs"
+     ]
+    }
+   ],
+   "id": "n010702"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Bring out the characteristics of a successful entrepreneur (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five characteristics with a short explanation each.",
+     "markScheme": [
+      "Innovation: new products or processes",
+      "Risk-taking: invests time, resources and capital",
+      "Vision and strategy: goals and plans",
+      "Leadership and management: guides and motivates",
+      "Problem-solving: creative solutions",
+      "Networking",
+      "Adaptability",
+      "Patient, honest, determined (notes' model answer)"
+     ]
+    }
+   ],
+   "id": "n010703"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Identify the importance of entrepreneurship in an economy (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five points with a short explanation each.",
+     "markScheme": [
+      "Creates employment: cascading effect, entry-level jobs",
+      "Innovation: commercialisation that raises GDP",
+      "Growth of SMEs: over 90% of firms in SSA",
+      "Community development: fewer slums, better sanitation",
+      "Adds to national income: taxes and spending",
+      "Raises standard of living",
+      "Integrates minorities, migrants and women"
+     ]
+    }
+   ],
+   "id": "n010704"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the challenges faced by entrepreneurs in Cameroon (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five challenges with a short explanation each.",
+     "markScheme": [
+      "Lack of capital (notes' model answer)",
+      "Business environment and lack of resourcefulness cause failure and poor competitiveness",
+      "An environment deficient in organisation, resource access and stakeholder behaviour",
+      "Lack of an enabling environment providing physical, financial, human, information and relationship resources",
+      "Business ecosystem and infrastructures below global standards",
+      "Public authorities must help improve competitiveness"
+     ]
+    }
+   ],
+   "id": "n010705"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the resources an enabling environment should provide, according to the introduction.",
+   "options": [
+    "Physical resources",
+    "Financial resources",
+    "Relationship resources",
+    "Information resources",
+    "Military resources",
+    "Human resources",
+    "Religious resources"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "explanation": "Sufficient quantities and qualities of five kinds of resource.",
+   "id": "n010706"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "According to the introduction, what is the role of enterprises in African countries?",
+   "options": [
+    "Replacing the State",
+    "Controlling prices",
+    "Reducing poverty, with a role that is greatly recognised",
+    "Running the courts"
+   ],
+   "correct": 2,
+   "explanation": "Vectors for job and wealth creation.",
+   "id": "n010707"
+  }
+ ]
+}

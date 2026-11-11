@@ -1,0 +1,225 @@
+{
+ "title": "Ethical Aspects Quiz 1",
+ "chapter": "Chapter 6",
+ "description": "Creation of Enterprise: Ethical considerations 1 to 5.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Ethical considerations 1 to 5",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 6: Ethical considerations 1 to 5.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The first five ethical considerations are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "integrity and honesty",
+      "integrity and honesty "
+     ]
+    },
+    {
+     "answers": [
+      "corporate social responsibility",
+      "csr"
+     ]
+    },
+    {
+     "answers": [
+      "fair labor practices",
+      "fair labour practices"
+     ]
+    },
+    {
+     "answers": [
+      "consumer protection"
+     ]
+    },
+    {
+     "answers": [
+      "avoiding conflicts of interest",
+      "conflicts of interest"
+     ]
+    }
+   ],
+   "explanation": "Considerations 1 to 5.",
+   "id": "n060101"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each pair of sub-points to its consideration.",
+   "left": [
+    "Transparency and fair dealings",
+    "Community engagement and environmental stewardship",
+    "Employee rights and diversity and inclusion",
+    "Product safety and privacy",
+    "Transparency in relationships and fair competition"
+   ],
+   "right": [
+    "Integrity and honesty",
+    "Corporate social responsibility",
+    "Fair labor practices",
+    "Consumer protection",
+    "Avoiding conflicts of interest"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Each consideration has two sub-points.",
+   "id": "n060102"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each sub-point to its explanation.",
+   "left": [
+    "Transparency",
+    "Fair dealings",
+    "Community engagement",
+    "Environmental stewardship",
+    "Employee rights"
+   ],
+   "right": [
+    "Truthful information about products, services and financial performance",
+    "Honesty in advertising, pricing and customer interactions",
+    "Contributing positively to communities by supporting local initiatives and charities",
+    "Minimising environmental impact with sustainable practices and less waste",
+    "Fair wages, safe working conditions and respect for workers' rights"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five sub-points.",
+   "id": "n060103"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does 'diversity and inclusion' promote?",
+   "options": [
+    "Longer hours",
+    "A single type of employee",
+    "A diverse workforce and inclusive practices that foster a positive work environment",
+    "Lower wages"
+   ],
+   "correct": 2,
+   "explanation": "Reflects social responsibility.",
+   "id": "n060104"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What do 'product safety' and 'privacy' require?",
+   "options": [
+    "Selling customer data",
+    "Hiding product defects",
+    "Ignoring regulations",
+    "Products must meet industry standards and customer data must be protected"
+   ],
+   "correct": 3,
+   "explanation": "Consumer protection.",
+   "id": "n060105"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What should employees do under 'transparency in relationships'?",
+   "options": [
+    "Disclose personal interests that might conflict with the interests of the company or its stakeholders",
+    "Do nothing",
+    "Keep conflicts secret",
+    "Ignore stakeholders"
+   ],
+   "correct": 0,
+   "explanation": "Avoiding conflicts of interest.",
+   "id": "n060106"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Fair competition means engaging in practices that promote healthy competition and avoiding anti-competitive behaviour.",
+   "correct": true,
+   "explanation": "Essential for ethical business conduct.",
+   "id": "n060107"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five ethical aspects of business.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five aspects.",
+     "markScheme": [
+      "Integrity and honesty",
+      "Corporate social responsibility",
+      "Fair labor practices",
+      "Consumer protection",
+      "Avoiding conflicts of interest"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Honest information and fair dealings",
+      "Support the community and protect the environment",
+      "Fair wages, safety, diversity",
+      "Safe products and data privacy",
+      "Disclose conflicting interests and compete fairly"
+     ]
+    }
+   ],
+   "id": "n060108"
+  }
+ ]
+}

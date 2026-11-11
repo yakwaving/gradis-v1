@@ -1,0 +1,205 @@
+{
+ "title": "Search for Ideas Quiz 2",
+ "chapter": "Chapter 3",
+ "description": "Creation of Enterprise: Methods 6 to 10 and testing an idea.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Methods 6 to 10 and testing an idea",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Methods 6 to 10 and testing an idea.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The other five methods are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "look for gaps in the market",
+      "gaps in the market"
+     ]
+    },
+    {
+     "answers": [
+      "study successful entrepreneurs"
+     ]
+    },
+    {
+     "answers": [
+      "leverage technology and social media",
+      "technology and social media"
+     ]
+    },
+    {
+     "answers": [
+      "experiment and prototype"
+     ]
+    },
+    {
+     "answers": [
+      "stay curious and open-minded",
+      "stay curious and open minded"
+     ]
+    }
+   ],
+   "explanation": "Methods 6 to 10.",
+   "id": "n030201"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each technique to its method.",
+   "left": [
+    "Underserved niches",
+    "Biographies and case studies",
+    "Online communities such as Reddit and Quora",
+    "MVP development",
+    "Continuous learning"
+   ],
+   "right": [
+    "Look for gaps in the market",
+    "Study successful entrepreneurs",
+    "Leverage technology and social media",
+    "Experiment and prototype",
+    "Stay curious and open-minded"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Each method has two techniques.",
+   "id": "n030202"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does MVP stand for?",
+   "options": [
+    "Marketing and Vision Project",
+    "Main Valued Partner",
+    "Minimum Viable Product",
+    "Maximum Value Plan"
+   ],
+   "correct": 2,
+   "explanation": "Used to test your idea in the market and validate concepts before full-scale launch.",
+   "id": "n030203"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What are pilot programs?",
+   "options": [
+    "Final product launches",
+    "Training for airline staff",
+    "Tax audits",
+    "Small-scale trials launched to gauge interest and gather feedback"
+   ],
+   "correct": 3,
+   "explanation": "Section 9.",
+   "id": "n030204"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What do you do under 'networking' as a way of studying successful entrepreneurs?",
+   "options": [
+    "Attend industry events or join entrepreneurial groups",
+    "Read only novels",
+    "Avoid competitors",
+    "Stay home"
+   ],
+   "correct": 0,
+   "explanation": "Learn from others and share ideas.",
+   "id": "n030205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does 'explore diverse interests' ask you to do?",
+   "options": [
+    "Work on one subject only",
+    "Engage in activities outside your usual sphere to gain fresh perspectives",
+    "Ignore customers",
+    "Copy a competitor"
+   ],
+   "correct": 1,
+   "explanation": "Section 10.",
+   "id": "n030206"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes list exactly seven ways of generating ideas.",
+   "correct": false,
+   "explanation": "The introduction says seven but ten methods are listed.",
+   "id": "n030207"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Testing an MVP helps validate an idea before a full-scale launch.",
+   "reason": "An MVP lets you try the idea in the market cheaply and gather feedback.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Experiment and prototype.",
+   "id": "n030208"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five more methods of generating business ideas.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five methods.",
+     "markScheme": [
+      "Look for gaps in the market",
+      "Study successful entrepreneurs",
+      "Leverage technology and social media",
+      "Experiment and prototype",
+      "Stay curious and open-minded"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Gaps: underserved niches and product improvement",
+      "Study: biographies, case studies, networking",
+      "Technology: online communities and influencers",
+      "Prototype: MVP and pilot programs",
+      "Curious: learning and diverse interests"
+     ]
+    }
+   ],
+   "id": "n030209"
+  }
+ ]
+}

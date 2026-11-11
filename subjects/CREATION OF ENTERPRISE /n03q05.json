@@ -1,0 +1,175 @@
+{
+ "title": "Chapter 3 State and Explain Drill",
+ "chapter": "Chapter 3",
+ "description": "Creation of Enterprise: Evaluating a business idea and the five end-of-chapter questions.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Evaluating a business idea and the five end-of-chapter questions",
+ "timerType": "wholeQuiz",
+ "totalTime": 2000,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Evaluating a business idea and the five end-of-chapter questions.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The general objective is that students can do what?",
+   "options": [
+    "Write a company's accounts",
+    "Register a company",
+    "Audit a bank",
+    "Evaluate a business idea presented to them"
+   ],
+   "correct": 3,
+   "explanation": "Chapter 3 objective.",
+   "id": "n030501"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the ways of testing whether an idea is worth pursuing, drawn from this chapter.",
+   "options": [
+    "An MVP to test the idea in the market",
+    "Competitor analysis",
+    "A pilot program with small-scale trials",
+    "Ignoring customers",
+    "Market research and consumer surveys",
+    "Copying one competitor exactly",
+    "Feedback from potential customers"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    4,
+    6
+   ],
+   "explanation": "Five testing methods.",
+   "id": "n030502"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Bring out the skills of an entrepreneur (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five skills.",
+     "markScheme": [
+      "Financial literacy",
+      "Influence and persuasion",
+      "Relationship building and networking",
+      "Self-awareness",
+      "Project management",
+      "Communication",
+      "Imagination",
+      "Measuring risk",
+      "Leadership and problem-solving"
+     ]
+    }
+   ],
+   "id": "n030503"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Give reasons why people decide to go into businesses (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five reasons.",
+     "markScheme": [
+      "Freedom",
+      "Pride",
+      "Do things better",
+      "Make money",
+      "Learn new skills",
+      "Create jobs",
+      "Passion",
+      "Innovate"
+     ]
+    }
+   ],
+   "id": "n030504"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Identify the importance of natural resources to an economy (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five points.",
+     "markScheme": [
+      "Enhance productivity",
+      "Opportunities across sectors",
+      "Jobs and wealth",
+      "Meet market demand",
+      "Sustainability"
+     ]
+    }
+   ],
+   "id": "n030505"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the challenges faced by entrepreneurs in starting up their own business (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five challenges.",
+     "markScheme": [
+      "Fear",
+      "Limited resources",
+      "High uncertainty",
+      "Need to establish a customer base",
+      "Cash flow and competition"
+     ]
+    }
+   ],
+   "id": "n030506"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "Bring out the characteristics of the different stages in a business life cycle.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 8,
+     "question": "Four stages with key characteristics.",
+     "markScheme": [
+      "Startup: creation, product, market, brand",
+      "Growth: rising sales, expanding presence",
+      "Maturity: peak penetration, saturation",
+      "Decline: falling sales and profits"
+     ]
+    }
+   ],
+   "id": "n030507"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "In the notes, the model answers for Chapter 3 questions 1 to 4 repeat those of Chapter 2.",
+   "correct": true,
+   "explanation": "They read: must meet customers' needs; freedom of innovation; enhance productivity; fear.",
+   "id": "n030508"
+  }
+ ]
+}

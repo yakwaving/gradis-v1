@@ -1,0 +1,313 @@
+{
+ "title": "Lists Quiz 1",
+ "chapter": "Revision",
+ "description": "Creation of Enterprise: The long lists you must be able to state in order.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The long lists you must be able to state in order",
+ "timerType": "wholeQuiz",
+ "totalTime": 2400,
+ "confidence": false,
+ "instructions": [
+  "Revision: The long lists you must be able to state in order.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 6,
+   "question": "The six aspects of the notion of enterprise: {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}.",
+   "blanks": [
+    {
+     "answers": [
+      "business structure"
+     ]
+    },
+    {
+     "answers": [
+      "entrepreneurship"
+     ]
+    },
+    {
+     "answers": [
+      "economic contribution"
+     ]
+    },
+    {
+     "answers": [
+      "innovation and growth"
+     ]
+    },
+    {
+     "answers": [
+      "social responsibility"
+     ]
+    },
+    {
+     "answers": [
+      "globalization",
+      "globalisation"
+     ]
+    }
+   ],
+   "explanation": "Chapter 1.",
+   "id": "n080201"
+  },
+  {
+   "type": "fill",
+   "marks": 10,
+   "question": "The ten ways the state fosters entrepreneurship: {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}, {{8}}, {{9}}, {{10}}.",
+   "blanks": [
+    {
+     "answers": [
+      "regulatory framework"
+     ]
+    },
+    {
+     "answers": [
+      "access to finance"
+     ]
+    },
+    {
+     "answers": [
+      "infrastructure development",
+      "infrastructure"
+     ]
+    },
+    {
+     "answers": [
+      "education and training"
+     ]
+    },
+    {
+     "answers": [
+      "support services"
+     ]
+    },
+    {
+     "answers": [
+      "market access"
+     ]
+    },
+    {
+     "answers": [
+      "research and development",
+      "r&d"
+     ]
+    },
+    {
+     "answers": [
+      "social entrepreneurship support"
+     ]
+    },
+    {
+     "answers": [
+      "networking and community building"
+     ]
+    },
+    {
+     "answers": [
+      "policy and advocacy"
+     ]
+    }
+   ],
+   "explanation": "Chapter 1.",
+   "id": "n080202"
+  },
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "The four life cycle stages: {{1}}, {{2}}, {{3}}, {{4}}.",
+   "blanks": [
+    {
+     "answers": [
+      "startup",
+      "start-up",
+      "startup stage"
+     ]
+    },
+    {
+     "answers": [
+      "growth",
+      "growth stage"
+     ]
+    },
+    {
+     "answers": [
+      "maturity",
+      "maturity stage"
+     ]
+    },
+    {
+     "answers": [
+      "decline",
+      "decline stage"
+     ]
+    }
+   ],
+   "explanation": "Chapter 3.",
+   "id": "n080203"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five internal sources of finance: {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "owner's investment",
+      "owners investment"
+     ]
+    },
+    {
+     "answers": [
+      "retained profits",
+      "retained earnings"
+     ]
+    },
+    {
+     "answers": [
+      "sales of stock or goods",
+      "sales of stock"
+     ]
+    },
+    {
+     "answers": [
+      "sales of fixed assets"
+     ]
+    },
+    {
+     "answers": [
+      "debt collection"
+     ]
+    }
+   ],
+   "explanation": "Chapter 4.",
+   "id": "n080204"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five bases of classification of companies: {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "formation"
+     ]
+    },
+    {
+     "answers": [
+      "liability"
+     ]
+    },
+    {
+     "answers": [
+      "ownership"
+     ]
+    },
+    {
+     "answers": [
+      "control"
+     ]
+    },
+    {
+     "answers": [
+      "listing"
+     ]
+    }
+   ],
+   "explanation": "Chapter 5.",
+   "id": "n080205"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five elements of a business plan that come first: {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "executive summary"
+     ]
+    },
+    {
+     "answers": [
+      "business description"
+     ]
+    },
+    {
+     "answers": [
+      "market analysis"
+     ]
+    },
+    {
+     "answers": [
+      "organization and management",
+      "organisation and management"
+     ]
+    },
+    {
+     "answers": [
+      "products and services"
+     ]
+    }
+   ],
+   "explanation": "Chapter 7.",
+   "id": "n080206"
+  },
+  {
+   "type": "multiple",
+   "marks": 8,
+   "scoring": "partial",
+   "question": "Select **all** the characteristics of an entrepreneur in the notes.",
+   "options": [
+    "Innovation",
+    "Adaptability",
+    "Laziness",
+    "Leadership and management",
+    "Risk-taking",
+    "Problem-solving",
+    "Secrecy",
+    "Networking and relationships",
+    "Social impact",
+    "Vision and strategy"
+   ],
+   "correct": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9
+   ],
+   "explanation": "Eight of the ten (plus diversity of types and the missing number 4).",
+   "id": "n080207"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the types of business in the notes.",
+   "options": [
+    "Service",
+    "Hybrid",
+    "Charity only",
+    "Barter only",
+    "Manufacturing",
+    "Online",
+    "Merchandising"
+   ],
+   "correct": [
+    0,
+    1,
+    4,
+    5,
+    6
+   ],
+   "explanation": "Five types.",
+   "id": "n080208"
+  }
+ ]
+}

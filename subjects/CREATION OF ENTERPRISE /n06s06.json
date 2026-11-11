@@ -1,0 +1,44 @@
+{
+ "kind": "summary",
+ "title": "Ethical aspects of business and the stages of business creation",
+ "intro": "Ten ethical considerations and ten stages. Each has two sub-points.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "10 ethical considerations",
+   "items": [
+    "**1.** Integrity and honesty (transparency; fair dealings)",
+    "**2.** Corporate social responsibility (community engagement; environmental stewardship)",
+    "**3.** Fair labor practices (employee rights; diversity and inclusion)",
+    "**4.** Consumer protection (product safety; privacy)",
+    "**5.** Avoiding conflicts of interest (transparency in relationships; fair competition)",
+    "**6.** Financial integrity (accurate reporting; ethical accounting practices)",
+    "**7.** Compliance with laws and regulations (legal adherence; ethical guidelines)",
+    "**8.** Sustainable practices (resource management; supply chain ethics)",
+    "**9.** Stakeholder engagement (informed decision-making; listening to feedback)",
+    "**10.** Corporate governance (accountability; board oversight)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "10 stages of business creation",
+   "items": [
+    "**1.** Idea generation (brainstorming; research)",
+    "**2.** Planning (business plan development; strategic planning)",
+    "**3.** Financing (funding acquisition; budgeting)",
+    "**4.** Legal structure and registration (choosing a structure; registration)",
+    "**5.** Setup and development (location and infrastructure; product development)",
+    "**6.** Marketing and branding (brand development; marketing strategy)",
+    "**7.** Launch (soft launch; official launch)",
+    "**8.** Operations management (daily operations; performance monitoring with KPIs)",
+    "**9.** Growth and scaling (expansion strategies; scaling operations)",
+    "**10.** Evaluation and adaptation (feedback collection; continuous improvement)"
+   ]
+  },
+  {
+   "kind": "hint",
+   "body": "Notes' model answers: ethical values **boost the company's image** while unethical values **destroy** it; ethics **attract investors**; a firm without ethics may **shut down**."
+  }
+ ],
+ "chapter": "Chapter 6"
+}

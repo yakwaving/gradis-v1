@@ -1,0 +1,190 @@
+{
+ "title": "Business Life Cycle Quiz 1",
+ "chapter": "Chapter 3",
+ "description": "Creation of Enterprise: The four stages and their key characteristics.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "The four stages and their key characteristics",
+ "timerType": "wholeQuiz",
+ "totalTime": 1200,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: The four stages and their key characteristics.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "ordering",
+   "marks": 3,
+   "scoring": "adjacent",
+   "question": "Put the stages of the business life cycle in order.",
+   "items": [
+    "Startup stage",
+    "Growth stage",
+    "Maturity stage",
+    "Decline stage"
+   ],
+   "correctOrder": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Startup, growth, maturity, decline.",
+   "id": "n030301"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each stage to its key characteristic.",
+   "left": [
+    "Startup stage",
+    "Growth stage",
+    "Maturity stage",
+    "Decline stage"
+   ],
+   "right": [
+    "Creation of the business, product, target market and brand",
+    "Increasing sales and expanding market presence",
+    "Peak market penetration; growth stabilises as the market is saturated",
+    "Sales and profits begin to fall because of market changes, preferences or competition"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Four stages.",
+   "id": "n030302"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Sales are at a peak, growth has levelled and the market is saturated. Which stage is this?",
+   "options": [
+    "Decline",
+    "Growth",
+    "Maturity",
+    "Startup"
+   ],
+   "correct": 2,
+   "explanation": "Peak market penetration.",
+   "id": "n030303"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A firm hires more staff and expands production to meet rising demand. Which stage is this?",
+   "options": [
+    "Startup",
+    "Decline",
+    "Maturity",
+    "Growth"
+   ],
+   "correct": 3,
+   "explanation": "Scaling operations.",
+   "id": "n030304"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A firm considers selling the business or merging with another company. Which stage is this?",
+   "options": [
+    "Decline",
+    "Growth",
+    "Maturity",
+    "Startup"
+   ],
+   "correct": 0,
+   "explanation": "Exit strategies.",
+   "id": "n030305"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A founder writes the business plan and secures initial funding from savings, loans or investors. Which stage is this?",
+   "options": [
+    "Decline",
+    "Startup",
+    "Growth",
+    "Maturity"
+   ],
+   "correct": 1,
+   "explanation": "Startup activities.",
+   "id": "n030306"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The business life cycle is simplified into four main stages.",
+   "correct": true,
+   "explanation": "Startup, growth, maturity and decline.",
+   "id": "n030307"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "In decline, sales and profits fall because of {{1}} changes, shifts in consumer {{2}} or increased {{3}}.",
+   "blanks": [
+    {
+     "answers": [
+      "market"
+     ]
+    },
+    {
+     "answers": [
+      "preferences"
+     ]
+    },
+    {
+     "answers": [
+      "competition"
+     ]
+    }
+   ],
+   "explanation": "Key characteristic of decline.",
+   "id": "n030308"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "Bring out the characteristics of the different stages of a business life cycle.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 4,
+     "question": "Characteristics of startup and growth.",
+     "markScheme": [
+      "Startup: creation, product or service, target market, brand",
+      "Growth: increasing sales, expanding market presence"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 4,
+     "question": "Characteristics of maturity and decline.",
+     "markScheme": [
+      "Maturity: peak penetration, stable growth, saturated market",
+      "Decline: falling sales and profits, due to market change, preferences or competition"
+     ]
+    }
+   ],
+   "id": "n030309"
+  }
+ ]
+}

@@ -1,0 +1,260 @@
+{
+ "title": "Sources of Finance Quiz 2",
+ "chapter": "Chapter 4",
+ "description": "Creation of Enterprise: Internal and external sources, and the five internal sources.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Internal and external sources, and the five internal sources",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Internal and external sources, and the five internal sources.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the difference between internal and external sources?",
+   "options": [
+    "Internal are short-term; external are long-term",
+    "Internal are loans; external are profits",
+    "Internal sources are raised from within the organisation; external from an outside source",
+    "There is no difference"
+   ],
+   "correct": 2,
+   "explanation": "The notes' model answer: internal is raised by the individual, external from the bank.",
+   "id": "n040201"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five internal sources of finance are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "owner's investment",
+      "owners investment",
+      "owner's capital"
+     ]
+    },
+    {
+     "answers": [
+      "retained profits",
+      "retained earnings"
+     ]
+    },
+    {
+     "answers": [
+      "sales of stock or goods",
+      "sale of stock",
+      "sales of stock"
+     ]
+    },
+    {
+     "answers": [
+      "sales of fixed assets",
+      "sale of fixed assets"
+     ]
+    },
+    {
+     "answers": [
+      "debt collection"
+     ]
+    }
+   ],
+   "explanation": "Owner's investment, retained profits, sales of stock or goods, sales of fixed assets, debt collection.",
+   "id": "n040202"
+  },
+  {
+   "type": "multiple",
+   "marks": 5,
+   "scoring": "partial",
+   "question": "Select **all** the internal sources of finance.",
+   "options": [
+    "Owner's investment",
+    "Share issue",
+    "Bank overdraft",
+    "Sales of stock or goods",
+    "Sales of fixed assets",
+    "Hire purchase",
+    "Debt collection",
+    "Retained profits"
+   ],
+   "correct": [
+    0,
+    3,
+    4,
+    6,
+    7
+   ],
+   "explanation": "The others are external.",
+   "id": "n040203"
+  },
+  {
+   "type": "grid",
+   "marks": 5,
+   "question": "Give the term of each internal source.",
+   "columns": [
+    "Source",
+    "Term"
+   ],
+   "rows": [
+    [
+     {
+      "given": "Owner's investment"
+     },
+     {
+      "answer": [
+       "Long-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term",
+       "Medium or long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Retained profits"
+     },
+     {
+      "answer": [
+       "Medium or long-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term",
+       "Medium or long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Sales of stock or goods"
+     },
+     {
+      "answer": [
+       "Short-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term",
+       "Medium or long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Sales of fixed assets"
+     },
+     {
+      "answer": [
+       "Medium-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term",
+       "Medium or long-term"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Debt collection"
+     },
+     {
+      "answer": [
+       "Short-term"
+      ],
+      "choices": [
+       "Short-term",
+       "Medium-term",
+       "Long-term",
+       "Medium or long-term"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Learn the term of each source.",
+   "id": "n040204"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Retained profits are only available to a business that has been trading for more than one year.",
+   "correct": true,
+   "explanation": "Profits are ploughed back into the business.",
+   "id": "n040205"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What does owner's investment mean?",
+   "options": [
+    "A bank loan",
+    "A government grant",
+    "Selling shares",
+    "Money from the owner's own savings, as start-up or additional capital"
+   ],
+   "correct": 3,
+   "explanation": "Long-term source. Advantages: no repayment, no interest. Disadvantage: limit to what the owner can invest.",
+   "id": "n040206"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which internal source is 'the January sales'?",
+   "options": [
+    "Sales of stock or goods",
+    "Debt collection",
+    "Owner's investment",
+    "Retained profits"
+   ],
+   "correct": 0,
+   "explanation": "Selling unsold stock.",
+   "id": "n040207"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Bring out the differences between internal and external sources of finance.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Define internal sources and list five.",
+     "markScheme": [
+      "Raised from within the organisation",
+      "Owner's investment",
+      "Retained profits",
+      "Sales of stock",
+      "Sales of fixed assets",
+      "Debt collection"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Define external sources and list five.",
+     "markScheme": [
+      "Raised from an outside source",
+      "Bank loan or overdraft",
+      "Additional partners",
+      "Share issue",
+      "Leasing, hire purchase, mortgage, trade credit, grants, debentures"
+     ]
+    }
+   ],
+   "id": "n040208"
+  }
+ ]
+}

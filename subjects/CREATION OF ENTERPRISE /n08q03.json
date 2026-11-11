@@ -1,0 +1,185 @@
+{
+ "title": "Names and Examples Quiz 1",
+ "chapter": "Revision",
+ "description": "Creation of Enterprise: Examples, names and references to remember.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Examples, names and references to remember",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Revision: Examples, names and references to remember.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "matching",
+   "marks": 8,
+   "question": "Match each example to what it illustrates.",
+   "left": [
+    "Microsoft and Nokia",
+    "Bill Gates",
+    "Italy",
+    "Silicon Valley and Buea",
+    "Udemy or Teachable",
+    "Etsy",
+    "Google Trends",
+    "Reddit and Quora"
+   ],
+   "right": [
+    "Incubative entrepreneurship",
+    "Entrepreneurs financing good causes from education to public health",
+    "Too much self-employment can be inefficient",
+    "Scalable startup entrepreneurship",
+    "Platforms for selling online courses",
+    "Platform for selling handmade products",
+    "A trend analysis tool for finding ideas",
+    "Online communities for discussing business ideas"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     7
+    ]
+   ],
+   "explanation": "Eight references.",
+   "id": "n080301"
+  },
+  {
+   "type": "matching",
+   "marks": 6,
+   "question": "Match each reference to its context.",
+   "left": [
+    "Total Quality Management",
+    "Sharma and Nordqvist (2008)",
+    "SEBI",
+    "Companies Act 1956",
+    "Ndawara Tea Estate",
+    "Castel Group and SEMC"
+   ],
+   "right": [
+    "Administrative entrepreneurship",
+    "Classification of family businesses",
+    "Guidelines that protect debenture holders",
+    "Definition of debenture",
+    "Example of a public company",
+    "Holding company and its subsidiary"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "explanation": "Six references.",
+   "id": "n080302"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "The notes' passage on debentures refers to the Companies Act 1956 and SEBI. What does that tell you?",
+   "options": [
+    "The debentures section is based on Indian company law, so learn it as given in the notes",
+    "It is French law",
+    "It is British law of 2020",
+    "It is Cameroonian law"
+   ],
+   "correct": 0,
+   "explanation": "Learn the points as written for the exam.",
+   "id": "n080303"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which phrase does the notes use for the risk of too much self-employment?",
+   "options": [
+    "A stitch in time",
+    "Too many chefs and not enough cooks spoil the soup",
+    "Too many cooks spoil the broth",
+    "Slow and steady wins the race"
+   ],
+   "correct": 1,
+   "explanation": "Section 1.2.5, on Italy.",
+   "id": "n080304"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Scalable startup entrepreneurship is said to be particularly evident in Buea, South West Region of Cameroon.",
+   "correct": true,
+   "explanation": "Associated with Silicon Valley.",
+   "id": "n080305"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the examples of listed or unlisted status given in Chapter 5 that are **listed**.",
+   "options": [
+    "SAFACAM",
+    "Ecobank",
+    "SEMC",
+    "UBA",
+    "SOCAPALM",
+    "MTN"
+   ],
+   "correct": [
+    0,
+    2,
+    4
+   ],
+   "explanation": "The three listed companies.",
+   "id": "n080306"
+  }
+ ]
+}

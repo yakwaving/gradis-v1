@@ -1,0 +1,52 @@
+{
+ "kind": "summary",
+ "title": "Choice of legal status",
+ "intro": "Five ways to classify companies, with Cameroonian examples. Learn the numbers: 50, 2, 7 and 51%.",
+ "blocks": [
+  {
+   "kind": "formula",
+   "title": "5 bases of classification",
+   "items": [
+    "**1.** Formation (statutory, registered)",
+    "**2.** Liability (limited, public limited)",
+    "**3.** Ownership (private, public, government, foreign)",
+    "**4.** Control (holding, subsidiary)",
+    "**5.** Listing (listed, unlisted)"
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "formation and liability",
+   "items": [
+    "**Statutory company:** formed by a Special Act of parliament or state legislature (CAM WATER, Regional Hospital, ENAM, IRIC).",
+    "**Registered company:** formed and registered under the Companies Act (AZUR SA, KADJI SA, CONGELCAM SA, EXPRESS UNION, IUEs/INSAM).",
+    "**Limited liability company (Ltd or SARL):** partners are liable only to the extent of their contributions; rights are shown by number of shares.",
+    "**Public limited company (Plc or SA):** may call for capital from the public; managed by general administration or a board of directors."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "ownership",
+   "items": [
+    "**Private company:** limits members to **50** (excluding employees); share transfer restricted; no invitation to the public; minimum **2** members; adds 'private limited'.",
+    "**Public company:** no such restrictions; minimum **7** members; no maximum; shares freely transferable; adds 'Limited' (Ndawara Tea Estate).",
+    "**Government company:** not less than **51%** of paid-up capital held by the Central Government (Camair-Co, Camrail, ANAFOR, CAMPOST).",
+    "**Foreign company:** carries out business in a state other than where it was incorporated (MTN, ORANGE Cameroon, NEXTEL, Euro Oil, New Age Africa, Standard Chartered Bank)."
+   ]
+  },
+  {
+   "kind": "formula",
+   "title": "control and listing",
+   "items": [
+    "**Holding company:** controls another company by owning more than half of its equity shares, or controlling its board, or controlling a holding company that controls it (SNI and SIC; Castel Group and SEMC).",
+    "**Subsidiary (daughter) company:** owned or controlled by a parent. Benefits: brand recognition, market share, culture, managerial style, advertisement, methods. Setback: bureaucracy and chains of command.",
+    "**Listed company:** securities on the stock exchange list (SOCAPALM, SAFACAM, SEMC). **Unlisted:** not on the list (Ecobank, UBA, UBC, Afriland First Bank, MTN and others)."
+   ]
+  },
+  {
+   "kind": "dont",
+   "body": "The notes ask about **unlimited** liability but only define limited liability. Unlimited liability (owners personally liable for all debts) is standard knowledge, not in the notes."
+  }
+ ],
+ "chapter": "Chapter 5"
+}

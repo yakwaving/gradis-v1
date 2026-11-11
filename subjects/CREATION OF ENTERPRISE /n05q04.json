@@ -1,0 +1,190 @@
+{
+ "title": "Choice of Legal Status Quiz 4",
+ "chapter": "Chapter 5",
+ "description": "Creation of Enterprise: Examples and classifications put together.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Examples and classifications put together",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 5: Examples and classifications put together.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "matching",
+   "marks": 8,
+   "question": "Match each company to its category.",
+   "left": [
+    "CAM WATER",
+    "CONGELCAM SA",
+    "Camrail",
+    "MTN",
+    "SNI",
+    "SIC",
+    "SOCAPALM",
+    "Ecobank"
+   ],
+   "right": [
+    "Statutory company",
+    "Public limited company (SA)",
+    "Government company",
+    "Foreign company",
+    "Holding company",
+    "Subsidiary company",
+    "Listed company",
+    "Unlisted company"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     7
+    ]
+   ],
+   "explanation": "Eight examples, eight categories.",
+   "id": "n050401"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each basis of classification to its categories.",
+   "left": [
+    "Formation",
+    "Liability",
+    "Ownership",
+    "Control",
+    "Listing"
+   ],
+   "right": [
+    "Statutory and registered",
+    "Limited and public limited",
+    "Private, public, government, foreign",
+    "Holding and subsidiary",
+    "Listed and unlisted"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five bases.",
+   "id": "n050402"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the categories under classification by ownership.",
+   "options": [
+    "Foreign company",
+    "Listed company",
+    "Holding company",
+    "Public company",
+    "Government company",
+    "Private company"
+   ],
+   "correct": [
+    0,
+    3,
+    4,
+    5
+   ],
+   "explanation": "Four categories.",
+   "id": "n050403"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which reference do the notes cite for classifying family businesses?",
+   "options": [
+    "Drucker (1954)",
+    "Sharma and Nordqvist (2008)",
+    "Schumpeter (1934)",
+    "Porter (1985)"
+   ],
+   "correct": 1,
+   "explanation": "A classification scheme in the notes.",
+   "id": "n050404"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes classify companies in Cameroon only on the basis of formation.",
+   "correct": false,
+   "explanation": "Five bases: formation, liability, ownership, control and listing.",
+   "id": "n050405"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Identify the types of legal status in a business (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five types with a short description.",
+     "markScheme": [
+      "Statutory company: Special Act of parliament",
+      "Registered company: under the Companies Act",
+      "Limited liability company: liability limited to contributions",
+      "Public limited company: calls for capital from the public",
+      "Private company: max 50 members",
+      "Public company: min 7 members",
+      "Government company: 51% state capital",
+      "Foreign company"
+     ]
+    }
+   ],
+   "id": "n050406"
+  }
+ ]
+}

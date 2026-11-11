@@ -1,0 +1,202 @@
+{
+ "title": "Model Answers and Traps Quiz 1",
+ "chapter": "Revision",
+ "description": "Creation of Enterprise: The lecturer's one-line answers and the traps in the notes.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The lecturer's one-line answers and the traps in the notes",
+ "timerType": "wholeQuiz",
+ "totalTime": 2000,
+ "confidence": false,
+ "instructions": [
+  "Revision: The lecturer's one-line answers and the traps in the notes.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each Chapter 1 question to the notes' model answer.",
+   "left": [
+    "State the differences between enterprise, entrepreneur and entrepreneurship",
+    "Characteristics of a successful entrepreneur",
+    "Importance of entrepreneurship in an economy",
+    "Challenges faced by entrepreneurs in Cameroon"
+   ],
+   "right": [
+    "Enterprise is a business venture; entrepreneur is a person; entrepreneurship is a process",
+    "Patient, honest, determined",
+    "Create employment",
+    "Lack of capital"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Chapter 1 answers.",
+   "id": "n080401"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each Chapter 4 question to the notes' model answer.",
+   "left": [
+    "Differences between internal and external sources",
+    "Importance of short financial resources",
+    "Challenges in securing finance",
+    "Factors affecting the choice of finance"
+   ],
+   "right": [
+    "Internal is raised by the individual; external is from the bank",
+    "It helps to boost the business",
+    "Finance",
+    "Payment duration"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Chapter 4 answers.",
+   "id": "n080402"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each Chapter 6 and 7 question to the notes' model answer.",
+   "left": [
+    "Ethical versus unethical values",
+    "Importance of business ethics",
+    "Challenges of companies without ethics",
+    "Importance of a business plan",
+    "Challenges of companies without a plan"
+   ],
+   "right": [
+    "Ethical values boost the image; unethical values destroy it",
+    "Attract investors",
+    "Shut down of business",
+    "Guide a company to avoid errors",
+    "May go out of the market"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Chapters 6 and 7 answers.",
+   "id": "n080403"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes number the characteristics of an entrepreneur from 1 to 10 without skipping any number.",
+   "correct": false,
+   "explanation": "Number 4 is missing (1, 2, 3, 5 ... 10).",
+   "id": "n080404"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The introduction of Chapter 3 says seven ways, and the notes list ten.",
+   "correct": true,
+   "explanation": "Learn ten.",
+   "id": "n080405"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes say there are three major types of business but they describe four, plus online business.",
+   "correct": true,
+   "explanation": "Service, merchandising, manufacturing, hybrid, online.",
+   "id": "n080406"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes describe unlimited liability companies in detail.",
+   "correct": false,
+   "explanation": "Only limited liability is described; the objective mentions unlimited liability.",
+   "id": "n080407"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The notes' Chapter 5 gives model answers to its four questions.",
+   "correct": false,
+   "explanation": "Chapter 5 has no answers; build yours from the lists.",
+   "id": "n080408"
+  },
+  {
+   "type": "multiple",
+   "marks": 6,
+   "scoring": "partial",
+   "question": "Select **all** the points the notes' passage on retained earnings lists as **advantages**.",
+   "options": [
+    "No fixed obligation",
+    "Misuses",
+    "Tax evasion",
+    "Avoid excessive tax",
+    "Economical source of finance",
+    "Dissatisfaction",
+    "Increase the share value",
+    "Increase earning capacity",
+    "Useful for expansion and diversification"
+   ],
+   "correct": [
+    0,
+    3,
+    4,
+    6,
+    7,
+    8
+   ],
+   "explanation": "Seven advantages in the notes; the last three are disadvantages.",
+   "id": "n080409"
+  }
+ ]
+}

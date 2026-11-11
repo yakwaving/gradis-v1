@@ -1,0 +1,257 @@
+{
+ "title": "Enterprise and Business Types Quiz 1",
+ "chapter": "Chapter 1",
+ "description": "Creation of Enterprise: Enterprise, business structures and types of business.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "Enterprise, business structures and types of business",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: Enterprise, business structures and types of business.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which statement correctly separates the three key words of the chapter?",
+   "options": [
+    "Enterprise is a business venture, an entrepreneur is a person, entrepreneurship is a process",
+    "All three words mean exactly the same thing",
+    "Enterprise is a process, an entrepreneur is a venture, entrepreneurship is a person",
+    "Enterprise is a person, an entrepreneur is a process, entrepreneurship is a venture"
+   ],
+   "correct": 0,
+   "explanation": "Venture / person / process. Watch out: students swap person and process.",
+   "id": "n010101"
+  },
+  {
+   "type": "fill",
+   "marks": 6,
+   "question": "The six key aspects of the notion of enterprise are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}.",
+   "blanks": [
+    {
+     "answers": [
+      "business structure"
+     ]
+    },
+    {
+     "answers": [
+      "entrepreneurship"
+     ]
+    },
+    {
+     "answers": [
+      "economic contribution"
+     ]
+    },
+    {
+     "answers": [
+      "innovation and growth"
+     ]
+    },
+    {
+     "answers": [
+      "social responsibility"
+     ]
+    },
+    {
+     "answers": [
+      "globalization",
+      "globalisation"
+     ]
+    }
+   ],
+   "explanation": "Learn them in this order: business structure, entrepreneurship, economic contribution, innovation and growth, social responsibility, globalization.",
+   "id": "n010102"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the forms an enterprise can take, according to the notes.",
+   "options": [
+    "Partnerships",
+    "Trade unions",
+    "Corporations",
+    "Government ministries",
+    "Cooperatives",
+    "Sole proprietorships"
+   ],
+   "correct": [
+    0,
+    2,
+    4,
+    5
+   ],
+   "explanation": "Each structure has different legal implications, ownership models and operational frameworks.",
+   "id": "n010103"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each type of business to its description.",
+   "left": [
+    "Service business",
+    "Merchandising business",
+    "Manufacturing business",
+    "Hybrid business",
+    "Online business"
+   ],
+   "right": [
+    "Provides intangible products such as skills, expertise and advice",
+    "Buys at wholesale price and sells at retail price without changing the form",
+    "Transforms materials into a new product using raw materials, labour and factory overhead",
+    "Can be classified in more than one type and is classified by its major interest",
+    "Operates primarily or exclusively online, often with lower overhead costs"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five types, five key ideas.",
+   "id": "n010104"
+  },
+  {
+   "type": "multiple",
+   "marks": 6,
+   "scoring": "partial",
+   "question": "Select **all** the examples of **service** businesses in the notes.",
+   "options": [
+    "Accounting firms",
+    "Salons",
+    "Law firms",
+    "Repair shops",
+    "Distributors",
+    "Grocery stores",
+    "Banks",
+    "Schools"
+   ],
+   "correct": [
+    0,
+    1,
+    2,
+    3,
+    6,
+    7
+   ],
+   "explanation": "Grocery stores and distributors are merchandising businesses.",
+   "id": "n010105"
+  },
+  {
+   "type": "multiple",
+   "marks": 4,
+   "scoring": "partial",
+   "question": "Select **all** the examples of **merchandising** businesses in the notes.",
+   "options": [
+    "Banks",
+    "Distributors",
+    "Convenience stores",
+    "Other resellers",
+    "Grocery stores",
+    "Salons"
+   ],
+   "correct": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Merchandising firms are called buy-and-sell businesses.",
+   "id": "n010106"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "A service business provides {{1}} products, that is products with no {{2}} form.",
+   "blanks": [
+    {
+     "answers": [
+      "intangible"
+     ]
+    },
+    {
+     "answers": [
+      "physical"
+     ]
+    }
+   ],
+   "explanation": "Intangible = no physical form.",
+   "id": "n010107"
+  },
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "A restaurant is usually classified as a service business.",
+   "reason": "It makes a meal (manufacturing), sells a bottle of wine (merchandising) and takes orders (service), so it is classified by its major business interest.",
+   "correct": "A",
+   "question": "Read the assertion and the reason, then choose A to E.",
+   "explanation": "Both true and the reason explains the assertion: dining services.",
+   "id": "n010108"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "An enterprise is simply another name for a business.",
+   "correct": true,
+   "explanation": "According to the business dictionary in the notes.",
+   "id": "n010109"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five key aspects of the notion of enterprise.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State the five aspects you will explain.",
+     "markScheme": [
+      "Business structure",
+      "Entrepreneurship",
+      "Economic contribution",
+      "Innovation and growth",
+      "Social responsibility",
+      "Globalization"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "Structure: sole proprietorship, partnership, corporation or cooperative",
+      "Entrepreneurship: identifying opportunities, taking risks, mobilising resources",
+      "Contribution: jobs, income and wealth",
+      "Innovation: new ways to improve products, services and processes, which fosters competition",
+      "Social responsibility: sustainable and ethical practice",
+      "Globalization: operating across borders and regulations"
+     ]
+    }
+   ],
+   "id": "n010110"
+  }
+ ]
+}

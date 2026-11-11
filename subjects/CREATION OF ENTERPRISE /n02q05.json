@@ -1,0 +1,166 @@
+{
+ "title": "Chapter 2 State and Explain Drill",
+ "chapter": "Chapter 2",
+ "description": "Creation of Enterprise: The four end-of-chapter questions with five-point answers.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The four end-of-chapter questions with five-point answers",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 2: The four end-of-chapter questions with five-point answers.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Business creation is a process which starts with an {{1}} and involves many {{2}} before launching a new product or process.",
+   "blanks": [
+    {
+     "answers": [
+      "idea"
+     ]
+    },
+    {
+     "answers": [
+      "stages"
+     ]
+    }
+   ],
+   "explanation": "From the introduction.",
+   "id": "n020501"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Bring out the characteristics of a good business idea (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five characteristics.",
+     "markScheme": [
+      "Must meet customers' needs (notes' model answer)",
+      "Solves a real problem or pain point",
+      "Fills a gap or underserved niche",
+      "Improves on existing products or services",
+      "Matches your skills and passion",
+      "Can be tested with an MVP or pilot",
+      "Feasible: can be financed and resourced"
+     ]
+    }
+   ],
+   "id": "n020502"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Give reasons why people decide to go into business (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five reasons.",
+     "markScheme": [
+      "Freedom of innovation (notes' model answer) and independence",
+      "Source of pride",
+      "Do things better",
+      "Make money",
+      "Learn new skills",
+      "Create jobs",
+      "Follow passion",
+      "Fulfilled life",
+      "Escape the rat race"
+     ]
+    }
+   ],
+   "id": "n020503"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Identify the importance of natural resources to an economy (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five points.",
+     "markScheme": [
+      "Enhance productivity (notes' model answer)",
+      "Provide opportunities across many sectors",
+      "Create jobs and wealth through mining, farming, energy and tourism",
+      "Meet market demand",
+      "Promote economic growth",
+      "Support environmental sustainability"
+     ]
+    }
+   ],
+   "id": "n020504"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "Point out the challenges faced by entrepreneurs in starting up their own business (five points).",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 10,
+     "question": "Give five challenges.",
+     "markScheme": [
+      "Fear (notes' model answer)",
+      "Lack of capital",
+      "Limited resources and high uncertainty",
+      "Need to establish a customer base",
+      "Competition",
+      "Weak business environment and infrastructure"
+     ]
+    }
+   ],
+   "id": "n020505"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each model answer in the notes to its question.",
+   "left": [
+    "Characteristics of a good business idea",
+    "Reasons for going into business",
+    "Importance of natural resources",
+    "Challenges of starting up"
+   ],
+   "right": [
+    "Must meet customers' needs",
+    "To have freedom of innovation",
+    "Enhance productivity",
+    "Fear"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "The notes' one-line model answers.",
+   "id": "n020506"
+  }
+ ]
+}

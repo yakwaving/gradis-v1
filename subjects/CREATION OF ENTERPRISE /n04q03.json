@@ -1,0 +1,340 @@
+{
+ "title": "Sources of Finance Quiz 3",
+ "chapter": "Chapter 4",
+ "description": "Creation of Enterprise: Advantages and disadvantages of internal sources.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Advantages and disadvantages of internal sources",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 4: Advantages and disadvantages of internal sources.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 6,
+   "question": "The seven advantages of retained earnings are useful for expansion and diversification, {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}.",
+   "blanks": [
+    {
+     "answers": [
+      "economical",
+      "economical sources of finance"
+     ]
+    },
+    {
+     "answers": [
+      "no fixed obligation"
+     ]
+    },
+    {
+     "answers": [
+      "flexible sources",
+      "flexible"
+     ]
+    },
+    {
+     "answers": [
+      "increase the share value",
+      "increase share value"
+     ]
+    },
+    {
+     "answers": [
+      "avoid excessive tax"
+     ]
+    },
+    {
+     "answers": [
+      "increase earning capacity"
+     ]
+    }
+   ],
+   "explanation": "Learn them in this order. The first, useful for expansion and diversification, is in the question.",
+   "id": "n040301"
+  },
+  {
+   "type": "fill",
+   "marks": 5,
+   "question": "The five disadvantages of retained earnings are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}.",
+   "blanks": [
+    {
+     "answers": [
+      "misuses",
+      "misuse"
+     ]
+    },
+    {
+     "answers": [
+      "leads to monopolies",
+      "monopolies"
+     ]
+    },
+    {
+     "answers": [
+      "over capitalization",
+      "over capitalisation"
+     ]
+    },
+    {
+     "answers": [
+      "tax evasion"
+     ]
+    },
+    {
+     "answers": [
+      "dissatisfaction"
+     ]
+    }
+   ],
+   "explanation": "Misuses, leads to monopolies, over capitalization, tax evasion, dissatisfaction.",
+   "id": "n040302"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "State and explain: match each advantage of retained earnings to its explanation.",
+   "left": [
+    "Economical",
+    "No fixed obligation",
+    "Flexible source",
+    "Increase the share value",
+    "Avoid excessive tax"
+   ],
+   "right": [
+    "No floatation cost as in raising funds by issuing securities",
+    "No dividend or interest has to be paid",
+    "The financial structure stays flexible and no loans are needed",
+    "Cost of capital is cheaper, so the value of the share increases",
+    "Opportunities to reduce tax in a company with few shareholders"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five advantages.",
+   "id": "n040303"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each disadvantage to its explanation.",
+   "left": [
+    "Misuses",
+    "Leads to monopolies",
+    "Over capitalization",
+    "Tax evasion",
+    "Dissatisfaction"
+   ],
+   "right": [
+    "Management can manipulate the value of shares on the stock market",
+    "Excessive use leads to a monopolistic attitude",
+    "Too much retained earnings can lead to an insufficient source of finance",
+    "The company reduces its tax burden through retained earnings",
+    "Shareholders cannot get more dividends"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Five disadvantages.",
+   "id": "n040304"
+  },
+  {
+   "type": "grid",
+   "marks": 8,
+   "question": "Complete the advantage and the disadvantage of each internal source.",
+   "columns": [
+    "Source",
+    "Advantage",
+    "Disadvantage"
+   ],
+   "rows": [
+    [
+     {
+      "given": "Owner's investment"
+     },
+     {
+      "answer": [
+       "Does not have to be repaid"
+      ],
+      "choices": [
+       "Does not have to be repaid",
+       "Quick way of raising finance",
+       "Good way to raise finance from an asset no longer needed",
+       "No additional cost"
+      ]
+     },
+     {
+      "answer": [
+       "Limit to the amount an owner can invest"
+      ],
+      "choices": [
+       "Limit to the amount an owner can invest",
+       "Business takes a reduced price for the stock",
+       "Some businesses have no surplus assets to sell",
+       "Risk that debts go bad"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Sales of stock"
+     },
+     {
+      "answer": [
+       "Quick way of raising finance"
+      ],
+      "choices": [
+       "Does not have to be repaid",
+       "Quick way of raising finance",
+       "Good way to raise finance from an asset no longer needed",
+       "No additional cost"
+      ]
+     },
+     {
+      "answer": [
+       "Business takes a reduced price for the stock"
+      ],
+      "choices": [
+       "Limit to the amount an owner can invest",
+       "Business takes a reduced price for the stock",
+       "Some businesses have no surplus assets to sell",
+       "Risk that debts go bad"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Sales of fixed assets"
+     },
+     {
+      "answer": [
+       "Good way to raise finance from an asset no longer needed"
+      ],
+      "choices": [
+       "Does not have to be repaid",
+       "Quick way of raising finance",
+       "Good way to raise finance from an asset no longer needed",
+       "No additional cost"
+      ]
+     },
+     {
+      "answer": [
+       "Some businesses have no surplus assets to sell"
+      ],
+      "choices": [
+       "Limit to the amount an owner can invest",
+       "Business takes a reduced price for the stock",
+       "Some businesses have no surplus assets to sell",
+       "Risk that debts go bad"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "Debt collection"
+     },
+     {
+      "answer": [
+       "No additional cost"
+      ],
+      "choices": [
+       "Does not have to be repaid",
+       "Quick way of raising finance",
+       "Good way to raise finance from an asset no longer needed",
+       "No additional cost"
+      ]
+     },
+     {
+      "answer": [
+       "Risk that debts go bad"
+      ],
+      "choices": [
+       "Limit to the amount an owner can invest",
+       "Business takes a reduced price for the stock",
+       "Some businesses have no surplus assets to sell",
+       "Risk that debts go bad"
+      ]
+     }
+    ]
+   ],
+   "explanation": "Eight marks: four sources, an advantage and a disadvantage each.",
+   "id": "n040305"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five advantages of retained earnings.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five advantages.",
+     "markScheme": [
+      "Useful for expansion and diversification",
+      "Economical",
+      "No fixed obligation",
+      "Flexible",
+      "Increases share value",
+      "Avoids excessive tax",
+      "Increases earning capacity"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each in one sentence.",
+     "markScheme": [
+      "No floatation cost",
+      "No dividend or interest to pay",
+      "Financial structure stays flexible",
+      "Cost of capital is cheaper",
+      "Tax opportunities for few shareholders"
+     ]
+    }
+   ],
+   "id": "n040306"
+  }
+ ]
+}

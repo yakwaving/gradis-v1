@@ -1,0 +1,274 @@
+{
+ "title": "Stages of Business Creation Quiz 1",
+ "chapter": "Chapter 6",
+ "description": "Creation of Enterprise: The ten stages of business creation.",
+ "difficulty": "Medium",
+ "level": "HND",
+ "topic": "The ten stages of business creation",
+ "timerType": "wholeQuiz",
+ "totalTime": 1800,
+ "confidence": false,
+ "instructions": [
+  "Chapter 6: The ten stages of business creation.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "ordering",
+   "marks": 4,
+   "scoring": "adjacent",
+   "question": "Put the first five stages of business creation in order.",
+   "items": [
+    "Idea generation",
+    "Planning",
+    "Financing",
+    "Legal structure and registration",
+    "Setup and development"
+   ],
+   "correctOrder": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Stages 1 to 5.",
+   "id": "n060301"
+  },
+  {
+   "type": "ordering",
+   "marks": 4,
+   "scoring": "adjacent",
+   "question": "Put the last five stages of business creation in order.",
+   "items": [
+    "Marketing and branding",
+    "Launch",
+    "Operations management",
+    "Growth and scaling",
+    "Evaluation and adaptation"
+   ],
+   "correctOrder": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Stages 6 to 10.",
+   "id": "n060302"
+  },
+  {
+   "type": "fill",
+   "marks": 9,
+   "question": "The ten stages are idea generation, {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}, {{8}}, {{9}}.",
+   "blanks": [
+    {
+     "answers": [
+      "planning"
+     ]
+    },
+    {
+     "answers": [
+      "financing"
+     ]
+    },
+    {
+     "answers": [
+      "legal structure and registration"
+     ]
+    },
+    {
+     "answers": [
+      "setup and development"
+     ]
+    },
+    {
+     "answers": [
+      "marketing and branding"
+     ]
+    },
+    {
+     "answers": [
+      "launch"
+     ]
+    },
+    {
+     "answers": [
+      "operations management"
+     ]
+    },
+    {
+     "answers": [
+      "growth and scaling"
+     ]
+    },
+    {
+     "answers": [
+      "evaluation and adaptation"
+     ]
+    }
+   ],
+   "explanation": "Learn all ten in order.",
+   "id": "n060303"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each activity pair to its stage.",
+   "left": [
+    "Brainstorming and research",
+    "Business plan development and strategic planning",
+    "Funding acquisition and budgeting",
+    "Choosing a business structure and registration",
+    "Location and infrastructure and product development"
+   ],
+   "right": [
+    "Idea generation",
+    "Planning",
+    "Financing",
+    "Legal structure and registration",
+    "Setup and development"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Stages 1 to 5.",
+   "id": "n060304"
+  },
+  {
+   "type": "matching",
+   "marks": 5,
+   "question": "Match each activity pair to its stage (second half).",
+   "left": [
+    "Brand development and marketing strategy",
+    "Soft launch and official launch",
+    "Daily operations and performance monitoring",
+    "Expansion strategies and scaling operations",
+    "Feedback collection and continuous improvement"
+   ],
+   "right": [
+    "Marketing and branding",
+    "Launch",
+    "Operations management",
+    "Growth and scaling",
+    "Evaluation and adaptation"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "explanation": "Stages 6 to 10.",
+   "id": "n060305"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What is the purpose of a soft launch?",
+   "options": [
+    "Paying taxes",
+    "Closing the business",
+    "A grand opening event",
+    "A pilot phase to test operations and gather initial customer feedback"
+   ],
+   "correct": 3,
+   "explanation": "The official launch is the grand opening to attract attention.",
+   "id": "n060306"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "What do KPIs do in operations management?",
+   "options": [
+    "Track performance and operational efficiency",
+    "Register the company",
+    "Choose the brand name",
+    "Set the price of goods"
+   ],
+   "correct": 0,
+   "explanation": "Performance monitoring.",
+   "id": "n060307"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Registration includes obtaining the necessary licenses and permits and ensuring compliance with regulations.",
+   "correct": true,
+   "explanation": "Stage 4.",
+   "id": "n060308"
+  },
+  {
+   "type": "structured",
+   "marks": 8,
+   "aiMarking": "later",
+   "question": "Bring out the different stages of business creation.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State the ten stages in order.",
+     "markScheme": [
+      "Idea generation",
+      "Planning",
+      "Financing",
+      "Legal structure and registration",
+      "Setup and development",
+      "Marketing and branding",
+      "Launch",
+      "Operations management",
+      "Growth and scaling",
+      "Evaluation and adaptation"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 3,
+     "question": "Explain three of them.",
+     "markScheme": [
+      "Planning: business plan and strategy",
+      "Financing: funding and budget",
+      "Launch: soft launch then official launch"
+     ]
+    }
+   ],
+   "id": "n060309"
+  }
+ ]
+}

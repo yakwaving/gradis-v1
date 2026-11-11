@@ -1,0 +1,186 @@
+{
+ "title": "Business Life Cycle Quiz 2",
+ "chapter": "Chapter 3",
+ "description": "Creation of Enterprise: Activities and challenges at each stage.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Activities and challenges at each stage",
+ "timerType": "wholeQuiz",
+ "totalTime": 1500,
+ "confidence": false,
+ "instructions": [
+  "Chapter 3: Activities and challenges at each stage.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the activities of the **startup** stage.",
+   "options": [
+    "Writing a business plan with goals, strategies and projections",
+    "Focusing on retention and loyalty",
+    "Exploring exit strategies",
+    "Conducting market research to validate the idea",
+    "Securing initial funding through savings, loans or investors"
+   ],
+   "correct": [
+    0,
+    3,
+    4
+   ],
+   "explanation": "Startup activities.",
+   "id": "n030401"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the activities of the **growth** stage.",
+   "options": [
+    "Implementing marketing strategies to attract more customers",
+    "Developing customer relationships and improving service delivery",
+    "Scaling operations, including hiring or enhancing production",
+    "Writing the first business plan",
+    "Selling the business"
+   ],
+   "correct": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Growth activities.",
+   "id": "n030402"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the activities of the **maturity** stage.",
+   "options": [
+    "Securing start-up funding",
+    "Optimising operations and reducing costs",
+    "Focusing on customer retention and loyalty",
+    "Closing the business at once",
+    "Exploring product enhancements or diversification"
+   ],
+   "correct": [
+    1,
+    2,
+    4
+   ],
+   "explanation": "Maturity activities.",
+   "id": "n030403"
+  },
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **all** the activities of the **decline** stage.",
+   "options": [
+    "Evaluating the reasons for decline and turnaround strategies",
+    "Considering exit strategies such as selling or merging",
+    "Launching a first brand",
+    "Hiring many new staff",
+    "Reducing costs, restructuring or focusing on niche markets"
+   ],
+   "correct": [
+    0,
+    1,
+    4
+   ],
+   "explanation": "Decline activities.",
+   "id": "n030404"
+  },
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each stage to its challenges.",
+   "left": [
+    "Startup stage",
+    "Growth stage",
+    "Maturity stage",
+    "Decline stage"
+   ],
+   "right": [
+    "Limited resources, high uncertainty and the need to establish a customer base",
+    "Managing cash flow, competition and operational efficiency as the business scales",
+    "Intense competition, market saturation and stagnation in sales growth",
+    "Addressing declining revenues while maintaining operations and morale"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "Four stages, four sets of challenges.",
+   "id": "n030405"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which challenge belongs to the growth stage?",
+   "options": [
+    "Keeping morale as revenue falls",
+    "Establishing a first customer base",
+    "Managing cash flow",
+    "Stagnation in sales growth"
+   ],
+   "correct": 2,
+   "explanation": "Cash flow, competition, operational efficiency.",
+   "id": "n030406"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "The summary says understanding each stage helps entrepreneurs develop appropriate strategies and reach long-term sustainability.",
+   "correct": true,
+   "explanation": "Summary of the life cycle.",
+   "id": "n030407"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain the activities and challenges of any two stages of the life cycle.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "Stage one: activities and challenges.",
+     "markScheme": [
+      "Name the stage",
+      "Two or three activities",
+      "Two or three challenges"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Stage two: activities and challenges.",
+     "markScheme": [
+      "Name the stage",
+      "Two or three activities",
+      "Two or three challenges"
+     ]
+    }
+   ],
+   "id": "n030408"
+  }
+ ]
+}

@@ -1,0 +1,306 @@
+{
+ "title": "Types of Entrepreneurship Quiz 1",
+ "chapter": "Chapter 1",
+ "description": "Creation of Enterprise: The 13 types of entrepreneurship.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "The 13 types of entrepreneurship",
+ "timerType": "wholeQuiz",
+ "totalTime": 1700,
+ "confidence": false,
+ "instructions": [
+  "Chapter 1: The 13 types of entrepreneurship.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 6,
+   "question": "The first six types of entrepreneurship are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}.",
+   "blanks": [
+    {
+     "answers": [
+      "small business"
+     ]
+    },
+    {
+     "answers": [
+      "scalable startup",
+      "scalable start-up"
+     ]
+    },
+    {
+     "answers": [
+      "large company"
+     ]
+    },
+    {
+     "answers": [
+      "social"
+     ]
+    },
+    {
+     "answers": [
+      "administrative"
+     ]
+    },
+    {
+     "answers": [
+      "opportunistic"
+     ]
+    }
+   ],
+   "explanation": "Small business, scalable startup, large company, social, administrative, opportunistic.",
+   "id": "n010301"
+  },
+  {
+   "type": "fill",
+   "marks": 7,
+   "question": "The next seven types are {{1}}, {{2}}, {{3}}, {{4}}, {{5}}, {{6}}, {{7}}.",
+   "blanks": [
+    {
+     "answers": [
+      "acquisitive"
+     ]
+    },
+    {
+     "answers": [
+      "incubative"
+     ]
+    },
+    {
+     "answers": [
+      "imitative"
+     ]
+    },
+    {
+     "answers": [
+      "private"
+     ]
+    },
+    {
+     "answers": [
+      "public"
+     ]
+    },
+    {
+     "answers": [
+      "individual"
+     ]
+    },
+    {
+     "answers": [
+      "mass"
+     ]
+    }
+   ],
+   "explanation": "Acquisitive, incubative, imitative, private, public, individual, mass.",
+   "id": "n010302"
+  },
+  {
+   "type": "matching",
+   "marks": 7,
+   "question": "Match each type to its description.",
+   "left": [
+    "Small business",
+    "Scalable startup",
+    "Large company",
+    "Social",
+    "Administrative",
+    "Opportunistic",
+    "Acquisitive"
+   ],
+   "right": [
+    "SMEs such as grocery stores and hair salons aiming for modest profit to support families",
+    "Aims at rapid growth and venture capital; associated with Silicon Valley",
+    "Grows by sustaining innovation or by acquiring smaller innovative companies",
+    "Creates products and services that address social issues rather than solely profit",
+    "Improves organisational efficiency through new management techniques such as TQM",
+    "Quickly identifies and acts on opportunities from environmental changes",
+    "Learns from competitors and acquires skills or technologies; driven by failures"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "explanation": "Seven types, seven ideas.",
+   "id": "n010303"
+  },
+  {
+   "type": "matching",
+   "marks": 6,
+   "question": "Match each type to its description (second half).",
+   "left": [
+    "Incubative",
+    "Imitative",
+    "Private",
+    "Public",
+    "Individual",
+    "Mass"
+   ],
+   "right": [
+    "Nurtures new ideas inside organisations, as in Microsoft and Nokia",
+    "Adopts successful products, often through franchises, adapting them to local markets",
+    "Started in the private sector with government support",
+    "Undertaken by government agencies to fill gaps left by private entrepreneurs",
+    "Individual or family-run businesses relying on their own resources",
+    "Wide range of entrepreneurial activity across the general population"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "explanation": "Six types, six ideas.",
+   "id": "n010304"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which type is associated with Silicon Valley and venture capital?",
+   "options": [
+    "Scalable startup entrepreneurship",
+    "Individual entrepreneurship",
+    "Small business entrepreneurship",
+    "Public entrepreneurship"
+   ],
+   "correct": 0,
+   "explanation": "The notes say it is particularly evident in Buea, South West Region.",
+   "id": "n010305"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which type uses Total Quality Management and participative management?",
+   "options": [
+    "Mass entrepreneurship",
+    "Administrative entrepreneurship",
+    "Social entrepreneurship",
+    "Acquisitive entrepreneurship"
+   ],
+   "correct": 1,
+   "explanation": "It focuses on improving organisational efficiency.",
+   "id": "n010306"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "A man opens an outlet of a successful franchise and adapts it to the local market. Which type is this?",
+   "options": [
+    "Private entrepreneurship",
+    "Incubative entrepreneurship",
+    "Imitative entrepreneurship",
+    "Opportunistic entrepreneurship"
+   ],
+   "correct": 2,
+   "explanation": "Imitative adopts successful products.",
+   "id": "n010307"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which type of entrepreneurship fills gaps left by private entrepreneurs?",
+   "options": [
+    "Social entrepreneurship",
+    "Private entrepreneurship",
+    "Mass entrepreneurship",
+    "Public entrepreneurship"
+   ],
+   "correct": 3,
+   "explanation": "Public = government agencies.",
+   "id": "n010308"
+  },
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "In Cameroon most entrepreneurs operate small and medium-sized enterprises (SMEs).",
+   "correct": true,
+   "explanation": "Grocery stores, hair salons, plumbing, carpentry.",
+   "id": "n010309"
+  },
+  {
+   "type": "structured",
+   "marks": 10,
+   "aiMarking": "later",
+   "question": "State and explain five types of entrepreneurship.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 5,
+     "question": "State five types.",
+     "markScheme": [
+      "Small business",
+      "Scalable startup",
+      "Large company",
+      "Social",
+      "Administrative",
+      "Opportunistic",
+      "Imitative",
+      "Public"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 5,
+     "question": "Explain each type in one sentence.",
+     "markScheme": [
+      "Small business: modest profit, personal networks or small loans",
+      "Scalable startup: venture capital and rapid growth",
+      "Social: social issues over market share",
+      "Administrative: new management techniques such as TQM",
+      "Imitative: franchise and adapting existing technologies"
+     ]
+    }
+   ],
+   "id": "n010310"
+  }
+ ]
+}

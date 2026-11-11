@@ -1,0 +1,323 @@
+{
+ "title": "Facts and Figures Quiz 1",
+ "chapter": "Revision",
+ "description": "Creation of Enterprise: Numbers, years and percentages across all chapters.",
+ "difficulty": "Difficult",
+ "level": "HND",
+ "topic": "Numbers, years and percentages across all chapters",
+ "timerType": "wholeQuiz",
+ "totalTime": 2400,
+ "confidence": false,
+ "instructions": [
+  "Revision: Numbers, years and percentages across all chapters.",
+  "Read each question carefully, then check your answer.",
+  "Lists are the heart of this course: learn every point in the order of the notes."
+ ],
+ "questions": [
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "In Sub-Saharan Africa the SME sector accounts for more than what percentage of all firms?",
+   "correct": 90,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "More than 90%.",
+   "id": "n080101"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Between {{1}}% and {{2}}% of SMEs are micro-firms or very small firms.",
+   "blanks": [
+    {
+     "answers": [
+      "70"
+     ]
+    },
+    {
+     "answers": [
+      "80"
+     ]
+    }
+   ],
+   "explanation": "Section 1.2.1.",
+   "id": "n080102"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many types of entrepreneurship does the chapter list?",
+   "correct": 13,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Small business to mass entrepreneurship.",
+   "id": "n080103"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many reasons for starting a business are listed?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Freedom to innovate.",
+   "id": "n080104"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many natural resource categories are listed?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Minerals and metals to waste resources.",
+   "id": "n080105"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many business idea sectors are listed?",
+   "correct": 13,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "E-commerce to consulting services.",
+   "id": "n080106"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many methods of generating ideas are listed (although the introduction says seven)?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Ten methods.",
+   "id": "n080107"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many stages are in the business life cycle?",
+   "correct": 4,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Startup, growth, maturity, decline.",
+   "id": "n080108"
+  },
+  {
+   "type": "fill",
+   "marks": 3,
+   "question": "Short-term finance is repaid in under {{1}} year; medium-term in more than one and under {{2}} years; long-term in {{3}} years or more.",
+   "blanks": [
+    {
+     "answers": [
+      "1",
+      "one"
+     ]
+    },
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    },
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    }
+   ],
+   "explanation": "Chapter 4.",
+   "id": "n080109"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many internal sources of finance are listed?",
+   "correct": 5,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Owner's investment, retained profits, stock, fixed assets, debt collection.",
+   "id": "n080110"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many external sources of finance are listed?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Bank loan or overdraft to debentures.",
+   "id": "n080111"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "A mortgage is typically repaid over how many years?",
+   "correct": 25,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Typically 25 years.",
+   "unit": "years",
+   "acceptedUnits": [
+    "years",
+    "year"
+   ],
+   "id": "n080112"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "A typical trade credit period is how many days?",
+   "correct": 30,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Buy now pay later.",
+   "unit": "days",
+   "acceptedUnits": [
+    "days",
+    "day"
+   ],
+   "id": "n080113"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Debentures normally have a maturity period of {{1}} to {{2}} years.",
+   "blanks": [
+    {
+     "answers": [
+      "10"
+     ]
+    },
+    {
+     "answers": [
+      "20"
+     ]
+    }
+   ],
+   "explanation": "Long-term fixed maturity.",
+   "id": "n080114"
+  },
+  {
+   "type": "fill",
+   "marks": 4,
+   "question": "A private company has at most {{1}} members and at least {{2}}; a public company has at least {{3}}; a government company has at least {{4}}% state capital.",
+   "blanks": [
+    {
+     "answers": [
+      "50"
+     ]
+    },
+    {
+     "answers": [
+      "2"
+     ]
+    },
+    {
+     "answers": [
+      "7"
+     ]
+    },
+    {
+     "answers": [
+      "51"
+     ]
+    }
+   ],
+   "explanation": "Chapter 5.",
+   "id": "n080115"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many ethical considerations does Chapter 6 list?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Integrity and honesty to corporate governance.",
+   "id": "n080116"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many stages of business creation are listed?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Idea generation to evaluation and adaptation.",
+   "id": "n080117"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many elements of a business plan are listed?",
+   "correct": 10,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Executive summary to appendix.",
+   "id": "n080118"
+  },
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "How many reasons why a business plan is important are listed?",
+   "correct": 8,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0
+   },
+   "explanation": "Clarifies vision to promotes accountability.",
+   "id": "n080119"
+  },
+  {
+   "type": "fill",
+   "marks": 2,
+   "question": "Business plan financial statements should cover at least {{1}} to {{2}} years.",
+   "blanks": [
+    {
+     "answers": [
+      "3",
+      "three"
+     ]
+    },
+    {
+     "answers": [
+      "5",
+      "five"
+     ]
+    }
+   ],
+   "explanation": "Financial projections.",
+   "id": "n080120"
+  }
+ ]
+}
