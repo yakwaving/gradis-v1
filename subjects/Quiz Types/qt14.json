@@ -1,0 +1,63 @@
+{
+ "title": "Lesson page",
+ "chapter": "Global",
+ "description": "A lesson with steps, then one question.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "teach",
+   "title": "The Pythagorean identity",
+   "intro": "Everything else in this lesson grows from one fact.",
+   "parts": [
+    {
+     "kind": "formula",
+     "title": "the identity",
+     "body": "$$\\sin^2\\theta+\\cos^2\\theta=1$$"
+    },
+    {
+     "kind": "steps",
+     "items": [
+      {
+       "say": "A point on the unit circle at angle $\\theta$ has coordinates $(\\cos\\theta,\\sin\\theta)$."
+      },
+      {
+       "say": "Its distance from the centre is 1, so $x^2+y^2=1$."
+      },
+      {
+       "say": "Put them together: $\\cos^2\\theta+\\sin^2\\theta=1$ for every angle."
+      }
+     ]
+    },
+    {
+     "kind": "dont",
+     "body": "The identity gives $\\cos^2\\theta$, not $\\cos\\theta$. Taking the root leaves a $\\pm$, and the quadrant decides the sign."
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Given $\\sin\\theta=\\frac35$ and $\\theta$ is in the second quadrant, what is $\\cos\\theta$?",
+   "options": [
+    "$-\\frac45$",
+    "$+\\frac45$",
+    "$-\\frac35$",
+    "$-\\frac{4}{25}$"
+   ],
+   "correct": 0,
+   "explanation": "$\\cos^2\\theta=1-\\frac{9}{25}=\\frac{16}{25}$, so $\\cos\\theta=\\pm\\frac45$. In the second quadrant cosine is negative, so $-\\frac45$. Watch out: the root gives two values and the quadrant picks one.",
+   "hint": "Find $\\cos^2\\theta$ first, then think about the sign.",
+   "id": "q02"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "title": "Single choice",
+ "chapter": "Global",
+ "description": "One question. Tap the answer.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Tap **A**.",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "correct": 0,
+   "hint": "The correct option is the first one.",
+   "explanation": "A is the only correct option. Watch out: B, C and D are wrong.",
+   "id": "q01"
+  }
+ ]
+}

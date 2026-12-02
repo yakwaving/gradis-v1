@@ -1,0 +1,466 @@
+{
+ "title": "ER diagram",
+ "chapter": "Computer science",
+ "description": "Fill the spots, find the mistake, draw it.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 480,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "er",
+   "marks": 3,
+   "question": "A room exists only inside a building, and every room must belong to a building. Complete the labels.",
+   "diagram": {
+    "h": 60,
+    "nodes": [
+     {
+      "id": "b",
+      "shape": "entity",
+      "x": 14,
+      "y": 34,
+      "text": "Building",
+      "w": 24,
+      "h": 10
+     },
+     {
+      "id": "r",
+      "shape": "idrel",
+      "x": 50,
+      "y": 34,
+      "text": "Contains",
+      "w": 26,
+      "h": 14
+     },
+     {
+      "id": "m",
+      "shape": "{s1}",
+      "x": 86,
+      "y": 34,
+      "text": "Room",
+      "w": 24,
+      "h": 10
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "r"
+     },
+     {
+      "from": "r",
+      "to": "m",
+      "double": true,
+      "label": "{s3}"
+     }
+    ]
+   },
+   "explanation": "A Room depends on its Building for identity, so it is a weak entity (double rectangle) linked by an identifying relationship (double diamond). Every room must belong to a building, so the double line means total participation. Watch out: a double line is about participation, a double diamond is about identity.",
+   "slots": [
+    {
+     "id": "s1",
+     "options": [
+      "Entity",
+      "Weak entity",
+      "Relationship"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "s3",
+     "options": [
+      "Partial participation",
+      "Total participation",
+      "Mandatory key"
+     ],
+     "answer": 1
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "er",
+   "marks": 3,
+   "question": "Each employee has one ID that identifies them and may have several phone numbers. An employee works in a department. This diagram has 3 mistakes. Tap them.",
+   "diagram": {
+    "h": 80,
+    "nodes": [
+     {
+      "id": "e",
+      "shape": "entity",
+      "x": 30,
+      "y": 38,
+      "text": "Employee",
+      "w": 26,
+      "h": 10
+     },
+     {
+      "id": "i",
+      "shape": "attr",
+      "x": 10,
+      "y": 12,
+      "text": "EmpID",
+      "w": 20,
+      "h": 8,
+      "name": "EmpID symbol"
+     },
+     {
+      "id": "n",
+      "shape": "attr",
+      "x": 34,
+      "y": 10,
+      "text": "Name",
+      "w": 18,
+      "h": 8
+     },
+     {
+      "id": "ph",
+      "shape": "attr",
+      "x": 10,
+      "y": 64,
+      "text": "Phone",
+      "w": 20,
+      "h": 8,
+      "name": "Phone symbol"
+     },
+     {
+      "id": "dp",
+      "shape": "entity",
+      "x": 80,
+      "y": 38,
+      "text": "Department",
+      "w": 26,
+      "h": 10
+     }
+    ],
+    "edges": [
+     {
+      "from": "e",
+      "to": "i"
+     },
+     {
+      "from": "e",
+      "to": "n"
+     },
+     {
+      "from": "e",
+      "to": "ph"
+     },
+     {
+      "from": "e",
+      "to": "dp",
+      "id": "x",
+      "name": "Employee–Department line"
+     }
+    ]
+   },
+   "explanation": "EmpID must be underlined (key attribute), Phone must be a double ellipse (multivalued), and two entities cannot be joined directly: a relationship diamond such as Works in must sit between them. Watch out: Name is a correct plain attribute, so tapping it costs a point.",
+   "find": [
+    "i",
+    "ph",
+    "x"
+   ],
+   "id": "q02"
+  },
+  {
+   "type": "er",
+   "marks": 4,
+   "question": "One author writes many books, and each book has one author. One shelf holds many books, and each book sits on one shelf. At each entity, write how many of that entity link to ONE instance at the other end.",
+   "diagram": {
+    "h": 76,
+    "nodes": [
+     {
+      "id": "a",
+      "shape": "entity",
+      "x": 14,
+      "y": 14,
+      "text": "Author",
+      "w": 24,
+      "h": 10
+     },
+     {
+      "id": "w",
+      "shape": "rel",
+      "x": 50,
+      "y": 14,
+      "text": "Writes",
+      "w": 20,
+      "h": 12
+     },
+     {
+      "id": "b",
+      "shape": "entity",
+      "x": 86,
+      "y": 14,
+      "text": "Book",
+      "w": 22,
+      "h": 10
+     },
+     {
+      "id": "s",
+      "shape": "rel",
+      "x": 86,
+      "y": 40,
+      "text": "Stored on",
+      "w": 22,
+      "h": 12
+     },
+     {
+      "id": "h",
+      "shape": "entity",
+      "x": 86,
+      "y": 60,
+      "text": "Shelf",
+      "w": 22,
+      "h": 9
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "w",
+      "m1": "{c1}"
+     },
+     {
+      "from": "w",
+      "to": "b",
+      "m2": "{c2}"
+     },
+     {
+      "from": "b",
+      "to": "s",
+      "m1": "{c3}"
+     },
+     {
+      "from": "s",
+      "to": "h",
+      "m2": "{c4}"
+     }
+    ]
+   },
+   "slots": [
+    {
+     "id": "c1",
+     "options": [
+      "1",
+      "N",
+      "M"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "c2",
+     "options": [
+      "1",
+      "N",
+      "M"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "c3",
+     "options": [
+      "1",
+      "N",
+      "M"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "c4",
+     "options": [
+      "1",
+      "N",
+      "M"
+     ],
+     "answer": 0
+    }
+   ],
+   "explanation": "Author 1 : N Book, and Shelf 1 : N Book. At the Author end the label is 1 (one author per book); at the Book end it is N (many books per author or shelf); at the Shelf end it is 1. Watch out: the label belongs to the entity it sits next to, so Book gets N on both relationships.",
+   "flow": {
+    "title": "Reading an ER diagram",
+    "diagram": {
+     "h": 34,
+     "nodes": [
+      {
+       "id": "c",
+       "shape": "entity",
+       "x": 14,
+       "y": 16,
+       "text": "Customer",
+       "w": 24,
+       "h": 10
+      },
+      {
+       "id": "pl",
+       "shape": "rel",
+       "x": 50,
+       "y": 16,
+       "text": "Places",
+       "w": 20,
+       "h": 12
+      },
+      {
+       "id": "o",
+       "shape": "entity",
+       "x": 86,
+       "y": 16,
+       "text": "Order",
+       "w": 22,
+       "h": 10
+      }
+     ],
+     "edges": [
+      {
+       "from": "c",
+       "to": "pl",
+       "m1": "1"
+      },
+      {
+       "from": "pl",
+       "to": "o",
+       "m2": "N"
+      }
+     ]
+    },
+    "diagramType": "er",
+    "predict": false,
+    "walk": [
+     {
+      "n": "c",
+      "say": "Start at the entity Customer."
+     },
+     {
+      "n": "pl",
+      "from": "c",
+      "say": "The line leads to the relationship Places: a customer places something."
+     },
+     {
+      "n": "o",
+      "from": "pl",
+      "say": "...and that something is an Order.",
+      "ask": {
+       "q": "How many orders can ONE customer place?",
+       "options": [
+        "One",
+        "Many"
+       ],
+       "answer": 1
+      }
+     }
+    ],
+    "end": "The label 1 sits at Customer and N sits at Order: ONE customer places MANY orders."
+   },
+   "id": "q03"
+  },
+  {
+   "type": "draw",
+   "marks": 6,
+   "question": "Draw the ER diagram. One department employs many employees. A department is identified by its DeptID. An employee has a name. Put the 1 or N next to the entity it counts.",
+   "build": {
+    "kind": "er",
+    "rows": 2,
+    "cols": 3,
+    "directed": false,
+    "palette": [
+     "entity",
+     "rel",
+     "attr",
+     "key"
+    ],
+    "labels": [
+     "Department",
+     "Employee",
+     "Employs",
+     "DeptID",
+     "EmpName",
+     "Budget",
+     "Manages",
+     "Salary"
+    ],
+    "edgeFields": [
+     {
+      "key": "m1",
+      "name": "Label next to {from}",
+      "options": [
+       "1",
+       "N",
+       "M"
+      ]
+     },
+     {
+      "key": "m2",
+      "name": "Label next to {to}",
+      "options": [
+       "1",
+       "N",
+       "M"
+      ]
+     }
+    ],
+    "solution": {
+     "nodes": [
+      {
+       "shape": "entity",
+       "text": "Department",
+       "c": 0,
+       "r": 1
+      },
+      {
+       "shape": "rel",
+       "text": "Employs",
+       "c": 1,
+       "r": 1
+      },
+      {
+       "shape": "entity",
+       "text": "Employee",
+       "c": 2,
+       "r": 1
+      },
+      {
+       "shape": "key",
+       "text": "DeptID",
+       "c": 0,
+       "r": 0
+      },
+      {
+       "shape": "attr",
+       "text": "EmpName",
+       "c": 2,
+       "r": 0
+      }
+     ],
+     "edges": [
+      {
+       "from": "DeptID",
+       "to": "Department"
+      },
+      {
+       "from": "Department",
+       "to": "Employs",
+       "m1": "1"
+      },
+      {
+       "from": "Employs",
+       "to": "Employee",
+       "m2": "N"
+      },
+      {
+       "from": "Employee",
+       "to": "EmpName"
+      }
+     ]
+    }
+   },
+   "explanation": "Department 1 : N Employee, joined through the relationship Employs. DeptID is the key, so it is a key attribute; EmpName is a plain attribute. Watch out: the 1 goes next to Department and the N next to Employee, and Budget, Manages and Salary were not in the story.",
+   "id": "q04"
+  }
+ ]
+}

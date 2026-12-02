@@ -1,0 +1,26 @@
+{
+ "title": "True or false",
+ "chapter": "Global",
+ "description": "One question. Tap the answer.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "truefalse",
+   "marks": 1,
+   "question": "Tap **True**.",
+   "correct": true,
+   "hint": "The answer is the first button.",
+   "explanation": "True is correct. Watch out: False is wrong.",
+   "id": "q01"
+  }
+ ]
+}

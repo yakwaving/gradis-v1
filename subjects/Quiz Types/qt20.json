@@ -1,0 +1,416 @@
+{
+ "title": "Flowchart",
+ "chapter": "Computer science",
+ "description": "Draw, place shapes, complete the flowchart.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 480,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "flowchart",
+   "marks": 3,
+   "question": "The flowchart tells the user whether a number is positive. The shapes are drawn: type the missing text into each numbered box.",
+   "nodes": [
+    {
+     "id": "s",
+     "shape": "terminator",
+     "text": "Start",
+     "x": 50,
+     "y": 8
+    },
+    {
+     "id": "i",
+     "shape": "io",
+     "text": "Input n",
+     "x": 50,
+     "y": 26
+    },
+    {
+     "id": "d",
+     "shape": "decision",
+     "x": 50,
+     "y": 46,
+     "ask": [
+      "text"
+     ],
+     "accepted": [
+      "n > 0",
+      "n > 0?",
+      "n>0"
+     ]
+    },
+    {
+     "id": "p1",
+     "shape": "process",
+     "x": 22,
+     "y": 70,
+     "ask": [
+      "text"
+     ],
+     "accepted": [
+      "print positive",
+      "output positive",
+      "display positive"
+     ]
+    },
+    {
+     "id": "p2",
+     "shape": "process",
+     "x": 78,
+     "y": 70,
+     "ask": [
+      "text"
+     ],
+     "accepted": [
+      "print not positive",
+      "output not positive",
+      "display not positive"
+     ],
+     "w": 36
+    },
+    {
+     "id": "e",
+     "shape": "terminator",
+     "text": "End",
+     "x": 50,
+     "y": 92
+    }
+   ],
+   "edges": [
+    {
+     "from": "s",
+     "to": "i"
+    },
+    {
+     "from": "i",
+     "to": "d"
+    },
+    {
+     "from": "d",
+     "to": "p1",
+     "label": "Yes",
+     "via": [
+      [
+       22,
+       46
+      ]
+     ]
+    },
+    {
+     "from": "d",
+     "to": "p2",
+     "label": "No",
+     "via": [
+      [
+       78,
+       46
+      ]
+     ]
+    },
+    {
+     "from": "p1",
+     "to": "e"
+    },
+    {
+     "from": "p2",
+     "to": "e"
+    }
+   ],
+   "explanation": "The decision asks `n > 0 ?`. Yes prints that it is positive, No prints that it is not.",
+   "id": "q01"
+  },
+  {
+   "type": "flowchart",
+   "marks": 3,
+   "question": "The steps are written in the flowchart. Place the right shape on each dashed slot.",
+   "nodes": [
+    {
+     "id": "s",
+     "shape": "terminator",
+     "text": "Start",
+     "x": 50,
+     "y": 8
+    },
+    {
+     "id": "i",
+     "shape": "io",
+     "text": "Input radius",
+     "x": 50,
+     "y": 26,
+     "ask": [
+      "shape"
+     ]
+    },
+    {
+     "id": "p",
+     "shape": "process",
+     "text": "area = 3.14 × radius × radius",
+     "x": 50,
+     "y": 44,
+     "w": 48,
+     "ask": [
+      "shape"
+     ]
+    },
+    {
+     "id": "o",
+     "shape": "io",
+     "text": "Output area",
+     "x": 50,
+     "y": 62,
+     "ask": [
+      "shape"
+     ]
+    },
+    {
+     "id": "e",
+     "shape": "terminator",
+     "text": "End",
+     "x": 50,
+     "y": 80
+    }
+   ],
+   "edges": [
+    {
+     "from": "s",
+     "to": "i"
+    },
+    {
+     "from": "i",
+     "to": "p"
+    },
+    {
+     "from": "p",
+     "to": "o"
+    },
+    {
+     "from": "o",
+     "to": "e"
+    }
+   ],
+   "explanation": "Input and output use the parallelogram, a calculation is a process rectangle.",
+   "id": "q02"
+  },
+  {
+   "type": "flowchart",
+   "marks": 3,
+   "question": "This flowchart prints 1, 2, 3. Complete the numbered parts: choose the shape of box 1 and type the text for boxes 1 and 2.",
+   "nodes": [
+    {
+     "id": "s",
+     "shape": "terminator",
+     "text": "Start",
+     "x": 38,
+     "y": 6
+    },
+    {
+     "id": "i",
+     "shape": "process",
+     "text": "count = 1",
+     "x": 38,
+     "y": 21
+    },
+    {
+     "id": "d",
+     "shape": "decision",
+     "x": 38,
+     "y": 41,
+     "ask": [
+      "shape",
+      "text"
+     ],
+     "accepted": [
+      "count <= 3",
+      "count <= 3?",
+      "count<=3",
+      "count < 4"
+     ]
+    },
+    {
+     "id": "pr",
+     "shape": "io",
+     "text": "Print count",
+     "x": 38,
+     "y": 65
+    },
+    {
+     "id": "inc",
+     "shape": "process",
+     "x": 38,
+     "y": 84,
+     "ask": [
+      "text"
+     ],
+     "accepted": [
+      "count = count + 1",
+      "count += 1",
+      "count=count+1"
+     ],
+     "w": 44
+    },
+    {
+     "id": "e",
+     "shape": "terminator",
+     "text": "End",
+     "x": 86,
+     "y": 41,
+     "w": 24
+    }
+   ],
+   "edges": [
+    {
+     "from": "s",
+     "to": "i"
+    },
+    {
+     "from": "i",
+     "to": "d"
+    },
+    {
+     "from": "d",
+     "to": "pr",
+     "label": "Yes"
+    },
+    {
+     "from": "pr",
+     "to": "inc"
+    },
+    {
+     "from": "inc",
+     "to": "d",
+     "via": [
+      [
+       8,
+       84
+      ],
+      [
+       8,
+       41
+      ]
+     ]
+    },
+    {
+     "from": "d",
+     "to": "e",
+     "label": "No"
+    }
+   ],
+   "explanation": "The loop keeps going while `count <= 3`. Each pass prints the value then adds 1.",
+   "id": "q03"
+  },
+  {
+   "type": "draw",
+   "marks": 8,
+   "question": "Draw a flowchart. Start, read a number x, and test whether x > 0. If yes, print Positive. If no, print Not positive. Then end. Use the input/output shape for reading and printing.",
+   "build": {
+    "kind": "flowchart",
+    "rows": 5,
+    "cols": 3,
+    "directed": true,
+    "arrow": true,
+    "palette": [
+     "terminator",
+     "io",
+     "process",
+     "decision"
+    ],
+    "labels": [
+     "Start",
+     "Read x",
+     "x > 0?",
+     "Print Positive",
+     "Print Not positive",
+     "End",
+     "Set x to 0"
+    ],
+    "edgeFields": [
+     {
+      "key": "label",
+      "name": "Label on the arrow",
+      "options": [
+       "Yes",
+       "No"
+      ]
+     }
+    ],
+    "solution": {
+     "nodes": [
+      {
+       "shape": "terminator",
+       "text": "Start",
+       "c": 1,
+       "r": 0
+      },
+      {
+       "shape": "io",
+       "text": "Read x",
+       "c": 1,
+       "r": 1
+      },
+      {
+       "shape": "decision",
+       "text": "x > 0?",
+       "c": 1,
+       "r": 2
+      },
+      {
+       "shape": "io",
+       "text": "Print Positive",
+       "c": 0,
+       "r": 3
+      },
+      {
+       "shape": "io",
+       "text": "Print Not positive",
+       "c": 2,
+       "r": 3
+      },
+      {
+       "shape": "terminator",
+       "text": "End",
+       "c": 1,
+       "r": 4
+      }
+     ],
+     "edges": [
+      {
+       "from": "Start",
+       "to": "Read x"
+      },
+      {
+       "from": "Read x",
+       "to": "x > 0?"
+      },
+      {
+       "from": "x > 0?",
+       "to": "Print Positive",
+       "label": "Yes"
+      },
+      {
+       "from": "x > 0?",
+       "to": "Print Not positive",
+       "label": "No"
+      },
+      {
+       "from": "Print Positive",
+       "to": "End"
+      },
+      {
+       "from": "Print Not positive",
+       "to": "End"
+      }
+     ]
+    }
+   },
+   "explanation": "Start and End are terminators, reading and printing are input/output parallelograms, and the test is a decision diamond with a Yes arrow and a No arrow. Both branches join at End. Watch out: only the two arrows leaving the decision carry labels, and Set x to 0 is not part of the algorithm.",
+   "id": "q04"
+  }
+ ]
+}

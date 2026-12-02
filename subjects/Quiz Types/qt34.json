@@ -1,0 +1,154 @@
+{
+ "title": "Law cases",
+ "chapter": "Law",
+ "description": "Highlight with one label or several, then sort cards.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Law",
+ "timerType": "wholeQuiz",
+ "totalTime": 480,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "teach",
+   "title": "How to read a case",
+   "intro": "Every case summary has the same four parts. Spot them and the case becomes easy to remember.",
+   "parts": [
+    {
+     "kind": "flow",
+     "flow": {
+      "title": "The four parts of a case",
+      "case": {
+       "cite": "Carlill v Carbolic Smoke Ball Co (1893)",
+       "text": "[[fact|A company advertised that it would pay £100 to anyone who used its smoke ball three times a day for two weeks and still caught influenza. It said it had put £1,000 in a bank to show it was sincere. A customer followed the instructions, caught influenza and claimed the £100.]] [[issue|The company argued the advert was only a boast, so the question was whether it could be a binding offer.]]\n\n[[held|The court held that it was a genuine offer to the whole world.]] [[reason|The deposit in the bank showed that the company meant it, and using the ball as directed was the acceptance.]]",
+       "cats": [
+        {
+         "id": "fact",
+         "label": "Facts"
+        },
+        {
+         "id": "issue",
+         "label": "Issue"
+        },
+        {
+         "id": "held",
+         "label": "Held"
+        },
+        {
+         "id": "reason",
+         "label": "Reason"
+        }
+       ]
+      },
+      "beats": [
+       {
+        "say": "First come the facts: what happened, and to whom."
+       },
+       {
+        "say": "The facts are the story. They do not say who is right.",
+        "chl": [
+         "fact"
+        ]
+       },
+       {
+        "say": "Next is the issue: the legal question the judge must answer.",
+        "chl": [
+         "fact",
+         "issue"
+        ]
+       },
+       {
+        "say": "The held is the answer to that question: who wins.",
+        "chl": [
+         "fact",
+         "issue",
+         "held"
+        ]
+       },
+       {
+        "say": "The reason explains why. This is the part you can use as a rule in other cases.",
+        "chl": "all"
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dont",
+     "body": "The facts are not the rule. Two cases can have very different facts and still apply the same rule."
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "case",
+   "marks": 2,
+   "question": "Highlight the facts and the legal issue in this problem.",
+   "text": "[[fact|Jan sells her car to Ben for £5,000 and says it has never been in an accident. Ben later finds it was badly damaged in a crash.]] [[issue|Is Jan's statement a term of the contract or only a representation?]] [[fact|Ben wants his money back.]]",
+   "hint": "A question mark is a clue.",
+   "explanation": "The first and last sentences say what happened and what Ben wants; the middle sentence is the question the law must answer. Watch out: what Ben wants is a fact about the claim, not the issue; the issue is the legal question.",
+   "cats": [
+    {
+     "id": "fact",
+     "label": "Fact"
+    },
+    {
+     "id": "issue",
+     "label": "Issue"
+    }
+   ],
+   "id": "q02"
+  },
+  {
+   "type": "case",
+   "marks": 1,
+   "question": "Highlight the rule that made Miller guilty even though he did not act.",
+   "text": "Miller, a squatter, fell asleep in a house while smoking. He woke to find a mattress smouldering, moved to another room and did nothing. The house caught fire. The House of Lords held that he was guilty of arson, because [[rule|a person who creates a dangerous situation, even by accident, has a duty to take reasonable steps to put it right.]]",
+   "hint": "The rule must apply to anyone who starts a danger.",
+   "explanation": "The duty arises from creating the danger, which turns his failure to act into an act that can lead to liability. Watch out: moving to another room is part of the facts, not the legal reasoning.",
+   "cite": "R v Miller (1983)",
+   "id": "q03"
+  },
+  {
+   "type": "classify",
+   "marks": 3,
+   "question": "Sort each point into civil or criminal law.",
+   "groups": [
+    "Civil",
+    "Criminal"
+   ],
+   "items": [
+    {
+     "t": "The claimant asks the court for damages for a broken contract",
+     "g": 0
+    },
+    {
+     "t": "The state prosecutes a burglar",
+     "g": 1
+    },
+    {
+     "t": "The standard of proof is the balance of probabilities",
+     "g": 0
+    },
+    {
+     "t": "The standard of proof is beyond reasonable doubt",
+     "g": 1
+    },
+    {
+     "t": "The case is titled Smith v Jones",
+     "g": 0
+    },
+    {
+     "t": "The case is titled R v Jones",
+     "g": 1
+    }
+   ],
+   "hint": "Who brings the case and what is the aim?",
+   "explanation": "Civil law settles disputes between people, and criminal law punishes wrongdoing on behalf of the state. Watch out: R stands for Rex or Regina, the Crown, so any case starting with R is criminal.",
+   "id": "q04"
+  }
+ ]
+}

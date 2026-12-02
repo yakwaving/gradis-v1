@@ -1,0 +1,54 @@
+{
+ "title": "Matching",
+ "chapter": "Global",
+ "description": "One question of this type.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "matching",
+   "marks": 4,
+   "question": "Match each unit to the quantity it measures.",
+   "left": [
+    "Newton",
+    "Pascal",
+    "Watt",
+    "Hertz"
+   ],
+   "right": [
+    "Force",
+    "Pressure",
+    "Power",
+    "Frequency"
+   ],
+   "pairs": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "explanation": "N = force, Pa = pressure, W = power, Hz = frequency.",
+   "id": "q01"
+  }
+ ]
+}

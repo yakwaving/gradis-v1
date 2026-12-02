@@ -1,0 +1,599 @@
+{
+ "title": "Sorting lesson",
+ "chapter": "Computer science",
+ "description": "A lesson that animates the sort, then questions.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 480,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "teach",
+   "title": "Watch bubble sort run",
+   "intro": "Watch it once, then try your own.",
+   "parts": [
+    {
+     "kind": "flow",
+     "flow": {
+      "title": "Bubble sort, pass by pass",
+      "language": "JavaScript",
+      "code": "for (let p = 0; p < a.length - 1; p++) {\n  for (let i = 0; i < a.length - 1 - p; i++) {\n    if (a[i] > a[i+1]) swap(a, i, i+1);\n  }\n}",
+      "table": {
+       "cols": [
+        "pass",
+        "array after",
+        "swaps"
+       ],
+       "rows": [
+        [
+         "1",
+         "",
+         "0"
+        ],
+        [
+         "2",
+         "",
+         "0"
+        ],
+        [
+         "3",
+         "",
+         "0"
+        ]
+       ]
+      },
+      "beats": [
+       {
+        "say": "Bubble sort on 5 2 4 1. Each pass carries the largest remaining number to the end."
+       },
+       {
+        "line": 1,
+        "tag": "pass 1",
+        "cells": [
+         [
+          0,
+          0
+         ],
+         [
+          0,
+          2
+         ]
+        ],
+        "arr": {
+         "r": 0,
+         "c": 1,
+         "items": [
+          5,
+          2,
+          4,
+          1
+         ],
+         "done": []
+        },
+        "say": "Pass 1 starts. The array is 5 2 4 1."
+       },
+       {
+        "line": 2,
+        "tag": "i = 0",
+        "arr": {
+         "r": 0,
+         "c": 1,
+         "items": [
+          5,
+          2,
+          4,
+          1
+         ],
+         "hi": [
+          0,
+          1
+         ],
+         "done": []
+        },
+        "say": "Compare 5 and 2."
+       },
+       {
+        "line": 3,
+        "tag": "5 > 2",
+        "cells": [
+         [
+          0,
+          2
+         ]
+        ],
+        "ov": {
+         "0,2": "1"
+        },
+        "arr": {
+         "r": 0,
+         "c": 1,
+         "items": [
+          2,
+          5,
+          4,
+          1
+         ],
+         "hi": [
+          0,
+          1
+         ],
+         "swap": true,
+         "done": []
+        },
+        "say": "5 is bigger, so they swap. The array is now 2 5 4 1."
+       },
+       {
+        "line": 2,
+        "tag": "i = 1",
+        "arr": {
+         "r": 0,
+         "c": 1,
+         "items": [
+          2,
+          5,
+          4,
+          1
+         ],
+         "hi": [
+          1,
+          2
+         ],
+         "done": []
+        },
+        "say": "Compare 5 and 4."
+       },
+       {
+        "line": 3,
+        "tag": "5 > 4",
+        "cells": [
+         [
+          0,
+          2
+         ]
+        ],
+        "ov": {
+         "0,2": "2"
+        },
+        "arr": {
+         "r": 0,
+         "c": 1,
+         "items": [
+          2,
+          4,
+          5,
+          1
+         ],
+         "hi": [
+          1,
+          2
+         ],
+         "swap": true,
+         "done": []
+        },
+        "say": "5 is bigger, so they swap. The array is now 2 4 5 1."
+       },
+       {
+        "line": 2,
+        "tag": "i = 2",
+        "arr": {
+         "r": 0,
+         "c": 1,
+         "items": [
+          2,
+          4,
+          5,
+          1
+         ],
+         "hi": [
+          2,
+          3
+         ],
+         "done": []
+        },
+        "say": "Compare 5 and 1."
+       },
+       {
+        "line": 3,
+        "tag": "5 > 1",
+        "cells": [
+         [
+          0,
+          2
+         ]
+        ],
+        "ov": {
+         "0,2": "3"
+        },
+        "arr": {
+         "r": 0,
+         "c": 1,
+         "items": [
+          2,
+          4,
+          1,
+          5
+         ],
+         "hi": [
+          2,
+          3
+         ],
+         "swap": true,
+         "done": []
+        },
+        "say": "5 is bigger, so they swap. The array is now 2 4 1 5."
+       },
+       {
+        "arr": {
+         "r": 0,
+         "c": 1,
+         "items": [
+          2,
+          4,
+          1,
+          5
+         ],
+         "done": [
+          3
+         ]
+        },
+        "say": "End of pass 1: 2 4 1 5."
+       },
+       {
+        "line": 1,
+        "tag": "pass 2",
+        "cells": [
+         [
+          1,
+          0
+         ],
+         [
+          1,
+          2
+         ]
+        ],
+        "arr": {
+         "r": 1,
+         "c": 1,
+         "items": [
+          2,
+          4,
+          1,
+          5
+         ],
+         "done": [
+          3
+         ]
+        },
+        "say": "Pass 2 starts. The array is 2 4 1 5."
+       },
+       {
+        "line": 2,
+        "tag": "i = 0",
+        "arr": {
+         "r": 1,
+         "c": 1,
+         "items": [
+          2,
+          4,
+          1,
+          5
+         ],
+         "hi": [
+          0,
+          1
+         ],
+         "done": [
+          3
+         ]
+        },
+        "say": "Compare 2 and 4."
+       },
+       {
+        "line": 3,
+        "tag": "2 > 4?",
+        "arr": {
+         "r": 1,
+         "c": 1,
+         "items": [
+          2,
+          4,
+          1,
+          5
+         ],
+         "hi": [
+          0,
+          1
+         ],
+         "done": [
+          3
+         ]
+        },
+        "say": "2 is not bigger than 4, so nothing moves."
+       },
+       {
+        "line": 2,
+        "tag": "i = 1",
+        "arr": {
+         "r": 1,
+         "c": 1,
+         "items": [
+          2,
+          4,
+          1,
+          5
+         ],
+         "hi": [
+          1,
+          2
+         ],
+         "done": [
+          3
+         ]
+        },
+        "say": "Compare 4 and 1."
+       },
+       {
+        "line": 3,
+        "tag": "4 > 1",
+        "cells": [
+         [
+          1,
+          2
+         ]
+        ],
+        "ov": {
+         "1,2": "1"
+        },
+        "arr": {
+         "r": 1,
+         "c": 1,
+         "items": [
+          2,
+          1,
+          4,
+          5
+         ],
+         "hi": [
+          1,
+          2
+         ],
+         "swap": true,
+         "done": [
+          3
+         ]
+        },
+        "say": "4 is bigger, so they swap. The array is now 2 1 4 5."
+       },
+       {
+        "arr": {
+         "r": 1,
+         "c": 1,
+         "items": [
+          2,
+          1,
+          4,
+          5
+         ],
+         "done": [
+          2,
+          3
+         ]
+        },
+        "say": "End of pass 2: 2 1 4 5."
+       },
+       {
+        "line": 1,
+        "tag": "pass 3",
+        "cells": [
+         [
+          2,
+          0
+         ],
+         [
+          2,
+          2
+         ]
+        ],
+        "arr": {
+         "r": 2,
+         "c": 1,
+         "items": [
+          2,
+          1,
+          4,
+          5
+         ],
+         "done": [
+          2,
+          3
+         ]
+        },
+        "say": "Pass 3 starts. The array is 2 1 4 5."
+       },
+       {
+        "line": 2,
+        "tag": "i = 0",
+        "arr": {
+         "r": 2,
+         "c": 1,
+         "items": [
+          2,
+          1,
+          4,
+          5
+         ],
+         "hi": [
+          0,
+          1
+         ],
+         "done": [
+          2,
+          3
+         ]
+        },
+        "say": "Compare 2 and 1."
+       },
+       {
+        "line": 3,
+        "tag": "2 > 1",
+        "cells": [
+         [
+          2,
+          2
+         ]
+        ],
+        "ov": {
+         "2,2": "1"
+        },
+        "arr": {
+         "r": 2,
+         "c": 1,
+         "items": [
+          1,
+          2,
+          4,
+          5
+         ],
+         "hi": [
+          0,
+          1
+         ],
+         "swap": true,
+         "done": [
+          2,
+          3
+         ]
+        },
+        "say": "2 is bigger, so they swap. The array is now 1 2 4 5."
+       },
+       {
+        "arr": {
+         "r": 2,
+         "c": 1,
+         "items": [
+          1,
+          2,
+          4,
+          5
+         ],
+         "done": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "say": "End of pass 3: 1 2 4 5."
+       },
+       {
+        "say": "Sorted: 1 2 4 5. Three passes for four numbers."
+       }
+      ]
+     }
+    },
+    {
+     "kind": "remember",
+     "title": "the idea",
+     "body": "Each pass carries the largest remaining value to the end."
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "After pass 1 of bubble sort on `[5, 2, 4, 1]`, which value is guaranteed to be in its final place?",
+   "options": [
+    "The largest, 5",
+    "The smallest, 1",
+    "The first, 2",
+    "The middle, 4"
+   ],
+   "correct": 0,
+   "explanation": "Each pass carries the largest remaining value to the end, so 5 is last after pass 1: 2,4,1,5. Watch out: 1 moved only one place, so it is not settled yet.",
+   "hint": "Think about what the biggest number does as it is compared again and again.",
+   "id": "q02"
+  },
+  {
+   "type": "table",
+   "marks": 3,
+   "question": "Bubble sort runs on `[4, 3, 1, 2]`. Complete the table: the array after each pass and the number of swaps in that pass.",
+   "table": {
+    "title": "Bubble sort",
+    "cols": [
+     "pass",
+     "array after",
+     "swaps"
+    ],
+    "rows": [
+     [
+      "1",
+      "{a1}",
+      "{s1}"
+     ],
+     [
+      "2",
+      "{a2}",
+      "{s2}"
+     ],
+     [
+      "3",
+      "1,2,3,4",
+      "{s3}"
+     ]
+    ]
+   },
+   "slots": [
+    {
+     "id": "a1",
+     "mode": "type",
+     "answer": "3,1,2,4"
+    },
+    {
+     "id": "s1",
+     "mode": "type",
+     "answer": "3"
+    },
+    {
+     "id": "a2",
+     "mode": "type",
+     "answer": "1,2,3,4"
+    },
+    {
+     "id": "s2",
+     "mode": "type",
+     "answer": "2"
+    },
+    {
+     "id": "s3",
+     "mode": "type",
+     "answer": "0"
+    }
+   ],
+   "explanation": "Pass 1: 4 swaps past 3, 1 and 2 (3 swaps), giving 3,1,2,4. Pass 2: 3 moves past 1 and 2 (2 swaps) gives 1,2,3,4. Pass 3 has nothing to swap. Watch out: the pass still runs when the array is already sorted, so it shows 0 swaps, not a missing row.",
+   "hint": "Count the swaps by moving the biggest remaining number to the end.",
+   "id": "q03"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Bubble sort runs on `[3, 1, 2, 5, 4]` with the same code. In how many passes does the array actually change?",
+   "options": [
+    "1 pass",
+    "2 passes",
+    "3 passes",
+    "4 passes"
+   ],
+   "correct": 0,
+   "explanation": "Pass 1 swaps 3 past 1 and 2, then 5 past 4, giving 1,2,3,4,5. Passes 2 to 4 make no swaps. Watch out: the loop still runs 4 passes, but only the first changes anything.",
+   "hint": "Run pass 1 fully, then check whether anything is left to swap.",
+   "id": "q04"
+  }
+ ]
+}

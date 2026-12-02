@@ -1,0 +1,32 @@
+{
+ "title": "Confidence",
+ "chapter": "Global",
+ "description": "One question. Tap the answer.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": true,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Tap **A**, then say how sure you are.",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "correct": 0,
+   "hint": "A is correct.",
+   "explanation": "A is correct. Watch out: a confident wrong answer costs more than an unsure one.",
+   "id": "q01"
+  }
+ ]
+}

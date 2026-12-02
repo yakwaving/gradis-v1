@@ -1,0 +1,583 @@
+{
+ "title": "SQL",
+ "chapter": "Computer science",
+ "description": "Write the query: basic, ordered, keywords, update.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 480,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "sql",
+   "marks": 1,
+   "question": "List the names of the students who live in Douala.",
+   "tables": [
+    {
+     "name": "Student",
+     "cols": [
+      "id",
+      "name",
+      "age",
+      "city",
+      "class_id",
+      "score"
+     ],
+     "rows": [
+      [
+       1,
+       "Ann",
+       17,
+       "Douala",
+       1,
+       72
+      ],
+      [
+       2,
+       "Ben",
+       19,
+       "Yaounde",
+       1,
+       50
+      ],
+      [
+       3,
+       "Cleo",
+       18,
+       "Douala",
+       2,
+       49
+      ],
+      [
+       4,
+       "Dan",
+       17,
+       "Douala",
+       2,
+       85
+      ],
+      [
+       5,
+       "Eva",
+       20,
+       "Bafoussam",
+       null,
+       90
+      ],
+      [
+       6,
+       "Fred",
+       18,
+       "Yaounde",
+       1,
+       null
+      ]
+     ],
+     "pk": [
+      0
+     ],
+     "fk": [
+      4
+     ]
+    }
+   ],
+   "answer": "SELECT name FROM Student WHERE city = 'Douala'",
+   "explanation": "Three students live in Douala: Ann, Cleo and Dan. Watch out: text must match exactly, so 'douala' with a small d finds nobody.",
+   "variants": [
+    {
+     "Student": [
+      [
+       1,
+       "Ann",
+       18,
+       "Douala",
+       2,
+       60
+      ],
+      [
+       2,
+       "Ben",
+       16,
+       "Douala",
+       null,
+       null
+      ],
+      [
+       3,
+       "Cleo",
+       21,
+       "Yaounde",
+       1,
+       95
+      ],
+      [
+       4,
+       "Dan",
+       18,
+       "Limbe",
+       1,
+       40
+      ],
+      [
+       5,
+       "Eva",
+       19,
+       "Limbe",
+       3,
+       60
+      ],
+      [
+       6,
+       "Fred",
+       17,
+       "Yaounde",
+       2,
+       68
+      ],
+      [
+       7,
+       "Gina",
+       22,
+       "Douala",
+       1,
+       null
+      ]
+     ]
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "sql",
+   "marks": 2,
+   "question": "Show the name and age of every student aged 18 or over, oldest first. Students of the same age go in order of name, A to Z.",
+   "tables": [
+    {
+     "name": "Student",
+     "cols": [
+      "id",
+      "name",
+      "age",
+      "city",
+      "class_id",
+      "score"
+     ],
+     "rows": [
+      [
+       1,
+       "Ann",
+       17,
+       "Douala",
+       1,
+       72
+      ],
+      [
+       2,
+       "Ben",
+       19,
+       "Yaounde",
+       1,
+       50
+      ],
+      [
+       3,
+       "Cleo",
+       18,
+       "Douala",
+       2,
+       49
+      ],
+      [
+       4,
+       "Dan",
+       17,
+       "Douala",
+       2,
+       85
+      ],
+      [
+       5,
+       "Eva",
+       20,
+       "Bafoussam",
+       null,
+       90
+      ],
+      [
+       6,
+       "Fred",
+       18,
+       "Yaounde",
+       1,
+       null
+      ]
+     ],
+     "pk": [
+      0
+     ],
+     "fk": [
+      4
+     ]
+    }
+   ],
+   "answer": "SELECT name, age FROM Student WHERE age >= 18 ORDER BY age DESC, name",
+   "explanation": "Eva (20), Ben (19), then Cleo and Fred (both 18, A to Z). Ann and Dan are 17 and drop out. Watch out: age > 18 would lose Cleo and Fred, and DESC is what puts the oldest first.",
+   "ordered": true,
+   "variants": [
+    {
+     "Student": [
+      [
+       1,
+       "Ann",
+       18,
+       "Douala",
+       2,
+       60
+      ],
+      [
+       2,
+       "Ben",
+       16,
+       "Douala",
+       null,
+       null
+      ],
+      [
+       3,
+       "Cleo",
+       21,
+       "Yaounde",
+       1,
+       95
+      ],
+      [
+       4,
+       "Dan",
+       18,
+       "Limbe",
+       1,
+       40
+      ],
+      [
+       5,
+       "Eva",
+       19,
+       "Limbe",
+       3,
+       60
+      ],
+      [
+       6,
+       "Fred",
+       17,
+       "Yaounde",
+       2,
+       68
+      ],
+      [
+       7,
+       "Gina",
+       22,
+       "Douala",
+       1,
+       null
+      ]
+     ]
+    }
+   ],
+   "id": "q02"
+  },
+  {
+   "type": "sql",
+   "marks": 4,
+   "question": "Show each city that has more than one student, with how many students it has.",
+   "tables": [
+    {
+     "name": "Student",
+     "cols": [
+      "id",
+      "name",
+      "age",
+      "city",
+      "class_id",
+      "score"
+     ],
+     "rows": [
+      [
+       1,
+       "Ann",
+       17,
+       "Douala",
+       1,
+       72
+      ],
+      [
+       2,
+       "Ben",
+       19,
+       "Yaounde",
+       1,
+       50
+      ],
+      [
+       3,
+       "Cleo",
+       18,
+       "Douala",
+       2,
+       49
+      ],
+      [
+       4,
+       "Dan",
+       17,
+       "Douala",
+       2,
+       85
+      ],
+      [
+       5,
+       "Eva",
+       20,
+       "Bafoussam",
+       null,
+       90
+      ],
+      [
+       6,
+       "Fred",
+       18,
+       "Yaounde",
+       1,
+       null
+      ]
+     ],
+     "pk": [
+      0
+     ],
+     "fk": [
+      4
+     ]
+    }
+   ],
+   "answer": "SELECT city, COUNT(*) FROM Student GROUP BY city HAVING COUNT(*) > 1",
+   "explanation": "Douala has 3 and Yaounde has 2; Bafoussam has only 1 and is removed. Watch out: WHERE cannot test a count, because WHERE works on single rows before grouping; HAVING works on the groups.",
+   "words": [
+    "HAVING",
+    "GROUP BY"
+   ],
+   "variants": [
+    {
+     "Student": [
+      [
+       1,
+       "Ann",
+       18,
+       "Douala",
+       2,
+       60
+      ],
+      [
+       2,
+       "Ben",
+       16,
+       "Douala",
+       null,
+       null
+      ],
+      [
+       3,
+       "Cleo",
+       21,
+       "Yaounde",
+       1,
+       95
+      ],
+      [
+       4,
+       "Dan",
+       18,
+       "Limbe",
+       1,
+       40
+      ],
+      [
+       5,
+       "Eva",
+       19,
+       "Limbe",
+       3,
+       60
+      ],
+      [
+       6,
+       "Fred",
+       17,
+       "Yaounde",
+       2,
+       68
+      ],
+      [
+       7,
+       "Gina",
+       22,
+       "Douala",
+       1,
+       null
+      ]
+     ]
+    }
+   ],
+   "id": "q03"
+  },
+  {
+   "type": "sql",
+   "marks": 4,
+   "question": "Add 10 to the score of every student in class 2. Change nothing else.",
+   "tables": [
+    {
+     "name": "Student",
+     "cols": [
+      "id",
+      "name",
+      "age",
+      "city",
+      "class_id",
+      "score"
+     ],
+     "rows": [
+      [
+       1,
+       "Ann",
+       17,
+       "Douala",
+       1,
+       72
+      ],
+      [
+       2,
+       "Ben",
+       19,
+       "Yaounde",
+       1,
+       50
+      ],
+      [
+       3,
+       "Cleo",
+       18,
+       "Douala",
+       2,
+       49
+      ],
+      [
+       4,
+       "Dan",
+       17,
+       "Douala",
+       2,
+       85
+      ],
+      [
+       5,
+       "Eva",
+       20,
+       "Bafoussam",
+       null,
+       90
+      ],
+      [
+       6,
+       "Fred",
+       18,
+       "Yaounde",
+       1,
+       null
+      ]
+     ],
+     "pk": [
+      0
+     ],
+     "fk": [
+      4
+     ]
+    }
+   ],
+   "answer": "UPDATE Student SET score = score + 10 WHERE class_id = 2",
+   "explanation": "Cleo goes from 49 to 59 and Dan from 85 to 95; everyone else keeps their score. Watch out: without the WHERE part every student would get 10 more, and Fred's NULL would stay NULL even then.",
+   "verify": "SELECT id, score FROM Student ORDER BY id",
+   "words": [
+    "UPDATE",
+    "SET"
+   ],
+   "variants": [
+    {
+     "Student": [
+      [
+       1,
+       "Ann",
+       18,
+       "Douala",
+       2,
+       60
+      ],
+      [
+       2,
+       "Ben",
+       16,
+       "Douala",
+       null,
+       null
+      ],
+      [
+       3,
+       "Cleo",
+       21,
+       "Yaounde",
+       1,
+       95
+      ],
+      [
+       4,
+       "Dan",
+       18,
+       "Limbe",
+       1,
+       40
+      ],
+      [
+       5,
+       "Eva",
+       19,
+       "Limbe",
+       3,
+       60
+      ],
+      [
+       6,
+       "Fred",
+       17,
+       "Yaounde",
+       2,
+       68
+      ],
+      [
+       7,
+       "Gina",
+       22,
+       "Douala",
+       1,
+       null
+      ]
+     ]
+    }
+   ],
+   "id": "q04"
+  }
+ ]
+}

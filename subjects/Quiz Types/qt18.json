@@ -1,0 +1,386 @@
+{
+ "title": "Simulations",
+ "chapter": "Physics",
+ "description": "Every scene and every mode.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Physics",
+ "timerType": "wholeQuiz",
+ "totalTime": 1440,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "teach",
+   "title": "Launching a projectile",
+   "intro": "A projectile moves sideways at a steady speed while gravity pulls it down.",
+   "parts": [
+    {
+     "kind": "flow",
+     "flow": {
+      "title": "Changing the launch angle",
+      "sim": {
+       "kind": "projectile",
+       "params": {
+        "v": 20,
+        "angle": 30,
+        "g": 9.8,
+        "h": 0
+       },
+       "marks": true,
+       "live": true
+      },
+      "beats": [
+       {
+        "say": "Launched at 30° with 20 m/s the ball travels about 35 m before it lands.",
+        "st": 1
+       },
+       {
+        "say": "At 45° the range is the longest: about 41 m.",
+        "sset": {
+         "angle": 45
+        },
+        "splay": true
+       },
+       {
+        "say": "At 60° the range is back to 35 m, the same as 30°. Angles that add up to 90° give the same range.",
+        "sset": {
+         "angle": 60
+        },
+        "splay": true
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dont",
+     "body": "The best angle for range is 45° only when the launch and landing heights are the same."
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 2,
+   "question": "A stone is thrown horizontally at 15 m/s from the top of a 20 m cliff. How long does it take to land, and how far from the cliff does it land? Use g = 9.8 m/s².",
+   "sim": {
+    "kind": "projectile",
+    "params": {
+     "v": 15,
+     "angle": 0,
+     "g": 9.8,
+     "h": 20
+    }
+   },
+   "ask": [
+    {
+     "what": "time",
+     "label": "Time to land"
+    },
+    {
+     "what": "range",
+     "label": "Horizontal distance"
+    }
+   ],
+   "hint": "The horizontal speed does not affect the fall time.",
+   "explanation": "The vertical motion starts from rest: 20 = ½ × 9.8 × t², so t = 2.02 s. Horizontal distance = 15 × 2.02 = 30.3 m. Watch out: the fall time depends only on the height, not on the horizontal speed.",
+   "id": "q02"
+  },
+  {
+   "type": "sim",
+   "mode": "predict",
+   "marks": 1,
+   "question": "The object is moved from 30 cm to 20 cm from the converging lens (f = 10 cm). What happens to the image distance?",
+   "sim": {
+    "kind": "lens",
+    "params": {
+     "f": 10,
+     "d": 30,
+     "h": 4
+    }
+   },
+   "ask": [
+    {
+     "what": "image"
+    }
+   ],
+   "change": {
+    "d": 20
+   },
+   "hint": "Use the lens formula for both distances.",
+   "explanation": "At 30 cm the image is at 15 cm. At 20 cm it is at 20 cm, so the image moves further from the lens. Watch out: moving the object closer moves a real image further away, not closer.",
+   "id": "q03"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 3,
+   "question": "A tram starts from rest and moves as the v–t graph shows. Find the total displacement, the final speed and the average speed.",
+   "sim": {
+    "kind": "motion",
+    "params": {},
+    "segments": [
+     {
+      "t": 4,
+      "a": 2
+     },
+     {
+      "t": 5,
+      "a": 0
+     },
+     {
+      "t": 3,
+      "a": -2
+     }
+    ],
+    "graphs": [
+     "vt"
+    ],
+    "ticks": true
+   },
+   "ask": [
+    {
+     "what": "disp",
+     "label": "Displacement"
+    },
+    {
+     "what": "vfinal",
+     "label": "Final speed"
+    },
+    {
+     "what": "avg",
+     "label": "Average speed",
+     "unit": "m/s"
+    }
+   ],
+   "hint": "Displacement is the area under a v–t graph.",
+   "explanation": "First 4 s: speed reaches 8 m/s, area 16 m. Next 5 s at 8 m/s: 40 m. Last 3 s: slows from 8 to 2 m/s, area 15 m. Total 71 m, final speed 2 m/s, average = 71/12 = 5.92 m/s. Watch out: the tram is still moving at the end, so the final speed is 2 m/s, not 0.",
+   "id": "q04"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 2,
+   "question": "A 10 kg block rests on a 20° slope with friction coefficient 0.5. Find the friction force on it and its acceleration. Use g = 9.8 m/s².",
+   "sim": {
+    "kind": "slope",
+    "params": {
+     "m": 10,
+     "angle": 20,
+     "mu": 0.5,
+     "F": 0,
+     "g": 9.8
+    }
+   },
+   "ask": [
+    {
+     "what": "friction",
+     "label": "Friction force"
+    },
+    {
+     "what": "accel",
+     "label": "Acceleration"
+    }
+   ],
+   "hint": "Compare the pull down the slope with the largest friction available.",
+   "explanation": "The pull down the slope is 33.5 N. The most friction can give is 46.0 N, which is bigger, so the block does not move. Friction equals the pull, 33.5 N, and the acceleration is 0. Watch out: static friction matches the pull; it does not always equal μN.",
+   "id": "q05"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 2,
+   "question": "A pendulum 0.64 m long swings through a small angle. Find its period and frequency. Use g = 9.8 m/s².",
+   "sim": {
+    "kind": "pendulum",
+    "params": {
+     "L": 0.64,
+     "g": 9.8,
+     "amp": 8
+    }
+   },
+   "ask": [
+    {
+     "what": "period",
+     "label": "Period"
+    },
+    {
+     "what": "freq",
+     "label": "Frequency"
+    }
+   ],
+   "hint": "T = 2π√(L/g).",
+   "explanation": "T = 2π√(0.64/9.8) = 1.61 s, and f = 1/T = 0.62 Hz. Watch out: the period is one full swing there and back, not one side to the other.",
+   "id": "q06"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 2,
+   "question": "A 0.5 kg mass on a spring of constant 50 N/m is pulled 0.1 m and released. Find the period and the maximum speed.",
+   "sim": {
+    "kind": "spring",
+    "params": {
+     "k": 50,
+     "m": 0.5,
+     "amp": 0.1
+    }
+   },
+   "ask": [
+    {
+     "what": "period",
+     "label": "Period"
+    },
+    {
+     "what": "maxspeed",
+     "label": "Maximum speed"
+    }
+   ],
+   "hint": "T = 2π√(m/k), and vmax = Aω.",
+   "explanation": "T = 2π√(0.5/50) = 0.628 s. ω = √(k/m) = 10 rad/s, so vmax = 0.1 × 10 = 1 m/s. Watch out: the maximum speed is at the centre, where the spring is not stretched.",
+   "id": "q07"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 2,
+   "question": "The wave shown has a frequency of 4 Hz. Read the wavelength from the graph, then find the wave speed and the period.",
+   "sim": {
+    "kind": "wave",
+    "params": {
+     "f": 4,
+     "lambda": 0.75,
+     "A": 0.4
+    }
+   },
+   "ask": [
+    {
+     "what": "speed",
+     "label": "Wave speed"
+    },
+    {
+     "what": "period",
+     "label": "Period",
+     "unit": "ms"
+    }
+   ],
+   "hint": "v = f × λ.",
+   "explanation": "The wavelength is 0.75 m. Speed = 4 × 0.75 = 3 m/s. Period = 1/4 = 0.25 s = 250 ms. Watch out: the period is in seconds from 1/f; the question asks for milliseconds.",
+   "id": "q08"
+  },
+  {
+   "type": "sim",
+   "mode": "fit",
+   "marks": 1,
+   "question": "Drag the slider to choose the launch speed so that the ball lands about 40 m away. The launch angle is 45°.",
+   "sim": {
+    "kind": "projectile",
+    "params": {
+     "v": 10,
+     "angle": 45,
+     "g": 9.8,
+     "h": 0
+    },
+    "controls": [
+     {
+      "p": "v",
+      "min": 5,
+      "max": 40,
+      "step": 0.5
+     }
+    ],
+    "marks": true
+   },
+   "target": {
+    "what": "range",
+    "value": 40,
+    "unit": "m"
+   },
+   "tol": 0.04,
+   "hint": "At 45° the range is v²/g.",
+   "explanation": "At 45° the range is v²/g, so v² = 40 × 9.8 = 392 and v = 19.8 m/s. Watch out: the range depends on v², so doubling the speed makes the range four times bigger.",
+   "id": "q09"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 1,
+   "question": "Light travels inside glass (n = 1.5) towards a boundary with air (n = 1). Find the critical angle.",
+   "sim": {
+    "kind": "refract",
+    "params": {
+     "n1": 1.5,
+     "n2": 1,
+     "angle": 30
+    }
+   },
+   "ask": [
+    {
+     "what": "critical",
+     "label": "Critical angle"
+    }
+   ],
+   "hint": "At the critical angle the refracted ray travels along the boundary.",
+   "explanation": "sin C = n₂/n₁ = 1/1.5, so C = 41.8°. Watch out: total internal reflection only happens going from the denser to the less dense medium.",
+   "id": "q10"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 2,
+   "question": "A ray hits a plane mirror with an angle of incidence of 35°. Find the angle between the incident and reflected rays, and the angle between the incident ray and the mirror surface.",
+   "sim": {
+    "kind": "reflect",
+    "params": {
+     "angle": 35
+    }
+   },
+   "ask": [
+    {
+     "what": "between",
+     "label": "Angle between incident and reflected rays"
+    },
+    {
+     "what": "surface",
+     "label": "Angle between incident ray and mirror"
+    }
+   ],
+   "hint": "The angle of incidence is measured from the normal.",
+   "explanation": "The reflected angle is also 35°, so the angle between the rays is 70°. The mirror is 90° from the normal, so the ray makes 55° with the mirror. Watch out: 35° is measured from the normal, not from the mirror surface.",
+   "id": "q11"
+  },
+  {
+   "type": "sim",
+   "mode": "read",
+   "marks": 2,
+   "question": "The same 10 cm lens now has the object 5 cm away. Find the image distance (a negative value means virtual) and the magnification.",
+   "sim": {
+    "kind": "lens",
+    "params": {
+     "f": 10,
+     "d": 5,
+     "h": 4
+    }
+   },
+   "ask": [
+    {
+     "what": "image",
+     "unit": "cm",
+     "label": "Image distance"
+    },
+    {
+     "what": "mag",
+     "unit": "",
+     "label": "Magnification"
+    }
+   ],
+   "hint": "The object is inside the focal length.",
+   "explanation": "1/v = 1/10 − 1/5 = −1/10, so v = −10 cm, on the same side as the object. m = −(−10)/5 = +2. Watch out: a negative image distance means a virtual image, and a positive magnification means upright.",
+   "id": "q12"
+  }
+ ]
+}

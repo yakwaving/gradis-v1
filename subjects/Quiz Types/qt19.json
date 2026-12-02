@@ -1,0 +1,474 @@
+{
+ "title": "Circuit lab",
+ "chapter": "Physics",
+ "description": "Measure, place, effect, fault and curve.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Physics",
+ "timerType": "wholeQuiz",
+ "totalTime": 720,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "teach",
+   "title": "Current round a series circuit",
+   "intro": "Current needs a complete loop. A switch is the gap that opens or closes it.",
+   "parts": [
+    {
+     "kind": "flow",
+     "flow": {
+      "title": "Closing the switch",
+      "ec": {
+       "src": {
+        "v": 6
+       },
+       "net": [
+        {
+         "t": "switch",
+         "id": "S1",
+         "closed": false
+        },
+        {
+         "t": "bulb",
+         "id": "B1",
+         "r": 6
+        },
+        {
+         "t": "ammeter",
+         "id": "A1"
+        }
+       ],
+       "live": true
+      },
+      "beats": [
+       {
+        "say": "The switch is open, so the loop is broken. No current flows and the bulb is dark.",
+        "esw": {
+         "S1": false
+        }
+       },
+       {
+        "say": "Close the switch. The loop is complete, the current flows and the bulb lights.",
+        "esw": {
+         "S1": true
+        },
+        "ehl": [
+         "S1"
+        ]
+       },
+       {
+        "say": "The ammeter is in series, so it reads the same current that passes through the bulb: 6 V divided by 6 Ω is 1 A.",
+        "ehl": [
+         "A1"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dont",
+     "body": "An ammeter goes in series, because it measures the current that flows through it."
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "acirc",
+   "mode": "measure",
+   "marks": 2,
+   "question": "The LED drops 2 V when it is conducting. Find the current and the voltage across R1.",
+   "ec": {
+    "src": {
+     "v": 5
+    },
+    "net": [
+     {
+      "t": "resistor",
+      "id": "R1",
+      "r": 220
+     },
+     {
+      "t": "led",
+      "id": "D1",
+      "vf": 2
+     }
+    ]
+   },
+   "ask": [
+    {
+     "what": "I",
+     "of": "R1",
+     "unit": "mA",
+     "label": "Current"
+    },
+    {
+     "what": "V",
+     "across": "R1",
+     "unit": "V",
+     "label": "Voltage across R1"
+    }
+   ],
+   "hint": "Take the LED's drop off the supply first.",
+   "explanation": "The resistor has 5 − 2 = 3 V across it, so I = 3/220 = 13.6 mA. Watch out: the resistor does not get the full 5 V, because the LED takes 2 V.",
+   "id": "q02"
+  },
+  {
+   "type": "acirc",
+   "mode": "place",
+   "marks": 2,
+   "question": "Place a meter in each dashed box: one to measure the current through bulb B1, and one to measure the voltage across bulb B2.",
+   "ec": {
+    "src": {
+     "v": 6
+    },
+    "net": [
+     {
+      "t": "bulb",
+      "id": "B1",
+      "r": 6
+     },
+     {
+      "t": "slot",
+      "id": "s1"
+     },
+     [
+      "parallel",
+      {
+       "t": "bulb",
+       "id": "B2",
+       "r": 6
+      },
+      [
+       {
+        "t": "slot",
+        "id": "s2"
+       }
+      ]
+     ]
+    ]
+   },
+   "bank": [
+    "ammeter",
+    "voltmeter",
+    "switch",
+    "wire"
+   ],
+   "expect": {
+    "s1": "ammeter",
+    "s2": "voltmeter"
+   },
+   "hint": "One meter breaks into the loop. The other is joined across a part.",
+   "explanation": "The ammeter goes in series with B1, in the box in the main loop. The voltmeter goes in a branch parallel to B2. Watch out: a voltmeter in series would stop the current, and an ammeter across a bulb would short it out.",
+   "id": "q03"
+  },
+  {
+   "type": "acirc",
+   "mode": "effect",
+   "marks": 1,
+   "question": "Switch S1 is closed. What happens to bulb B2?",
+   "ec": {
+    "src": {
+     "v": 6
+    },
+    "net": [
+     {
+      "t": "bulb",
+      "id": "B1",
+      "r": 6
+     },
+     [
+      "parallel",
+      {
+       "t": "bulb",
+       "id": "B2",
+       "r": 6
+      },
+      {
+       "t": "switch",
+       "id": "S1",
+       "closed": false
+      }
+     ]
+    ]
+   },
+   "watch": "B2",
+   "change": {
+    "S1": {
+     "closed": true
+    }
+   },
+   "hint": "Current takes the easiest path.",
+   "explanation": "The closed switch is a path with almost no resistance in parallel with B2. All the current goes through it, so B2 goes out. Watch out: the bulb is not broken, it just has no voltage across it.",
+   "id": "q04"
+  },
+  {
+   "type": "acirc",
+   "mode": "fault",
+   "marks": 1,
+   "question": "Neither bulb is lit. Voltmeter V1 reads the full 6 V and V2 reads 0 V. Which part is faulty?",
+   "live": true,
+   "ec": {
+    "src": {
+     "v": 6
+    },
+    "net": [
+     {
+      "t": "switch",
+      "id": "S1",
+      "closed": true
+     },
+     [
+      "parallel",
+      {
+       "t": "bulb",
+       "id": "B1",
+       "r": 6,
+       "fault": "open"
+      },
+      {
+       "t": "voltmeter",
+       "id": "V1"
+      }
+     ],
+     [
+      "parallel",
+      {
+       "t": "bulb",
+       "id": "B2",
+       "r": 6
+      },
+      {
+       "t": "voltmeter",
+       "id": "V2"
+      }
+     ]
+    ]
+   },
+   "answer": "B1",
+   "hint": "An open part in a series loop takes the whole supply voltage across it.",
+   "explanation": "B1 has a break, so no current flows anywhere in the loop. With no current, B2 has no voltage across it, and the full 6 V appears across the break. Watch out: the faulty part is the one with the big voltage across it, not the one with 0 V.",
+   "id": "q05"
+  },
+  {
+   "type": "acirc",
+   "mode": "curve",
+   "marks": 1,
+   "ask": "tau",
+   "unit": "s",
+   "question": "Find the time constant of this charging circuit.",
+   "curve": {
+    "kind": "rc-charge",
+    "r": 10000,
+    "c": 4.7e-05,
+    "v": 12
+   },
+   "hint": "τ = R × C.",
+   "explanation": "τ = 10 kΩ × 47 µF = 0.47 s. Watch out: convert 47 µF to 0.000047 F before multiplying.",
+   "id": "q06"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Tap **R2** and increase its resistance. Study mode shows the meter live. What happens to the reading on A1?",
+   "ec": {
+    "src": {
+     "v": 12
+    },
+    "net": [
+     {
+      "t": "resistor",
+      "id": "R1",
+      "r": 10
+     },
+     [
+      "parallel",
+      {
+       "t": "resistor",
+       "id": "R2",
+       "r": 20
+      },
+      {
+       "t": "resistor",
+       "id": "R3",
+       "r": 20
+      }
+     ],
+     {
+      "t": "ammeter",
+      "id": "A1"
+     }
+    ],
+    "adjust": [
+     "R2",
+     "R3"
+    ],
+    "live": true
+   },
+   "options": [
+    "It increases",
+    "It decreases",
+    "It stays the same",
+    "It drops to zero"
+   ],
+   "correct": 1,
+   "hint": "A bigger R2 makes the parallel pair a bigger resistance.",
+   "explanation": "The parallel pair gets a larger resistance, so the total resistance rises and the supply current falls. Watch out: R3 still carries the same voltage as before, but A1 reads the total current, not R3's.",
+   "id": "q07"
+  },
+  {
+   "type": "acirc",
+   "mode": "build",
+   "marks": 3,
+   "question": "Build a circuit on the 12 V supply with two resistors so that one carries 3 A and the other carries 2 A.",
+   "ec": {
+    "src": {
+     "v": 12
+    },
+    "net": []
+   },
+   "bank": [
+    {
+     "t": "resistor",
+     "r": 4
+    },
+    {
+     "t": "resistor",
+     "r": 6
+    },
+    {
+     "t": "resistor",
+     "r": 8
+    },
+    {
+     "t": "resistor",
+     "r": 12
+    }
+   ],
+   "goals": [
+    {
+     "k": "count",
+     "t": "resistor",
+     "n": 2
+    },
+    {
+     "k": "topology",
+     "of": "resistor",
+     "how": "parallel"
+    },
+    {
+     "k": "current",
+     "of": "resistor",
+     "vals": [
+      3,
+      2
+     ]
+    }
+   ],
+   "solution": [
+    [
+     "parallel",
+     {
+      "t": "resistor",
+      "id": "R1",
+      "r": 4
+     },
+     {
+      "t": "resistor",
+      "id": "R2",
+      "r": 6
+     }
+    ]
+   ],
+   "hint": "Two currents that differ at the same supply need the same voltage across both.",
+   "explanation": "Resistors in series share one current, so 3 A and 2 A must be in parallel, each with the full 12 V. I = V / R gives 12 / 4 = 3 A and 12 / 6 = 2 A. Watch out: a 4 Ω and 6 Ω pair in series would carry one current of 1.2 A.",
+   "id": "q08"
+  },
+  {
+   "type": "acirc",
+   "mode": "build",
+   "marks": 3,
+   "question": "Build a series circuit with the 10 Ω and 20 Ω resistors. Put an ammeter in the loop and a voltmeter across the 20 Ω resistor. (In Study the meters read live.)",
+   "ec": {
+    "src": {
+     "v": 12
+    },
+    "net": []
+   },
+   "bank": [
+    {
+     "t": "resistor",
+     "r": 10
+    },
+    {
+     "t": "resistor",
+     "r": 20
+    },
+    {
+     "t": "ammeter"
+    },
+    {
+     "t": "voltmeter"
+    },
+    {
+     "t": "switch"
+    }
+   ],
+   "goals": [
+    {
+     "k": "count",
+     "t": "resistor",
+     "n": 2
+    },
+    {
+     "k": "topology",
+     "of": "resistor",
+     "how": "series"
+    },
+    {
+     "k": "meter",
+     "t": "ammeter",
+     "in": "resistor"
+    },
+    {
+     "k": "meter",
+     "t": "voltmeter",
+     "across": "resistor"
+    },
+    {
+     "k": "I",
+     "v": 0.4
+    }
+   ],
+   "solution": [
+    {
+     "t": "resistor",
+     "id": "R1",
+     "r": 10
+    },
+    [
+     "parallel",
+     {
+      "t": "resistor",
+      "id": "R2",
+      "r": 20
+     },
+     {
+      "t": "voltmeter",
+      "id": "V1"
+     }
+    ],
+    {
+     "t": "ammeter",
+     "id": "A1"
+    }
+   ],
+   "hint": "The ammeter breaks into the loop; the voltmeter branches off across a component.",
+   "explanation": "The current is 12 / (10 + 20) = 0.4 A and the 20 Ω resistor drops 8 V. Watch out: a voltmeter wired in series would block the current and read the full supply.",
+   "id": "q09"
+  }
+ ]
+}

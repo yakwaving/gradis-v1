@@ -1,0 +1,53 @@
+{
+ "title": "Structured written",
+ "chapter": "Global",
+ "description": "A written answer marked with a scheme.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "marks": 5,
+   "aiMarking": "later",
+   "question": "A ball is thrown vertically upwards at 12 m/s. Take g = 9.8 m/s² and ignore air resistance.",
+   "parts": [
+    {
+     "label": "a",
+     "marks": 1,
+     "question": "State the acceleration of the ball at its highest point.",
+     "markScheme": [
+      "9.8 m/s² (accept 9.81) downwards"
+     ]
+    },
+    {
+     "label": "b",
+     "marks": 2,
+     "question": "Calculate the time taken to reach the highest point.",
+     "markScheme": [
+      "Uses v = u + at with v = 0, giving 0 = 12 − 9.8t",
+      "t = 1.2 s (accept 1.22 s)"
+     ]
+    },
+    {
+     "label": "c",
+     "marks": 2,
+     "question": "Calculate the maximum height reached.",
+     "markScheme": [
+      "Uses v² = u² + 2as, giving 0 = 144 − 19.6s",
+      "s = 7.3 m (accept 7.35 m)"
+     ]
+    }
+   ],
+   "explanation": "Use the equations of motion with a = −9.8 m/s².",
+   "id": "q01"
+  }
+ ]
+}

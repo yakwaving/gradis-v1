@@ -1,54 +1,83 @@
+function stemCard(q){const f=q.sfig||{};let h=`<div class="card stem"><div class="stl">${q.label||"PART"} · ${q.pi+1} OF ${q.pn}</div>${md(q.stem)}`;
+ if(f.table&&f.table.cols)h+=`<table class="stt"><thead><tr>${f.table.cols.map(c=>`<th>${md(String(c))}</th>`).join("")}</tr></thead><tbody>${(f.table.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${md(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ if(f.code)h+=codePanel(f.code,{lang:f.language});
+ if(f.diagram)h+=dmDia({diagram:f.diagram,diagramType:f.diagramType});
+ if(f.image)h+=`<div class="qimg">${imgHtml(f.image)}</div>`;
+ return h+"</div>"}
+const inst=R=>!!R&&R.mode==="exam"&&!!R.inst;
 function startRun(){const qz=S.quiz,whole=qz.timerType==="wholeQuiz";
- S.run={qz:runQuiz(qz,S.mode),mode:S.mode,i:0,ans:qz.questions.map(q=>initA(q)),res:[],conf:[],checked:false,left:qz.totalTime,hint:false,ui:{},t:0};
+ const seed=(Math.random()*2147483646|0)+1,rq=runQuiz(qz,S.mode,seed);S.run={seed,inst:S.mode==="exam"&&S.mark==="instant",qz:rq,mode:S.mode,i:0,ans:rq.questions.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:qz.totalTime,hint:false,ui:{},t:0};
  clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
-function initA(q){switch(q.type){case"multiple":return[];case"fill":return q.blanks.map(()=>"");case"numeric":return{v:"",u:q.unit||""};case"matching":return{};case"ordering":return q.items.map((_,i)=>q.items.length-1-i);case"labelling":return{};case"grid":return{};case"code":return{};case"bugline":case"stepline":return[];case"bugfix":case"stepfix":return{l:null,f:null};case"math":return{v:""};case"flowchart":return{shapes:{},text:{}};case"structured":return{x:q.parts.map(()=>""),t:q.parts.map(p=>p.markScheme.map(()=>false)),show:false};default:return null}}
-function tick(){const R=S.run;if(!R||S.scr!=="q"||R.mode==="study")return;R.t++;R.left--;if(R.t%5===0)persistRun();const e=$("tm");if(e){e.lastChild.textContent=fmtT(Math.max(0,R.left));e.classList.toggle("u",R.left<=10)}
+function initA(q){switch(q.type){case"circuit":return lcInit(q);case"kmap":return kmInit(q);case"journal":case"taccount":case"tb":case"statement":return axInit(q);case"bits":case"subnet":case"packet":return nwInit(q);case"acirc":return ecInit(q);case"case":case"classify":return lwInit(q);case"sim":return psInit(q);case"timing":return tmInit(q);case"chartfill":return cfInit(q);case"tree":return treeInit(q);case"venn":return vennInit(q);case"plot":return plotInit(q);case"multiple":return[];case"fill":return q.blanks.map(()=>"");case"numeric":return{v:"",u:q.unit||""};case"matching":return{};case"ordering":return q.items.map((_,i)=>q.items.length-1-i);case"labelling":return{};case"grid":return{};case"code":return{};case"bugline":case"stepline":return[];case"bugfix":case"stepfix":return{l:null,f:null};case"math":return{v:""};case"flowchart":return{shapes:{},text:{}};case"er":case"uml":case"net":case"graph":return diaInit(q);case"draw":return{nodes:[],edges:[],n:0};case"table":return q.slots&&q.slots.length?{}:[];case"sql":return q.starter||"";case"growth":return q.slots?{}:q.find?[]:null;case"exec":return q.starter||"";case"structured":return{x:q.parts.map(()=>""),t:q.parts.map(p=>p.markScheme.map(()=>false)),show:false};default:return null}}
+function tick(){const R=S.run;if(!R||S.scr!=="q"||R.mode==="study"||(inst(R)&&R.checked))return;R.t++;R.left--;if(R.t%5===0)persistRun();const e=$("tm");if(e){e.lastChild.textContent=fmtT(Math.max(0,R.left));e.classList.toggle("u",R.left<=10)}
  if(R.left<=0){if(R.qz.timerType==="perQuestion"){toast("TIME UP");next(true)}else{toast("TIME UP");finish()}}}
 /* Live combo (Practice only): the combo carried in from earlier quizzes, then this quiz's answers so far. Exam hides right/wrong, so it never shows there. */
 const fbIcon=(st,f)=>st==="ok"?kit("check",{size:22,c:"#157060",still:!f}):st==="bad"?kit("cross",{size:19,c:"#b53a1e",still:!f}):ST[st][1];
 function liveCombo(R){let run=comboInfo().cur;R.res.forEach(r=>{if(r)run=r.got>=r.max?run+1:0});return run}
-function cbBar(R){if(R.mode!=="practice")return"";const n=liveCombo(R),x=R.cbx&&R.cbx.i===R.i&&R.checked?R.cbx:null,fresh=x&&!x.s;if(x)x.s=1;
+function cbBar(R){if(!inst(R))return"";const n=liveCombo(R),x=R.cbx&&R.cbx.i===R.i&&R.checked?R.cbx:null,fresh=x&&!x.s;if(x)x.s=1;
  if(x&&x.k==="end")return `<div class="cbr"><div class="cbc end${fresh?" fresh":""}">${FX.bolt("#c3cde8")}COMBO ENDED · ${x.n}</div></div>`;
  if(n<2)return"";
  return `<div class="cbr"><div class="cbc${x?" "+x.k:""}${fresh?" fresh":""}">${FX.bolt("#ffcb3d")}<b>${n}</b>COMBO</div></div>`}
 const sxc=(R,v)=>R&&R.sx&&R.sx.i===R.i&&R.sx.v===v?" sn":"";
-const curQ=()=>S.run.qz.questions[S.run.i];
+const curQ=()=>S.run?S.run.qz.questions[S.run.i]:null;
 function mainAct(){const R=S.run,q=curQ();const needC=R.qz.confidence&&R.mode!=="study";
- if(R.mode==="study")return next();
+ if(R.mode==="study")return studyAct(R,q);
  if(!R.checked&&(!answered(q,R.ans[R.i])||(needC&&R.conf[R.i]==null))){const b=$("main");b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast(!answered(q,R.ans[R.i])?"ANSWER FIRST":"PICK HOW SURE YOU ARE");return}
- if(R.mode==="practice"&&!R.checked){const before=liveCombo(R);R.sx=null;R.fbx={i:R.i,s:0};R.checked=true;R.res[R.i]=mark(q,R.ans[R.i]);Sfx.answer(q,R.res[R.i]);const after=liveCombo(R);R.cbx=after>before?{k:after>=5&&after%5===0?"ms":"up",n:after,i:R.i}:before>=3?{k:"end",n:before,i:R.i}:null;renderQ();return}
+ if(q.type==="exec"&&!R.checked&&!execReady(q,R.ans[R.i])){toast("RUNNING TESTS");execRun(q,R.ans[R.i]||"").then(()=>{if(S.run===R)mainAct()});return}
+
+ if(inst(R)&&!R.checked){const before=liveCombo(R);R.sx=null;R.fbx={i:R.i,s:0};R.checked=true;R.res[R.i]=mark(q,R.ans[R.i]);Sfx.answer(q,R.res[R.i]);const after=liveCombo(R);R.cbx=after>before?{k:after>=5&&after%5===0?"ms":"up",n:after,i:R.i}:before>=3?{k:"end",n:before,i:R.i}:null;renderQ();return}
  next()}
-function prev(){const R=S.run;if(R.i<=0)return;R.sx=null;R.i--;R.hint=false;R.ui={};R.checked=R.mode==="practice"&&!!R.res[R.i];renderQ(-1)}
-function next(force){const R=S.run;R.sx=null;if(!R.res[R.i]||R.mode==="exam")R.res[R.i]=mark(curQ(),R.ans[R.i]);if(R.i>=R.qz.questions.length-1)return finish();R.i++;R.checked=R.mode==="practice"&&!!R.res[R.i];R.hint=false;R.ui={};if(R.qz.timerType==="perQuestion")R.left=R.qz.totalTime;renderQ(true)}
-function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)=>{if(!R.res[i]||R.mode==="exam")R.res[i]=mark(q,R.ans[i])});
- if(R.mode==="study"){clearRun();scr("done");return}
+/* ---------- Study: answer, Check, feedback without marks. A first miss gives a hint and a second try; a second miss (or SHOW) gives the answer. ---------- */
+const studyDone=(R,i)=>!!(R.stu&&R.stu[i]&&R.stu[i].done);
+function studyAct(R,q){
+ if(typeof TP!=="undefined"&&TP.skip){TP.all=true;TP.skip();return}
+ if(isPage(q)){if(q.type==="teach"&&teachMore(q,R)){R.ui.ts=(R.ui.ts||0)+1;renderQ();const b=document.querySelector(".body");if(b)b.scrollTo({top:b.scrollHeight,behavior:calm()?"auto":"smooth"});return}return next()}
+ if(R.checked)return next();
+ if(!answered(q,R.ans[R.i])){const b=$("main");b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast("ANSWER FIRST");return}
+ if(q.type==="exec"&&!execReady(q,R.ans[R.i])){toast("RUNNING TESTS");execRun(q,R.ans[R.i]||"").then(()=>{if(S.run===R)studyAct(R,q)});return}
+ const st=R.stu[R.i]||(R.stu[R.i]={n:0}),res=mark(q,R.ans[R.i]),full=res.got>=res.max;st.n++;R.res[R.i]=res;R.sx=null;Sfx.answer(q,res);studyPing();
+ if(full||st.n>=2){st.done=true;st.ok=full&&st.n===1;st.late=full&&st.n>1;st.wrong=false;R.checked=true;R.fbx={i:R.i,s:0};R.hint=false}
+ else{st.wrong=true;if(q.hint)R.hint=true}
+ renderQ()}
+function studyShow(){const R=S.run,q=curQ();if(!R||R.mode!=="study"||R.checked||isPage(q))return;
+ const st=R.stu[R.i]||(R.stu[R.i]={n:0});st.done=true;st.shown=true;st.ok=false;st.wrong=false;R.res[R.i]=mark(q,R.ans[R.i]);R.checked=true;R.fbx={i:R.i,s:0};R.hint=false;R.sx=null;studyPing();renderQ()}
+/* replay only the questions that were not right first time */
+function redoMissed(){const R=S.run;if(!R||!R.sres||!R.sres.miss.length)return;
+ const qs=R.sres.miss.map(i=>R.qz.questions[i]),rq=Object.assign({},R.qz,{questions:qs,pre:[],redo:true});
+ S.run={qz:rq,mode:"study",i:0,ans:qs.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:0,hint:false,ui:{},t:0,redo:true};scr("q")}
+function prev(){const R=S.run;if(R.i<=0||inst(R))return;R.sx=null;R.i--;R.hint=false;R.ui={};R.checked=(R.mode==="study"&&studyDone(R,R.i));renderQ(-1)}
+function next(force){const R=S.run;if(R&&R.lab){labRebuild();return}R.sx=null;if(!R.res[R.i]||(R.mode==="exam"&&!R.inst))R.res[R.i]=mark(curQ(),R.ans[R.i]);if(R.i>=R.qz.questions.length-1)return finish();R.i++;R.checked=(R.mode==="study"&&studyDone(R,R.i));R.hint=false;R.ui={};if(R.qz.timerType==="perQuestion")R.left=R.qz.totalTime;renderQ(true)}
+function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)=>{if(!R.res[i]||(R.mode==="exam"&&!R.inst))R.res[i]=mark(q,R.ans[i])});
+ if(R.mode==="study"){clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);scr("done");return}
  const got=R.res.reduce((a,r)=>a+r.got,0),max=R.res.reduce((a,r)=>a+r.max,0);R.got=got;R.max=max;R.pct=Math.round(got/max*100);
  R.cal=R.conf.length?R.qz.questions.reduce((a,q,i)=>{const c=R.conf[i];if(c==null)return a;const right=R.res[i].got>=R.res[i].max;return a+[[.5,1,2],[0,-1,-2]][right?0:1][c]},0):null;
- const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.mode,cal:R.cal,cb:comboOf(R.res)});R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
+ const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.inst?"practice":R.mode,cal:R.cal,cb:comboOf(R.res)});R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
 /* ---------- question screen ---------- */
-function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.innerHTML=SCR.q();if(slide)slideIn(A,old,slide!==-1);bind();if(typeof matchLines==="function"){matchLines();ordFlip()}persistRun();const b=document.querySelector(".body");if(b&&S.run.keepScroll){b.scrollTop=S.run.keepScroll}}
-SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=R.checked||R.mode==="study",rs=R.res[R.i]||mark(q,a),conf=qz.confidence&&R.mode!=="study";
+function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.innerHTML=SCR.q();if(slide)slideIn(A,old,slide!==-1);bind();if(typeof matchLines==="function"){matchLines();ordFlip()}if(typeof flowMount==="function"){const fq=flCur();if(fq&&$("fl"))flowMount(fq,S.run)}if(typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();wkFit()}persistRun();const b=document.querySelector(".body");if(b&&S.run.keepScroll){b.scrollTop=S.run.keepScroll}}
+SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=R.checked,rs=R.res[R.i]||mark(q,a),conf=qz.confidence&&R.mode!=="study";
  const fresh=!!(R.checked&&R.fbx&&R.fbx.i===R.i&&!R.fbx.s);if(fresh)R.fbx.s=1;
- const segs=qz.questions.map((_,i)=>{let c=i<R.i?"d":i===R.i?"cur":"";if(qz.questions[i].type==="summary")c+=" sm";else if(R.mode==="practice"&&R.res[i]&&(i<R.i||ch&&i===R.i))c=stateOf(R.res[i]);return `<i class="${c}"></i>`}).join("");
+ const segs=qz.questions.map((_,i)=>{let c=i<R.i?"d":i===R.i?"cur":"";if(isPage(qz.questions[i]))c+=" sm";else if(R.mode==="study"&&studyDone(R,i)&&(i<R.i||ch&&i===R.i)){const t=R.stu[i];c=t.ok?"ok":t.late?"part":"bad"}else if(inst(R)&&R.res[i]&&(i<R.i||ch&&i===R.i))c=stateOf(R.res[i]);return `<i class="${c}"></i>`}).join("");
  const tmr=R.mode==="study"?`<div class="tmr" style="background:var(--blu)">STUDY</div>`:`<div class="tmr${R.left<=10?" u":""}" id="tm">${icoClock}<span>${fmtT(Math.max(0,R.left))}</span></div>`;
  const img=q.image&&q.type!=="labelling"?`<div class="qimg">${imgHtml(q.image)}</div>`:"";
  let fb="";
- if(R.mode==="study")fb=`<div class="fb study"><h3>Study mode <em>not graded</em></h3><p>${md(q.explanation)}</p><div class="ac">Answer: ${md(showC(q))}</div></div>`;
+ if(R.mode==="study"){const t=R.stu[R.i]||{};
+  if(R.checked){fb=t.ok?`<div class="fb ok"><h3>${fbIcon("ok",fresh)} Right</h3><p>${md(q.explanation)}</p></div>`:t.late?`<div class="fb ok"><h3>${fbIcon("ok",fresh)} Right this time</h3><p>${md(q.explanation)}</p></div>`:`<div class="fb bad"><h3>${t.shown?"Here is the answer":fbIcon("bad",fresh)+" Not quite"}</h3><div class="ac">Answer: ${md(showC(q))}</div><p>${md(q.explanation)}</p></div>`}
+  else if(t.wrong){const part=rs.got>0;fb=`<div class="fb part"><h3>${part?"Nearly there":"Not quite"}</h3><p>${part?"Part of it is right. Have another go.":"Have another go."}</p></div>`}}
  else if(R.checked){const st=stateOf(rs),cc=conf&&R.conf[R.i]===2?(st==="ok"?["ok","Certain and right. Nailed it."]:["bad","Certain but off. Worth a recheck."]):null;fb=`<div class="fb ${st}"><h3>${fbIcon(st,fresh)} ${ST[st][0]}<em>${fmt(rs.got)}/${rs.max}</em></h3>${cc?`<div class="cc ${cc[0]}">${cc[1]}</div>`:""}${st!=="ok"?`<div class="ac">Answer: ${md(showC(q))}</div>`:""}<p>${md(q.explanation)}</p></div>`}
- const hint=q.hint&&R.mode==="practice"&&!ch?`<button class="btn w hint" data-a="hint">HINT</button>`:"";
+ const hint=q.hint&&R.mode==="study"&&!ch&&!R.hint?`<button class="btn w hint" data-a="hint">HINT</button>`:"";
  const confH=conf?`<div class="conf${R.checked?" lock":""}"><span class="lbl">HOW SURE ARE YOU?</span><div class="row">${[["GUESS","+0.5 / 0",1],["FAIRLY SURE","+1 / −1",2],["CERTAIN","+2 / −2",3]].map((c,i)=>`<button class="${R.conf[R.i]===i?"on":""}${R.checked&&R.conf[R.i]===i&&i===2?(stateOf(rs)==="ok"?" cok":" cbad"):""}" data-a="conf:${i}"><span class="bars">${[0,1,2].map(k=>`<i style="height:${5+k*4}px;${k<=i?"":"opacity:.4"}"></i>`).join("")}</span>${c[0]}<small>${c[1]}</small></button>`).join("")}</div></div>`:"";
  const ready=R.checked||(answered(q,a)&&(!conf||R.conf[R.i]!=null));
- const qp=qpos(R),pvB=R.i>0&&!(R.mode==="exam"&&qz.timerType==="perQuestion")?`<button class="btn w pv" data-a="prev" aria-label="Previous">‹</button>`:"";
- if(q.type==="summary")return `<div class="scr"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div>
-<div class="body"><div class="qmeta"><span class="chip b">SUMMARY</span><span class="chip">${qp.n} QUESTIONS AHEAD</span></div>${sumBody(q)}<div style="height:14px"></div></div>
-<div class="qfoot"><div class="frow">${pvB}<button class="btn" id="main" data-a="main">GOT IT ›</button></div></div></div>`;
- const lbl=R.mode==="study"?(R.i===N-1?"DONE":"NEXT ›"):R.mode==="practice"&&!R.checked?"CHECK":R.i===N-1?"FINISH":"NEXT ›";
+ const qp=qpos(R),pvB=R.i>0&&!inst(R)&&!(R.mode==="exam"&&qz.timerType==="perQuestion")?`<button class="btn w pv" data-a="prev" aria-label="Previous">‹</button>`:"";
+ if(isPage(q)){const tc=q.type==="teach";return `<div class="scr"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div>
+<div class="body"><div class="qmeta"><span class="chip b">${tc?"LESSON":"SUMMARY"}</span><span class="chip">${qp.n} QUESTIONS AHEAD</span></div>${tc?teachBody(q,R):sumBody(q)}<div style="height:14px"></div></div>
+<div class="qfoot"><div class="frow">${pvB}<button class="btn" id="main" data-a="main">${tc?(teachMore(q,R)?"NEXT STEP ›":"CONTINUE ›"):"GOT IT ›"}</button></div></div></div>`}
+ const lbl=R.mode==="study"?(R.checked?(R.i===N-1?"DONE":"NEXT ›"):(R.stu[R.i]&&R.stu[R.i].wrong?"CHECK AGAIN":"CHECK")):inst(R)&&!R.checked?"CHECK":R.i===N-1?"FINISH":"NEXT ›";
  return `<div class="scr${fresh?" fxn":""}"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div>${cbBar(R)}
-<div class="body"><div class="qmeta"><span class="chip n">${qp.i} / ${qp.n}</span><span class="chip">${TYPES[q.type]}</span><span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>${R.mode==="practice"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}</div>
-${q.type==="assertion"?"":`<div class="card qcard">${q.type==="fill"?fillQ(q,a,ch,rs):md(q.question)}${img}</div>`}
+<div class="body"><div class="qpg${R.lab?" labq":""}"><div class="qpl">${R.lab?labPanel(R):""}<div class="qmeta"><span class="chip n">${qp.i} / ${qp.n}</span><span class="chip">${esc(q.label||TYPES[q.type])}</span>${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}</div>
+${q.stem?stemCard(q):""}${q.type==="assertion"?"":`<div class="card qcard">${q.type==="fill"?fillQ(q,a,ch,rs):md(q.question)}${img}</div>`}
 ${R.hint&&q.hint?`<div class="hbox">${gicon("lightbulb","width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:4px")} ${md(q.hint)}</div>`:""}
-${typeUI(q,a,ch,R)}${fb}</div>
-<div class="qfoot">${confH}<div class="frow">${pvB}${hint}<button class="btn${!ready&&R.mode!=="study"?" off":""}" id="main" data-a="main">${lbl}</button></div></div></div>`};
+${q.flow||!replayable(q)?flowCard(q,R):""}${typeof lgFigure==="function"?lgFigure(q,R):""}${typeof axFigure==="function"?axFigure(q,R):""}${typeof nwFigure==="function"?nwFigure(q,R):""}${typeof ecFigure==="function"?ecFigure(q,R):""}${typeof psFigure==="function"?psFigure(q,R):""}${q.chart&&q.chart.kind&&q.type!=="growth"&&q.type!=="chartfill"?stCard(q.chart,stId(q,R),{}):""}${q.graph&&q.type!=="plot"?plCard(q.graph,plId(q,R),{hint:q.graph.interactive===false?"":undefined,mode:"trace"}):""}</div><div class="qpr">${wkWrap(q,R,q.labview?"":typeUI(q,a,ch,R))}${q.flow||!replayable(q)?"":flowCard(q,R)}${R.mode==="study"&&!ch&&!(R.lab&&q.labview)?`<button class="shwl" data-a="show">Show the answer</button>`:""}${fb}</div></div></div>
+<div class="qfoot"${R.lab&&q.labview?' style="display:none"':""}>${confH}<div class="frow">${pvB}${hint}${calcBtn(q,qz)}<button class="btn${!ready?" off":""}" id="main" data-a="main">${lbl}</button></div></div></div>`};
 const gapW=v=>Math.max(92,Math.min(240,String(v||"").length*13+40));
 function fillQ(q,a,ch,rs){const nb=q.blanks.length;return md(q.question).replace(/\{\{(\d)\}\}([.,;:!?)]*)/g,(_,k,p)=>{const i=k-1,v=a[i]||"",ok=ch&&q.blanks[i].answers.map(norm).includes(norm(v));const inp=`<input class="gap${v?" has":""}${ch?(ok?" ok":" bad"):""}" data-gap="${i}" placeholder="${k}" enterkeyhint="${i===nb-1?"done":"next"}" style="width:${gapW(v)}px" value="${esc(v)}" ${ch?"readonly":""} autocomplete="off" autocapitalize="off">`;const fix=ch&&!ok?`<span class="gfix">${esc(q.blanks[i].answers[0])}</span>`:"";return `<span class="gw">${inp}${fix}${p}</span>`})}
 function typeUI(q,a,ch,R){const lock=ch?" lock":"";
@@ -59,7 +88,7 @@ function typeUI(q,a,ch,R){const lock=ch?" lock":"";
  case"fill":return `<div class="note">Type into each gap · capital letters don't matter</div>`;
  case"short":return `<input class="inp${ch?(mark(q,a).got?" ok":" bad"):""}" id="sh" placeholder="Type your answer" value="${esc(a||"")}" ${ch?"readonly":""} autocomplete="off" autocapitalize="off">`;
  case"numeric":{const rs=ch?mark(q,a):null,full=ch&&rs.got>=rs.max,tol=q.tolerance&&q.tolerance.value?(q.tolerance.mode==="percent"?"±"+q.tolerance.value+"%":"±"+q.tolerance.value):"";
-  return `<div class="nbox"><input class="nin${ch?(rs.got>0?" ok":" bad"):""}" id="nv" inputmode="decimal" enterkeyhint="done" placeholder="0" value="${esc(a.v)}" ${ch?"readonly":""}>${q.unit!=null?`<input class="nin u${ch?(full?" ok":" bad"):""}" id="nu" placeholder="unit" value="${esc(a.u)}" ${ch?"readonly":""} autocapitalize="off">`:""}</div><div class="note" style="margin-top:10px">${q.unit?"Include the unit · right number, wrong unit = half marks":"Type a number · decimals use a point"}${tol?" · within "+tol+" counts":""}</div>`}
+  return `<div class="nbox"><input class="nin${ch?(rs.got>0?" ok":" bad"):""}" id="nv" inputmode="decimal" enterkeyhint="done" placeholder="?" value="${esc(a.v)}" ${ch?"readonly":""}>${q.unit!=null?`<input class="nin u${ch?(full?" ok":" bad"):""}" id="nu" placeholder="unit" value="${esc(a.u)}" ${ch?"readonly":""} autocapitalize="off">`:""}</div><div class="note" style="margin-top:10px">${q.unit?"Include the unit · right number, wrong unit = half marks":"Type a number · decimals use a point"}${tol?" · within "+tol+" counts":""}</div>`}
  case"matching":return matchUI(q,a,ch,R);
  case"ordering":return `<div class="note">Drag the handle, or use the arrows</div><div id="ol">${ordHtml(q,a,ch,-1)}</div>`;
  case"labelling":return labUI(q,a,ch,R);
@@ -69,6 +98,23 @@ function typeUI(q,a,ch,R){const lock=ch?" lock":"";
  case"math":return mathUI(q,a,ch,R);
  case"stepline":case"stepfix":return stepUI(q,a,ch,R);
  case"flowchart":return flowUI(q,a,ch,R);
+ case"er":case"uml":case"net":case"graph":return diaUI(q,a,ch,R);
+ case"draw":return drawUI(q,a,ch,R);
+ case"table":return tableUI(q,a,ch,R);
+ case"sql":return sqlUI(q,a,ch,R);
+ case"growth":return growUI(q,a,ch,R);
+ case"plot":return plotUI(q,a,ch,R);
+ case"chartfill":return chartfillUI(q,a,ch,R);
+ case"circuit":return circuitUI(q,a,ch,R);
+ case"kmap":return kmapUI(q,a,ch,R);
+ case"journal":case"taccount":case"tb":case"statement":return axUI(q,a,ch,R);
+ case"bits":case"subnet":case"packet":return nwUI(q,a,ch,R);
+ case"acirc":return ecUI(q,a,ch,R);
+ case"case":case"classify":return lwUI(q,a,ch,R);case"sim":return psUI(q,a,ch,R);
+ case"timing":return timingUI(q,a,ch,R);
+ case"tree":return treeUI(q,a,ch,R);
+ case"venn":return vennUI(q,a,ch,R);
+ case"exec":return execUI(q,a,ch,R);
  case"assertion":return `<div class="assert"><div class="qq"><b>ASSERTION</b>${md(q.assertion)}</div><div class="qq r"><b>REASON</b>${md(q.reason)}</div></div>`+Object.keys(ASR).map(k=>{let c=a===k?" sel":"";if(ch)c=k===q.correct?" ok":a===k?" bad":"";return `<button class="opt${c}${lock}${sxc(R,k)}" data-a="as:${k}"><span class="k">${k}</span>${ASR[k]}</button>`}).join("");
  case"structured":return structUI(q,a,R)}return""}
 const MC=["#5b8cff","#ff7a59","#2fb5a3","#c58bff","#ffb400","#ff6fb5"];

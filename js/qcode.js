@@ -8,19 +8,50 @@
 const KW=new Set("if then else elseif endif while do enddo endwhile for from to step endfor repeat until case of endcase default other function procedure returns return begin end start stop let constant const var type record array file call and or not xor mod div goto structure endstructure as declare program uses downto in".split(" "));
 const KIO=new Set("read readln input write writeln display output print".split(" "));
 const KTY=new Set("integer real string character char boolean number".split(" "));
-function hl(t){return String(t).replace(/(\{\{\d+\}\})|(\/\/.*|~[^~]*~|\{[^{}\n]*\})|("[^"]*"|'[^']*'|“[^”]*”|‘[^’]*’)|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z_0-9]*)(\s*\()?|(←|<=|>=|<>|:=|\.\.|[-+*\/=<>%])|([\s\S])/g,
- (m,g,cm,st,nu,id,par,op)=>{
-  if(g)return m;
-  if(cm)return `<span class="tk-c">${esc(m)}</span>`;
-  if(st)return `<span class="tk-s">${esc(m)}</span>`;
-  if(nu)return `<span class="tk-n">${m}</span>`;
-  if(id){const k=id.toLowerCase(),c=KIO.has(k)?"tk-i":KW.has(k)?"tk-k":KTY.has(k)?"tk-t":par?"tk-f":"";return (c?`<span class="${c}">${esc(id)}</span>`:esc(id))+esc(par||"")}
-  if(op)return `<span class="tk-o">${esc(m)}</span>`;
-  return esc(m)})}
+/* Highlighting packs. The language label of a question (q.language) picks one; anything unknown (Algorithm, Pseudocode...) uses the pseudocode pack.
+   kw keywords, bi built-in names, ty types, lit literals (true, null...). ci: keywords ignore capitals. cm comments, st strings, op operators are regex sources. */
+const HW=s=>new Set(s.split(" "));
+const HLP={
+ pseudo:{cm:String.raw`\/\/.*|~[^~]*~|\{[^{}\n]*\}`,st:String.raw`"[^"]*"|'[^']*'|“[^”]*”|‘[^’]*’`,op:String.raw`←|<=|>=|<>|:=|\.\.|[-+*\/=<>%]`,ci:1,kw:KW,bi:KIO,ty:KTY,lit:HW(""),caps:0},
+ js:{cm:String.raw`\/\/.*|\/\*[\s\S]*?(?:\*\/|$)`,st:String.raw`"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`+"`(?:[^`\\\\]|\\\\.)*`?",op:String.raw`=>|===|!==|==|!=|<=|>=|&&|\|\||\?\?|\+\+|--|\*\*|[-+*\/%=<>!&|^~?:]`,ci:0,caps:1,
+  kw:HW("async await break case catch class const continue default delete do else export extends finally for function if import in instanceof let new of return static super switch this throw try typeof var void while yield get set"),
+  bi:HW("console log Math Array Object String Number Boolean JSON Map Set Promise Date parseInt parseFloat isNaN prompt alert require module"),ty:HW(""),lit:HW("true false null undefined NaN Infinity")},
+ py:{cm:String.raw`#.*`,st:String.raw`[fFrRbB]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)`,op:String.raw`==|!=|<=|>=|\/\/|\*\*|:=|->|[-+*\/%=<>@&|^~]`,ci:0,caps:0,
+  kw:HW("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case"),
+  bi:HW("print input len range int float str bool list dict set tuple sum min max abs sorted reversed enumerate zip map filter open type isinstance round any all self"),ty:HW(""),lit:HW("True False None")},
+ sql:{cm:String.raw`--.*|\/\*[\s\S]*?(?:\*\/|$)`,st:String.raw`'(?:[^']|'')*'?`,op:String.raw`<>|<=|>=|!=|\|\||[-+*\/%=<>]`,ci:1,caps:0,
+  kw:HW("select from where group by order having join inner left right outer full cross on as and or not in is like between distinct limit offset union all intersect except insert into values update set delete create table drop alter add primary key foreign references default unique index view case when then else end exists asc desc with check constraint"),
+  bi:HW(""),ty:HW("int integer text varchar char real float double date datetime boolean numeric decimal"),lit:HW("null true false")},
+ c:{cm:String.raw`\/\/.*|\/\*[\s\S]*?(?:\*\/|$)|#[ \t]*(?:include|define|if|ifdef|ifndef|endif)[^\n]*`,st:String.raw`"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?`,op:String.raw`<<|>>|==|!=|<=|>=|&&|\|\||\+\+|--|->|[-+*\/%=<>!&|^~?:]`,ci:0,caps:1,
+  kw:HW("if else for while do switch case break continue return goto typedef struct union enum static const extern volatile sizeof class public private protected new delete this try catch throw throws final import package abstract interface implements extends namespace using template virtual override default"),
+  bi:HW("printf scanf System out println print cout cin endl main"),ty:HW("int long short char float double bool boolean unsigned signed void string size_t byte var auto"),lit:HW("true false null NULL nullptr")}};
+function hlKey(l){l=String(l||"").trim().toLowerCase();
+ if(/^(js|javascript|node|node\.?js|ecmascript|typescript|ts)$/.test(l))return"js";
+ if(/^(py|python|python ?3)$/.test(l))return"py";
+ if(/^(sql|sqlite|mysql|postgres|postgresql|t-?sql)$/.test(l))return"sql";
+ if(/^(c|c\+\+|cpp|c#|csharp|java)$/.test(l))return"c";
+ return"pseudo"}
+/* tokenizes a whole listing (so a block comment or a """string""" can run over several lines) and returns one html string per line; {{n}} gaps are left as they are */
+function hlLines(text,lang){
+ const P=HLP[hlKey(lang)];
+ if(!P.re)P.re=new RegExp(String.raw`(\{\{\d+\}\})|(${P.cm})|(${P.st})|(0[xXbB][0-9a-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)|([A-Za-z_$][\w$]*)(\s*\()?|(${P.op})|([\s\S])`,"g");
+ const lines=[""],add=(c,s)=>s.split("\n").forEach((p,i)=>{if(i)lines.push("");if(p)lines[lines.length-1]+=c?`<span class="${c}">${esc(p)}</span>`:esc(p)});
+ let m;P.re.lastIndex=0;
+ while((m=P.re.exec(String(text)))){
+  const[t,g,cm,st,nu,id,par,op]=m;
+  if(g)lines[lines.length-1]+=t;
+  else if(cm)add("tk-c",t);else if(st)add("tk-s",t);else if(nu)add("tk-n",t);
+  else if(id){const k=P.ci?id.toLowerCase():id;
+   const c=P.lit.has(k)?"tk-n":P.bi.has(k)?"tk-i":P.kw.has(k)?"tk-k":P.ty.has(k)?"tk-t":par?"tk-f":P.caps&&/^[A-Z]/.test(id)?"tk-t":"";
+   add(c,id);if(par)add("",par)}
+  else if(op)add("tk-o",t);
+  else add("",t)}
+ return lines}
+const hl=(t,lang)=>hlLines(t,lang).join("\n");
 /* o.lang: label · o.gap(n): html for a {{n}} gap · o.line(n): {cls, attr} makes line n tappable */
 function codePanel(text,o){o=o||{};
- const rows=String(text).replace(/\n$/,"").split("\n").map((ln,i)=>{
-  const body=hl(ln).replace(/\{\{(\d+)\}\}/g,(_,n)=>o.gap?o.gap(+n):"{{"+n+"}}")||"&nbsp;";
+ const rows=hlLines(String(text).replace(/\n$/,""),o.lang).map((ln,i)=>{
+  const body=ln.replace(/\{\{(\d+)\}\}/g,(_,n)=>o.gap?o.gap(+n):"{{"+n+"}}")||"&nbsp;";
   const L=o.line?o.line(i+1):null,num=`<i class="ln">${i+1}</i>`,cc=`<span class="cc">${body}</span>`;
   return L&&L.attr?`<button type="button" class="cl sl ${L.cls||""}" ${L.attr}>${num}${cc}</button>`:`<div class="cl ${L&&L.cls||""}">${num}${cc}</div>`}).join("");
  return `<div class="codebox"><div class="chd">${esc(o.lang||"Code")}</div><div class="csc"><div class="cp">${rows}</div></div></div>`}
@@ -60,6 +91,21 @@ function qcheck(q){
     if(k==="text"&&(!Array.isArray(n.accepted)||!n.accepted.length))return"node "+n.id+": accepted is needed when text is asked"}}
   if(!asks)return'at least one node needs "ask"';
   for(const e of q.edges||[])if(!ids.has(e.from)||!ids.has(e.to))return"an edge points to a node that does not exist"}
+ if(q.flow&&typeof flowCheck==="function"){const fe=flowCheck(q.flow);if(fe)return"flow: "+fe}
+ if(q.type==="table"&&typeof tcheck==="function")return tcheck(q);
+ if(q.type==="sql"&&typeof sqlCheck==="function")return sqlCheck(q);
+ if(q.type==="growth"&&typeof growCheck==="function")return growCheck(q);
+ if(q.type==="exec"&&typeof execCheck==="function")return execCheck(q);
+ if((q.type==="er"||q.type==="uml"||q.type==="net"||q.type==="graph"||q.type==="draw")&&typeof dcheck==="function")return dcheck(q);
+ if(typeof lwCheck==="function"&&(q.type==="case"||q.type==="classify")){const e=lwCheck(q);if(e)return e}
+ if(typeof psCheck==="function"&&(q.type==="sim"||q.sim)){const e=psCheck(q);if(e)return e}
+ if(typeof ecCheck==="function"&&(q.type==="acirc"||q.ec)){const e=ecCheck(q);if(e)return e}
+ if(typeof nwCheck==="function"&&(q.type==="bits"||q.type==="subnet"||q.type==="packet"||q.addr||(q.topo&&q.type!=="packet")||q.rt||q.encap)){const e=nwCheck(q);if(e)return e}
+ if(typeof axCheck==="function"&&(q.type==="journal"||q.type==="taccount"||q.type==="tb"||q.type==="statement"||q.ledger)){const e=axCheck(q);if(e)return e}
+ if(typeof logicCheck==="function"&&(q.type==="circuit"||q.type==="kmap"||q.type==="timing"||q.circuit||q.timing||q.kmap)){const e=logicCheck(q);if(e)return e}
+ if((q.type==="chartfill"||q.type==="tree"||q.type==="venn"||(q.chart&&q.chart.kind&&q.type!=="growth"))&&typeof statCheck==="function")return statCheck(q);
+ if(q.type==="plot"&&typeof plotCheck==="function")return plotCheck(q);
+ if(q.graph&&q.type!=="plot"&&typeof graphCheck==="function"){const e=graphCheck(q.graph);if(e)return e}
  return typeof mcheck==="function"?mcheck(q):null}
 
 /* ---------- marking ---------- */

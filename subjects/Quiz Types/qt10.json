@@ -1,0 +1,99 @@
+{
+ "title": "Table completion",
+ "chapter": "Global",
+ "description": "One question of this type.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "grid",
+   "marks": 4,
+   "question": "Complete the truth table for **NOT (A AND B)**.",
+   "columns": [
+    "A",
+    "B",
+    "NOT (A AND B)"
+   ],
+   "rows": [
+    [
+     {
+      "given": "0"
+     },
+     {
+      "given": "0"
+     },
+     {
+      "answer": [
+       "1"
+      ],
+      "choices": [
+       "0",
+       "1"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "0"
+     },
+     {
+      "given": "1"
+     },
+     {
+      "answer": [
+       "1"
+      ],
+      "choices": [
+       "0",
+       "1"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "1"
+     },
+     {
+      "given": "0"
+     },
+     {
+      "answer": [
+       "1"
+      ],
+      "choices": [
+       "0",
+       "1"
+      ]
+     }
+    ],
+    [
+     {
+      "given": "1"
+     },
+     {
+      "given": "1"
+     },
+     {
+      "answer": [
+       "0"
+      ],
+      "choices": [
+       "0",
+       "1"
+      ]
+     }
+    ]
+   ],
+   "explanation": "A AND B is 1 only when both inputs are 1. NOT inverts it. This gate is NAND.",
+   "id": "q01"
+  }
+ ]
+}

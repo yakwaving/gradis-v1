@@ -1,0 +1,96 @@
+{
+ "title": "Structured with parts",
+ "chapter": "Global",
+ "description": "Parts a, b and c with a calculator.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "structured",
+   "id": "q01",
+   "question": "A shop sells pens, books and rulers. The table shows one day's sales.",
+   "table": {
+    "cols": [
+     "item",
+     "number sold",
+     "price each ($)"
+    ],
+    "rows": [
+     [
+      "pens",
+      "12",
+      "1.50"
+     ],
+     [
+      "books",
+      "5",
+      "8.20"
+     ],
+     [
+      "rulers",
+      "20",
+      "0.65"
+     ]
+    ]
+   },
+   "parts": [
+    {
+     "type": "numeric",
+     "marks": 2,
+     "question": "Find the money taken from pens and books together, in dollars.",
+     "correct": 59,
+     "tolerance": {
+      "mode": "absolute",
+      "value": 0.01
+     },
+     "unit": "$",
+     "acceptedUnits": [
+      "$",
+      "dollars"
+     ],
+     "hint": "Number sold times price, for each item, then add.",
+     "explanation": "Pens: 12 × 1.50 = 18.00. Books: 5 × 8.20 = 41.00. Together 59.00. Watch out: the rulers are not part of this part, so leave them out."
+    },
+    {
+     "type": "numeric",
+     "marks": 2,
+     "question": "Find the total money taken from all three items, in dollars.",
+     "correct": 72,
+     "tolerance": {
+      "mode": "absolute",
+      "value": 0.01
+     },
+     "unit": "$",
+     "acceptedUnits": [
+      "$",
+      "dollars"
+     ],
+     "hint": "Rulers: 20 × 0.65.",
+     "explanation": "Rulers: 20 × 0.65 = 13.00, so the total is 59.00 + 13.00 = 72.00. Watch out: 20 × 0.65 is 13, not 1.3."
+    },
+    {
+     "type": "single",
+     "marks": 1,
+     "question": "What percentage of the day's total comes from the rulers, to the nearest whole number?",
+     "options": [
+      "18%",
+      "22%",
+      "13%",
+      "72%"
+     ],
+     "correct": 0,
+     "hint": "Divide by the total of all three items.",
+     "explanation": "13 ÷ 72 × 100 = 18.06, so 18%. Watch out: 22% comes from dividing by 59, the pens and books only."
+    }
+   ]
+  }
+ ]
+}

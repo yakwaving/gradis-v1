@@ -1,0 +1,368 @@
+{
+ "title": "Accounting",
+ "chapter": "Accounting",
+ "description": "Journal, post, balance, trial balance, statements.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Accounting",
+ "timerType": "wholeQuiz",
+ "totalTime": 840,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "teach",
+   "title": "Double entry in T-accounts",
+   "intro": "Every transaction is written twice: once as a debit, once as a credit.",
+   "parts": [
+    {
+     "kind": "flow",
+     "flow": {
+      "title": "Three transactions",
+      "ledger": {
+       "kind": "t",
+       "reveal": true,
+       "bal": false,
+       "accounts": [
+        "Cash",
+        "Capital",
+        "Purchases",
+        "Ako"
+       ],
+       "transactions": [
+        {
+         "text": "Owner puts in cash",
+         "dr": "Cash",
+         "cr": "Capital",
+         "amt": 10000
+        },
+        {
+         "text": "Goods bought for cash",
+         "dr": "Purchases",
+         "cr": "Cash",
+         "amt": 3000
+        },
+        {
+         "text": "Goods bought on credit from Ako",
+         "dr": "Purchases",
+         "cr": "Ako",
+         "amt": 2000
+        }
+       ],
+       "title": "Ledger"
+      },
+      "beats": [
+       {
+        "say": "The ledger starts empty. Each account is a T: debits on the left, credits on the right.",
+        "lshow": 0
+       },
+       {
+        "say": "The owner puts in 10,000 cash. Cash gains, so it is debited. Capital is what the business owes the owner, so it is credited.",
+        "lshow": 1
+       },
+       {
+        "say": "Goods bought for 3,000 cash. Purchases is debited and Cash is credited, because cash went out.",
+        "lshow": 2
+       },
+       {
+        "say": "Goods bought on credit for 2,000. Purchases is debited again. Nothing is paid yet, so the credit goes to Ako, the creditor.",
+        "lshow": 3
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dont",
+     "body": "Debit does not mean decrease and credit does not mean increase. The side depends on the type of account."
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "journal",
+   "marks": 2,
+   "question": "The owner took 1,500 from the till for personal use. Write the journal entry.",
+   "accounts": [
+    "Furniture",
+    "Purchases",
+    "Mbah Ltd",
+    "Cash",
+    "Bank",
+    "Sales",
+    "Drawings",
+    "Neba",
+    "Depreciation expense",
+    "Accumulated depreciation",
+    "Equipment"
+   ],
+   "entries": [
+    {
+     "date": "9 Mar",
+     "dr": [
+      [
+       "Drawings",
+       1500
+      ]
+     ],
+     "cr": [
+      [
+       "Cash",
+       1500
+      ]
+     ]
+    }
+   ],
+   "hint": "This is not a business cost.",
+   "explanation": "Drawings reduce what the business owes the owner, so Drawings is debited. Cash goes out, so Cash is credited. Watch out: Drawings is not an expense, so it never appears in the income statement.",
+   "id": "q02"
+  },
+  {
+   "type": "taccount",
+   "mode": "post",
+   "marks": 6,
+   "question": "Post these three transactions into the T-accounts.",
+   "accounts": [
+    "Cash",
+    "Capital",
+    "Sales",
+    "Rent"
+   ],
+   "transactions": [
+    {
+     "text": "Owner puts in cash",
+     "dr": "Cash",
+     "cr": "Capital",
+     "amt": 20000
+    },
+    {
+     "text": "Cash sales",
+     "dr": "Cash",
+     "cr": "Sales",
+     "amt": 6500
+    },
+    {
+     "text": "Rent paid in cash",
+     "dr": "Rent",
+     "cr": "Cash",
+     "amt": 1800
+    }
+   ],
+   "hint": "Each transaction is posted twice, once to a debit side and once to a credit side.",
+   "explanation": "Cash is debited for the first two and credited for the rent. Capital and Sales are credited, and Rent is debited. Watch out: paying rent debits Rent and credits Cash, so Cash is on the credit side that time.",
+   "id": "q03"
+  },
+  {
+   "type": "taccount",
+   "mode": "balance",
+   "marks": 4,
+   "question": "Balance the Cash and Sales accounts. Give each balance and say whether it is a Dr or a Cr balance.",
+   "accounts": [
+    "Cash",
+    "Capital",
+    "Sales",
+    "Rent",
+    "Drawings"
+   ],
+   "transactions": [
+    {
+     "text": "Owner puts in cash",
+     "dr": "Cash",
+     "cr": "Capital",
+     "amt": 15000
+    },
+    {
+     "text": "Cash sales",
+     "dr": "Cash",
+     "cr": "Sales",
+     "amt": 4200
+    },
+    {
+     "text": "Rent paid",
+     "dr": "Rent",
+     "cr": "Cash",
+     "amt": 1350
+    },
+    {
+     "text": "Drawings",
+     "dr": "Drawings",
+     "cr": "Cash",
+     "amt": 900
+    },
+    {
+     "text": "Cash sales",
+     "dr": "Cash",
+     "cr": "Sales",
+     "amt": 2550
+    }
+   ],
+   "ask": [
+    "Cash",
+    "Sales"
+   ],
+   "hint": "Add each side, then subtract the smaller from the larger.",
+   "explanation": "Cash: debits 21,750 less credits 2,250 leaves 19,500 Dr. Sales has only credits, so the balance is 6,750 Cr. Watch out: Cash has a debit balance because it is an asset, but Sales is a credit balance.",
+   "id": "q04"
+  },
+  {
+   "type": "tb",
+   "mode": "sort",
+   "totals": true,
+   "marks": 6,
+   "question": "Place each balance in the correct column of the trial balance, then add the columns.",
+   "balances": [
+    [
+     "Cash",
+     4200,
+     "dr"
+    ],
+    [
+     "Debtors",
+     3000,
+     "dr"
+    ],
+    [
+     "Furniture",
+     8400,
+     "dr"
+    ],
+    [
+     "Purchases",
+     9300,
+     "dr"
+    ],
+    [
+     "Rent",
+     2400,
+     "dr"
+    ],
+    [
+     "Drawings",
+     1500,
+     "dr"
+    ],
+    [
+     "Capital",
+     10000,
+     "cr"
+    ],
+    [
+     "Sales",
+     16900,
+     "cr"
+    ],
+    [
+     "Creditors",
+     1900,
+     "cr"
+    ]
+   ],
+   "hint": "Assets and expenses are debit balances. Income, capital and creditors are credit balances.",
+   "explanation": "Debit balances: assets, expenses and drawings, which total 28,800. Credit balances: capital, sales and creditors, which total 28,800. Watch out: Drawings looks like a reduction but it is a debit balance.",
+   "id": "q05"
+  },
+  {
+   "type": "tb",
+   "mode": "find",
+   "marks": 2,
+   "question": "The trial balance below does not agree because one balance was left out. Find it.",
+   "balances": [
+    [
+     "Cash",
+     4200,
+     "dr"
+    ],
+    [
+     "Debtors",
+     3000,
+     "dr"
+    ],
+    [
+     "Furniture",
+     8400,
+     "dr"
+    ],
+    [
+     "Purchases",
+     9300,
+     "dr"
+    ],
+    [
+     "Rent",
+     2400,
+     "dr"
+    ],
+    [
+     "Drawings",
+     1500,
+     "dr"
+    ],
+    [
+     "Capital",
+     10000,
+     "cr"
+    ],
+    [
+     "Sales",
+     16900,
+     "cr"
+    ],
+    [
+     "Creditors",
+     1900,
+     "cr"
+    ]
+   ],
+   "omit": "Drawings",
+   "hint": "Compare the two totals.",
+   "explanation": "The debit column is 1,500 short, so the missing balance is a debit of 1,500, which is Drawings. Watch out: the side with the smaller total is the side the missing figure belongs to.",
+   "id": "q06"
+  },
+  {
+   "type": "statement",
+   "marks": 4,
+   "question": "Equipment cost 24,000 and is depreciated at 20% a year on cost. Complete the working.",
+   "title": "Equipment",
+   "sub": "straight line depreciation",
+   "rows": [
+    {
+     "label": "Equipment at cost",
+     "v": 24000
+    },
+    {
+     "label": "Accumulated depreciation brought forward",
+     "v": 4800
+    },
+    {
+     "label": "Charge for the year (20% of cost)",
+     "v": 4800,
+     "blank": true
+    },
+    {
+     "label": "Accumulated depreciation carried forward",
+     "sum": [
+      1,
+      2
+     ],
+     "blank": true
+    },
+    {
+     "label": "Net book value",
+     "sum": [
+      0
+     ],
+     "minus": [
+      3
+     ],
+     "blank": true,
+     "total": true
+    }
+   ],
+   "hint": "Straight line takes the same percentage of cost every year.",
+   "explanation": "20% of 24,000 is 4,800 a year. Accumulated depreciation grows to 9,600, so the net book value is 14,400. Watch out: the percentage is applied to cost, not to the net book value.",
+   "id": "q07"
+  }
+ ]
+}

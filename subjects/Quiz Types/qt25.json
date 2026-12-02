@@ -1,0 +1,1004 @@
+{
+ "title": "Trees and graphs",
+ "chapter": "Computer science",
+ "description": "Order, find, fill, draw.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 840,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "graph",
+   "marks": 3,
+   "question": "Depth-first search starts at A and visits neighbours in alphabetical order. Tap the vertices in the order they are visited.",
+   "diagram": {
+    "h": 80,
+    "nodes": [
+     {
+      "id": "A",
+      "shape": "vertex",
+      "x": 50,
+      "y": 12,
+      "text": "A",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "B",
+      "shape": "vertex",
+      "x": 24,
+      "y": 40,
+      "text": "B",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "C",
+      "shape": "vertex",
+      "x": 76,
+      "y": 40,
+      "text": "C",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "D",
+      "shape": "vertex",
+      "x": 50,
+      "y": 68,
+      "text": "D",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "E",
+      "shape": "vertex",
+      "x": 88,
+      "y": 68,
+      "text": "E",
+      "w": 12,
+      "h": 12
+     }
+    ],
+    "edges": [
+     {
+      "from": "A",
+      "to": "B"
+     },
+     {
+      "from": "A",
+      "to": "C"
+     },
+     {
+      "from": "B",
+      "to": "D"
+     },
+     {
+      "from": "C",
+      "to": "D"
+     },
+     {
+      "from": "C",
+      "to": "E"
+     }
+    ]
+   },
+   "explanation": "DFS goes as deep as it can: A, B, D, then from D back to C (D's other neighbour), then E. Watch out: C is reached through D here, not straight from A, because DFS follows B's branch to its end first.",
+   "order": [
+    "A",
+    "B",
+    "D",
+    "C",
+    "E"
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "graph",
+   "marks": 3,
+   "question": "This is meant to be a binary search tree. Two nodes are in the wrong place. Tap them.",
+   "diagram": {
+    "h": 70,
+    "nodes": [
+     {
+      "id": "n8",
+      "shape": "vertex",
+      "x": 50,
+      "y": 10,
+      "text": "8",
+      "w": 12,
+      "h": 12,
+      "name": "node 8"
+     },
+     {
+      "id": "n3",
+      "shape": "vertex",
+      "x": 28,
+      "y": 32,
+      "text": "3",
+      "w": 12,
+      "h": 12,
+      "name": "node 3"
+     },
+     {
+      "id": "n10",
+      "shape": "vertex",
+      "x": 72,
+      "y": 32,
+      "text": "10",
+      "w": 12,
+      "h": 12,
+      "name": "node 10"
+     },
+     {
+      "id": "n1",
+      "shape": "vertex",
+      "x": 16,
+      "y": 54,
+      "text": "1",
+      "w": 12,
+      "h": 12,
+      "name": "node 1"
+     },
+     {
+      "id": "n9",
+      "shape": "vertex",
+      "x": 40,
+      "y": 54,
+      "text": "9",
+      "w": 12,
+      "h": 12,
+      "name": "node 9"
+     },
+     {
+      "id": "n7",
+      "shape": "vertex",
+      "x": 60,
+      "y": 54,
+      "text": "7",
+      "w": 12,
+      "h": 12,
+      "name": "node 7"
+     },
+     {
+      "id": "n14",
+      "shape": "vertex",
+      "x": 84,
+      "y": 54,
+      "text": "14",
+      "w": 12,
+      "h": 12,
+      "name": "node 14"
+     }
+    ],
+    "edges": [
+     {
+      "from": "n8",
+      "to": "n3"
+     },
+     {
+      "from": "n8",
+      "to": "n10"
+     },
+     {
+      "from": "n3",
+      "to": "n1"
+     },
+     {
+      "from": "n3",
+      "to": "n9"
+     },
+     {
+      "from": "n10",
+      "to": "n7"
+     },
+     {
+      "from": "n10",
+      "to": "n14"
+     }
+    ]
+   },
+   "explanation": "In a binary search tree everything in the left subtree is smaller than the root and everything in the right is larger. 9 is under 3 but is bigger than the root 8, and 7 is under 10 but is smaller than 8. Watch out: both nodes look fine next to their parent; the rule must hold against every ancestor.",
+   "find": [
+    "n9",
+    "n7"
+   ],
+   "id": "q02"
+  },
+  {
+   "type": "graph",
+   "marks": 4,
+   "question": "Dijkstra's algorithm starts at A. Fill in the shortest distance from A to each vertex.",
+   "diagram": {
+    "h": 70,
+    "nodes": [
+     {
+      "id": "A",
+      "shape": "vertex",
+      "x": 12,
+      "y": 34,
+      "text": "A = 0",
+      "w": 18,
+      "h": 11
+     },
+     {
+      "id": "B",
+      "shape": "vertex",
+      "x": 50,
+      "y": 10,
+      "text": "B = {d1}",
+      "w": 22,
+      "h": 11
+     },
+     {
+      "id": "C",
+      "shape": "vertex",
+      "x": 50,
+      "y": 58,
+      "text": "C = {d2}",
+      "w": 22,
+      "h": 11
+     },
+     {
+      "id": "D",
+      "shape": "vertex",
+      "x": 88,
+      "y": 34,
+      "text": "D = {d3}",
+      "w": 22,
+      "h": 11
+     }
+    ],
+    "edges": [
+     {
+      "from": "A",
+      "to": "B",
+      "label": "4"
+     },
+     {
+      "from": "A",
+      "to": "C",
+      "label": "1"
+     },
+     {
+      "from": "C",
+      "to": "B",
+      "label": "2"
+     },
+     {
+      "from": "B",
+      "to": "D",
+      "label": "5"
+     },
+     {
+      "from": "C",
+      "to": "D",
+      "label": "8"
+     }
+    ]
+   },
+   "explanation": "C = 1 (direct). B = min(4, 1+2) = 3 through C. D = min(3+5, 1+8) = 8. Watch out: the direct edge A to B costs 4, but the route through C costs only 3.",
+   "slots": [
+    {
+     "id": "d1",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "8",
+      "9"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "d2",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "8",
+      "9"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "d3",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "8",
+      "9"
+     ],
+     "answer": 5
+    }
+   ],
+   "id": "q03"
+  },
+  {
+   "type": "graph",
+   "label": "FLOWCHART",
+   "marks": 3,
+   "question": "This flowchart prints a ticket type from an age. The age is 70. Tap the shapes in the order the program visits them.",
+   "diagram": {
+    "h": 126,
+    "nodes": [
+     {
+      "id": "S",
+      "shape": "terminator",
+      "x": 50,
+      "y": 8,
+      "text": "Start",
+      "w": 26,
+      "h": 9
+     },
+     {
+      "id": "R",
+      "shape": "io",
+      "x": 50,
+      "y": 24,
+      "text": "Read age",
+      "w": 34,
+      "h": 10
+     },
+     {
+      "id": "D1",
+      "shape": "decision",
+      "x": 50,
+      "y": 46,
+      "text": "age < 12?",
+      "w": 40,
+      "h": 17
+     },
+     {
+      "id": "F",
+      "shape": "process",
+      "x": 16,
+      "y": 72,
+      "text": "Print Child",
+      "w": 26,
+      "h": 10
+     },
+     {
+      "id": "D2",
+      "shape": "decision",
+      "x": 68,
+      "y": 72,
+      "text": "age >= 65?",
+      "w": 40,
+      "h": 17
+     },
+     {
+      "id": "P",
+      "shape": "process",
+      "x": 46,
+      "y": 98,
+      "text": "Print Adult",
+      "w": 26,
+      "h": 10
+     },
+     {
+      "id": "M",
+      "shape": "process",
+      "x": 86,
+      "y": 98,
+      "text": "Print Senior",
+      "w": 26,
+      "h": 10
+     },
+     {
+      "id": "E",
+      "shape": "terminator",
+      "x": 50,
+      "y": 118,
+      "text": "End",
+      "w": 22,
+      "h": 8
+     }
+    ],
+    "edges": [
+     {
+      "from": "S",
+      "to": "R",
+      "kind": "arrow"
+     },
+     {
+      "from": "R",
+      "to": "D1",
+      "kind": "arrow"
+     },
+     {
+      "from": "D1",
+      "to": "F",
+      "kind": "arrow",
+      "label": "Yes"
+     },
+     {
+      "from": "D1",
+      "to": "D2",
+      "kind": "arrow",
+      "label": "No"
+     },
+     {
+      "from": "D2",
+      "to": "P",
+      "kind": "arrow",
+      "label": "No"
+     },
+     {
+      "from": "D2",
+      "to": "M",
+      "kind": "arrow",
+      "label": "Yes"
+     },
+     {
+      "from": "F",
+      "to": "E",
+      "kind": "arrow",
+      "via": [
+       [
+        14,
+        118
+       ]
+      ]
+     },
+     {
+      "from": "P",
+      "to": "E",
+      "kind": "arrow"
+     },
+     {
+      "from": "M",
+      "to": "E",
+      "kind": "arrow",
+      "via": [
+       [
+        86,
+        118
+       ]
+      ]
+     }
+    ]
+   },
+   "order": [
+    "S",
+    "R",
+    "D1",
+    "D2",
+    "M",
+    "E"
+   ],
+   "flow": {
+    "title": "Following the flowchart with an age of 8",
+    "diagram": {
+     "h": 126,
+     "nodes": [
+      {
+       "id": "S",
+       "shape": "terminator",
+       "x": 50,
+       "y": 8,
+       "text": "Start",
+       "w": 26,
+       "h": 9
+      },
+      {
+       "id": "R",
+       "shape": "io",
+       "x": 50,
+       "y": 24,
+       "text": "Read age",
+       "w": 34,
+       "h": 10
+      },
+      {
+       "id": "D1",
+       "shape": "decision",
+       "x": 50,
+       "y": 46,
+       "text": "age < 12?",
+       "w": 40,
+       "h": 17
+      },
+      {
+       "id": "F",
+       "shape": "process",
+       "x": 16,
+       "y": 72,
+       "text": "Print Child",
+       "w": 26,
+       "h": 10
+      },
+      {
+       "id": "D2",
+       "shape": "decision",
+       "x": 68,
+       "y": 72,
+       "text": "age >= 65?",
+       "w": 40,
+       "h": 17
+      },
+      {
+       "id": "P",
+       "shape": "process",
+       "x": 46,
+       "y": 98,
+       "text": "Print Adult",
+       "w": 26,
+       "h": 10
+      },
+      {
+       "id": "M",
+       "shape": "process",
+       "x": 86,
+       "y": 98,
+       "text": "Print Senior",
+       "w": 26,
+       "h": 10
+      },
+      {
+       "id": "E",
+       "shape": "terminator",
+       "x": 50,
+       "y": 118,
+       "text": "End",
+       "w": 22,
+       "h": 8
+      }
+     ],
+     "edges": [
+      {
+       "from": "S",
+       "to": "R",
+       "kind": "arrow"
+      },
+      {
+       "from": "R",
+       "to": "D1",
+       "kind": "arrow"
+      },
+      {
+       "from": "D1",
+       "to": "F",
+       "kind": "arrow",
+       "label": "Yes"
+      },
+      {
+       "from": "D1",
+       "to": "D2",
+       "kind": "arrow",
+       "label": "No"
+      },
+      {
+       "from": "D2",
+       "to": "P",
+       "kind": "arrow",
+       "label": "No"
+      },
+      {
+       "from": "D2",
+       "to": "M",
+       "kind": "arrow",
+       "label": "Yes"
+      },
+      {
+       "from": "F",
+       "to": "E",
+       "kind": "arrow",
+       "via": [
+        [
+         14,
+         118
+        ]
+       ]
+      },
+      {
+       "from": "P",
+       "to": "E",
+       "kind": "arrow"
+      },
+      {
+       "from": "M",
+       "to": "E",
+       "kind": "arrow",
+       "via": [
+        [
+         86,
+         118
+        ]
+       ]
+      }
+     ]
+    },
+    "diagramType": "graph",
+    "predict": true,
+    "askText": "Which shape comes next?",
+    "walk": [
+     {
+      "n": "S",
+      "say": "The program starts here."
+     },
+     {
+      "n": "R",
+      "say": "It reads the age: 8."
+     },
+     {
+      "n": "D1",
+      "say": "Is 8 < 12? Yes, so follow the Yes line."
+     },
+     {
+      "n": "F",
+      "say": "That leads to Print Child."
+     },
+     {
+      "n": "E",
+      "say": "Every path ends at End."
+     }
+    ],
+    "end": "Done: an age of 8 prints Child. The Adult and Senior shapes were never visited."
+   },
+   "explanation": "70 < 12 is false, so the program follows No to the second test. 70 >= 65 is true, so it follows Yes to Print Senior, then End. Watch out: the second test is reached only through No, and Print Child and Print Adult are never visited.",
+   "id": "q04"
+  },
+  {
+   "type": "graph",
+   "marks": 3,
+   "question": "Breadth-first search starts at A and visits all neighbours of a vertex before going further out. Tap the vertices in the order they are visited.",
+   "diagram": {
+    "h": 84,
+    "nodes": [
+     {
+      "id": "A",
+      "shape": "vertex",
+      "x": 50,
+      "y": 12,
+      "text": "A",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "B",
+      "shape": "vertex",
+      "x": 26,
+      "y": 38,
+      "text": "B",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "C",
+      "shape": "vertex",
+      "x": 78,
+      "y": 38,
+      "text": "C",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "D",
+      "shape": "vertex",
+      "x": 12,
+      "y": 68,
+      "text": "D",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "E",
+      "shape": "vertex",
+      "x": 40,
+      "y": 68,
+      "text": "E",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "F",
+      "shape": "vertex",
+      "x": 78,
+      "y": 68,
+      "text": "F",
+      "w": 12,
+      "h": 12
+     }
+    ],
+    "edges": [
+     {
+      "from": "A",
+      "to": "B"
+     },
+     {
+      "from": "A",
+      "to": "C"
+     },
+     {
+      "from": "B",
+      "to": "D"
+     },
+     {
+      "from": "B",
+      "to": "E"
+     },
+     {
+      "from": "C",
+      "to": "F"
+     }
+    ]
+   },
+   "order": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   "flow": {
+    "title": "Depth-first search: as deep as possible first",
+    "diagram": {
+     "h": 84,
+     "nodes": [
+      {
+       "id": "A",
+       "shape": "vertex",
+       "x": 50,
+       "y": 12,
+       "text": "A",
+       "w": 12,
+       "h": 12
+      },
+      {
+       "id": "B",
+       "shape": "vertex",
+       "x": 24,
+       "y": 40,
+       "text": "B",
+       "w": 12,
+       "h": 12
+      },
+      {
+       "id": "C",
+       "shape": "vertex",
+       "x": 76,
+       "y": 40,
+       "text": "C",
+       "w": 12,
+       "h": 12
+      },
+      {
+       "id": "D",
+       "shape": "vertex",
+       "x": 24,
+       "y": 68,
+       "text": "D",
+       "w": 12,
+       "h": 12
+      },
+      {
+       "id": "E",
+       "shape": "vertex",
+       "x": 76,
+       "y": 68,
+       "text": "E",
+       "w": 12,
+       "h": 12
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "from": "A",
+       "to": "C"
+      },
+      {
+       "from": "B",
+       "to": "D"
+      },
+      {
+       "from": "C",
+       "to": "E"
+      }
+     ]
+    },
+    "diagramType": "graph",
+    "predict": true,
+    "askText": "Which vertex is visited next?",
+    "walk": [
+     {
+      "n": "A",
+      "say": "Start at A."
+     },
+     {
+      "n": "B",
+      "say": "Go to A's first neighbour, B.",
+      "from": "A"
+     },
+     {
+      "n": "D",
+      "say": "Keep going deeper: B's neighbour D.",
+      "from": "B"
+     },
+     {
+      "n": "C",
+      "say": "D is a dead end, so back up to A and take its next neighbour, C.",
+      "from": "A"
+     },
+     {
+      "n": "E",
+      "say": "Go deeper again: C's neighbour E.",
+      "from": "C"
+     }
+    ],
+    "end": "Depth-first went down one branch fully (A, B, D) before it tried the next branch (C, E)."
+   },
+   "explanation": "Breadth-first visits A, then all of A's neighbours (B, C), then all of theirs (D, E, F). Watch out: depth-first would go A, B, D, E, C, F; breadth-first finishes each level before starting the next.",
+   "id": "q05"
+  },
+  {
+   "type": "draw",
+   "marks": 6,
+   "question": "Draw the binary search tree you get by inserting 5, 3, 8, 2, 4 in this order into an empty tree.",
+   "build": {
+    "kind": "tree",
+    "rows": 3,
+    "cols": 3,
+    "directed": false,
+    "palette": [
+     "vertex"
+    ],
+    "labels": [
+     "5",
+     "3",
+     "8",
+     "2",
+     "4",
+     "6",
+     "9"
+    ],
+    "edgeFields": [],
+    "solution": {
+     "nodes": [
+      {
+       "shape": "vertex",
+       "text": "5",
+       "c": 1,
+       "r": 0
+      },
+      {
+       "shape": "vertex",
+       "text": "3",
+       "c": 0,
+       "r": 1
+      },
+      {
+       "shape": "vertex",
+       "text": "8",
+       "c": 2,
+       "r": 1
+      },
+      {
+       "shape": "vertex",
+       "text": "2",
+       "c": 0,
+       "r": 2
+      },
+      {
+       "shape": "vertex",
+       "text": "4",
+       "c": 1,
+       "r": 2
+      }
+     ],
+     "edges": [
+      {
+       "from": "5",
+       "to": "3"
+      },
+      {
+       "from": "5",
+       "to": "8"
+      },
+      {
+       "from": "3",
+       "to": "2"
+      },
+      {
+       "from": "3",
+       "to": "4"
+      }
+     ]
+    }
+   },
+   "explanation": "5 is the root. 3 < 5 goes left, 8 > 5 goes right, 2 < 5 and < 3 goes under 3 on the left, and 4 < 5 but > 3 goes under 3 on the right. Watch out: 4 is a child of 3, not of 5, and 6 and 9 were never inserted.",
+   "id": "q06"
+  },
+  {
+   "type": "draw",
+   "marks": 6,
+   "question": "Draw the weighted graph with these edges: A to B has weight 2, A to C has weight 5, B to C has weight 1.",
+   "build": {
+    "kind": "graph",
+    "rows": 2,
+    "cols": 3,
+    "directed": false,
+    "palette": [
+     "vertex"
+    ],
+    "labels": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "edgeFields": [
+     {
+      "key": "label",
+      "name": "Weight of the link",
+      "options": [
+       "1",
+       "2",
+       "5",
+       "7"
+      ]
+     }
+    ],
+    "solution": {
+     "nodes": [
+      {
+       "shape": "vertex",
+       "text": "A",
+       "c": 1,
+       "r": 0
+      },
+      {
+       "shape": "vertex",
+       "text": "B",
+       "c": 0,
+       "r": 1
+      },
+      {
+       "shape": "vertex",
+       "text": "C",
+       "c": 2,
+       "r": 1
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B",
+       "label": "2"
+      },
+      {
+       "from": "A",
+       "to": "C",
+       "label": "5"
+      },
+      {
+       "from": "B",
+       "to": "C",
+       "label": "1"
+      }
+     ]
+    }
+   },
+   "explanation": "A triangle: A-B 2, A-C 5, B-C 1. Watch out: the weight 5 belongs on A-C, and D has no edges in the story.",
+   "id": "q07"
+  }
+ ]
+}

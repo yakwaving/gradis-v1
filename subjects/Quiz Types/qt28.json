@@ -1,0 +1,156 @@
+{
+ "title": "Growth curves",
+ "chapter": "Computer science",
+ "description": "Name the curve, tap the curve, tap the crossing.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 360,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "growth",
+   "marks": 4,
+   "question": "Name each curve by its growth, as the input size n gets bigger.",
+   "chart": {
+    "xmax": 12,
+    "ymax": 120,
+    "curves": [
+     {
+      "id": "A",
+      "f": "n2"
+     },
+     {
+      "id": "B",
+      "f": "n",
+      "k": 8
+     },
+     {
+      "id": "C",
+      "f": "log",
+      "k": 20
+     },
+     {
+      "id": "D",
+      "f": "1",
+      "k": 40
+     }
+    ]
+   },
+   "explanation": "A bends upward fast: O(n²). B is a straight rising line: O(n), even though its slope is steep. C rises quickly and then flattens: O(log n). D never changes: O(1). Watch out: a flat line is O(1) whatever its height, and a steep line is still O(n), not something bigger.",
+   "slots": [
+    {
+     "id": "A",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": "O(n²)"
+    },
+    {
+     "id": "B",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": "O(n)"
+    },
+    {
+     "id": "C",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": "O(log n)"
+    },
+    {
+     "id": "D",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": "O(1)"
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "growth",
+   "marks": 2,
+   "question": "Which curve is O(n²)?",
+   "chart": {
+    "xmax": 60,
+    "ymax": 400,
+    "curves": [
+     {
+      "id": "A",
+      "f": "n",
+      "k": 6
+     },
+     {
+      "id": "B",
+      "f": "n2",
+      "k": 0.2
+     },
+     {
+      "id": "C",
+      "f": "log",
+      "k": 40
+     }
+    ]
+   },
+   "explanation": "B is 0.2 × n². It starts below the straight line A, then crosses it at n = 30 and climbs away. Watch out: at small n the quadratic is lower than the line, but Big-O is about what happens as n grows.",
+   "find": [
+    "B"
+   ],
+   "id": "q02"
+  },
+  {
+   "type": "growth",
+   "marks": 3,
+   "question": "A costs 5n steps and B costs 0.1n² steps. At which n does B overtake A?",
+   "chart": {
+    "xmax": 100,
+    "ymax": 600,
+    "curves": [
+     {
+      "id": "A",
+      "f": "n",
+      "k": 5,
+      "name": "5n steps"
+     },
+     {
+      "id": "B",
+      "f": "n2",
+      "k": 0.1,
+      "name": "0.1n² steps"
+     }
+    ]
+   },
+   "explanation": "They are equal when 5n = 0.1n², so n = 50. For every n above 50, B costs more. Watch out: B is cheaper below n = 50, so the quadratic algorithm is the better choice for small inputs.",
+   "point": {
+    "answer": 50,
+    "tol": 4,
+    "say": "Tap the graph where B passes above A, then fine-tune with ‹ ›."
+   },
+   "id": "q03"
+  }
+ ]
+}

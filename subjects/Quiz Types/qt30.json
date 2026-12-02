@@ -1,0 +1,308 @@
+{
+ "title": "Networking maths",
+ "chapter": "Computer science",
+ "description": "Binary and masks, subnets, IPv6, packet path.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 1560,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "teach",
+   "title": "Bits and bytes",
+   "intro": "An 8-bit number is a row of switches. Each switch is worth double the one on its right.",
+   "parts": [
+    {
+     "kind": "flow",
+     "flow": {
+      "title": "Building 168",
+      "bits": {
+       "bits": 8
+      },
+      "beats": [
+       {
+        "say": "Eight switches, all off. The value is 0.",
+        "bset": "00000000"
+       },
+       {
+        "say": "Switch on the left one. It is worth 128.",
+        "bset": "10000000"
+       },
+       {
+        "say": "Add the 32 switch: 128 + 32 = 160.",
+        "bset": "10100000"
+       },
+       {
+        "say": "Add the 8 switch: 160 + 8 = 168. The binary pattern is 10101000.",
+        "bset": "10101000"
+       }
+      ]
+     }
+    },
+    {
+     "kind": "dont",
+     "body": "Read the place values from the right: 1, 2, 4, 8, 16, 32, 64, 128. Only switches that are on count."
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "bits",
+   "mode": "toDecimal",
+   "bits": 8,
+   "value": "10110101",
+   "marks": 1,
+   "question": "What decimal number does this byte hold?",
+   "hint": "Add the place values of the switches that are on.",
+   "explanation": "128 + 32 + 16 + 4 + 1 = 181. Watch out: the place values double from the right, so the leftmost bit is 128, not 1.",
+   "id": "q02"
+  },
+  {
+   "type": "bits",
+   "mode": "toBinary",
+   "bits": 8,
+   "n": 202,
+   "marks": 1,
+   "question": "Set the bits to make 202.",
+   "hint": "Start with 128, then see what is left.",
+   "explanation": "202 = 128 + 64 + 8 + 2, so the pattern is 11001010. Watch out: after 128 there are 74 left, which needs 64, not 32.",
+   "id": "q03"
+  },
+  {
+   "type": "bits",
+   "mode": "mask",
+   "prefix": 27,
+   "marks": 1,
+   "question": "Set the bits of the subnet mask for a /27 network.",
+   "hint": "A /27 mask starts with 27 ones.",
+   "explanation": "27 ones followed by 5 zeros is 11111111.11111111.11111111.11100000, which is 255.255.255.224. Watch out: the ones must be unbroken from the left; a mask never has a zero before a one.",
+   "id": "q04"
+  },
+  {
+   "type": "bits",
+   "mode": "maskToPrefix",
+   "mask": "255.255.240.0",
+   "marks": 1,
+   "question": "What is the prefix length of this mask?",
+   "hint": "Count the ones.",
+   "explanation": "255.255 gives 16 ones, and 240 is 11110000, which adds 4. So the prefix is /20. Watch out: 240 is not 8 ones; it has only 4.",
+   "id": "q05"
+  },
+  {
+   "type": "bits",
+   "mode": "hex",
+   "bits": 8,
+   "value": "10111110",
+   "marks": 1,
+   "question": "Write this byte in hexadecimal.",
+   "hint": "Split it into two groups of four bits.",
+   "explanation": "1011 is B and 1110 is E, so the byte is BE. Watch out: 1110 is E (14), not 15, which would be F.",
+   "id": "q06"
+  },
+  {
+   "type": "subnet",
+   "mode": "calc",
+   "ip": "192.168.10.77",
+   "prefix": 26,
+   "ask": [
+    "network",
+    "broadcast",
+    "first",
+    "last",
+    "hosts",
+    "mask"
+   ],
+   "marks": 6,
+   "question": "Work out the details of the subnet that contains this address.",
+   "hint": "A /26 has blocks of 64 addresses.",
+   "explanation": "The blocks start at 0, 64, 128, 192. 77 is in the block starting at 64, so the network is 192.168.10.64 and the broadcast is 192.168.10.127. Usable hosts: 62. Watch out: the usable hosts are 2 fewer than the block size, because the first and last addresses are reserved.",
+   "id": "q07"
+  },
+  {
+   "type": "subnet",
+   "mode": "split",
+   "ip": "172.16.0.0",
+   "prefix": 16,
+   "subnets": 6,
+   "which": 5,
+   "ask": [
+    "network",
+    "broadcast",
+    "prefix",
+    "hosts"
+   ],
+   "marks": 4,
+   "question": "Split 172.16.0.0/16 into 6 equal-sized subnets. Give the details of the 5th subnet.",
+   "hint": "How many bits do you need to make at least 6 subnets?",
+   "explanation": "6 subnets need 3 extra bits (2^3 = 8), so the new prefix is /19. The 5th subnet is 172.16.128.0/19 with broadcast 172.16.159.255, and 8190 usable hosts. Watch out: 2 bits give only 4 subnets, so you must round up to 3 bits, not down.",
+   "id": "q08"
+  },
+  {
+   "type": "subnet",
+   "mode": "v6short",
+   "ip": "2001:0db8:0000:0000:0008:0000:0000:0001",
+   "marks": 2,
+   "question": "Write this IPv6 address in its shortest form.",
+   "hint": "Remove leading zeros, then replace one run of zero groups with ::",
+   "explanation": "Remove the leading zeros, then compress the first of the two equal runs of zero groups: 2001:db8::8:0:0:1. Watch out: you may use :: only once, and when two runs are the same length the first one is compressed.",
+   "id": "q09"
+  },
+  {
+   "type": "subnet",
+   "mode": "v6expand",
+   "ip": "fe80::1:ab",
+   "marks": 2,
+   "question": "Write this IPv6 address in full, with all 8 groups of 4 digits.",
+   "hint": "The :: stands for enough zero groups to make 8 in total.",
+   "explanation": "The address has 4 written groups, so :: stands for 4 groups of zeros: fe80:0000:0000:0000:0000:0000:0001:00ab. Watch out: each group needs all 4 digits, so 1 becomes 0001 and ab becomes 00ab.",
+   "id": "q10"
+  },
+  {
+   "type": "subnet",
+   "mode": "v6net",
+   "ip": "2001:db8:acad:1:fc99:47ff:fe75:cee0",
+   "prefix": 64,
+   "marks": 2,
+   "question": "What is the network prefix address of this host?",
+   "hint": "A /64 keeps the first four groups.",
+   "explanation": "A /64 keeps 4 groups (64 bits). The other 4 are zeros, which compress to 2001:db8:acad:1::. Watch out: each group is 16 bits, so /64 is exactly four groups, not eight.",
+   "id": "q11"
+  },
+  {
+   "type": "packet",
+   "mode": "path",
+   "topo": {
+    "nodes": [
+     {
+      "id": "PC1",
+      "label": "PC1",
+      "kind": "pc",
+      "x": 6,
+      "y": 50
+     },
+     {
+      "id": "SW1",
+      "label": "SW1",
+      "kind": "switch",
+      "x": 26,
+      "y": 50
+     },
+     {
+      "id": "R1",
+      "label": "R1",
+      "kind": "router",
+      "x": 46,
+      "y": 50
+     },
+     {
+      "id": "R2",
+      "label": "R2",
+      "kind": "router",
+      "x": 70,
+      "y": 22
+     },
+     {
+      "id": "R3",
+      "label": "R3",
+      "kind": "router",
+      "x": 62,
+      "y": 80
+     },
+     {
+      "id": "R4",
+      "label": "R4",
+      "kind": "router",
+      "x": 86,
+      "y": 80
+     },
+     {
+      "id": "SRV",
+      "label": "Server",
+      "kind": "server",
+      "x": 94,
+      "y": 40
+     }
+    ],
+    "links": [
+     [
+      "PC1",
+      "SW1"
+     ],
+     [
+      "SW1",
+      "R1"
+     ],
+     [
+      "R1",
+      "R2"
+     ],
+     [
+      "R1",
+      "R3"
+     ],
+     [
+      "R3",
+      "R4"
+     ],
+     [
+      "R2",
+      "SRV"
+     ],
+     [
+      "R4",
+      "SRV"
+     ]
+    ]
+   },
+   "from": "PC1",
+   "to": "SRV",
+   "route": [
+    "PC1",
+    "SW1",
+    "R1",
+    "R2",
+    "SRV"
+   ],
+   "marks": 4,
+   "question": "Trace the route with the fewest hops from PC1 to the Server.",
+   "hint": "Count the links in each possible route.",
+   "explanation": "Via R2 the packet crosses 4 links. Via R3 and R4 it crosses 5. Watch out: the switch counts as a device on the route even though it does not read IP addresses.",
+   "id": "q12"
+  },
+  {
+   "type": "packet",
+   "mode": "nexthop",
+   "router": "R1",
+   "dest": "10.1.9.20",
+   "routes": [
+    [
+     "10.0.0.0/8",
+     "R2"
+    ],
+    [
+     "10.1.0.0/16",
+     "R3"
+    ],
+    [
+     "10.1.5.0/24",
+     "R4"
+    ],
+    [
+     "0.0.0.0/0",
+     "ISP"
+    ]
+   ],
+   "marks": 1,
+   "question": "Which row will R1 use for a packet addressed to 10.1.9.20?",
+   "hint": "Find every row that matches, then pick the longest prefix.",
+   "explanation": "10.0.0.0/8, 10.1.0.0/16 and 0.0.0.0/0 all match. The longest is /16, so the next hop is R3. Watch out: 10.1.5.0/24 does not match, because the address has 9 in the third octet, not 5.",
+   "id": "q13"
+  }
+ ]
+}

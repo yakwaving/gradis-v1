@@ -1,0 +1,596 @@
+{
+ "title": "Tables and traces",
+ "chapter": "Computer science",
+ "description": "Fill, tap the wrong cell, spreadsheet view, trace from code.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 960,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "table",
+   "marks": 5,
+   "question": "Trace this program. Fill in the empty cells of the trace table.",
+   "table": {
+    "cols": [
+     "i",
+     "i * i",
+     "total"
+    ],
+    "rows": [
+     [
+      "1",
+      "1",
+      "1"
+     ],
+     [
+      "2",
+      "{a1}",
+      "{a2}"
+     ],
+     [
+      "3",
+      "{a3}",
+      "{a4}"
+     ],
+     [
+      "4",
+      "16",
+      "{a5}"
+     ]
+    ]
+   },
+   "explanation": "Each row adds i squared to the running total: 1, 5 (1+4), 14 (5+9), 30 (14+16). Watch out: total is the running sum, not i squared on its own.",
+   "slots": [
+    {
+     "id": "a1",
+     "mode": "type",
+     "answer": "4"
+    },
+    {
+     "id": "a2",
+     "mode": "type",
+     "answer": "5"
+    },
+    {
+     "id": "a3",
+     "mode": "type",
+     "answer": "9"
+    },
+    {
+     "id": "a4",
+     "mode": "type",
+     "answer": "14"
+    },
+    {
+     "id": "a5",
+     "mode": "type",
+     "answer": "30"
+    }
+   ],
+   "code": "total = 0\nfor i = 1 to 4\n    total = total + i * i\nprint(total)",
+   "language": "Pseudocode",
+   "id": "q01"
+  },
+  {
+   "type": "table",
+   "marks": 2,
+   "question": "Type the value of D5, which holds =SUM(D2:D4).",
+   "table": {
+    "cols": [
+     "Item",
+     "Qty",
+     "Price",
+     "Total"
+    ],
+    "rows": [
+     [
+      "Pen",
+      "4",
+      "2.5",
+      "10"
+     ],
+     [
+      "Book",
+      "3",
+      "12",
+      "36"
+     ],
+     [
+      "Ink",
+      "2",
+      "7.5",
+      "15"
+     ],
+     [
+      "All",
+      "",
+      "",
+      "{s}"
+     ]
+    ],
+    "sheet": true
+   },
+   "explanation": "10 + 36 + 15 = 61. Watch out: SUM(D2:D4) covers D2, D3 and D4 only; D5 itself is not included.",
+   "slots": [
+    {
+     "id": "s",
+     "mode": "type",
+     "answer": "61"
+    }
+   ],
+   "id": "q02"
+  },
+  {
+   "type": "table",
+   "marks": 3,
+   "question": "This trace table is meant to be correct. Two cells are wrong. Tap them.",
+   "table": {
+    "cols": [
+     "i",
+     "product before",
+     "product after"
+    ],
+    "rows": [
+     [
+      "1",
+      "1",
+      "1"
+     ],
+     [
+      "2",
+      "1",
+      "2"
+     ],
+     [
+      "3",
+      "3",
+      "6"
+     ],
+     [
+      "4",
+      "6",
+      "20"
+     ]
+    ]
+   },
+   "explanation": "Before pass 3 the product is 2 (the 'after' value of pass 2), not 3, and pass 4 gives 6 x 4 = 24, not 20. Watch out: each 'before' value must equal the previous row's 'after' value.",
+   "find": [
+    "r2c1",
+    "r3c2"
+   ],
+   "tap": "cell",
+   "code": "product = 1\nfor i = 1 to 4\n    product = product * i",
+   "language": "Pseudocode",
+   "id": "q03"
+  },
+  {
+   "type": "table",
+   "marks": 3,
+   "question": "Tap every row of the truth table where A XOR B is 1.",
+   "table": {
+    "cols": [
+     "A",
+     "B",
+     "A XOR B"
+    ],
+    "rows": [
+     [
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "1",
+      "1"
+     ],
+     [
+      "1",
+      "0",
+      "1"
+     ],
+     [
+      "1",
+      "1",
+      "0"
+     ]
+    ]
+   },
+   "explanation": "XOR is 1 when the inputs differ: rows 0-1 and 1-0. Watch out: the row 1-1 gives 0, because XOR is not the same as OR.",
+   "find": [
+    "r1",
+    "r2"
+   ],
+   "tap": "row",
+   "say": "Tap every row where the output is 1.",
+   "id": "q04"
+  },
+  {
+   "type": "table",
+   "marks": 2,
+   "question": "Tap the pass where `total` first becomes greater than 10.",
+   "code": "let total = 0;\nfor (let i = 1; i <= 5; i++) {\n  total += i * i;\n}\n",
+   "language": "JavaScript",
+   "table": {
+    "title": "Trace table",
+    "cols": [
+     "Pass",
+     "i",
+     "total"
+    ],
+    "rows": [
+     [
+      "1",
+      "1",
+      "1"
+     ],
+     [
+      "2",
+      "2",
+      "5"
+     ],
+     [
+      "3",
+      "3",
+      "14"
+     ],
+     [
+      "4",
+      "4",
+      "30"
+     ],
+     [
+      "5",
+      "5",
+      "55"
+     ]
+    ]
+   },
+   "find": [
+    "r2"
+   ],
+   "tap": "row",
+   "say": "Tap the first row where total is above 10.",
+   "explanation": "The totals are 1, 5, 14, 30 and 55 (adding the squares 1, 4, 9, 16, 25). Pass 3 is the first above 10. Watch out: 14 is the first value over 10; later rows are larger too, but they are not the first.",
+   "id": "q05"
+  },
+  {
+   "type": "table",
+   "marks": 3,
+   "question": "ID is the primary key of this table. Two cells make it invalid. Tap them.",
+   "table": {
+    "cols": [
+     "ID",
+     "Name"
+    ],
+    "rows": [
+     [
+      "101",
+      "Ann"
+     ],
+     [
+      "102",
+      "Ben"
+     ],
+     [
+      "102",
+      "Cleo"
+     ],
+     [
+      "104",
+      "Dan"
+     ]
+    ],
+    "pk": [
+     0
+    ],
+    "title": "Student"
+   },
+   "explanation": "A primary key must be unique, and 102 appears twice. Watch out: the names Ben and Cleo are different, but the clash is in the key column, not in the names.",
+   "find": [
+    "r1c0",
+    "r2c0"
+   ],
+   "tap": "cell",
+   "id": "q06"
+  },
+  {
+   "type": "table",
+   "marks": 2,
+   "question": "Type the value this query returns.",
+   "table": {
+    "cols": [
+     "COUNT(*)"
+    ],
+    "rows": [
+     [
+      "{c}"
+     ]
+    ],
+    "title": "Result"
+   },
+   "explanation": "OR keeps a row if either condition is true: Ben and Fred (Yaounde) and Dan (age 17). That is 3. Watch out: Ann and Fred are 18, and 18 is not less than 18, but Fred is counted for his city.",
+   "slots": [
+    {
+     "id": "c",
+     "mode": "type",
+     "answer": "3"
+    }
+   ],
+   "before": [
+    {
+     "cols": [
+      "ID",
+      "Name",
+      "Age",
+      "City"
+     ],
+     "rows": [
+      [
+       "101",
+       "Ann",
+       "18",
+       "Douala"
+      ],
+      [
+       "102",
+       "Ben",
+       "20",
+       "Yaounde"
+      ],
+      [
+       "103",
+       "Cleo",
+       "19",
+       "Douala"
+      ],
+      [
+       "104",
+       "Dan",
+       "17",
+       "Douala"
+      ],
+      [
+       "105",
+       "Eva",
+       "21",
+       "Bafoussam"
+      ],
+      [
+       "106",
+       "Fred",
+       "18",
+       "Yaounde"
+      ],
+      [
+       "107",
+       "Gina",
+       "22",
+       "Douala"
+      ]
+     ],
+     "pk": [
+      0
+     ],
+     "title": "Student"
+    }
+   ],
+   "code": "SELECT COUNT(*)\nFROM Student\nWHERE City = 'Yaounde' OR Age < 18;",
+   "language": "SQL",
+   "id": "q07"
+  },
+  {
+   "type": "table",
+   "marks": 3,
+   "question": "Now your turn. Complete the trace table: write `x` after each pass.",
+   "code": "let x = 2;\nfor (let i = 1; i <= 3; i++) {\n  x = x * 2 - i;\n}\n",
+   "language": "JavaScript",
+   "table": {
+    "title": "Trace table",
+    "cols": [
+     "Pass",
+     "i",
+     "x"
+    ],
+    "rows": [
+     [
+      "1",
+      "1",
+      "{c0_2}"
+     ],
+     [
+      "2",
+      "2",
+      "{c1_2}"
+     ],
+     [
+      "3",
+      "3",
+      "{c2_2}"
+     ]
+    ]
+   },
+   "slots": [
+    {
+     "id": "c0_2",
+     "mode": "type",
+     "answer": "3"
+    },
+    {
+     "id": "c1_2",
+     "mode": "type",
+     "answer": "4"
+    },
+    {
+     "id": "c2_2",
+     "mode": "type",
+     "answer": "5"
+    }
+   ],
+   "explanation": "x doubles and then loses i: 2 × 2 − 1 = 3, 3 × 2 − 2 = 4, 4 × 2 − 3 = 5. Watch out: the doubling comes first, so it is not 2 × (x − i).",
+   "flow": {
+    "title": "A loop that counts down",
+    "language": "JavaScript",
+    "code": "let n = 3;\nlet t = 0;\nwhile (n > 0) {\n  t += n;\n  n--;\n}\n",
+    "table": {
+     "cols": [
+      "Pass",
+      "n",
+      "t"
+     ],
+     "rows": [
+      [
+       "1",
+       "2",
+       "3"
+      ],
+      [
+       "2",
+       "1",
+       "5"
+      ],
+      [
+       "3",
+       "0",
+       "6"
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "line": 1,
+      "tag": "n = 3",
+      "say": "Line 1 sets n to 3."
+     },
+     {
+      "line": 2,
+      "tag": "t = 0",
+      "say": "Line 2 sets t to 0."
+     },
+     {
+      "line": 3,
+      "tag": "3 > 0 is true",
+      "cells": [
+       [
+        0,
+        0
+       ]
+      ],
+      "say": "Pass 1: the test is true, so the body runs."
+     },
+     {
+      "line": 4,
+      "tag": "t = 0 + 3 = 3",
+      "cells": [
+       [
+        0,
+        2
+       ]
+      ],
+      "say": "t grows by n."
+     },
+     {
+      "line": 5,
+      "tag": "n = 2",
+      "cells": [
+       [
+        0,
+        1
+       ]
+      ],
+      "say": "n goes down by 1."
+     },
+     {
+      "line": 3,
+      "tag": "2 > 0 is true",
+      "cells": [
+       [
+        1,
+        0
+       ]
+      ],
+      "say": "Pass 2: the test is true, so the body runs."
+     },
+     {
+      "line": 4,
+      "tag": "t = 3 + 2 = 5",
+      "cells": [
+       [
+        1,
+        2
+       ]
+      ],
+      "say": "t grows by n.",
+      "ask": {
+       "q": "What will t be after this line?",
+       "options": [
+        "4",
+        "5",
+        "6",
+        "7"
+       ],
+       "answer": 1
+      }
+     },
+     {
+      "line": 5,
+      "tag": "n = 1",
+      "cells": [
+       [
+        1,
+        1
+       ]
+      ],
+      "say": "n goes down by 1."
+     },
+     {
+      "line": 3,
+      "tag": "1 > 0 is true",
+      "cells": [
+       [
+        2,
+        0
+       ]
+      ],
+      "say": "Pass 3: the test is true, so the body runs."
+     },
+     {
+      "line": 4,
+      "tag": "t = 5 + 1 = 6",
+      "cells": [
+       [
+        2,
+        2
+       ]
+      ],
+      "say": "t grows by n."
+     },
+     {
+      "line": 5,
+      "tag": "n = 0",
+      "cells": [
+       [
+        2,
+        1
+       ]
+      ],
+      "say": "n goes down by 1."
+     },
+     {
+      "line": 3,
+      "tag": "0 > 0 is false",
+      "say": "0 > 0 is false, so the loop stops. t is 6."
+     }
+    ]
+   },
+   "id": "q08"
+  }
+ ]
+}

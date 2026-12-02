@@ -1,0 +1,243 @@
+{
+ "title": "UML diagram",
+ "chapter": "Computer science",
+ "description": "Fill the spots, find the mistake, draw it.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 360,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "uml",
+   "marks": 4,
+   "question": "Account class. The balance and the account number must be hidden from every other class. deposit is called from outside. validatePin may be used only by this class and its subclasses.",
+   "diagram": {
+    "h": 56,
+    "nodes": [
+     {
+      "id": "ac",
+      "shape": "class",
+      "x": 50,
+      "y": 26,
+      "text": "Account",
+      "w": 70,
+      "attrs": [
+       "{v1} balance: double",
+       "{v2} accountNo: int"
+      ],
+      "methods": [
+       "{v3} deposit(amount)",
+       "{v4} validatePin(pin)"
+      ]
+     }
+    ],
+    "edges": []
+   },
+   "explanation": "+ public, - private, # protected. Fields are private, deposit is public, validatePin is protected. Watch out: private means this class only, so a subclass could not use validatePin if it were private.",
+   "slots": [
+    {
+     "id": "v1",
+     "options": [
+      "+",
+      "-",
+      "#"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "v2",
+     "options": [
+      "+",
+      "-",
+      "#"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "v3",
+     "options": [
+      "+",
+      "-",
+      "#"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "v4",
+     "options": [
+      "+",
+      "-",
+      "#"
+     ],
+     "answer": 2
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "uml",
+   "marks": 3,
+   "question": "Vehicle is the parent of Car and Bicycle, and a Car is built with an Engine. This diagram has 2 mistakes. Tap them.",
+   "diagram": {
+    "h": 96,
+    "nodes": [
+     {
+      "id": "v",
+      "shape": "class",
+      "x": 50,
+      "y": 12,
+      "text": "Vehicle",
+      "w": 30,
+      "abstract": true
+     },
+     {
+      "id": "c",
+      "shape": "class",
+      "x": 20,
+      "y": 48,
+      "text": "Car",
+      "w": 26
+     },
+     {
+      "id": "b",
+      "shape": "class",
+      "x": 80,
+      "y": 48,
+      "text": "Bicycle",
+      "w": 26
+     },
+     {
+      "id": "en",
+      "shape": "class",
+      "x": 20,
+      "y": 82,
+      "text": "Engine",
+      "w": 26
+     }
+    ],
+    "edges": [
+     {
+      "from": "c",
+      "to": "v",
+      "kind": "inheritance",
+      "id": "g1",
+      "name": "Car → Vehicle arrow"
+     },
+     {
+      "from": "v",
+      "to": "b",
+      "kind": "inheritance",
+      "id": "g2",
+      "name": "Vehicle → Bicycle arrow"
+     },
+     {
+      "from": "c",
+      "to": "en",
+      "kind": "composition",
+      "id": "g3",
+      "name": "Car–Engine diamond"
+     }
+    ]
+   },
+   "explanation": "The inheritance arrow always points from the child to the parent, so Vehicle → Bicycle is backwards. A composition diamond sits on the whole (Car), not on the part (Engine). Watch out: Car → Vehicle is correct, so tapping it costs a point.",
+   "find": [
+    "g2",
+    "g3"
+   ],
+   "id": "q02"
+  },
+  {
+   "type": "draw",
+   "marks": 6,
+   "question": "Draw the UML class diagram. A Dog and a Cat are kinds of Animal. An Engine is part of a Car and cannot exist without it. Draw each link from the child or the part to the parent or the whole.",
+   "build": {
+    "kind": "uml",
+    "rows": 3,
+    "cols": 3,
+    "directed": true,
+    "palette": [
+     "class"
+    ],
+    "labels": [
+     "Animal",
+     "Dog",
+     "Cat",
+     "Car",
+     "Engine",
+     "Bird"
+    ],
+    "edgeFields": [
+     {
+      "key": "kind",
+      "name": "Type of link",
+      "options": [
+       "Association",
+       "Inheritance",
+       "Composition",
+       "Dependency"
+      ]
+     }
+    ],
+    "solution": {
+     "nodes": [
+      {
+       "shape": "class",
+       "text": "Animal",
+       "c": 1,
+       "r": 0
+      },
+      {
+       "shape": "class",
+       "text": "Dog",
+       "c": 0,
+       "r": 1
+      },
+      {
+       "shape": "class",
+       "text": "Cat",
+       "c": 2,
+       "r": 1
+      },
+      {
+       "shape": "class",
+       "text": "Engine",
+       "c": 0,
+       "r": 2
+      },
+      {
+       "shape": "class",
+       "text": "Car",
+       "c": 2,
+       "r": 2
+      }
+     ],
+     "edges": [
+      {
+       "from": "Dog",
+       "to": "Animal",
+       "kind": "Inheritance"
+      },
+      {
+       "from": "Cat",
+       "to": "Animal",
+       "kind": "Inheritance"
+      },
+      {
+       "from": "Engine",
+       "to": "Car",
+       "kind": "Composition"
+      }
+     ]
+    }
+   },
+   "explanation": "Dog and Cat inherit from Animal, with the arrow pointing at the parent. The Engine is a part that cannot live without its Car, so it is composition, with the diamond on the Car (the whole). Watch out: Bird was not in the story, and a link drawn from Animal to Dog points the wrong way.",
+   "id": "q03"
+  }
+ ]
+}

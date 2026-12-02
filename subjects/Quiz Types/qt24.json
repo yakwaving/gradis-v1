@@ -1,0 +1,277 @@
+{
+ "title": "Network diagram",
+ "chapter": "Computer science",
+ "description": "Fill the spots, find the mistake, draw it.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 360,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "net",
+   "marks": 4,
+   "question": "Traffic from the internet reaches the office PCs. Choose the right device for each position, using the job written under it.",
+   "diagram": {
+    "h": 120,
+    "nodes": [
+     {
+      "id": "net",
+      "shape": "cloud",
+      "x": 50,
+      "y": 10,
+      "text": "Internet"
+     },
+     {
+      "id": "d1",
+      "shape": "{s1}",
+      "x": 50,
+      "y": 35,
+      "text": "Filters traffic"
+     },
+     {
+      "id": "d2",
+      "shape": "{s2}",
+      "x": 50,
+      "y": 60,
+      "text": "Joins networks"
+     },
+     {
+      "id": "d3",
+      "shape": "{s3}",
+      "x": 50,
+      "y": 85,
+      "text": "Links the PCs"
+     },
+     {
+      "id": "p1",
+      "shape": "pc",
+      "x": 22,
+      "y": 110,
+      "text": "PC 1"
+     },
+     {
+      "id": "p2",
+      "shape": "pc",
+      "x": 78,
+      "y": 110,
+      "text": "PC 2"
+     }
+    ],
+    "edges": [
+     {
+      "from": "net",
+      "to": "d1"
+     },
+     {
+      "from": "d1",
+      "to": "d2"
+     },
+     {
+      "from": "d2",
+      "to": "d3"
+     },
+     {
+      "from": "d3",
+      "to": "p1"
+     },
+     {
+      "from": "d3",
+      "to": "p2"
+     }
+    ]
+   },
+   "explanation": "The firewall filters traffic against rules and sits at the edge, the router joins the office network to the internet, and the switch links the PCs inside the office. Watch out: a server is not a connecting device, and the switch works inside one network while the router joins networks.",
+   "slots": [
+    {
+     "id": "s1",
+     "options": [
+      "Firewall",
+      "Router",
+      "Switch",
+      "Server"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "s2",
+     "options": [
+      "Firewall",
+      "Router",
+      "Switch",
+      "Server"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "s3",
+     "options": [
+      "Firewall",
+      "Router",
+      "Switch",
+      "Server"
+     ],
+     "answer": 2
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "net",
+   "marks": 3,
+   "question": "Each icon should match the name written under it. Two of them do not. Tap them.",
+   "diagram": {
+    "h": 100,
+    "nodes": [
+     {
+      "id": "net",
+      "shape": "cloud",
+      "x": 50,
+      "y": 10,
+      "text": "Internet"
+     },
+     {
+      "id": "a",
+      "shape": "router",
+      "x": 50,
+      "y": 36,
+      "text": "Firewall",
+      "name": "Router icon named Firewall"
+     },
+     {
+      "id": "b",
+      "shape": "switch",
+      "x": 50,
+      "y": 62,
+      "text": "Switch"
+     },
+     {
+      "id": "pc",
+      "shape": "pc",
+      "x": 22,
+      "y": 90,
+      "text": "PC 1"
+     },
+     {
+      "id": "db",
+      "shape": "db",
+      "x": 78,
+      "y": 90,
+      "text": "Web server",
+      "name": "Database icon named Web server"
+     }
+    ],
+    "edges": [
+     {
+      "from": "net",
+      "to": "a"
+     },
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "pc"
+     },
+     {
+      "from": "b",
+      "to": "db"
+     }
+    ]
+   },
+   "explanation": "The second device is drawn as a router but named Firewall, and the cylinder is a database, not a web server. Watch out: the switch and PC are correct, and a firewall has its own brick-wall icon.",
+   "find": [
+    "a",
+    "db"
+   ],
+   "id": "q02"
+  },
+  {
+   "type": "draw",
+   "marks": 5,
+   "question": "Draw a small office network. The internet connects to a router, the router to a switch, and two PCs plug into the switch.",
+   "build": {
+    "kind": "network",
+    "rows": 4,
+    "cols": 3,
+    "directed": false,
+    "palette": [
+     "cloud",
+     "router",
+     "switch",
+     "pc",
+     "server"
+    ],
+    "labels": [
+     "Internet",
+     "Router",
+     "Switch",
+     "PC 1",
+     "PC 2",
+     "Hub"
+    ],
+    "edgeFields": [],
+    "solution": {
+     "nodes": [
+      {
+       "shape": "cloud",
+       "text": "Internet",
+       "c": 1,
+       "r": 0
+      },
+      {
+       "shape": "router",
+       "text": "Router",
+       "c": 1,
+       "r": 1
+      },
+      {
+       "shape": "switch",
+       "text": "Switch",
+       "c": 1,
+       "r": 2
+      },
+      {
+       "shape": "pc",
+       "text": "PC 1",
+       "c": 0,
+       "r": 3
+      },
+      {
+       "shape": "pc",
+       "text": "PC 2",
+       "c": 2,
+       "r": 3
+      }
+     ],
+     "edges": [
+      {
+       "from": "Internet",
+       "to": "Router"
+      },
+      {
+       "from": "Router",
+       "to": "Switch"
+      },
+      {
+       "from": "Switch",
+       "to": "PC 1"
+      },
+      {
+       "from": "Switch",
+       "to": "PC 2"
+      }
+     ]
+    }
+   },
+   "explanation": "Internet - router - switch - two PCs. Watch out: the PCs plug into the switch, not into the router, and a hub was not part of the story.",
+   "id": "q03"
+  }
+ ]
+}

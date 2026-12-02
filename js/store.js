@@ -1,12 +1,12 @@
 /* Data: subjects and quizzes are loaded from subjects-manifest.json and subjects/<Subject>/<quiz>.json */
 const DATA={},IMGS={},SUBJ=[];
 let HIST=[];
-let S={scr:"home",dash:"day",from:"home",q:"",flt:"all",subj:null,quiz:null,mode:"practice",run:null,tab:"home",warn:0};
-const K_RES="gradis.v1.results",K_RUN="gradis.v1.run";
+let S={scr:"home",dash:"day",from:"home",q:"",flt:"all",subj:null,quiz:null,mode:"study",mark:"overall",run:null,tab:"home",warn:0};
+const K_RES="gradis.v1.results",K_RUN="gradis.v1.run",K_STUDY="gradis.v1.study";
 const PAL=[["#5b8cff","#3a5fc4"],["#2fb5a3","#1d8174"],["#ff7a59","#c4492b"],["#ffcb3d","#c98a00"],["#4cc46a","#2e8f48"],["#c58bff","#8f56d6"],["#2fa8e0","#1d79a8"],["#ff9f43","#c4701c"],["#ff6fa5","#c43d73"],["#6c7bd6","#4553a8"]];
 const SV=(p)=>`<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICONS={check:SV('<rect x="7" y="7" width="26" height="26" rx="6"/><path d="M13 20l5 5 9-10"/>'),book:SV('<path d="M8 9a3 3 0 0 1 3-3h20v26H11a3 3 0 0 0-3 3zM8 32V9"/>'),flask:SV('<path d="M15 5h10M17 5v11L8 32a3 3 0 0 0 2.6 4.5h18.8A3 3 0 0 0 32 32L23 16V5"/>'),chip:SV('<rect x="10" y="10" width="20" height="20" rx="3"/><path d="M16 4v6M24 4v6M16 30v6M24 30v6M4 16h6M4 24h6M30 16h6M30 24h6"/>'),calc:SV('<rect x="9" y="5" width="22" height="30" rx="4"/><path d="M14 12h12M14 20h2M20 20h2M14 27h2M20 27h2"/>')};
-const REQ={single:["options","correct"],multiple:["options","correct"],truefalse:["correct"],fill:["blanks"],short:["accepted"],numeric:["correct"],matching:["left","right","pairs"],ordering:["items","correctOrder"],labelling:["image","labels","targets"],grid:["columns","rows"],assertion:["assertion","reason","correct"],structured:["parts"],code:["code","blocks","answers"],bugline:["code","bugs"],bugfix:["code","bug"],flowchart:["nodes"],math:["answer"],stepline:["steps","bugs"],stepfix:["steps","bug","options","correct"]};
+const REQ={single:["options","correct"],multiple:["options","correct"],truefalse:["correct"],fill:["blanks"],short:["accepted"],numeric:["correct"],matching:["left","right","pairs"],ordering:["items","correctOrder"],labelling:["image","labels","targets"],grid:["columns","rows"],assertion:["assertion","reason","correct"],structured:["parts"],code:["code","blocks","answers"],bugline:["code","bugs"],bugfix:["code","bug"],flowchart:["nodes"],er:["diagram"],uml:["diagram"],net:["diagram"],graph:["diagram"],draw:["build"],table:["table"],sql:["tables","answer"],growth:["chart"],exec:["fn","tests","solution"],math:["answer"],plot:["graph"],chartfill:["chart"],circuit:["circuit"],kmap:["minterms"],journal:["entries"],bits:["mode"],acirc:["mode"],sim:["sim"],case:["text"],classify:["groups","items"],subnet:["ip"],packet:["mode"],taccount:["accounts"],tb:["balances"],statement:["rows"],timing:["timing"],tree:["tree"],venn:["sets"],stepline:["steps","bugs"],stepfix:["steps","bug","options","correct"]};
 const chLabel=(n,k)=>{const s=SUBJ.find(x=>x.n===n),t=s&&s.chn[k];return t?k+" · "+t:k};
 const chName=(n,k)=>{const s=SUBJ.find(x=>x.n===n);return s&&s.chn[k]||""};
 const lastStudied=n=>{const h=HIST.find(x=>x.s===n);return h?dayLbl(h.ago,h.ts):null};
@@ -24,8 +24,15 @@ function normQ(q,i,where){
   return q}
 function normQuiz(raw,name,file){
   const qz=Object.assign({title:file,description:"",difficulty:"",level:"",topic:"",timerType:"wholeQuiz",confidence:false,instructions:[]},raw);
-  qz.qid=name+"/"+file;const before=(raw.questions||[]).length;
-  qz.questions=(raw.questions||[]).map((q,i)=>normQ(q,i,qz.qid)).filter(Boolean);
+  qz.qid=name+"/"+file;
+  /* lesson pages ("teach") are kept apart from the questions and put back, in position, in Study mode */
+ /* a structured question (stem + lettered parts) becomes one run item per part; each part carries the stem and shared material */
+  const flat=[];(raw.questions||[]).forEach(q=>{if(q&&q.type==="structured"&&Array.isArray(q.parts)&&q.parts.length&&q.parts.every(p=>p&&p.type)){const sid=q.id||("s"+(flat.length+1)),ps=Array.isArray(q.parts)?q.parts:[];
+    if(!q.question||!ps.length){S.warn++;console.warn(qz.qid,"structured question needs question and parts");return}
+    ps.forEach((p,pi)=>{const lab=p.label||String.fromCharCode(97+pi);flat.push(Object.assign({},p,{id:sid+"."+lab,stem:q.question,sfig:{table:q.table,code:q.code,language:q.language,diagram:q.diagram,diagramType:q.diagramType,image:q.image},sid,pi,pn:ps.length,label:"Part ("+lab+")",calculator:p.calculator!=null?p.calculator:q.calculator,keep:q.keep,studyOnly:q.studyOnly,examOnly:q.examOnly}))})}else flat.push(q)});
+  const real=[],tch=[];flat.forEach(q=>{if(q&&q.type==="teach"){const t=normTeach(q,qz.qid,tch.length);if(t){t.at=real.length+1;tch.push(t)}else S.warn++}else real.push(q)});
+  const before=real.length;qz.teach=tch;
+  qz.questions=real.map((q,i)=>normQ(q,i,qz.qid)).filter(Boolean);
   S.warn+=before-qz.questions.length;
   if(!qz.totalTime)qz.totalTime=qz.timerType==="perQuestion"?45:Math.max(60,qz.questions.length*60);
   return qz}
@@ -41,7 +48,7 @@ async function loadAll(){
   await Promise.all(SUBJ.map(async s=>{
     const got=await Promise.all(s.files.map(async f=>{try{const raw=await getJSON(`subjects/${s.n}/${f}.json`);imagePaths(raw,imgs);return raw.kind==="summary"?normSummary(raw,s.n,f):normQuiz(raw,s.n,f)}catch(e){console.warn("could not load quiz",s.n,f,e.message);S.warn++;return null}}));
     const list=[];let pend=[];const seen=[];
-    got.forEach(z=>{if(!z)return;if(z.summary){pend.push(z);seen.push(z);return}if(!z.questions.length)return;z.pre=pend;pend=[];z.notes=z.chapter?seen.filter(p=>p.chapter===z.chapter):z.pre.slice();list.push(z)});
+    got.forEach(z=>{if(!z)return;if(z.summary){pend.push(z);seen.push(z);return}if(!z.questions.length)return;const sums=pend;pend=[];z.pre=sums.concat(z.teach||[]).sort((a,b)=>a.at-b.at);z.notes=z.chapter?seen.filter(p=>p.chapter===z.chapter):sums.slice();list.push(z)});
     if(pend.length){S.warn+=pend.length;console.warn(s.n,"a summary has no quiz after it and was ignored")}
     DATA[s.n]=list}));
   await Promise.all([...imgs].filter(p=>/\.svg$/i.test(p)).map(async p=>{try{const r=await fetch(encPath(p));if(r.ok)IMGS[p]=await r.text()}catch(e){}}));
@@ -58,7 +65,7 @@ let _pa=null;
 /* How many days ago was the last day (before today) on which a quiz was answered? null if none */
 function prevActiveAgo(){const k=HIST.length+":"+(HIST[0]&&HIST[0].id)+":"+dayNum(Date.now());if(_pa&&_pa.k===k)return _pa.v;let m=null;HIST.forEach(h=>{if(h.ago>0&&(m==null||h.ago<m))m=h.ago});_pa={k,v:m};return m}
 /* Day streak: consecutive days with a quiz. lit = answered today, ice = alive but not yet today, out = lost, none = never started */
-function streakInfo(){const days=[...new Set(HIST.map(h=>dayNum(h.ts)))].sort((a,b)=>a-b),t=dayNum(Date.now());
+function streakInfo(){const days=[...new Set(HIST.map(h=>dayNum(h.ts)).concat(STUDY.map(e=>dayNum(e.ts))))].sort((a,b)=>a-b),t=dayNum(Date.now());
  let best=0,run=0,prev=null;days.forEach(d=>{run=prev!=null&&d-prev===1?run+1:1;if(run>best)best=run;prev=d});
  const last=days.length?days[days.length-1]:null,alive=last!=null&&t-last<=1,cur=alive?run:0;
  return{cur,best:Math.max(best,cur),state:!days.length?"none":last===t?"lit":alive?"ice":"out",today:last===t}}
@@ -75,6 +82,11 @@ function comboInfo(){let run=0,best=0,bestTs=null,last=null;
   up(mx,h.ts);up(run,h.ts);last=h.ts});
  const gap=last==null?null:dayNum(Date.now())-dayNum(last),alive=gap!=null&&gap<=COMBO_DAYS;
  return{cur:alive?run:0,best:Math.max(best,alive?run:0),bestTs,left:alive?COMBO_DAYS-gap:0,state:last==null?"none":!alive?"out":gap>=COMBO_DAYS-1&&run>0?"fading":"live"}}
+/* Study log: Study has no marks, so it is not a result. It only remembers that you studied (day streak, the "studied" tick on a quiz). Kept on this device. */
+let STUDY=[];
+function loadStudy(){try{STUDY=JSON.parse(localStorage.getItem(K_STUDY)||"[]").filter(e=>e&&e.ts)}catch(e){STUDY=[]}}
+function studyPing(done){const R=S.run;if(!R||R.redo)return;const day=dayNum(Date.now());let e=STUDY.find(x=>x.q===R.qz.qid&&dayNum(x.ts)===day);if(!e){e={ts:Date.now(),s:S.subj,q:R.qz.qid,done:false};STUDY.push(e)}if(done)e.done=true;try{localStorage.setItem(K_STUDY,JSON.stringify(STUDY.slice(-400)))}catch(x){}}
+const studied=qz=>STUDY.some(e=>e.q===qz.qid&&e.done);
 function saveHist(){try{localStorage.setItem(K_RES,JSON.stringify(HIST.map(({ago,d,...r})=>r)))}catch(e){}}
 function loadHist(){try{const a=JSON.parse(localStorage.getItem(K_RES)||"[]");HIST=a.filter(h=>h&&h.ts&&h.p!=null).map(hydrate).sort((x,y)=>y.ts-x.ts);let fix=0;HIST.forEach(h=>{if(!h.id){h.id=legacyId(h);fix++}});if(fix)saveHist()}catch(e){HIST=[]}}
 function addResult(r){r.ts=Date.now();r.id=r.ts.toString(36)+Math.random().toString(36).slice(2,6);HIST.unshift(hydrate(r));if(HIST.length>500)HIST.length=500;saveHist()}
@@ -85,10 +97,10 @@ function exportResults(){const text=JSON.stringify({app:"gradis",version:1,expor
  download()}
 
 /* Quiz in progress: saved so it can be resumed */
-function persistRun(){const R=S.run;if(!R||S.scr!=="q")return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,i:R.i,ans:R.ans,res:R.res,conf:R.conf,checked:R.checked,left:R.left,t:R.t,ts:Date.now()}))}catch(e){}}
+function persistRun(){const R=S.run;if(!R||S.scr!=="q"||R.redo||R.lab)return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,inst:!!R.inst,seed:R.seed,i:R.i,ans:R.ans,res:R.res,conf:R.conf,stu:R.stu,checked:R.checked,left:R.left,t:R.t,ts:Date.now()}))}catch(e){}}
 function clearRun(){try{localStorage.removeItem(K_RUN)}catch(e){}}
-function savedRun(){try{const s=JSON.parse(localStorage.getItem(K_RUN)||"null");if(!s)return null;const qz=(DATA[s.subj]||[]).find(z=>z.qid===s.qid);if(!qz)return null;const rz=runQuiz(qz,s.mode);if(s.i>=rz.questions.length)return null;s.qz=rz;return s}catch(e){return null}}
+function savedRun(){try{const s=JSON.parse(localStorage.getItem(K_RUN)||"null");if(!s)return null;if(s.mode==="practice")s.mode="study";const qz=(DATA[s.subj]||[]).find(z=>z.qid===s.qid);if(!qz)return null;const rz=runQuiz(qz,s.mode,s.seed);if(s.i>=rz.questions.length)return null;s.qz=rz;return s}catch(e){return null}}
 function resumeRun(){const s=savedRun();if(!s){toast("NOTHING TO RESUME");return scr("home")}
   S.subj=s.subj;S.from="home";S.quiz=s.qz;S.mode=s.mode;
-  S.run={qz:s.qz,mode:s.mode,i:s.i,ans:s.ans,res:s.res||[],conf:s.conf||[],checked:!!s.checked,left:s.left,hint:false,ui:{},t:s.t||0};
+  S.run={seed:s.seed,inst:!!s.inst,qz:s.qz,mode:s.mode,i:s.i,ans:s.ans,res:s.res||[],conf:s.conf||[],stu:s.stu||{},checked:!!s.checked,left:s.left,hint:false,ui:{},t:s.t||0};
   clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}

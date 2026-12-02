@@ -1,0 +1,62 @@
+{
+ "title": "Multiple select",
+ "chapter": "Global",
+ "description": "One question. Tap the answer.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "multiple",
+   "marks": 3,
+   "scoring": "partial",
+   "question": "Select **A, C and G**.",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G"
+   ],
+   "correct": [
+    0,
+    2,
+    6
+   ],
+   "hint": "Three options are correct.",
+   "explanation": "A, C and G are correct. Watch out: partial marks are given, but each wrong tap loses marks.",
+   "id": "q01"
+  },
+  {
+   "type": "multiple",
+   "marks": 2,
+   "scoring": "all",
+   "question": "Select **B and E**. You score only if you get both and nothing else.",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G"
+   ],
+   "correct": [
+    1,
+    4
+   ],
+   "hint": "Two options are correct.",
+   "explanation": "B and E are correct. Watch out: in all-or-nothing marking one wrong tap loses everything.",
+   "id": "q02"
+  }
+ ]
+}

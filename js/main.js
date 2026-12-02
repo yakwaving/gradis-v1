@@ -2,8 +2,8 @@ let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
 function fit(){const iw=innerWidth,ih=innerHeight,st=$("st");let W,H,k,x=0,y=0;
  if(iw/0.9<540){k=0.9;W=iw/k;H=ih/k}            /* phones: fill the screen */
- else{W=540;H=960;k=Math.min(iw/540,ih/960);x=(iw-540*k)/2;y=(ih-960*k)/2}   /* wide screens: centred phone-shaped column */
- st.style.width=W+"px";st.style.height=H+"px";st.style.transform=`translate(${x}px,${y}px) scale(${k})`;
+ else{W=iw;H=ih;k=1}   /* laptops: the whole window, with its own layout (sidebar, two-pane quiz) */
+ const was=window.WIDE;window.WIDE=iw/0.9>=540;st.classList.toggle("wide",WIDE);st.style.width=W+"px";st.style.height=H+"px";st.style.transform=`translate(${x}px,${y}px) scale(${k})`;
  const p=document.createElement("div");p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";document.body.appendChild(p);
  const cs=getComputedStyle(p),root=document.documentElement.style;root.setProperty("--sat",(parseFloat(cs.paddingTop)||0)/k+"px");root.setProperty("--sab",(parseFloat(cs.paddingBottom)||0)/k+"px");p.remove()}
 function applyUpdate(){closeModal();const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card" style="display:grid;justify-items:center;gap:18px;padding:34px 20px"><b>Updating…</b>${loaderHtml()}</div>`;$("st").appendChild(m);
@@ -22,7 +22,7 @@ async function boot(){
  try{await loadAll()}catch(e){err=e}
  const left=(quick?200:2500)-(performance.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left));
  if(err){S.err=err;return scr("error")}
- loadHist();acInit();
+ loadHist();loadStudy();acInit();
  if(S.warn)setTimeout(()=>toast(S.warn+" QUESTION"+(S.warn>1?"S":"")+" SKIPPED · SEE CONSOLE"),600);
  render();registerSW();Ads.init()}
 /* Android back button: close a dialog, step back one screen, or leave the app from Home */
@@ -35,6 +35,6 @@ function goBack(){
  return false}
 function nativeBack(){const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(!isNative()||!A)return;A.addListener("backButton",()=>{if(!goBack())A.exitApp()})}
 nativeBack();
-addEventListener("resize",fit);
+addEventListener("resize",()=>{const w=window.WIDE;fit();if(w!==window.WIDE&&typeof S!=="undefined"&&S.scr&&S.scr!=="splash"&&$("app").firstElementChild&&S.run&&S.scr==="q")renderQ();else if(w!==window.WIDE&&typeof sbarSync==="function")sbarSync()});
 addEventListener("online",()=>{});
 boot();

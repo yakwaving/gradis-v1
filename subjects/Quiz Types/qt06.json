@@ -1,0 +1,25 @@
+{
+ "title": "Numeric answer",
+ "chapter": "Global",
+ "description": "One question of this type.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "numeric",
+   "marks": 1,
+   "question": "Compute $27^{2/3}$.",
+   "explanation": "$27^{2/3}=(\\sqrt[3]{27})^2=9$.",
+   "correct": 9,
+   "id": "q01"
+  }
+ ]
+}

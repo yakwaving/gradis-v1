@@ -1,0 +1,32 @@
+{
+ "title": "Fill in the blank",
+ "chapter": "Global",
+ "description": "One question of this type.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "fill",
+   "marks": 1,
+   "question": "A loop that never stops running is called an {{1}} loop.",
+   "blanks": [
+    {
+     "answers": [
+      "infinite",
+      "endless"
+     ]
+    }
+   ],
+   "explanation": "The loop condition never becomes false.",
+   "id": "q01"
+  }
+ ]
+}

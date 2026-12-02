@@ -1,12 +1,14 @@
-const APP_VERSION="1.36.0";
+const APP_VERSION="1.76.0";
 /* true inside the Android app (Capacitor); false in a normal browser */
 const isNative=()=>{const C=window.Capacitor;return !!(C&&(C.isNativePlatform?C.isNativePlatform():(C.getPlatform&&C.getPlatform()!=="web")))};
 const loaderHtml=()=>'<div class="ldr" role="status" aria-label="Loading"><i class="ldp"></i><i class="ldq"></i></div>';
 const $=id=>document.getElementById(id);
-const TYPES={single:"SINGLE CHOICE",multiple:"MULTIPLE CHOICE",truefalse:"TRUE / FALSE",fill:"FILL IN THE GAPS",short:"SHORT ANSWER",numeric:"NUMERIC",matching:"MATCHING",ordering:"ORDERING",labelling:"LABELLING",grid:"TABLE",assertion:"ASSERTION–REASON",structured:"STRUCTURED",code:"CODE BLOCKS",bugline:"FIND THE ERROR",bugfix:"FIX THE CODE",flowchart:"FLOWCHART",summary:"SUMMARY",math:"MATHS ANSWER",stepline:"FIND THE FAULTY STEP",stepfix:"FIX THE STEP"};
+const TYPES={sim:"SIMULATION",case:"HIGHLIGHT THE CASE",classify:"CLASSIFY",acirc:"CIRCUIT LAB",bits:"BITS AND BYTES",subnet:"ADDRESSING",packet:"PACKET PATH",journal:"JOURNAL ENTRY",taccount:"T-ACCOUNTS",tb:"TRIAL BALANCE",statement:"FINANCIAL STATEMENT",plot:"PLOT",circuit:"LOGIC CIRCUIT",kmap:"KARNAUGH MAP",timing:"TIMING DIAGRAM",chartfill:"BUILD THE CHART",tree:"PROBABILITY TREE",venn:"VENN DIAGRAM",single:"SINGLE CHOICE",multiple:"MULTIPLE CHOICE",truefalse:"TRUE / FALSE",fill:"FILL IN THE GAPS",short:"SHORT ANSWER",numeric:"NUMERIC",matching:"MATCHING",ordering:"ORDERING",labelling:"LABELLING",grid:"TABLE",assertion:"ASSERTION–REASON",structured:"STRUCTURED",code:"CODE BLOCKS",bugline:"FIND THE ERROR",bugfix:"FIX THE CODE",flowchart:"FLOWCHART",er:"ER DIAGRAM",uml:"UML DIAGRAM",net:"NETWORK DIAGRAM",graph:"TREE / GRAPH",draw:"DRAW THE DIAGRAM",table:"TABLE",sql:"WRITE THE QUERY",growth:"GROWTH CURVES",exec:"WRITE THE CODE",summary:"SUMMARY",math:"MATHS ANSWER",stepline:"FIND THE FAULTY STEP",stepfix:"FIX THE STEP"};
 const ASR={A:"Both true, and the reason explains the assertion",B:"Both true, but the reason does not explain it",C:"Assertion true, reason false",D:"Assertion false, reason true",E:"Both false"};
 const PC=["#5b8cff","#ff7a59","#2fb5a3","#c58bff","#ffb400"];
-const MODES=[["exam","EXAM","Timer · no hints · answers at the end"],["practice","PRACTICE","Feedback after every answer"],["study","STUDY","Explanations first · not graded"]];
+const MODES=[["study","STUDY","Learn as you go. Hints and retries, no marks."],["exam","EXAM","Timed test. No hints, marks at the end."]];
+/* pages in a Study run: summary pages and lesson (teach) pages are not questions */
+const isPage=q=>!!q&&(q.type==="summary"||q.type==="teach");
 const GRADES=[[85,"A*","Outstanding work!"],[75,"A","Excellent. You really know this."],[65,"B","Well done. Nearly there."],[50,"C","Good effort. Review the misses."],[35,"D","Keep practising, it is coming together."],[0,"E","Tough one. Try Study mode, then retry."]];
 const grade=p=>GRADES.find(g=>p>=g[0]);
 const icoX=gicon("close");
@@ -47,8 +49,8 @@ const KIT={
 const kit=(n,o)=>{o=o||{};const s=o.size||24;return `<svg class="kt kt-${n}${o.still?" still":" go"}${o.cls?" "+o.cls:""}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${KIT[n](o)}</svg>`};
 const dayLbl=(a,ts)=>a===0?"Today":a===1?"Yesterday":a<7?a+" days ago":a<14?"Last week":new Date(ts).toLocaleDateString(undefined,{day:"numeric",month:"short"});
 const encPath=p=>encodeURI(p);
-function optText(o){return typeof o==="string"?o:(o&&o.text)||"(image)"}
-function oHtml(o){if(typeof o==="string")return md(o);return (o.image?`<img class="oimg" src="${esc(encPath(o.image))}" alt="${esc(o.text||"")}">`:"")+(o.text?md(o.text):"")}
+function optText(o){return typeof o==="string"?o:(o&&o.text)||(o&&o.graph?"(graph)":o&&o.chart?"(chart)":o&&(o.circuit||o.ec)?"(circuit)":o&&o.sim?"(graph)":"(image)")}
+function oHtml(o){if(typeof o==="string")return md(o);return (o.sim&&typeof psOpt==="function"?psOpt(o.sim):"")+(o.ec&&typeof ecSvg==="function"?`<div class="lco">${ecSvg(o.ec,{flow:false})}</div>`:"")+(o.circuit&&typeof lcSvg==="function"?`<div class="lco">${lcSvg(o.circuit,{vals:{}})}</div>`:"")+(o.chart&&typeof stOpt==="function"?stOpt(o.chart):"")+(o.graph&&typeof plSvg==="function"?`<div class="ograph">${plSvg(o.graph,plPv(o.graph),{small:true})}</div>`:"")+(o.image?`<img class="oimg" src="${esc(encPath(o.image))}" alt="${esc(o.text||"")}">`:"")+(o.text?md(o.text):"")}
 function imgHtml(p){return IMGS[p]?IMGS[p]:`<img src="${esc(encPath(p))}" alt="">`}
 function modal(html){closeModal();const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card">${html}</div>`;$("st").appendChild(m)}
 function closeModal(){document.querySelectorAll(".modal").forEach(m=>m.remove())}

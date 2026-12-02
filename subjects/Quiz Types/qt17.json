@@ -1,0 +1,274 @@
+{
+ "title": "Statistics",
+ "chapter": "Maths",
+ "description": "Charts, probability tree and Venn diagrams.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Maths",
+ "timerType": "wholeQuiz",
+ "totalTime": 960,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "teach",
+   "title": "Reading a histogram",
+   "intro": "Watch the bars appear.",
+   "parts": [
+    {
+     "kind": "flow",
+     "flow": {
+      "title": "A histogram",
+      "chart": {
+       "kind": "hist",
+       "title": "Time to finish a test",
+       "bins": [
+        0,
+        10,
+        20,
+        40
+       ],
+       "freq": [
+        5,
+        12,
+        18
+       ],
+       "xLabel": "Minutes"
+      },
+      "beats": [
+       {
+        "say": "This histogram has three classes. The first is 0 to 10 minutes.",
+        "show": 1
+       },
+       {
+        "say": "The second is 10 to 20 minutes, a little taller.",
+        "show": 2,
+        "hl": [
+         1
+        ]
+       },
+       {
+        "say": "The last class is 20 to 40, twice as wide. Its bar is lower than its frequency suggests, because the height is frequency density.",
+        "show": 3,
+        "hl": [
+         2
+        ]
+       },
+       {
+        "say": "Area is frequency, not height. Wide class, low bar.",
+        "hl": []
+       }
+      ]
+     }
+    }
+   ],
+   "id": "q01"
+  },
+  {
+   "type": "chartfill",
+   "mode": "bar",
+   "marks": 2,
+   "question": "A shop sold 6 apples, 9 bananas, 4 cherries and 7 dates. Draw the bar chart.",
+   "chart": {
+    "kind": "bar",
+    "x": [
+     "Apple",
+     "Banana",
+     "Cherry",
+     "Date"
+    ],
+    "y": [
+     6,
+     9,
+     4,
+     7
+    ],
+    "yLabel": "Sold",
+    "ymax": 10
+   },
+   "tol": 0.01,
+   "hint": "One column for each fruit. Drag a column to its height.",
+   "explanation": "Apples 6, bananas 9, cherries 4, dates 7. Watch out: bars of the right height in the wrong order still fail: each fruit has its own column.",
+   "id": "q02"
+  },
+  {
+   "type": "chartfill",
+   "mode": "hist",
+   "marks": 3,
+   "question": "Complete the histogram from the table: 0 to 10 minutes: 5 pupils, 10 to 20: 12 pupils, 20 to 40: 18 pupils. Set each frequency density.",
+   "chart": {
+    "kind": "hist",
+    "bins": [
+     0,
+     10,
+     20,
+     40
+    ],
+    "freq": [
+     5,
+     12,
+     18
+    ],
+    "xLabel": "Minutes",
+    "ymax": 1.5
+   },
+   "snap": 0.1,
+   "tol": 0.05,
+   "hint": "Frequency density = frequency ÷ class width.",
+   "explanation": "0.5, 1.2 and 18 ÷ 20 = 0.9. Watch out: the last class is 20 wide, so a height of 18 is far too tall: the area must be 18.",
+   "id": "q03"
+  },
+  {
+   "type": "chartfill",
+   "mode": "pie",
+   "marks": 2,
+   "question": "40 pupils travel to school: 18 walk, 12 take the bus, 6 come by car, 4 cycle. Find the angle for each slice.",
+   "chart": {
+    "kind": "pie",
+    "x": [
+     "Walk",
+     "Bus",
+     "Car",
+     "Cycle"
+    ],
+    "y": [
+     18,
+     12,
+     6,
+     4
+    ]
+   },
+   "tol": 1,
+   "hint": "Each pupil is 360° ÷ 40 of the pie.",
+   "explanation": "Each pupil is 9°, so 162°, 108°, 54° and 36°. Watch out: the four angles must add up to 360°; if they do not, one is wrong.",
+   "id": "q04"
+  },
+  {
+   "type": "chartfill",
+   "mode": "box",
+   "marks": 3,
+   "question": "Draw the box plot for these 9 scores: 2, 4, 5, 7, 8, 9, 11, 12, 15.",
+   "chart": {
+    "kind": "box",
+    "data": [
+     2,
+     4,
+     5,
+     7,
+     8,
+     9,
+     11,
+     12,
+     15
+    ],
+    "xr": [
+     0,
+     16
+    ],
+    "xLabel": "Score"
+   },
+   "snap": 0.5,
+   "tol": 0.25,
+   "showData": true,
+   "hint": "Find the median first, then the medians of the two halves.",
+   "explanation": "Minimum 2, Q1 = 4.5, median 8, Q3 = 11.5, maximum 15. Watch out: with 9 values the median is not in either half, so Q1 is the middle of 2, 4, 5, 7.",
+   "id": "q05"
+  },
+  {
+   "type": "tree",
+   "marks": 4,
+   "question": "A bag holds 3 red and 2 blue counters. Two are drawn without replacement. Complete the tree, tap the outcomes with one of each colour, then find the probability.",
+   "tree": {
+    "branches": [
+     {
+      "label": "R",
+      "p": "3/5",
+      "branches": [
+       {
+        "label": "R",
+        "p": "2/4"
+       },
+       {
+        "label": "B",
+        "p": "2/4"
+       }
+      ]
+     },
+     {
+      "label": "B",
+      "p": "2/5",
+      "branches": [
+       {
+        "label": "R",
+        "p": "3/4"
+       },
+       {
+        "label": "B",
+        "p": "1/4"
+       }
+      ]
+     }
+    ]
+   },
+   "blanks": [
+    "0.0",
+    "1.0",
+    "1.1"
+   ],
+   "paths": [
+    "0.1",
+    "1.0"
+   ],
+   "ask": "P(one of each colour)",
+   "answer": "3/5",
+   "tol": 0.0005,
+   "products": true,
+   "hint": "After the first counter is drawn, one fewer counter is left.",
+   "explanation": "After a red, 2 red and 2 blue remain (2/4). After a blue, 3 red and 1 blue remain (3/4 and 1/4). One of each: 3/5 × 2/4 + 2/5 × 3/4 = 3/10 + 3/10 = 3/5. Watch out: the second-draw probabilities change because nothing is put back; copying 3/5 and 2/5 again is the with-replacement answer.",
+   "id": "q06"
+  },
+  {
+   "type": "venn",
+   "marks": 3,
+   "question": "In a class of 40, 22 play football and 18 play basketball. 7 play both and 7 play neither. How many play only football, only basketball, and neither?",
+   "sets": [
+    "Football",
+    "Basketball"
+   ],
+   "universe": "40 pupils",
+   "given": {
+    "ab": 7
+   },
+   "counts": {
+    "a": 15,
+    "ab": 7,
+    "b": 11,
+    "o": 7
+   },
+   "hint": "The 22 footballers include those who play both.",
+   "explanation": "Only football 22 − 7 = 15, only basketball 18 − 7 = 11. The three groups and the overlap are 15 + 7 + 11 = 33, leaving 40 − 33 = 7 who play neither. Watch out: putting 22 in the football-only region counts the 7 players in the overlap twice.",
+   "id": "q07"
+  },
+  {
+   "type": "venn",
+   "mode": "tap",
+   "marks": 2,
+   "question": "Shade the pupils who play exactly one of the two sports.",
+   "sets": [
+    "Football",
+    "Basketball"
+   ],
+   "universe": "40 pupils",
+   "shade": [
+    "a",
+    "b"
+   ],
+   "hint": "Exactly one means in a circle but not in the overlap.",
+   "explanation": "Exactly one sport is the part of each circle outside the overlap. Watch out: shading both whole circles includes the overlap, which is two sports.",
+   "id": "q08"
+  }
+ ]
+}

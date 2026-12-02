@@ -1,0 +1,936 @@
+{
+ "title": "Watch it run",
+ "chapter": "Computer science",
+ "description": "Animated demos on tables, graphs and diagrams.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Computer science",
+ "timerType": "wholeQuiz",
+ "totalTime": 480,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "table",
+   "marks": 3,
+   "question": "Now your turn. Complete the trace table: write `x` after each pass.",
+   "code": "let x = 2;\nfor (let i = 1; i <= 3; i++) {\n  x = x * 2 - i;\n}\n",
+   "language": "JavaScript",
+   "table": {
+    "title": "Trace table",
+    "cols": [
+     "Pass",
+     "i",
+     "x"
+    ],
+    "rows": [
+     [
+      "1",
+      "1",
+      "{c0_2}"
+     ],
+     [
+      "2",
+      "2",
+      "{c1_2}"
+     ],
+     [
+      "3",
+      "3",
+      "{c2_2}"
+     ]
+    ]
+   },
+   "slots": [
+    {
+     "id": "c0_2",
+     "mode": "type",
+     "answer": "3"
+    },
+    {
+     "id": "c1_2",
+     "mode": "type",
+     "answer": "4"
+    },
+    {
+     "id": "c2_2",
+     "mode": "type",
+     "answer": "5"
+    }
+   ],
+   "explanation": "x doubles and then loses i: 2 × 2 − 1 = 3, 3 × 2 − 2 = 4, 4 × 2 − 3 = 5. Watch out: the doubling comes first, so it is not 2 × (x − i).",
+   "flow": {
+    "title": "A loop that counts down",
+    "language": "JavaScript",
+    "code": "let n = 3;\nlet t = 0;\nwhile (n > 0) {\n  t += n;\n  n--;\n}\n",
+    "table": {
+     "cols": [
+      "Pass",
+      "n",
+      "t"
+     ],
+     "rows": [
+      [
+       "1",
+       "2",
+       "3"
+      ],
+      [
+       "2",
+       "1",
+       "5"
+      ],
+      [
+       "3",
+       "0",
+       "6"
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "line": 1,
+      "tag": "n = 3",
+      "say": "Line 1 sets n to 3."
+     },
+     {
+      "line": 2,
+      "tag": "t = 0",
+      "say": "Line 2 sets t to 0."
+     },
+     {
+      "line": 3,
+      "tag": "3 > 0 is true",
+      "cells": [
+       [
+        0,
+        0
+       ]
+      ],
+      "say": "Pass 1: the test is true, so the body runs."
+     },
+     {
+      "line": 4,
+      "tag": "t = 0 + 3 = 3",
+      "cells": [
+       [
+        0,
+        2
+       ]
+      ],
+      "say": "t grows by n."
+     },
+     {
+      "line": 5,
+      "tag": "n = 2",
+      "cells": [
+       [
+        0,
+        1
+       ]
+      ],
+      "say": "n goes down by 1."
+     },
+     {
+      "line": 3,
+      "tag": "2 > 0 is true",
+      "cells": [
+       [
+        1,
+        0
+       ]
+      ],
+      "say": "Pass 2: the test is true, so the body runs."
+     },
+     {
+      "line": 4,
+      "tag": "t = 3 + 2 = 5",
+      "cells": [
+       [
+        1,
+        2
+       ]
+      ],
+      "say": "t grows by n.",
+      "ask": {
+       "q": "What will t be after this line?",
+       "options": [
+        "4",
+        "5",
+        "6",
+        "7"
+       ],
+       "answer": 1
+      }
+     },
+     {
+      "line": 5,
+      "tag": "n = 1",
+      "cells": [
+       [
+        1,
+        1
+       ]
+      ],
+      "say": "n goes down by 1."
+     },
+     {
+      "line": 3,
+      "tag": "1 > 0 is true",
+      "cells": [
+       [
+        2,
+        0
+       ]
+      ],
+      "say": "Pass 3: the test is true, so the body runs."
+     },
+     {
+      "line": 4,
+      "tag": "t = 5 + 1 = 6",
+      "cells": [
+       [
+        2,
+        2
+       ]
+      ],
+      "say": "t grows by n."
+     },
+     {
+      "line": 5,
+      "tag": "n = 0",
+      "cells": [
+       [
+        2,
+        1
+       ]
+      ],
+      "say": "n goes down by 1."
+     },
+     {
+      "line": 3,
+      "tag": "0 > 0 is false",
+      "say": "0 > 0 is false, so the loop stops. t is 6."
+     }
+    ]
+   },
+   "id": "q01"
+  },
+  {
+   "type": "graph",
+   "label": "FLOWCHART",
+   "marks": 3,
+   "question": "This flowchart prints a ticket type from an age. The age is 70. Tap the shapes in the order the program visits them.",
+   "diagram": {
+    "h": 126,
+    "nodes": [
+     {
+      "id": "S",
+      "shape": "terminator",
+      "x": 50,
+      "y": 8,
+      "text": "Start",
+      "w": 26,
+      "h": 9
+     },
+     {
+      "id": "R",
+      "shape": "io",
+      "x": 50,
+      "y": 24,
+      "text": "Read age",
+      "w": 34,
+      "h": 10
+     },
+     {
+      "id": "D1",
+      "shape": "decision",
+      "x": 50,
+      "y": 46,
+      "text": "age < 12?",
+      "w": 40,
+      "h": 17
+     },
+     {
+      "id": "F",
+      "shape": "process",
+      "x": 16,
+      "y": 72,
+      "text": "Print Child",
+      "w": 26,
+      "h": 10
+     },
+     {
+      "id": "D2",
+      "shape": "decision",
+      "x": 68,
+      "y": 72,
+      "text": "age >= 65?",
+      "w": 40,
+      "h": 17
+     },
+     {
+      "id": "P",
+      "shape": "process",
+      "x": 46,
+      "y": 98,
+      "text": "Print Adult",
+      "w": 26,
+      "h": 10
+     },
+     {
+      "id": "M",
+      "shape": "process",
+      "x": 86,
+      "y": 98,
+      "text": "Print Senior",
+      "w": 26,
+      "h": 10
+     },
+     {
+      "id": "E",
+      "shape": "terminator",
+      "x": 50,
+      "y": 118,
+      "text": "End",
+      "w": 22,
+      "h": 8
+     }
+    ],
+    "edges": [
+     {
+      "from": "S",
+      "to": "R",
+      "kind": "arrow"
+     },
+     {
+      "from": "R",
+      "to": "D1",
+      "kind": "arrow"
+     },
+     {
+      "from": "D1",
+      "to": "F",
+      "kind": "arrow",
+      "label": "Yes"
+     },
+     {
+      "from": "D1",
+      "to": "D2",
+      "kind": "arrow",
+      "label": "No"
+     },
+     {
+      "from": "D2",
+      "to": "P",
+      "kind": "arrow",
+      "label": "No"
+     },
+     {
+      "from": "D2",
+      "to": "M",
+      "kind": "arrow",
+      "label": "Yes"
+     },
+     {
+      "from": "F",
+      "to": "E",
+      "kind": "arrow",
+      "via": [
+       [
+        14,
+        118
+       ]
+      ]
+     },
+     {
+      "from": "P",
+      "to": "E",
+      "kind": "arrow"
+     },
+     {
+      "from": "M",
+      "to": "E",
+      "kind": "arrow",
+      "via": [
+       [
+        86,
+        118
+       ]
+      ]
+     }
+    ]
+   },
+   "order": [
+    "S",
+    "R",
+    "D1",
+    "D2",
+    "M",
+    "E"
+   ],
+   "flow": {
+    "title": "Following the flowchart with an age of 8",
+    "diagram": {
+     "h": 126,
+     "nodes": [
+      {
+       "id": "S",
+       "shape": "terminator",
+       "x": 50,
+       "y": 8,
+       "text": "Start",
+       "w": 26,
+       "h": 9
+      },
+      {
+       "id": "R",
+       "shape": "io",
+       "x": 50,
+       "y": 24,
+       "text": "Read age",
+       "w": 34,
+       "h": 10
+      },
+      {
+       "id": "D1",
+       "shape": "decision",
+       "x": 50,
+       "y": 46,
+       "text": "age < 12?",
+       "w": 40,
+       "h": 17
+      },
+      {
+       "id": "F",
+       "shape": "process",
+       "x": 16,
+       "y": 72,
+       "text": "Print Child",
+       "w": 26,
+       "h": 10
+      },
+      {
+       "id": "D2",
+       "shape": "decision",
+       "x": 68,
+       "y": 72,
+       "text": "age >= 65?",
+       "w": 40,
+       "h": 17
+      },
+      {
+       "id": "P",
+       "shape": "process",
+       "x": 46,
+       "y": 98,
+       "text": "Print Adult",
+       "w": 26,
+       "h": 10
+      },
+      {
+       "id": "M",
+       "shape": "process",
+       "x": 86,
+       "y": 98,
+       "text": "Print Senior",
+       "w": 26,
+       "h": 10
+      },
+      {
+       "id": "E",
+       "shape": "terminator",
+       "x": 50,
+       "y": 118,
+       "text": "End",
+       "w": 22,
+       "h": 8
+      }
+     ],
+     "edges": [
+      {
+       "from": "S",
+       "to": "R",
+       "kind": "arrow"
+      },
+      {
+       "from": "R",
+       "to": "D1",
+       "kind": "arrow"
+      },
+      {
+       "from": "D1",
+       "to": "F",
+       "kind": "arrow",
+       "label": "Yes"
+      },
+      {
+       "from": "D1",
+       "to": "D2",
+       "kind": "arrow",
+       "label": "No"
+      },
+      {
+       "from": "D2",
+       "to": "P",
+       "kind": "arrow",
+       "label": "No"
+      },
+      {
+       "from": "D2",
+       "to": "M",
+       "kind": "arrow",
+       "label": "Yes"
+      },
+      {
+       "from": "F",
+       "to": "E",
+       "kind": "arrow",
+       "via": [
+        [
+         14,
+         118
+        ]
+       ]
+      },
+      {
+       "from": "P",
+       "to": "E",
+       "kind": "arrow"
+      },
+      {
+       "from": "M",
+       "to": "E",
+       "kind": "arrow",
+       "via": [
+        [
+         86,
+         118
+        ]
+       ]
+      }
+     ]
+    },
+    "diagramType": "graph",
+    "predict": true,
+    "askText": "Which shape comes next?",
+    "walk": [
+     {
+      "n": "S",
+      "say": "The program starts here."
+     },
+     {
+      "n": "R",
+      "say": "It reads the age: 8."
+     },
+     {
+      "n": "D1",
+      "say": "Is 8 < 12? Yes, so follow the Yes line."
+     },
+     {
+      "n": "F",
+      "say": "That leads to Print Child."
+     },
+     {
+      "n": "E",
+      "say": "Every path ends at End."
+     }
+    ],
+    "end": "Done: an age of 8 prints Child. The Adult and Senior shapes were never visited."
+   },
+   "explanation": "70 < 12 is false, so the program follows No to the second test. 70 >= 65 is true, so it follows Yes to Print Senior, then End. Watch out: the second test is reached only through No, and Print Child and Print Adult are never visited.",
+   "id": "q02"
+  },
+  {
+   "type": "graph",
+   "marks": 3,
+   "question": "Breadth-first search starts at A and visits all neighbours of a vertex before going further out. Tap the vertices in the order they are visited.",
+   "diagram": {
+    "h": 84,
+    "nodes": [
+     {
+      "id": "A",
+      "shape": "vertex",
+      "x": 50,
+      "y": 12,
+      "text": "A",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "B",
+      "shape": "vertex",
+      "x": 26,
+      "y": 38,
+      "text": "B",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "C",
+      "shape": "vertex",
+      "x": 78,
+      "y": 38,
+      "text": "C",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "D",
+      "shape": "vertex",
+      "x": 12,
+      "y": 68,
+      "text": "D",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "E",
+      "shape": "vertex",
+      "x": 40,
+      "y": 68,
+      "text": "E",
+      "w": 12,
+      "h": 12
+     },
+     {
+      "id": "F",
+      "shape": "vertex",
+      "x": 78,
+      "y": 68,
+      "text": "F",
+      "w": 12,
+      "h": 12
+     }
+    ],
+    "edges": [
+     {
+      "from": "A",
+      "to": "B"
+     },
+     {
+      "from": "A",
+      "to": "C"
+     },
+     {
+      "from": "B",
+      "to": "D"
+     },
+     {
+      "from": "B",
+      "to": "E"
+     },
+     {
+      "from": "C",
+      "to": "F"
+     }
+    ]
+   },
+   "order": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   "flow": {
+    "title": "Depth-first search: as deep as possible first",
+    "diagram": {
+     "h": 84,
+     "nodes": [
+      {
+       "id": "A",
+       "shape": "vertex",
+       "x": 50,
+       "y": 12,
+       "text": "A",
+       "w": 12,
+       "h": 12
+      },
+      {
+       "id": "B",
+       "shape": "vertex",
+       "x": 24,
+       "y": 40,
+       "text": "B",
+       "w": 12,
+       "h": 12
+      },
+      {
+       "id": "C",
+       "shape": "vertex",
+       "x": 76,
+       "y": 40,
+       "text": "C",
+       "w": 12,
+       "h": 12
+      },
+      {
+       "id": "D",
+       "shape": "vertex",
+       "x": 24,
+       "y": 68,
+       "text": "D",
+       "w": 12,
+       "h": 12
+      },
+      {
+       "id": "E",
+       "shape": "vertex",
+       "x": 76,
+       "y": 68,
+       "text": "E",
+       "w": 12,
+       "h": 12
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "B"
+      },
+      {
+       "from": "A",
+       "to": "C"
+      },
+      {
+       "from": "B",
+       "to": "D"
+      },
+      {
+       "from": "C",
+       "to": "E"
+      }
+     ]
+    },
+    "diagramType": "graph",
+    "predict": true,
+    "askText": "Which vertex is visited next?",
+    "walk": [
+     {
+      "n": "A",
+      "say": "Start at A."
+     },
+     {
+      "n": "B",
+      "say": "Go to A's first neighbour, B.",
+      "from": "A"
+     },
+     {
+      "n": "D",
+      "say": "Keep going deeper: B's neighbour D.",
+      "from": "B"
+     },
+     {
+      "n": "C",
+      "say": "D is a dead end, so back up to A and take its next neighbour, C.",
+      "from": "A"
+     },
+     {
+      "n": "E",
+      "say": "Go deeper again: C's neighbour E.",
+      "from": "C"
+     }
+    ],
+    "end": "Depth-first went down one branch fully (A, B, D) before it tried the next branch (C, E)."
+   },
+   "explanation": "Breadth-first visits A, then all of A's neighbours (B, C), then all of theirs (D, E, F). Watch out: depth-first would go A, B, D, E, C, F; breadth-first finishes each level before starting the next.",
+   "id": "q03"
+  },
+  {
+   "type": "er",
+   "marks": 4,
+   "question": "One author writes many books, and each book has one author. One shelf holds many books, and each book sits on one shelf. At each entity, write how many of that entity link to ONE instance at the other end.",
+   "diagram": {
+    "h": 76,
+    "nodes": [
+     {
+      "id": "a",
+      "shape": "entity",
+      "x": 14,
+      "y": 14,
+      "text": "Author",
+      "w": 24,
+      "h": 10
+     },
+     {
+      "id": "w",
+      "shape": "rel",
+      "x": 50,
+      "y": 14,
+      "text": "Writes",
+      "w": 20,
+      "h": 12
+     },
+     {
+      "id": "b",
+      "shape": "entity",
+      "x": 86,
+      "y": 14,
+      "text": "Book",
+      "w": 22,
+      "h": 10
+     },
+     {
+      "id": "s",
+      "shape": "rel",
+      "x": 86,
+      "y": 40,
+      "text": "Stored on",
+      "w": 22,
+      "h": 12
+     },
+     {
+      "id": "h",
+      "shape": "entity",
+      "x": 86,
+      "y": 60,
+      "text": "Shelf",
+      "w": 22,
+      "h": 9
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "w",
+      "m1": "{c1}"
+     },
+     {
+      "from": "w",
+      "to": "b",
+      "m2": "{c2}"
+     },
+     {
+      "from": "b",
+      "to": "s",
+      "m1": "{c3}"
+     },
+     {
+      "from": "s",
+      "to": "h",
+      "m2": "{c4}"
+     }
+    ]
+   },
+   "slots": [
+    {
+     "id": "c1",
+     "options": [
+      "1",
+      "N",
+      "M"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "c2",
+     "options": [
+      "1",
+      "N",
+      "M"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "c3",
+     "options": [
+      "1",
+      "N",
+      "M"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "c4",
+     "options": [
+      "1",
+      "N",
+      "M"
+     ],
+     "answer": 0
+    }
+   ],
+   "explanation": "Author 1 : N Book, and Shelf 1 : N Book. At the Author end the label is 1 (one author per book); at the Book end it is N (many books per author or shelf); at the Shelf end it is 1. Watch out: the label belongs to the entity it sits next to, so Book gets N on both relationships.",
+   "flow": {
+    "title": "Reading an ER diagram",
+    "diagram": {
+     "h": 34,
+     "nodes": [
+      {
+       "id": "c",
+       "shape": "entity",
+       "x": 14,
+       "y": 16,
+       "text": "Customer",
+       "w": 24,
+       "h": 10
+      },
+      {
+       "id": "pl",
+       "shape": "rel",
+       "x": 50,
+       "y": 16,
+       "text": "Places",
+       "w": 20,
+       "h": 12
+      },
+      {
+       "id": "o",
+       "shape": "entity",
+       "x": 86,
+       "y": 16,
+       "text": "Order",
+       "w": 22,
+       "h": 10
+      }
+     ],
+     "edges": [
+      {
+       "from": "c",
+       "to": "pl",
+       "m1": "1"
+      },
+      {
+       "from": "pl",
+       "to": "o",
+       "m2": "N"
+      }
+     ]
+    },
+    "diagramType": "er",
+    "predict": false,
+    "walk": [
+     {
+      "n": "c",
+      "say": "Start at the entity Customer."
+     },
+     {
+      "n": "pl",
+      "from": "c",
+      "say": "The line leads to the relationship Places: a customer places something."
+     },
+     {
+      "n": "o",
+      "from": "pl",
+      "say": "...and that something is an Order.",
+      "ask": {
+       "q": "How many orders can ONE customer place?",
+       "options": [
+        "One",
+        "Many"
+       ],
+       "answer": 1
+      }
+     }
+    ],
+    "end": "The label 1 sits at Customer and N sits at Order: ONE customer places MANY orders."
+   },
+   "id": "q04"
+  }
+ ]
+}

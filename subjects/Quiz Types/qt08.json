@@ -1,0 +1,39 @@
+{
+ "title": "Ordering",
+ "chapter": "Global",
+ "description": "One question of this type.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "ordering",
+   "marks": 3,
+   "scoring": "adjacent",
+   "question": "Put the planets in order from the Sun.",
+   "items": [
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Mars",
+    "Jupiter"
+   ],
+   "correctOrder": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Mercury, Venus, Earth, Mars, Jupiter.",
+   "id": "q01"
+  }
+ ]
+}

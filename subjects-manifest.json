@@ -1,7 +1,7 @@
 {
   "subjects": {
     "FUNDAMENTALS OF ALGORITHMS": {
-      "description": "Fundamentals of Algorithms \u00b7 Software Engineering Level I",
+      "description": "Fundamentals of Algorithms · Software Engineering Level I",
       "color": "#2fb5a3",
       "dark": "#1d8174",
       "icon": "chip",
@@ -52,7 +52,7 @@
       "book": "subjects/FUNDAMENTALS OF ALGORITHMS/master-book.md"
     },
     "ANALYSIS 1": {
-      "description": "Mathematics \u00b7 Software Engineering Level I",
+      "description": "Mathematics · Software Engineering Level I",
       "color": "#ff7a59",
       "dark": "#c4492b",
       "icon": "calc",
@@ -113,7 +113,7 @@
       ]
     },
     "ENGLISH": {
-      "description": "English grammar \u00b7 tenses, comparatives and more",
+      "description": "English grammar · tenses, comparatives and more",
       "color": "#2fb5a3",
       "dark": "#1d8174",
       "icon": "book",
@@ -171,7 +171,7 @@
       ]
     },
     "CIVICS": {
-      "description": "Civics, Ethics and Moral Education \u00b7 TC, HND",
+      "description": "Civics, Ethics and Moral Education · TC, HND",
       "color": "#7a5cff",
       "dark": "#5238c4",
       "icon": "book",
@@ -245,7 +245,7 @@
       ]
     },
     "CREATION OF ENTERPRISE": {
-      "description": "Creation of Enterprise \u00b7 All HND",
+      "description": "Creation of Enterprise · All HND",
       "color": "#d9730d",
       "dark": "#a85408",
       "icon": "book",
@@ -315,7 +315,7 @@
       ]
     },
     "LAW ON COMMERCIAL COMPANIES 1": {
-      "description": "Law on Commercial Companies 1 \u00b7 OHADA \u00b7 HND",
+      "description": "Law on Commercial Companies 1 · OHADA · HND",
       "color": "#2f6fb3",
       "dark": "#1f4f86",
       "icon": "book",
@@ -362,30 +362,47 @@
       ]
     },
     "Quiz Types": {
-      "description": "One quiz for each question type",
+      "description": "One quiz for each feature, grouped by area: Global, Maths, Physics, Computer science, Accounting, Law",
       "sample": true,
       "color": "#5b8cff",
       "dark": "#3a5fc4",
       "icon": "check",
       "quizzes": [
-        "quiz00",
-        "quiz01",
-        "quiz02",
-        "quiz03",
-        "quiz04",
-        "quiz05",
-        "quiz06",
-        "quiz07",
-        "quiz08",
-        "quiz09",
-        "quiz10",
-        "quiz11",
-        "quiz12",
-        "quiz13",
-        "quiz14",
-        "quiz15",
-        "sum01",
-        "quiz16"
+        "qt00",
+        "qt01",
+        "qt02",
+        "qt03",
+        "qt04",
+        "qt05",
+        "qt06",
+        "qt07",
+        "qt08",
+        "qt09",
+        "qt10",
+        "qt11",
+        "qt12",
+        "qt13",
+        "qt14",
+        "qt15",
+        "qt16",
+        "qt17",
+        "qt18",
+        "qt19",
+        "qt20",
+        "qt21",
+        "qt22",
+        "qt23",
+        "qt24",
+        "qt25",
+        "qt26",
+        "qt27",
+        "qt28",
+        "qt29",
+        "qt30",
+        "qt31",
+        "qt32",
+        "qt33",
+        "qt34"
       ]
     }
   }

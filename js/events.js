@@ -8,7 +8,7 @@ function bind(){const g=$("gi");if(g)requestAnimationFrame(()=>{const R=S.run,m=
  document.querySelectorAll("[data-cu]").forEach(el=>{const to=+el.dataset.cu,d=+el.dataset.d||0;if(calm()||!isFinite(to))return;const t0=performance.now()+300,D=900;el.textContent=(0).toFixed(d);const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),v=1-Math.pow(1-k,3);el.textContent=(to*v).toFixed(d);if(k<1&&document.contains(el))requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function save(){const b=document.querySelector(".body");if(b)S.run.keepScroll=b.scrollTop}
 document.addEventListener("input",e=>{if(e.target.id==="sq"){S.q=e.target.value;$("sl").innerHTML=subRows();return}const R=S.run;if(!R||S.scr!=="q")return;const q=curQ(),t=e.target;
- if(t.dataset.gap!=null){R.ans[R.i][+t.dataset.gap]=t.value;t.classList.toggle("has",!!t.value);t.style.width=gapW(t.value)+"px"}else if(t.id==="sh")R.ans[R.i]=t.value;else if(t.id==="nv")R.ans[R.i].v=t.value;else if(t.id==="nu")R.ans[R.i].u=t.value;else if(t.dataset.g!=null)R.ans[R.i][t.dataset.g]=t.value;else if(t.dataset.st!=null)R.ans[R.i].x[+t.dataset.st]=t.value;else if(t.dataset.fc!=null)R.ans[R.i].text[t.dataset.fc]=t.value;else if(t.dataset.bf!=null)R.ans[R.i].f=t.value;else if(t.dataset.mt!=null){mathInput(t,R.ans[R.i]);return}
+ if(t.dataset.gap!=null){R.ans[R.i][+t.dataset.gap]=t.value;t.classList.toggle("has",!!t.value);t.style.width=gapW(t.value)+"px"}else if(t.id==="sh"||t.id==="sqe"||t.id==="exe")R.ans[R.i]=t.value;else if(t.id==="nv")R.ans[R.i].v=t.value;else if(t.id==="nu")R.ans[R.i].u=t.value;else if(t.dataset.g!=null)R.ans[R.i][t.dataset.g]=t.value;else if(t.dataset.st!=null)R.ans[R.i].x[+t.dataset.st]=t.value;else if(t.dataset.fc!=null)R.ans[R.i].text[t.dataset.fc]=t.value;else if(t.dataset.bf!=null)R.ans[R.i].f=t.value;else if(t.dataset.mt!=null){mathInput(t,R.ans[R.i]);return}
  refreshBtn()});
 /* tapping the text box of a node that also asks for its shape selects that node's slot, so the next shape tapped lands there */
 document.addEventListener("focusin",e=>{const t=e.target,R=S.run;if(!R||S.scr!=="q"||R.checked||t.dataset.fc==null)return;const q=curQ(),n=q.nodes.find(x=>x.id===t.dataset.fc);if(!n||!fcAsk(n).includes("shape"))return;R.ui.n=n.id;document.querySelectorAll(".fn.sel").forEach(x=>x.classList.remove("sel"));t.closest(".fn").classList.add("sel")});
@@ -22,22 +22,32 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"tkflip":{const t=b.querySelector(".tk"),n=t.children.length,i=Math.round(t.scrollLeft/t.clientWidth);t.scrollTo({left:((i+1)%n)*t.clientWidth,behavior:calm()?"auto":"smooth"});return}
  case"dot":{const[id,s,i]=v.split(":"),c=CH[id];if(!c)return;const p=(s==="c"?c.cur:c.prev)[+i],el=$("cd-"+id);if(!p||!el)return;el.textContent=(s==="p"?(c.pl||"Before")+" · ":"")+p.t;const svg=b.closest("svg");if(svg)svg.querySelectorAll(".dtp.sel").forEach(x=>x.classList.remove("sel"));const d=$("dt-"+id+"-"+s+"-"+i);if(d)d.classList.add("sel");return}
  case"home":S.tab="home";return scr("home");
+ case"calco":return calcOpen();
+ case"calcx":return calcClose();
+ case"calc":return calcKey(v);
+ case"finback":{const i=DATA[S.subj]?DATA[S.subj].indexOf(S.quiz):-1;scr("list");const el=i>=0&&document.querySelector('[data-a="quiz:'+i+'"]');if(el){const g=el.closest(".qg");if(g&&!g.classList.contains("open")){const h=g.querySelector("[data-a^=grp]");if(h)h.click()}const bd=document.querySelector(".body");el.scrollIntoView({block:"center"})}return}
  case"tab":S.tab=v;return scr(v==="results"?"hist":v);
  case"subjgo":{const j=v.lastIndexOf(":"),n=v.slice(0,j),f=v.slice(j+1);S.subj=n;S.from=f;return scr("list")}
- case"quizgo":{const j=v.lastIndexOf(":"),n=v.slice(0,j),i=v.slice(j+1);S.subj=n;S.from="home";S.quiz=DATA[n][+i];S.mode="practice";return scr("landing")}
+ case"quizgo":{const j=v.lastIndexOf(":"),n=v.slice(0,j),i=v.slice(j+1);S.subj=n;S.from="home";S.quiz=DATA[n][+i];S.mode="study";return scr("landing")}
  case"backlist":S.tab=S.from;return scr(S.from==="subjects"?"subjects":"home");
  case"dtab":S.dash=v;$("dash").innerHTML=dashHtml();return;
  case"rsub":S.rsub=v;return scr("subres");
  case"backres":S.tab="results";return scr("hist");
  case"flt":S.flt=v;return scr("subjects");
- case"grp":{const key=S.subj+"|"+v,el=b.closest(".qg"),o=!el.classList.contains("open");S.open=S.open||{};S.open[key]=o;el.classList.toggle("open",o);b.setAttribute("aria-expanded",o);syncRail();return}
+ case"grp":{if(window.WIDE&&document.querySelector(".mdl")){S.open=S.open||{};const hs=[...document.querySelectorAll(".mdl-l .qg")],ps=[...document.querySelectorAll(".mdl-p")],cur=hs.find(x=>x.classList.contains("open")),tg=hs.find(x=>x.dataset.gi===v),was=cur===tg;
+   hs.forEach(x=>{const on=!was&&x===tg;x.classList.toggle("open",on);const h=x.querySelector(".qg-h");if(h)h.setAttribute("aria-expanded",on);S.open[S.subj+"|"+x.dataset.gi]=on});
+   const shut=ps.filter(x=>x.classList.contains("open"));shut.forEach(x=>x.classList.remove("open"));
+   if(!was){const go=()=>{const pn=ps.find(x=>x.dataset.gi===v);if(pn)pn.classList.add("open")};if(shut.length&&!calm())setTimeout(go,300);else go()}
+   return}
+  const key=S.subj+"|"+v,el=b.closest(".qg"),o=!el.classList.contains("open");S.open=S.open||{};S.open[key]=o;el.classList.toggle("open",o);b.setAttribute("aria-expanded",o);syncRail();return}
  case"chj":{const key=S.subj+"|";S.open=S.open||{};document.querySelectorAll(".qg").forEach(el=>{const on=el.dataset.gi===v;el.classList.toggle("open",on);S.open[key+el.dataset.gi]=on;const h=el.querySelector(".qg-h");if(h)h.setAttribute("aria-expanded",on)});syncRail();const tg=document.querySelector('.qg[data-gi="'+v+'"]');setTimeout(()=>{if(tg)tg.scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"})},calm()?0:340);return}
  case"back-list":return scr("list");
- case"quiz":S.quiz=DATA[S.subj][+v];S.mode=S.quiz.confidence?"practice":"practice";return scr("landing");
+ case"quiz":S.quiz=DATA[S.subj][+v];S.mode="study";return scr("landing");
  case"landing":return scr("landing");
  case"resume":return resumeRun();
  case"notes":return notesModal();
  case"mode":S.mode=v;return scr("landing");
+ case"mark":S.mark=v;return scr("landing");
  case"start":return startRun();
  case"quit":return quitModal();
  case"keep":closeModal();return;
@@ -51,16 +61,21 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"retry":return boot();
  case"leave":clearInterval(S.tm);clearRun();return scr("landing");
  case"result":return scr("result");
+ case"redo":return redoMissed();
  case"review":return scr("review");
  case"rev":scr("review");const el=$("rv"+v);if(el)el.scrollIntoView();return;
  }
- if(!R||S.scr!=="q")return;if(R.checked||R.mode==="study"){if(k==="main"){return mainAct()}if(k!=="hint")return}
+ if(!R||S.scr!=="q")return;if(R.checked||isPage(curQ())){if(k==="main"){return mainAct()}if(k!=="hint"&&!["flr","flp","fln","fls","fla","trw","fvo","fvx","fvq"].includes(k))return}
  const q=curQ(),a=R.ans[R.i];save();
  switch(k){
+ case"fvo":R.ui.fv=true;R.ui.fvq=false;return renderQ();
+ case"fvx":R.ui.fv=false;R.ui.fvq=false;return renderQ();
+ case"fvq":R.ui.fvq=!R.ui.fvq;return renderQ();
  case"main":return mainAct();
  case"ddt":{const dd=b.closest(".dd");document.querySelectorAll(".dd.open").forEach(x=>{if(x!==dd)ddShut(x)});const o=!dd.classList.contains("open");dd.classList.toggle("open",o);b.setAttribute("aria-expanded",o);if(o)setTimeout(()=>dd.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"}),calm()?0:260);return}
  case"ddp":{const j=v.indexOf(":"),key=v.slice(0,j),val=v.slice(j+1),dd=b.closest(".dd");a[key]=val;dd.querySelector(".ddv").textContent=val||"–";dd.querySelectorAll(".ddo").forEach(x=>x.classList.toggle("on",x===b&&!!val));ddShut(dd);dd.classList.add("ddpick");setTimeout(()=>dd.classList.remove("ddpick"),400);refreshBtn();return}
  case"hint":R.sx=null;R.hint=true;return renderQ();
+ case"show":return studyShow();
  case"conf":R.sx=null;R.conf[R.i]=+v;return renderQ();
  case"pick":R.ans[R.i]=+v;R.sx={i:R.i,v:+v};break;
  case"tog":{const i=+v,s=a.indexOf(i);s>=0?a.splice(s,1):a.push(i);R.sx={i:R.i,v:i};break}
@@ -75,6 +90,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"cg":{const i=+v;if(a[i]!=null){delete a[i];break}if(R.ui.b!=null){a[i]=R.ui.b;R.sx={i:R.i,v:"g"+i};R.ui.b=null}else{R.ui.g=R.ui.g===i?null:i;toast("NOW PICK A BLOCK")}break}
  case"fcn":{if(a.shapes[v]){delete a.shapes[v];break}R.ui.n=R.ui.n===v?null:v;break}
  case"fcs":{let id=R.ui.n;if(!id){const f=q.nodes.filter(n=>fcAsk(n).includes("shape")&&!a.shapes[n.id]);if(f.length===1)id=f[0].id}if(!id){toast("TAP A DASHED SLOT FIRST");return}a.shapes[id]=v;R.sx={i:R.i,v:"n"+id};R.ui.n=null;break}
+ case"dsl":case"dsc":case"dfx":case"dor":if(diaTap(k,v,q,a,R))break;return;
+ case"sqr":R.ui.ran=a||"";R.keepScroll=(document.querySelector(".body")||{}).scrollTop;break;
+ case"sqk":sqlKey(v);return;
+ case"exk":exKey2(v);return;
+ case"flr":case"flp":case"fln":case"fls":case"fla":flowAct(k,v);return;
+ case"trw":trWatch();return;
+ case"exr":if(q.type==="exec"&&!R.ui.busy)exRunNow(q,R);return;
+ case"grc":case"gpt":case"grn":if(growTap(k,v,q,a,R,e))break;return;
+ case"tbx":if(tableTap(v,q,a,R))break;return;
+ case"dbp":case"dbt":case"dbc":case"dbn":case"dbe":case"dbl":case"dbf":case"dbr":if(drawTap(k,v,q,a,R))break;return;
  case"mk":mathKey(v,a);return;
  case"prev":return prev();
  case"bl":{const n=+v;R.sx={i:R.i,v:"l"+n};if(q.type==="bugfix"||q.type==="stepfix")a.l=a.l===n?null:n;else{const s=a.indexOf(n);if(s>=0)a.splice(s,1);else{if(q.bugs.length===1)a.length=0;a.push(n)}}break}
@@ -83,7 +108,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"tick":{const[i,kk]=v.split(":").map(Number);a.t[i][kk]=!a.t[i][kk];break}
  default:return}
  renderQ()});
-function quitModal(){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card"><h3>Leave this quiz?</h3><p>Your progress in this attempt will be lost.</p><button class="btn" data-a="keep">KEEP GOING</button><button class="btn w" data-a="leave" style="margin-bottom:0">LEAVE QUIZ</button></div>`;$("st").appendChild(m)}
+function quitModal(){if(S.run&&S.run.lab){S.run=null;scr("labs");return}
+const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card"><h3>Leave this quiz?</h3><p>Your progress in this attempt will be lost.</p><button class="btn" data-a="keep">KEEP GOING</button><button class="btn w" data-a="leave" style="margin-bottom:0">LEAVE QUIZ</button></div>`;$("st").appendChild(m)}
 /* drag to reorder: rows glide to their new places (FLIP), the lifted row follows the finger and settles with a spring when dropped */
 let drag=null,ORDP=null;
 const stk=()=>{const s=$("st");return s.getBoundingClientRect().width/s.offsetWidth||1};
@@ -95,7 +121,10 @@ function ordFlip(){const P=ORDP;ORDP=null;if(!P||calm())return;const k=stk(),row
  rows.forEach(r=>{if(!r.style.transform)return;r.style.transition="transform .32s cubic-bezier(.34,1.4,.64,1)";r.style.transform="";setTimeout(()=>{r.style.transition=""},360)})}
 document.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-h]");if(!h||S.scr!=="q")return;drag={pos:+h.dataset.h};e.preventDefault();buzz(8);redrawOrd()});
 function redrawOrd(){const R=S.run,q=curQ();ORDP=ordRects();$("ol").innerHTML=ordHtml(q,R.ans[R.i],false,drag?drag.pos:-1);ordFlip()}
-document.addEventListener("pointermove",e=>{if(!drag)return;const R=S.run,a=R.ans[R.i],rows=[...document.querySelectorAll("#ol .ord")];const y=e.clientY;let t=drag.pos;rows.forEach((r,i)=>{const b=r.getBoundingClientRect();if(y>=b.top&&y<=b.bottom)t=i});if(t!==drag.pos){const [it]=a.splice(drag.pos,1);a.splice(t,0,it);drag.pos=t;buzz(5);redrawOrd()}});
+document.addEventListener("pointermove",e=>{if(!drag)return;const R=S.run,a=R.ans[R.i],rows=[...document.querySelectorAll("#ol .ord")];const y=e.clientY;let t=drag.pos;/* move one place only when the finger passes the middle of the neighbour: no swapping back and forth */
+ const nx=rows[drag.pos+1],pv=rows[drag.pos-1],mid=r=>{const b=r.getBoundingClientRect();return b.top+b.height/2};
+ if(nx&&y>mid(nx))t=drag.pos+1;else if(pv&&y<mid(pv))t=drag.pos-1;
+ if(t!==drag.pos){const [it]=a.splice(drag.pos,1);a.splice(t,0,it);drag.pos=t;buzz(5);redrawOrd()}});
 ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{if(drag){const p=drag.pos;drag=null;redrawOrd();const el=document.querySelector('#ol .ord[data-pos="'+p+'"]');if(el&&!calm())el.classList.add("settle")}}));
 /* matching: a coloured line joins each pair (it draws itself when you make the pair); after checking, wrong pairs show the right line dashed in green */
 function matchLines(){const mt=document.querySelector(".mt"),R=S.run;if(!mt||!R||S.scr!=="q")return;const q=curQ(),a=R.ans[R.i],svg=mt.querySelector(".mln");if(!svg)return;

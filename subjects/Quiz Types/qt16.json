@@ -1,0 +1,208 @@
+{
+ "title": "Plotter",
+ "chapter": "Maths",
+ "description": "Graph figure, graph options, place points, fit a line.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Maths",
+ "timerType": "wholeQuiz",
+ "totalTime": 480,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "numeric",
+   "marks": 2,
+   "question": "The graph shows $y=x^2-2x-3$. Touch the graph to read values. What is the larger value of $x$ where the curve crosses the $x$-axis?",
+   "correct": 3,
+   "tolerance": {
+    "mode": "absolute",
+    "value": 0.05
+   },
+   "graph": {
+    "x": [
+     -3,
+     5
+    ],
+    "y": [
+     -5,
+     6
+    ],
+    "grid": true,
+    "curves": [
+     {
+      "fn": "x^2-2*x-3",
+      "label": "y = x² − 2x − 3"
+     }
+    ],
+    "points": [
+     {
+      "x": 1,
+      "y": -4,
+      "label": "vertex"
+     }
+    ]
+   },
+   "hint": "The crossings are where y = 0.",
+   "explanation": "The curve crosses the x-axis at x = −1 and x = 3, so the larger value is 3. Watch out: the vertex at x = 1 and the y-intercept at −3 look like answers but neither is an x-intercept.",
+   "id": "q01"
+  },
+  {
+   "type": "single",
+   "marks": 1,
+   "question": "Which graph shows $y=-x^2+1$?",
+   "options": [
+    {
+     "graph": {
+      "x": [
+       -3,
+       3
+      ],
+      "y": [
+       -3,
+       3
+      ],
+      "curves": [
+       {
+        "fn": "x^2-1"
+       }
+      ]
+     }
+    },
+    {
+     "graph": {
+      "x": [
+       -3,
+       3
+      ],
+      "y": [
+       -3,
+       3
+      ],
+      "curves": [
+       {
+        "fn": "-x^2+1"
+       }
+      ]
+     }
+    },
+    {
+     "graph": {
+      "x": [
+       -3,
+       3
+      ],
+      "y": [
+       -3,
+       3
+      ],
+      "curves": [
+       {
+        "fn": "x^2+1"
+       }
+      ]
+     }
+    },
+    {
+     "graph": {
+      "x": [
+       -3,
+       3
+      ],
+      "y": [
+       -3,
+       3
+      ],
+      "curves": [
+       {
+        "fn": "-x^2-1"
+       }
+      ]
+     }
+    }
+   ],
+   "correct": 1,
+   "explanation": "The minus sign in front of x² makes the parabola open downwards, and the +1 lifts its top to (0, 1). Watch out: the graph that opens downwards but peaks at (0, −1) has the wrong constant.",
+   "id": "q02"
+  },
+  {
+   "type": "plot",
+   "mode": "place",
+   "marks": 2,
+   "question": "Plot the points A(2, 3) and B(−1, 1).",
+   "graph": {
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -3,
+     5
+    ],
+    "grid": true
+   },
+   "targets": [
+    {
+     "x": 2,
+     "y": 3,
+     "label": "A"
+    },
+    {
+     "x": -1,
+     "y": 1,
+     "label": "B"
+    }
+   ],
+   "tol": 0.3,
+   "hint": "The first number is across, the second is up.",
+   "explanation": "A is 2 right and 3 up. B is 1 left and 1 up. Watch out: the order is (x, y), so (2, 3) is not the same place as (3, 2).",
+   "id": "q03"
+  },
+  {
+   "type": "plot",
+   "mode": "fit",
+   "marks": 2,
+   "question": "Set the slope $a$ so that the line $y=ax+1$ passes through the ringed point $(2, 5)$.",
+   "graph": {
+    "x": [
+     -3,
+     5
+    ],
+    "y": [
+     -4,
+     8
+    ],
+    "grid": true,
+    "curves": [
+     {
+      "fn": "a*x+1",
+      "label": "y = ax + 1"
+     }
+    ],
+    "params": [
+     {
+      "id": "a",
+      "min": -3,
+      "max": 3,
+      "step": 0.5,
+      "value": 0.5
+     }
+    ]
+   },
+   "through": [
+    {
+     "x": 2,
+     "y": 5
+    }
+   ],
+   "curve": 0,
+   "tol": 0.2,
+   "hint": "Whatever a is, the line always passes through (0, 1).",
+   "explanation": "At x = 2 the height is 2a + 1, and 2a + 1 = 5 gives a = 2. Watch out: a is the slope, not the height, so a = 5 would be far too steep.",
+   "id": "q04"
+  }
+ ]
+}

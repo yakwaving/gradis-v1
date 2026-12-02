@@ -1,0 +1,56 @@
+{
+ "title": "Diagram labelling",
+ "chapter": "Global",
+ "description": "One question of this type.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "labelling",
+   "marks": 4,
+   "question": "Label the parts of this series circuit.",
+   "image": "subjects/Quiz Types/images/circuit.svg",
+   "labels": [
+    "Cell",
+    "Switch",
+    "Lamp",
+    "Ammeter"
+   ],
+   "decoys": [
+    "Voltmeter"
+   ],
+   "targets": [
+    {
+     "x": 15,
+     "y": 50,
+     "answer": "Cell"
+    },
+    {
+     "x": 45,
+     "y": 23,
+     "answer": "Switch"
+    },
+    {
+     "x": 85,
+     "y": 50,
+     "answer": "Lamp"
+    },
+    {
+     "x": 50,
+     "y": 77,
+     "answer": "Ammeter"
+    }
+   ],
+   "explanation": "The ammeter is in series and measures current.",
+   "id": "q01"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "title": "Assertion and reason",
+ "chapter": "Global",
+ "description": "One question of this type.",
+ "difficulty": "Test",
+ "level": "Sample",
+ "topic": "Global",
+ "timerType": "wholeQuiz",
+ "totalTime": 300,
+ "confidence": false,
+ "instructions": [
+  "Each question here shows one feature of this engine.",
+  "Use Study to see hints and replays."
+ ],
+ "questions": [
+  {
+   "type": "assertion",
+   "marks": 1,
+   "assertion": "Copper conducts electricity.",
+   "reason": "Copper is a shiny metal.",
+   "correct": "B",
+   "explanation": "Both are true, but shininess does not explain conduction. (Answer B)",
+   "id": "q01"
+  }
+ ]
+}
