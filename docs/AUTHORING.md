@@ -513,3 +513,9 @@ Laptop quiz list: the chevron button and the open/close animation are back. Each
 ## v1.76.0 Graph builder: differential equations
 - Differential equation section (switch ON): 1st order `y′ = f(x, y)` with slope field, or 2nd order `y″ = f(x, y, y′)` with optional y′ curve. Solutions start where you tap with the Start point tool (up to 6), solved numerically (RK4) both ways; Trace also reads each solution. Ready examples (y′ = x − y, y′ = y, y″ = −y, damped...). Keypad has y and y′; `y'` or `y′` both work; sliders a b c d k m work inside the equation.
 - Layout: the graph and readout stay pinned at the top while the tools panel scrolls.
+
+## v1.77.0 Graph builder: curve sketching
+- CURVE SKETCHING section: Sketch ON analyses one function (choose f1..f5): intercepts, vertical/horizontal/oblique asymptotes, undefined intervals, turning points (max/min/stationary inflection), inflection points, increasing/decreasing intervals, even/odd symmetry, period. Asymptotes, turning points, inflections are drawn on the graph; the list sits under it.
+- "π axis" switch: x-axis ticks and answers in multiples of π (exact forms like π/2 shown next to decimals). Turning on Sketch for a trig function sets the view to −2π..2π and π axis.
+- "Step by step": reveals intercepts, asymptotes, turning points, inflections, then the curve, one step at a time (◂ ▸).
+- Numeric analysis over the visible view (asymptote limits tested at ±10⁴..10⁶). Very narrow features can be missed. Period is searched up to 25.
