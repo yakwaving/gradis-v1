@@ -519,3 +519,30 @@ Laptop quiz list: the chevron button and the open/close animation are back. Each
 - "π axis" switch: x-axis ticks and answers in multiples of π (exact forms like π/2 shown next to decimals). Turning on Sketch for a trig function sets the view to −2π..2π and π axis.
 - "Step by step": reveals intercepts, asymptotes, turning points, inflections, then the curve, one step at a time (◂ ▸).
 - Numeric analysis over the visible view (asymptote limits tested at ±10⁴..10⁶). Very narrow features can be missed. Period is searched up to 25.
+
+## v1.78.0 Two-pane labs
+- Graph builder and Venn builder: the page no longer scrolls. Left: the drawing, sized to fit the screen height, with the readout under it. Right: a separately scrolling panel of collapsible sections (chevron, animated, several can be open).
+- Graph builder sections: Results (key points, sketch analysis, area values; opens by itself when Sketch or an area is on), Functions (rows, chips, keypad, sliders), Curve sketching, Differential equation, Tools, Examples. Venn: Tools, Type an expression.
+- `gpFit()` sizes the drawing; reuse `.lab2 / .gpl / .gpfit / .gpp / .gpsc / .gsec` for the next labs. Below 900px wide it stacks.
+- Venn: typed expressions now centre the diagram; set labels stay inside the canvas.
+
+## v1.79.0 — Labs style
+Graph and Venn builders restyled: graph-paper card with hard shadow, function tags, floating zoom, tools dock under the graph, chip readout, section icon tiles, outlined function rows, compact keypad, filled sliders, numbered result groups with markers, switch rows, step dots, Venn tool tiles. New classes are prefixed `lb-` and scoped under `.lab2b`.
+
+## v1.80.0 — Circuit builder lab
+Labs > Circuit builder (js/labcirc.js): free-form circuits on a 20px grid. Parts: cell, resistor, bulb, switch, ammeter, voltmeter, capacitor, inductor, diode, LED. Wire tool joins grid dots; parts drag with their wires. Live DC nodal solution (ideal cell, diodes/LEDs with fixed forward drop, capacitor open, inductor short). Warnings: short circuit, resistor over 0.25 W, LED over 30 mA, bulb overvoltage. Also fixes the graph-paper background of lab cards.
+
+## v1.81.0 — AC in the Circuit builder
+New part "AC source" (peak volts + frequency 1 Hz to 5 kHz). When one is present the lab switches from the DC solution to a time-domain simulation (trapezoid companion models, 200 steps per cycle, 6 cycles, last cycle analysed), so capacitors and inductors have real reactance and diodes rectify. Readings are RMS (power is the average); arrows follow the instantaneous current; a WAVES section draws the selected part's voltage and current over one cycle. Examples: AC and resistor, capacitor, inductor, Rectifier.
+
+## v1.82.0 — More Circuit builder parts
+New parts: Zener diode (breakdown voltage editable), ideal Transformer (turns ratio N:1, works with an AC source only, passes nothing on DC), NPN transistor (3 terminals base/collector/emitter, beta editable, cut-off / active / saturated). Parts can now have more than two terminals (CB.T[t].tm lists the local terminals, ey the half height). The solver was merged into one routine (DC or time-domain). Examples: Transformer, Zener regulator, Transistor switch.
+
+## v1.83.0 — Galvanometer and potentiometer
+Galvanometer (editable coil resistance, centre-zero needle, full scale 1 mA, reads the average current so it stays near zero on AC; label says "balanced" at null). Potentiometer (three terminals: ends A and B, wiper; editable total resistance; drag the red wiper handle on the grid, use the Wiper slider, or press the left/right arrow keys, Shift for 10%). Use all three terminals as a potential divider, or tie the wiper to one end for a rheostat. Examples: Wheatstone bridge (balance at 50%), Potential divider. Part tiles no longer overflow the panel.
+
+## v1.84.0 — Mechanics builder lab
+Labs > Mechanics builder (js/labsim.js): free-form 2D physics. Tools: Ball, Launch (drag from a ball to set velocity), Ramp (drag a line), Spring, String (tap two balls or points; empty points become pins), Pin, Delete. World: gravity (Moon/Earth/Jupiter or slider), air drag, bounce, ground friction, side walls. Play, step, reset, 1x/0.5x/0.2x. Overlays: velocity, acceleration, path trail. Graph of height, distance, speed, KE, PE or total energy against time for the selected ball. Balls are point masses with a radius (no spin). Fixed 2 ms sub-steps with semi-implicit Euler. Checked against: projectile range, bounce heights, spring period, pendulum period, elastic collision. The old preset Simulations lab is kept as "Waves and optics (presets)" until waves and optics get their own builder.
+
+## v1.85.0 — Optics builder lab
+Labs > Optics builder (js/laboptic.js), 10 px = 1 cm. Sources: Ray, Beam (width, count), Point source (spread), Object arrow (on the principal axis). Optics: thin Lens (f in cm, negative = diverging), Plane mirror, Curved mirror (f, negative = convex), Glass block and Prism (refractive index, Snell's law with total internal reflection), Screen. Lenses and curved mirrors are ideal thin elements (no aberration). "White light" sources trace red, green and blue with a small dispersion so a prism splits the colours. The Image section finds the image of the Object from the rays (median of their intersections, backward for virtual images) and shows real or virtual, upright or inverted, magnification, u, v and a 1/u + 1/v check. Checked: focus at f, image at 2f (m = -1), magnifier (virtual, m = 2.5), diverging lens (m = 0.33), concave mirror focus, Snell's law (19.47 degrees for 30 degrees in glass 1.5). The old preset Simulations lab is renamed "Waves (presets)".
