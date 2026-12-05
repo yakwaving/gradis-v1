@@ -3,6 +3,8 @@ const OB={W:620,H:420,U:10,AX:210,KIND:{ray:"Ray",beam:"Beam",point:"Point sourc
 let ob=null;
 function obNew(){return{e:[],tool:"sel",sel:null,axis:true,rz:0,msg:"",drag:null,res:null,open:{sel:true,img:true,wd:false,ex:false}}}
 const obId=k=>{let i=1;while(ob.e.some(q=>q.id===k+i))i++;return k+i};
+OB.TM={lensc:["lens",{f:10}],lensd:["lens",{f:-10}],mirrorv:["cmirror",{f:10}],mirrorx:["cmirror",{f:-10}]};
+OB.nm=e=>e.k==="lens"?(e.f<0?"Concave (diverging) lens":"Convex (converging) lens"):e.k==="cmirror"?(e.f<0?"Convex mirror":"Concave mirror"):e.k==="mirror"?"Plane mirror":OB.KIND[e.k];
 const obDef={ray:{a:0,w:false},beam:{a:0,wd:6,n:7,w:false},point:{a:0,sp:50,n:9,w:false},obj:{h:3},lens:{a:0,L:14,f:10},mirror:{a:0,L:14},cmirror:{a:0,L:14,f:10},block:{a:0,W:12,H:8,n:1.5},prism:{a:0,S:10,n:1.5},screen:{a:0,L:14}};
 function obAdd(k,x,y,o){const e=Object.assign({k,id:obId(k[0]),x,y},JSON.parse(JSON.stringify(obDef[k])),o||{});ob.e.push(e);return e}
 const obAx=e=>{const a=(e.a||0)*Math.PI/180;return[Math.cos(a),-Math.sin(a)]},obTg=e=>{const A=obAx(e);return[-A[1],A[0]]};
@@ -58,7 +60,7 @@ function obImgHtml(){const im=ob.res;if(!im)return`<div class="lb-hint">Add an O
  if(im.u!=null){h+=`<div class="lb-ri"><span>Object distance u</span><small>${im.u.toFixed(1)} cm</small></div><div class="lb-ri"><span>Image distance v</span><small>${im.v.toFixed(1)} cm</small></div>`;if(im.f&&im.el&&im.el.k!=="mirror"){const f=im.el.f,sv=im.real?1:-1,chk=1/im.u+sv/im.v;h+=`<div class="lb-ri"><span>1/u ${im.real?"+":"−"} 1/v</span><small>${chk.toFixed(3)} (1/f = ${(1/f).toFixed(3)})</small></div>`}}return h}
 /* screen */
 function obSelHtml(){const e=ob.e.find(q=>q.id===ob.sel);if(!e)return`<div class="lb-hint">Tap an item on the grid to edit it.</div>`;const num=(f,v,u,s)=>`<div class="lb-fr" style="margin-top:8px"><span style="font-weight:700;font-size:12px;color:#5a6a9a;min-width:84px">${u}</span><input class="lb-in" data-of="${f}" value="${+(+v).toFixed(3)}" autocomplete="off" spellcheck="false"></div>`;
- let h=`<div class="lb-fr"><b style="background:#1b2a5c">${e.id}</b><span style="font-weight:800;color:#1b2a5c">${OB.KIND[e.k]}</span></div>`;
+ let h=`<div class="lb-fr"><b style="background:#1b2a5c">${e.id}</b><span style="font-weight:800;color:#1b2a5c">${OB.nm(e)}</span></div>`;
  if(e.a!=null)h+=num("a",e.a,"Angle (°)");if(e.f!=null)h+=num("f",e.f,e.k==="lens"?"Focal length (cm)":"Focal length (cm)")+`<div class="lb-hint" style="margin-top:4px">${e.k==="lens"?"Positive = converging (convex). Negative = diverging (concave).":"Positive = concave mirror. Negative = convex mirror."}</div>`;
  if(e.L!=null)h+=num("L",e.L,"Length (cm)");if(e.n!=null&&e.k!=="beam"&&e.k!=="point")h+=num("n",e.n,"Refr. index");if(e.W!=null)h+=num("W",e.W,"Width (cm)")+num("H",e.H,"Height (cm)");if(e.S!=null)h+=num("S",e.S,"Side (cm)");
  if(e.wd!=null)h+=num("wd",e.wd,"Beam width (cm)");if(e.k==="beam"||e.k==="point")h+=num("n",e.n,"Number of rays");if(e.sp!=null)h+=num("sp",e.sp,"Spread (°)");if(e.h!=null)h+=num("h",e.h,"Height (cm)");
@@ -74,8 +76,8 @@ OB.EX=[["Lens focusing",()=>{obAdd("beam",50,210,{wd:8,n:7});obAdd("lens",310,21
  ["Prism rainbow",()=>{obAdd("ray",110,260,{a:12,w:true});obAdd("prism",310,210,{S:12,n:1.5,a:0})}],
  ["Total internal reflection",()=>{obAdd("point",310,230,{a:90,sp:120,n:11});obAdd("block",310,210,{W:20,H:14,n:1.5,a:0})}]];
 SCR.labo=()=>{if(!ob)ob=obNew();setTimeout(obMount,0);const sec=(k,t,ic,col,h)=>`<div class="gsec${ob.open[k]?" open":""}" style="--c:${col}"><button class="gsh" data-ob="sec" data-s="${k}"><span class="lb-ic">${ic}</span><span>${t}</span><i class="gsv"></i></button><div class="gsb"><div class="gsbi"><div class="lb-pad">${h}</div></div></div></div>`;
- const ex=`<div class="lb-seg" style="margin:0">${OB.EX.map((e,i)=>`<button class="lb-sg" data-ob="ex" data-i="${i}">${e[0]}</button>`).join("")}</div>`,wd=`<button class="lb-sw${ob.axis?" on":""}" data-ob="axis"><span>Principal axis</span><i class="t"></i></button>`;
- const T1=[["sel","✥","Select"],["ray","➝","Ray"],["beam","⇉","Beam"],["point","✺","Point"],["obj","↑","Object"]],T2=[["lens","◖◗","Lens"],["mirror","▏","Mirror"],["cmirror","⊃","Curved mirror"],["block","▭","Block"],["prism","△","Prism"],["screen","▌","Screen"],["del","✕","Delete"]];
+ const ex=`<div class="lb-seg" style="margin:0">${OB.EX.map((e,i)=>`<button class="lb-sg" data-ob="ex" data-i="${i}">${e[0]}</button>`).join("")}</div>`+(ob.note?`<div class="lb-hint" style="margin-top:8px">${esc(ob.note)}</div>`:""),wd=`<button class="lb-sw${ob.axis?" on":""}" data-ob="axis"><span>Principal axis</span><i class="t"></i></button><button class="lb-sw${ob.e.some(z=>z.w)?" on":""}" style="margin-top:8px" data-ob="whiteall"><span>White light (all sources)</span><i class="t"></i></button>`;
+ const T1=[["sel","✥","Select"],["ray","➝","Ray"],["beam","⇉","Beam"],["point","✺","Point"],["obj","↑","Object"]],T2=[["lensc","◖◗","Convex lens"],["lensd","◗◖","Concave lens"],["mirror","▏","Plane mirror"],["mirrorv","⊃","Concave mirror"],["mirrorx","⊂","Convex mirror"],["block","▭","Block"],["prism","△","Prism"],["screen","▌","Screen"],["del","✕","Delete"]];
  const bt=([k,i,t])=>`<button class="lb-dk${ob.tool===k?" on":""}" data-ob="tool" data-k="${k}">${i} ${t}</button>`;
  return `<div class="scr"><div class="ph"><h2>Optics builder</h2></div><div class="body lab2b"><div class="lab2"><div class="gpl"><div class="gpfit" id="gpfit"><div class="vbcv obcv"><svg id="obs" viewBox="0 0 ${OB.W} ${OB.H}"></svg></div></div>
  <div class="lb-dock">${T1.map(bt).join("")}</div><div class="lb-dock" style="margin-top:8px">${T2.map(bt).join("")}<button class="lb-dk" data-ob="rst">↺ Clear all</button></div><div class="lb-read" id="obr"></div></div>
@@ -90,7 +92,7 @@ function obMount(){const sv=$("obs");if(!sv)return;gpFit();if(!ob.rzs){ob.rzs=1;
  const pt=e=>{const r=sv.getBoundingClientRect();return{x:(e.clientX-r.left)*OB.W/r.width,y:(e.clientY-r.top)*OB.H/r.height}};
  sv.addEventListener("pointerdown",e=>{const q=pt(e);ob.msg="";const h=obPick(q.x,q.y);
   if(ob.tool==="del"){if(h){ob.e=ob.e.filter(z=>z!==h);if(ob.sel===h.id)ob.sel=null}obRefresh();return}
-  if(ob.tool!=="sel"){const k=ob.tool,el=obAdd(k,obSn(q.x),obSn(q.y));if(k==="obj")el.y=OB.AX;ob.sel=el.id;ob.tool="sel";obRefresh();return}
+  if(ob.tool!=="sel"){const tm=OB.TM[ob.tool],k=tm?tm[0]:ob.tool,el=obAdd(k,obSn(q.x),obSn(q.y),tm?tm[1]:null);if(k==="obj")el.y=OB.AX;ob.sel=el.id;ob.tool="sel";obRefresh();return}
   const was=ob.sel;ob.sel=h?h.id:null;if(h){ob.drag={e:h,ox:h.x-q.x,oy:h.y-q.y,mv:false};sv.setPointerCapture(e.pointerId);e.preventDefault()}if(was!==ob.sel)obRefresh();else obDraw()});
  sv.addEventListener("pointermove",e=>{const d=ob.drag;if(!d)return;const q=pt(e);d.mv=true;d.e.x=Math.max(0,Math.min(OB.W,obSn(q.x+d.ox)));d.e.y=d.e.k==="obj"?d.e.y:Math.max(0,Math.min(OB.H,obSn(q.y+d.oy)));obDraw()});
  const up=()=>{if(ob.drag&&ob.drag.mv){ob.drag=null;obRefresh()}ob.drag=null};sv.addEventListener("pointerup",up);sv.addEventListener("pointercancel",()=>{ob.drag=null});
@@ -102,5 +104,6 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  if(a==="tool"){ob.tool=t.dataset.k;obRefresh();return}
  if(a==="rst"){ob.e=[];ob.sel=null;obRefresh();return}
  if(a==="axis"){ob.axis=!ob.axis;obRefresh();return}
- if(a==="ex"){const o=obNew();o.open=ob.open;ob=o;OB.EX[+t.dataset.i][1]();obRefresh();return}
+ if(a==="ex"){const o=obNew();o.open=ob.open;ob=o;OB.EX[+t.dataset.i][1]();const src=ob.e.find(z=>["ray","beam","point","obj"].includes(z.k))||ob.e[0];if(src)ob.sel=src.id;ob.open.sel=true;ob.open.ex=true;ob.note="Placed: "+ob.e.map(z=>OB.nm(z)+" "+z.id+(z.w?" (white light)":"")).join(", ")+". Tap any item on the grid to change its settings.";obRefresh();return}
+ if(a==="whiteall"){const on=!ob.e.some(z=>z.w);ob.e.forEach(z=>{if(z.w!=null)z.w=on});obRefresh();return}
  if(!s)return;if(a==="white"){s.w=!s.w;obRefresh();return}if(a==="rot"){s.a=(s.a||0)+(+t.dataset.d);obRefresh();return}if(a==="rm"){ob.e=ob.e.filter(z=>z!==s);ob.sel=null;obRefresh()}});
