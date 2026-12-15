@@ -1,0 +1,159 @@
+{
+  "title": "German A1: Furniture and articles",
+  "chapter": "Lektion 5",
+  "description": "Der, die or das? Furniture vocabulary.",
+  "difficulty": "Easy",
+  "level": "A1",
+  "topic": "Articles (der / die / das)",
+  "timerType": "wholeQuiz",
+  "totalTime": 600,
+  "confidence": false,
+  "instructions": [
+    "Read each question, then check your answer.",
+    "Learn every noun with its article and plural."
+  ],
+  "questions": [
+    {
+      "type": "fill",
+      "marks": 1,
+      "question": "{{1}} Stuhl kostet nur 59 Euro.",
+      "blanks": [
+        {
+          "answers": [
+            "Der"
+          ]
+        }
+      ],
+      "explanation": "Stuhl is masculine: der Stuhl.",
+      "id": "de0101"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "Which article goes with Lampe?",
+      "options": [
+        "der",
+        "die",
+        "das"
+      ],
+      "correct": 1,
+      "explanation": "Die Lampe is feminine.",
+      "id": "de0102"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "Which article goes with Bett?",
+      "options": [
+        "der",
+        "die",
+        "das"
+      ],
+      "correct": 2,
+      "explanation": "Das Bett is neuter.",
+      "id": "de0103"
+    },
+    {
+      "type": "matching",
+      "marks": 3,
+      "question": "Match each German noun with its meaning.",
+      "left": [
+        "der Stuhl",
+        "die Lampe",
+        "das Bett"
+      ],
+      "right": [
+        "chair",
+        "lamp",
+        "bed"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "explanation": "Always learn the article together with the noun.",
+      "id": "de0104"
+    },
+    {
+      "type": "truefalse",
+      "marks": 1,
+      "question": "Das Regal is the correct form for 'the shelf'.",
+      "correct": true,
+      "explanation": "Regal is neuter: das Regal.",
+      "id": "de0105"
+    },
+    {
+      "type": "short",
+      "marks": 1,
+      "question": "Write 'the mirror' in German, with the article.",
+      "accepted": [
+        "der Spiegel"
+      ],
+      "explanation": "Der Spiegel is masculine.",
+      "id": "de0106"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "Which sentence is correct?",
+      "options": [
+        "Die Teppich ist schön.",
+        "Der Teppich ist schön.",
+        "Das Teppich ist schön."
+      ],
+      "correct": 1,
+      "explanation": "Teppich is masculine: der Teppich.",
+      "id": "de0107"
+    },
+    {
+      "type": "fill",
+      "marks": 2,
+      "question": "{{1}} Schrank ist groß. {{2}} Lampe ist neu.",
+      "blanks": [
+        {
+          "answers": [
+            "Der"
+          ]
+        },
+        {
+          "answers": [
+            "Die"
+          ]
+        }
+      ],
+      "explanation": "Der Schrank (masculine), die Lampe (feminine).",
+      "id": "de0108"
+    },
+    {
+      "type": "truefalse",
+      "marks": 1,
+      "question": "Sofa is feminine: die Sofa.",
+      "correct": false,
+      "explanation": "It is das Sofa (neuter).",
+      "id": "de0109"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "How do you say 'The bed costs 200 euros'?",
+      "options": [
+        "Der Bett kostet 200 Euro.",
+        "Das Bett kostet 200 Euro.",
+        "Die Bett kostet 200 Euro."
+      ],
+      "correct": 1,
+      "explanation": "Das Bett is neuter. After a number, Euro stays singular.",
+      "id": "de0110"
+    }
+  ]
+}

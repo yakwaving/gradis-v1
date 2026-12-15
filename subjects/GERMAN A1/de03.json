@@ -1,0 +1,165 @@
+{
+  "title": "German A1: Food and compound nouns",
+  "chapter": "Lektion 7",
+  "description": "Food words, compound nouns, and ordering.",
+  "difficulty": "Easy",
+  "level": "A1",
+  "topic": "Compound nouns, essen / möchte",
+  "timerType": "wholeQuiz",
+  "totalTime": 720,
+  "confidence": false,
+  "instructions": [
+    "Read each question, then check your answer.",
+    "Learn every noun with its article and plural."
+  ],
+  "questions": [
+    {
+      "type": "fill",
+      "marks": 1,
+      "question": "die Nuss + der Kuchen = {{1}} Nusskuchen",
+      "blanks": [
+        {
+          "answers": [
+            "der"
+          ]
+        }
+      ],
+      "explanation": "A compound noun takes the article of its last word: der Kuchen.",
+      "id": "de0301"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "der Apfel + der Saft = ?",
+      "options": [
+        "das Apfelsaft",
+        "der Apfelsaft",
+        "die Apfelsaft",
+        "der Saftapfel"
+      ],
+      "correct": 1,
+      "explanation": "The last word decides the article: der Apfelsaft.",
+      "id": "de0302"
+    },
+    {
+      "type": "matching",
+      "marks": 3,
+      "question": "Match each compound word with its meaning.",
+      "left": [
+        "der Nusskuchen",
+        "der Apfelsaft",
+        "der Schokoladenkuchen"
+      ],
+      "right": [
+        "nut cake",
+        "apple juice",
+        "chocolate cake"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "explanation": "The last word is the main noun; the first word describes it.",
+      "id": "de0303"
+    },
+    {
+      "type": "fill",
+      "marks": 2,
+      "question": "Was {{1}} du zum Frühstück? – Ich {{2}} gern Müsli.",
+      "blanks": [
+        {
+          "answers": [
+            "isst"
+          ]
+        },
+        {
+          "answers": [
+            "esse"
+          ]
+        }
+      ],
+      "explanation": "Essen is irregular with du: du isst. Ich esse.",
+      "id": "de0304"
+    },
+    {
+      "type": "fill",
+      "marks": 1,
+      "question": "Tut mir leid, wir haben {{1}} Eis.",
+      "blanks": [
+        {
+          "answers": [
+            "kein"
+          ]
+        }
+      ],
+      "explanation": "Eis is neuter, so the negative article is kein.",
+      "id": "de0305"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "Which sentence is correct?",
+      "options": [
+        "Ich möchte ein Salat, bitte.",
+        "Ich möchte einen Salat, bitte.",
+        "Ich möchte einer Salat, bitte.",
+        "Ich möchte eine Salat, bitte."
+      ],
+      "correct": 1,
+      "explanation": "Der Salat is masculine. In the accusative: einen Salat.",
+      "id": "de0306"
+    },
+    {
+      "type": "truefalse",
+      "marks": 1,
+      "question": "In 'Ich mag keinen Käse', keinen is the negative article in the accusative masculine.",
+      "correct": true,
+      "explanation": "Der Käse is masculine: kein becomes keinen.",
+      "id": "de0307"
+    },
+    {
+      "type": "short",
+      "marks": 1,
+      "question": "How do you say 'I would like a coffee, please'?",
+      "accepted": [
+        "Ich möchte einen Kaffee, bitte",
+        "Ich möchte einen Kaffee bitte",
+        "Ich möchte einen Kaffee, bitte."
+      ],
+      "explanation": "Der Kaffee is masculine: einen Kaffee in the accusative.",
+      "id": "de0308"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "der Käse + der Kuchen = ?",
+      "options": [
+        "das Käsekuchen",
+        "der Käsekuchen",
+        "die Käsekuchen",
+        "der Kuchenkäse"
+      ],
+      "correct": 1,
+      "explanation": "The last noun decides: der Kuchen, so der Käsekuchen.",
+      "id": "de0309"
+    },
+    {
+      "type": "truefalse",
+      "marks": 1,
+      "question": "A compound noun takes the article of its first word.",
+      "correct": false,
+      "explanation": "It takes the article of the last word.",
+      "id": "de0310"
+    }
+  ]
+}

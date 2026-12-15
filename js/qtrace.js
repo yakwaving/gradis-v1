@@ -14,7 +14,7 @@ function trAcorn(){if(window.acorn)return Promise.resolve();if(TRAC)return TRAC;
  TRAC=new Promise((ok,no)=>{const s=document.createElement("script");s.src="vendor/acorn/acorn.min.js";s.onload=()=>window.acorn?ok():no(new Error("The code reader did not load."));s.onerror=()=>{TRAC=null;no(new Error("The code reader could not be loaded. Check your connection once, then it works offline."))};document.head.appendChild(s)});return TRAC}
 
 /* ---------- marking the code up ---------- */
-function trInstrument(code){
+function trInstrument(code,CL){
  const ast=acorn.parse(code,{ecmaVersion:"latest",locations:true,allowReturnOutsideFunction:true,allowAwaitOutsideFunction:true});
  const edits=[];let seq=0;const E=(pos,text)=>edits.push([pos,seq++,text]);
  const pat=(p,o)=>{if(!p)return;if(p.type==="Identifier")o.push(p.name);else if(p.type==="ObjectPattern")p.properties.forEach(x=>pat(x.value||x.argument,o));else if(p.type==="ArrayPattern")p.elements.forEach(x=>pat(x,o));else if(p.type==="AssignmentPattern")pat(p.left,o);else if(p.type==="RestElement")pat(p.argument,o)};
@@ -37,7 +37,7 @@ function trInstrument(code){
   switch(n.type){
    case"Program":{const nm=uniq([...names,...declIn(n.body)]);const vv=[];n.body.forEach(s=>varsIn(s,vv));list(n.body,uniq([...nm,...vv]));return}
    case"FunctionDeclaration":case"FunctionExpression":case"ArrowFunctionExpression":{const p=[];n.params.forEach(x=>pat(x,p));const vv=[];varsIn(n.body,vv);
-    if(n.body.type==="BlockStatement"){const nm=uniq([...p,...vv,...declIn(n.body.body)]);list(n.body.body,nm)}else visit(n.body,p);return}
+    if(n.body.type==="BlockStatement"){const nm=uniq([...(CL?names:[]),...p,...vv,...declIn(n.body.body)]);list(n.body.body,nm)}else visit(n.body,p);return}
    case"BlockStatement":{list(n.body,uniq([...names,...declIn(n.body)]));return}
    case"IfStatement":cond(n.test,names);visit(n.test,names);sub(n.consequent,names);sub(n.alternate,names,true);return;
    case"WhileStatement":case"DoWhileStatement":cond(n.test,names);visit(n.test,names);sub(n.body,names);return;
@@ -66,8 +66,8 @@ self.onmessage=e=>{const{src,call,cap}=e.data;
  let ret,err,trunc=false;
  try{ret=(new Function("__t","__c",src+"\\n;return "+call))(__t,__c)}catch(x){if(x===STOP)trunc=true;else err=String(x&&x.message||x)}
  postMessage({steps,ret:ret===undefined?"undefined":ser(ret),err,trunc,left:pend})}`;
-function trRecord(code,call,cap,limit){return new Promise((ok,no)=>{
- let src;try{src=trInstrument(code)}catch(e){no(new Error(e.loc?"Line "+e.loc.line+": "+String(e.message).replace(/\s*\(\d+:\d+\)$/,""):String(e.message)));return}
+function trRecord(code,call,cap,limit,CL){return new Promise((ok,no)=>{
+ let src;try{src=trInstrument(code,CL)}catch(e){no(new Error(e.loc?"Line "+e.loc.line+": "+String(e.message).replace(/\s*\(\d+:\d+\)$/,""):String(e.message)));return}
  let w,done=false;const fin=(f,v)=>{if(done)return;done=true;clearTimeout(tm);try{w&&w.terminate()}catch(_){}f(v)};
  const tm=setTimeout(()=>fin(no,new Error("The code took too long. It may loop forever, so there is nothing to show.")),limit||2000);
  try{w=new Worker(URL.createObjectURL(new Blob([TRW],{type:"text/javascript"})));

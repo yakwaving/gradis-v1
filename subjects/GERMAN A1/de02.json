@@ -1,0 +1,175 @@
+{
+  "title": "German A1: Office, plurals and the accusative",
+  "chapter": "Lektion 6",
+  "description": "Office words, plurals, and den / einen / keinen.",
+  "difficulty": "Easy",
+  "level": "A1",
+  "topic": "Plural and accusative",
+  "timerType": "wholeQuiz",
+  "totalTime": 720,
+  "confidence": false,
+  "instructions": [
+    "Read each question, then check your answer.",
+    "Learn every noun with its article and plural."
+  ],
+  "questions": [
+    {
+      "type": "matching",
+      "marks": 4,
+      "question": "Match each singular with its plural.",
+      "left": [
+        "das Passwort",
+        "der Termin",
+        "die E-Mail",
+        "die Nachricht"
+      ],
+      "right": [
+        "die Passwörter",
+        "die Termine",
+        "die E-Mails",
+        "die Nachrichten"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "explanation": "Plurals are irregular: learn them together with the noun.",
+      "id": "de0201"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "What is the plural of der Laptop?",
+      "options": [
+        "die Laptop",
+        "die Laptops",
+        "die Laptope",
+        "die Läptops"
+      ],
+      "correct": 1,
+      "explanation": "Many words from English add -s: die Laptops.",
+      "id": "de0202"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "What is the plural of die Maus?",
+      "options": [
+        "die Mausen",
+        "die Maus",
+        "die Mäuse",
+        "die Mäus"
+      ],
+      "correct": 2,
+      "explanation": "Die Maus becomes die Mäuse (a changes to ä, plus -e).",
+      "id": "de0203"
+    },
+    {
+      "type": "fill",
+      "marks": 1,
+      "question": "Ich brauche {{1}} Kalender.",
+      "blanks": [
+        {
+          "answers": [
+            "den"
+          ]
+        }
+      ],
+      "explanation": "Accusative masculine: der Kalender becomes den Kalender.",
+      "id": "de0204"
+    },
+    {
+      "type": "fill",
+      "marks": 1,
+      "question": "Ich habe leider {{1}} Termin.",
+      "blanks": [
+        {
+          "answers": [
+            "keinen"
+          ]
+        }
+      ],
+      "explanation": "Negative article, accusative masculine: kein becomes keinen.",
+      "id": "de0205"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "Which sentence is correct?",
+      "options": [
+        "Ich brauche der Laptop.",
+        "Ich brauche den Laptop.",
+        "Ich brauche die Laptop.",
+        "Ich brauche das Laptop."
+      ],
+      "correct": 1,
+      "explanation": "After brauchen the object is in the accusative: der Laptop becomes den Laptop.",
+      "id": "de0206"
+    },
+    {
+      "type": "truefalse",
+      "marks": 1,
+      "question": "In 'Ich habe einen Laptop', einen is the accusative form for a masculine noun.",
+      "correct": true,
+      "explanation": "Ein becomes einen in the accusative masculine.",
+      "id": "de0207"
+    },
+    {
+      "type": "fill",
+      "marks": 2,
+      "question": "Hier {{1}} Anna Müller. Ich {{2}} einen Termin.",
+      "blanks": [
+        {
+          "answers": [
+            "ist"
+          ]
+        },
+        {
+          "answers": [
+            "habe"
+          ]
+        }
+      ],
+      "explanation": "Hier ist … is a phone phrase. Ich habe einen Termin: I have an appointment.",
+      "id": "de0208"
+    },
+    {
+      "type": "short",
+      "marks": 1,
+      "question": "Write the plural with the article: der Drucker (printer).",
+      "accepted": [
+        "die Drucker"
+      ],
+      "explanation": "Words ending in -er often do not change in the plural.",
+      "id": "de0209"
+    },
+    {
+      "type": "single",
+      "marks": 1,
+      "question": "Which noun looks the same in the plural?",
+      "options": [
+        "der Drucker",
+        "der Termin",
+        "das Passwort",
+        "die Nachricht"
+      ],
+      "correct": 0,
+      "explanation": "Der Drucker becomes die Drucker. The others change.",
+      "id": "de0210"
+    }
+  ]
+}

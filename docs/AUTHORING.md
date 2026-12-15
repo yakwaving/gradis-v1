@@ -563,3 +563,28 @@ Charts is the one preset lab left.
 ## v1.88.0 — Chart builder; Optics part buttons
 - **Chart builder** (`js/labchart.js`, prefix `cht`, replaces the preset Charts lab): bar, line, pie (value, % and angle), histogram (automatic or typed class boundaries; unequal classes switch to frequency density), scatter (tap to add points, line of best fit through the mean point, r, prediction with interpolation/extrapolation warning), box plot (1.5 × IQR fences and outliers), stem and leaf, cumulative frequency (median and quartile read-offs). STATISTICS shows n, sum, mean, median, mode, range, quartiles ((n+1) position method), IQR, σ and s, plus grouped estimates for histograms. Eight examples. Nothing saved.
 - **Optics**: the dock now has Convex lens, Concave lens, Plane mirror, Concave mirror and Convex mirror (the sign of the focal length is set for you; the SELECTED panel names the type). All labs are now free-form builders.
+
+## v1.89.0 — SQL lab (js/labsql.js, prefix `qy`, screen `labqy`)
+- Separate from the Code lab. Uses sql.js (SQLENG) via sqlLoad(). Ready-made school database (classes, students, marks) or Start blank; examples reset the database first.
+- SELECT queries are split into clauses and replayed in engine order (FROM, JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT). Join stages draw animated lines between matching rows; WHERE shows each row's values substituted with true/false; group stages show cards with workings; ORDER BY animates rows moving.
+- Subqueries, windows, UNION and WITH show only the result. INSERT/UPDATE/DELETE/CREATE show before/after (green new, yellow old → new, red deleted).
+- Schema view: tables as boxes, click a red foreign-key line to write the JOIN.
+- Free-form: NEW TABLE and INSERT ROW forms, keyword/table/column chips that insert into the editor, Ctrl+Enter runs.
+
+## v1.90.0 — Code lab, JavaScript (js/labcode.js, prefix `cd`, screen `labcd`)
+- Edit real JavaScript, RUN (final state) or WATCH (plays every line). Reuses acorn + trInstrument/trRecord from qtrace.js (new optional `CL` flag lets function bodies see outer variables; quizzes unchanged).
+- Per-line note under the running line: maths with values filled in (`total = 12 * 3 = 36`), conditions with true/false, swaps, prints.
+- A list of numbers is drawn as bars: yellow = compared, coral = changed; counters for comparisons, swaps, writes.
+- Click any line: summary sentence plus every token explained (dictionary), brackets coloured in matching pairs with the partner's line. Students' own functions are named but not explained.
+- Code that uses `document` runs in a sandboxed iframe (mini page: `#btn`, `#out`); lines light up live on each click. Python and C come later.
+
+## v1.91.0 — Labs landing and lab buttons
+- Labs landing (SCR.labs in js/labs.js): hero banner, labs grouped by LABG (Maths and statistics, Physics and electronics, Computing, Business; anything unlisted goes under "More"), equal-height cards with coloured icon tiles and an OPEN chip. New labs: add the id to LABG.
+- Yellow `.lb-add` buttons inside labs (RUN, WATCH, CREATE TABLE…) restyled: gradient, thicker border, chunky press; WATCH is teal.
+
+## v1.91.0 — Labs landing and action buttons (styling only)
+- Landing: taller hero with floating icon tiles and a lab count, category headings with a tagline and coloured count, cards with a coloured top strip, icon that tilts on hover, arrow that slides, staggered pop-in (off with reduced motion), NEW badge (LABNEW in js/labs.js).
+- Yellow action buttons (`.lb-add`): glossy gradient, shine sweep on hover, press-down. RUN in the Code and SQL labs carry a round play badge; WATCH is the teal twin (`.cd-go.cdtl`).
+
+## v1.91.1
+- RUN/WATCH icons: small inline SVG (play triangle, eye) in navy, no round badge; buttons 38px high.
