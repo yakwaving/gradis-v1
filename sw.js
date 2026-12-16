@@ -1,36 +1,122 @@
-/* Gradis service worker: makes the app work offline.
-   To release an update: change VERSION below, then upload the files. Installed apps offer a "New version ready" prompt. */
-const VERSION="gradis-1.91.1";
-const SHELL=["./", "vendor/katex/katex.min.js", "vendor/sqljs/sql-wasm.js", "vendor/acorn/acorn.min.js", "js/qtrace.js", "js/qcalc.js", "js/qplot.js", "js/qstat.js", "js/qlogic.js", "js/qkmap.js", "js/qacct.js", "js/qnet.js", "js/qacirc.js", "js/wide.js", "js/labs.js", "js/labvenn.js", "js/labplot.js", "js/labcirc.js", "js/labsim.js", "js/laboptic.js", "js/labwave.js", "js/labkit.js", "js/labdiag.js", "js/lablogic.js", "js/labtree.js", "js/labacct.js", "js/labnet.js", "js/labchart.js", "js/labsql.js", "js/labcode.js", "js/qsim.js", "js/qlaw.js", "vendor/sqljs/sql-wasm.wasm", "vendor/katex/katex.min.css", "vendor/katex/fonts/KaTeX_AMS-Regular.woff2", "vendor/katex/fonts/KaTeX_Main-Bold.woff2", "vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2", "vendor/katex/fonts/KaTeX_Main-Italic.woff2", "vendor/katex/fonts/KaTeX_Main-Regular.woff2", "vendor/katex/fonts/KaTeX_Math-Italic.woff2", "vendor/katex/fonts/KaTeX_Size1-Regular.woff2", "vendor/katex/fonts/KaTeX_Size2-Regular.woff2", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css", "js/icons-material.js", "js/icons.js", "js/util.js", "js/ads-config.js", "js/ads.js", "js/logo.js", "js/store.js", "js/sfx.js", "sounds/correct.mp3", "sounds/wrong.mp3", "sounds/pass.mp3", "sounds/fail.mp3", "sounds/top.mp3", "sounds/low.mp3", "js/marking.js", "js/screens.js", "js/book.js", "js/qcode.js", "js/qmath.js", "js/qdiagram.js", "js/qdraw.js", "js/qtable.js", "js/qsql.js", "js/qgrowth.js", "js/qexec.js", "js/qflow.js", "js/summary.js", "js/quiz.js", "js/account.js", "js/events.js", "js/main.js", "fonts/DMSans-Medium.woff2", "fonts/DMSans-Bold.woff2", "fonts/DMSans-ExtraBold.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
+/* Gradis service worker: fast install + background batched offline warm-up. */
+const VERSION = "gradis-2.0.2";
+const CORE_SHELL=[
+  "./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css",
+  "vendor/katex/katex.min.css", "vendor/katex/katex.min.js",
+  "vendor/katex/fonts/KaTeX_AMS-Regular.woff2", "vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+  "vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2", "vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+  "vendor/katex/fonts/KaTeX_Main-Regular.woff2", "vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+  "vendor/katex/fonts/KaTeX_Size1-Regular.woff2", "vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+  "fonts/DMSans-Medium.woff2", "fonts/DMSans-Bold.woff2", "fonts/DMSans-ExtraBold.woff2",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
+  "js/icons-material.js", "js/icons.js", "js/util.js", "js/ads-config.js", "js/ads.js",
+  "js/logo.js", "js/store.js", "js/sfx.js", "js/marking.js", "js/screens.js", "js/book.js",
+  "js/qcode.js", "js/qmath.js", "js/qplot.js", "js/qstat.js", "js/qlogic.js", "js/qkmap.js",
+  "js/qacct.js", "js/qnet.js", "js/qacirc.js", "js/wide.js", "js/labs.js",
+  "js/labvenn.js", "js/labplot.js", "js/labcirc.js", "js/labsim.js", "js/laboptic.js", "js/labwave.js",
+  "js/labkit.js", "js/labdiag.js", "js/lablogic.js", "js/labtree.js", "js/labacct.js", "js/labnet.js",
+  "js/labchart.js", "js/labsql.js", "js/labcode.js", "js/qsim.js", "js/qlaw.js",
+  "js/qdiagram.js", "js/qdraw.js", "js/qtable.js", "js/qsql.js", "js/qgrowth.js",
+  "js/qexec.js", "js/qflow.js", "js/qtrace.js", "js/qcalc.js",
+  "js/summary.js", "js/quiz.js", "js/account.js", "js/events.js", "js/main.js"
+];
+const EXTRA_SHELL=[
+  "vendor/sqljs/sql-wasm.js", "vendor/sqljs/sql-wasm.wasm", "vendor/acorn/acorn.min.js",
+  "sounds/correct.mp3", "sounds/wrong.mp3", "sounds/pass.mp3", "sounds/fail.mp3", "sounds/top.mp3", "sounds/low.mp3"
+];
+const ALL_SHELL=CORE_SHELL.concat(EXTRA_SHELL);
 const MANIFEST="subjects-manifest.json";
-const imagePaths=(o,out)=>{if(Array.isArray(o))o.forEach(x=>imagePaths(x,out));else if(o&&typeof o==="object")for(const[k,v]of Object.entries(o)){if(k==="image"&&typeof v==="string")out.add(v);else imagePaths(v,out)}return out};
+let warming=false;
+
+const imagePaths=(o,out)=>{
+  if(Array.isArray(o))o.forEach(x=>imagePaths(x,out));
+  else if(o&&typeof o==="object")for(const[k,v]of Object.entries(o)){
+    if(k==="image"&&typeof v==="string")out.add(v);
+    else imagePaths(v,out);
+  }
+  return out;
+};
+
+async function cacheInBatches(cache, urls, batchSize=6, onJson=null){
+  for(let i=0;i<urls.length;i+=batchSize){
+    const slice=urls.slice(i,i+batchSize);
+    await Promise.all(slice.map(async u=>{
+      try{
+        const hit=await cache.match(u,{ignoreSearch:true});
+        if(hit){
+          if(onJson&&u.endsWith(".json"))try{onJson(await hit.clone().json())}catch(_){}
+          return;
+        }
+        const r=await fetch(u);
+        if(r&&r.ok){
+          await cache.put(u,r.clone());
+          if(onJson&&u.endsWith(".json"))try{onJson(await r.json())}catch(_){}
+        }
+      }catch(_){}
+    }));
+  }
+}
+
+async function warmCache(){
+  if(warming)return;
+  warming=true;
+  try{
+    const c=await caches.open(VERSION);
+    await cacheInBatches(c, EXTRA_SHELL, 4);
+    const mr=await fetch(MANIFEST,{cache:"reload"}).catch(()=>null);
+    if(mr&&mr.ok)await c.put(MANIFEST,mr.clone());
+    const mRes=mr&&mr.ok?mr:await c.match(MANIFEST);
+    if(!mRes)return;
+    const m=await mRes.json();
+    const urls=[];
+    const imgs=new Set();
+    for(const[name,v]of Object.entries(m.subjects||{})){
+      const list=Array.isArray(v)?v:(v.quizzes||[]);
+      if(v&&typeof v.book==="string")urls.push(encodeURI(v.book));
+      for(const q of list)urls.push(encodeURI("subjects/"+name+"/"+q+".json"));
+    }
+    await cacheInBatches(c, urls, 6, data=>imagePaths(data,imgs));
+    const imgUrls=[...imgs].map(p=>encodeURI(p));
+    if(imgUrls.length)await cacheInBatches(c, imgUrls, 6);
+  }catch(_){}
+  finally{warming=false}
+}
+
 self.addEventListener("install",e=>e.waitUntil((async()=>{
   const c=await caches.open(VERSION);
-  await c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})));
+  await c.addAll(CORE_SHELL.map(u=>new Request(u,{cache:"reload"})));
   try{
-    const mr=await fetch(MANIFEST,{cache:"reload"});await c.put(MANIFEST,mr.clone());const m=await mr.json();const imgs=new Set();
-    for(const[name,v]of Object.entries(m.subjects||{})){const list=Array.isArray(v)?v:(v.quizzes||[]);
-      if(v&&typeof v.book==="string"){const bu=encodeURI(v.book);try{const r=await fetch(bu,{cache:"reload"});if(r.ok)await c.put(bu,r)}catch(_){}}
-      for(const q of list){const u=encodeURI("subjects/"+name+"/"+q+".json");
-        try{const r=await fetch(u,{cache:"reload"});if(r.ok){await c.put(u,r.clone());imagePaths(await r.json(),imgs)}}catch(_){}}}
-    for(const p of imgs){const u=encodeURI(p);try{const r=await fetch(u,{cache:"reload"});if(r.ok)await c.put(u,r)}catch(_){}}
+    const mr=await fetch(MANIFEST,{cache:"reload"});
+    if(mr.ok)await c.put(MANIFEST,mr);
   }catch(_){}
 })()));
+
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
   for(const k of await caches.keys())if(k!==VERSION)await caches.delete(k);
   await self.clients.claim();
 })()));
-self.addEventListener("message",e=>{if(e.data==="skip")self.skipWaiting()});
-const isShell=url=>SHELL.some(s=>new URL(s,self.registration.scope).href===url.href);
+
+self.addEventListener("message",e=>{
+  if(e.data==="skip")self.skipWaiting();
+  if(e.data==="warmCache")e.waitUntil(warmCache());
+});
+
+const isShell=url=>ALL_SHELL.some(s=>new URL(s,self.registration.scope).href===url.href);
+
 self.addEventListener("fetch",e=>{
-  const req=e.request;if(req.method!=="GET")return;const url=new URL(req.url);if(url.origin!==location.origin||url.pathname.includes("/.well-known/")||url.pathname.startsWith("/api/"))return;
+  const req=e.request;
+  if(req.method!=="GET")return;
+  const url=new URL(req.url);
+  if(url.origin!==location.origin||url.pathname.includes("/.well-known/")||url.pathname.startsWith("/api/"))return;
   e.respondWith((async()=>{
     const c=await caches.open(VERSION);
     const hit=await c.match(req,{ignoreSearch:true});
-    if(hit&&(isShell(url)||req.mode==="navigate"))return hit;          /* app files: always from the installed version */
-    const net=fetch(req).then(r=>{if(r&&r.ok)c.put(req,r.clone());return r}).catch(()=>null);   /* quizzes: show saved copy, refresh in background */
+    if(hit&&(isShell(url)||req.mode==="navigate"))return hit;
+    const net=fetch(req).then(r=>{if(r&&r.ok)c.put(req,r.clone());return r}).catch(()=>null);
     if(hit){e.waitUntil(net);return hit}
-    const r=await net;if(r)return r;
+    const r=await net;
+    if(r)return r;
     if(req.mode==="navigate"){const idx=await c.match("index.html");if(idx)return idx}
     return Response.error();
-  })())});
+  })());
+});

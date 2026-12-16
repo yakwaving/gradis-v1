@@ -11,8 +11,51 @@ function render(){document.querySelectorAll(".modal").forEach(m=>m.remove());con
 const SCR={};
 const stat=n=>{const h=HIST.filter(x=>x.s===n);return{done:new Set(h.map(x=>x.q)).size,avg:h.length?Math.round(h.reduce((a,x)=>a+x.p,0)/h.length):null}};
 const sh=(d,k)=>Array.from({length:k},(_,i)=>`${i+1}px ${i+1}px 0 ${d}`).join(",");
-const subIcon=(x,sz)=>x.ic?x.ic:`<span style="font:800 ${sz||26}px 'DM Sans';color:#fff">${esc(x.g)}</span>`;
+const subIcon=(x,sz)=>x.icon&&/\.svg(?:$|\?)/i.test(x.icon)?`<img src="${esc(encPath(x.icon))}" loading="lazy" alt="">`:x.ic?x.ic:`<span style="font:800 ${sz||26}px 'DM Sans';color:#fff">${esc(x.g)}</span>`;
 const topBar=(t,r)=>`<div class="top"><div class="logo">${LOGO.badge(44)}${t==="gradis"?LOGO.word(38):`<div class="lw">${t}</div>`}</div>${r||""}</div>`;
+let CUR=null;
+async function openSubject(subOrName){
+ const sub=getSubject(subOrName);
+ if(!sub)return;
+ CUR=sub;
+ S.subj=sub.name||sub.n;
+ if(sub.loaded){scr("list");return}
+ scr("list");
+ const listEl=document.getElementById("list-body")||document.querySelector("#s-list .bd, #s-list .body, #app .scr .body");
+ if(listEl)listEl.innerHTML='<div class="empty" style="padding:32px 16px;text-align:center"><p style="font-weight:600;margin-bottom:6px">Loading '+esc(sub.name||sub.n)+'…</p><p style="opacity:.7;font-size:13px">Preparing chapters and quizzes</p></div>';
+ try{
+  await loadSubject(sub);
+  if(CUR===sub)scr("list");
+ }catch(e){
+  console.warn("Could not open subject",sub.name||sub.n,e);
+  if(CUR===sub&&listEl){
+   listEl.innerHTML='<div class="empty" style="padding:32px 16px;text-align:center"><p style="font-weight:600;margin-bottom:8px">Could not load '+esc(sub.name||sub.n)+'</p><p style="opacity:.75;font-size:13px;margin-bottom:16px">Check your connection before opening this subject offline for the first time.</p><button class="btn pri" id="retry-sub-btn">Retry</button></div>';
+   const btn=document.getElementById("retry-sub-btn");
+   if(btn)btn.onclick=()=>openSubject(sub);
+  }
+ }
+}
+async function openQuizLazy(subOrName,fileOrNull,onReady){
+ const sub=getSubject(subOrName);
+ if(!sub)return;
+ CUR=sub;
+ S.subj=sub.name||sub.n;
+ try{
+  if(!sub.loaded)await loadSubject(sub);
+  if(CUR!==sub)return;
+  const file=typeof fileOrNull==="number"?(DATA[S.subj]||[])[fileOrNull]:fileOrNull;
+  let quiz=file?sub.quizzes.find(q=>q.file===file||q.qid===file||(q.data&&q.data.id===file)||q.file===String(file).replace(/\.json$/i,"")):null;
+  if(!quiz){
+   const next=nextUpLazy();
+   quiz=next&&next.sub===sub&&next.quiz?next.quiz:sub.quizzes[0];
+  }
+  if(quiz&&typeof onReady==="function")onReady(sub,quiz);
+  else openSubject(sub);
+ }catch(e){
+  console.warn("Could not open quiz",sub.name||sub.n,e);
+   if(CUR===sub)openSubject(sub);
+ }
+}
 const streak=()=>streakInfo().cur;
 const PER={day:{n:"LAST ATTEMPT",get sub(){const a=prevActiveAgo();return a==null?"Today":"Today vs "+(a===1?"yesterday":dayLbl(a,Date.now()-a*864e5).toLowerCase())},get cmp(){const a=prevActiveAgo();return a==null?"":a===1?"yesterday":dayLbl(a,Date.now()-a*864e5).toLowerCase()},cur:h=>h.ago===0,prev:h=>{const a=prevActiveAgo();return a!=null&&h.ago===a}},week:{n:"WEEK",sub:"This week vs last week",cmp:"last week",cur:h=>inWeek(h,0),prev:h=>inWeek(h,1)},all:{n:"OVERALL",sub:"Everything so far",cur:h=>true}};
 const agg=a=>{const n=a.length,by={};a.forEach(h=>(by[h.s]=by[h.s]||[]).push(h.p));const subs=Object.entries(by).map(([s,v])=>({s,avg:Math.round(v.reduce((x,y)=>x+y,0)/v.length)})).sort((x,y)=>y.avg-x.avg);return{n,avg:n?Math.round(a.reduce((x,h)=>x+h.p,0)/n):null,marks:a.reduce((x,h)=>x+h.got,0),subs,best:subs[0]||null}};
@@ -92,14 +135,14 @@ SCR.subres=()=>{const x=sub(S.rsub),H=HIST.filter(h=>h.s===S.rsub).slice().rever
 <div class="sec" style="margin-top:20px">EACH RESULT</div>${rows}</div>${navHtml()}</div>`};
 function subRows(){const q=S.q.trim().toLowerCase();
  let L=SUBJ.filter(x=>!x.hidden&&x.n.toLowerCase().includes(q));
- if(S.flt==="started")L=L.filter(x=>real(x.n)&&stat(x.n).done);
- if(S.flt==="new")L=L.filter(x=>!(real(x.n)&&stat(x.n).done));
+ if(S.flt==="started")L=L.filter(x=>subjectStats(x).done);
+ if(S.flt==="new")L=L.filter(x=>!subjectStats(x).done);
  L.sort((a,b)=>(a.sample-b.sample)||a.n.localeCompare(b.n));
  if(!L.length)return `<div class="empty"><b>No subjects found</b><small>Try a different word or filter.</small></div>`;
- let cur="";return L.map(x=>{const smp=!!x.sample,r=real(x.n),st=r?stat(x.n):{done:0,avg:null},n=r?DATA[x.n].length:0,L1=x.n[0].toUpperCase();
+ let cur="";return L.map(x=>{const smp=!!x.sample,r=!!x.files.length,st=subjectStats(x),avg=stat(x.n).avg,n=st.total,L1=x.n[0].toUpperCase();
   const hd=smp?(cur!=="~"?(cur="~",`<div class="az">SAMPLES</div>`):""):L1!==cur?(cur=L1,`<div class="az">${L1}</div>`):"";
   const pr=n?Math.min(100,Math.round(st.done/n*100)):0;
-  return hd+`<div class="card srow" data-a="${r?"subjgo:"+x.n+":subjects":"toast:Quizzes for this subject are coming soon"}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${n?n+" quiz"+(n>1?"zes":"")+(st.done?" · "+st.done+" done":"")+(lastStudied(x.n)?" · studied "+lastStudied(x.n).toLowerCase():""):"Coming soon"}</small><div class="bar"><i style="width:${pr}%;background:${x.c}"></i></div></div>${st.avg!=null?`<div class="gr sm">${grade(st.avg)[1]}</div>`:(r?(smp?'<span class="chip">SAMPLE</span>':'<span class="chip">NEW</span>'):'<span class="chip">SOON</span>')}</div>`}).join("")}
+  return hd+`<div class="card srow" data-a="${r?"subjgo:"+x.n+":subjects":"toast:Quizzes for this subject are coming soon"}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${n?n+" quiz"+(n>1?"zes":"")+(st.done?" · "+st.done+" done":"")+(lastStudied(x.n)?" · studied "+lastStudied(x.n).toLowerCase():""):"Coming soon"}</small><div class="bar"><i style="width:${pr}%;background:${x.c}"></i></div></div>${avg!=null?`<div class="gr sm">${grade(avg)[1]}</div>`:(r?(smp?'<span class="chip">SAMPLE</span>':'<span class="chip">NEW</span>'):'<span class="chip">SOON</span>')}</div>`}).join("")}
 SCR.subjects=()=>`<div class="scr">${topBar("subjects")}
 <div class="srch">${gicon("search")}<input id="sq" placeholder="Search ${SUBJ.length} subject${SUBJ.length===1?"":"s"}" value="${esc(S.q)}" autocomplete="off"></div>
 <div class="flt">${[["all","ALL"],["started","STARTED"],["new","NOT STARTED"]].map(([k,t])=>`<button class="${S.flt===k?"on":""}" data-a="flt:${k}">${t}</button>`).join("")}</div>
@@ -121,7 +164,10 @@ function chNew(n,g){try{const a=JSON.parse(localStorage.getItem(CHK)||"[]"),k=n+
 const diffC=d=>({easy:"#2fb5a3",medium:"#ffcb3d",hard:"#ff7a59",difficult:"#1c2a5e"})[(d||"").toLowerCase()]||"#97a5c9";
 const ringHtml=(p,c,txt,sz,done,nw)=>`<div class="clr${done?" dn":""}${nw?" nw":""}" style="--p:${p};--sc:${done?"#ffcb3d":c};width:${sz}px;height:${sz}px"><i style="width:${sz-14}px;height:${sz-14}px">${done?kit("star",{size:Math.round(sz*.5),still:!nw}):txt}</i></div>`;
 function qr2(qz,i,n,s,tag,k){const b=bestOf(qz);return `<div class="card qr2${b!=null?" dn":""}" style="--n:${Math.min(k,8)}" data-a="quiz:${i}"><span class="qn2" style="background:${s.c}">${String(n).padStart(2,"0")}</span><div class="qr2t"><b>${esc(qz.title)}</b><small><i class="dfd" style="background:${diffC(qz.difficulty)}"></i><span class="dfn">${esc(qz.difficulty||"")}</span> · ${qz.questions.length} Q · ${qz.timerType==="wholeQuiz"?Math.round(qz.totalTime/60)+" min":qz.totalTime+" s each"}${qz.pre&&qz.pre.length?" · notes":""}</small>${tag?`<span class="chip y">${tag}</span>`:""}</div>${b!=null?`<div class="gr">${grade(b)[1]}</div>`:'<div class="gr n">NEW</div>'}</div>`}
-SCR.list=()=>{const s=sub(S.subj),qs=DATA[S.subj];S.open=S.open||{};chSeed();
+SCR.list=()=>{const s=sub(S.subj),subject=getSubject(S.subj),qs=DATA[S.subj]||[];
+ if(!subject||!subject.loaded)return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2></div><div class="body" id="list-body"><div class="empty" style="padding:32px 16px;text-align:center"><p style="font-weight:600;margin-bottom:6px">Preparing ${esc(s.n)}…</p><p style="opacity:.7;font-size:13px">Loading chapters and quizzes</p></div></div></div>`;
+ S.open=S.open||{};chSeed();
+ if(!qs.length)return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2></div><div class="body" id="list-body"><div class="empty"><b>No quizzes available</b></div></div></div>`;
  const gs=quizGroups(qs),grouped=isGrouped(gs,qs),any=qs.some(z=>bestOf(z)!=null);
  const nu=nextUp(),ci=nu&&nu.s===S.subj?nu.i:qs.findIndex(z=>bestOf(z)==null);
  const tagFor=i=>i===ci?(any?"NEXT UP":"START HERE"):"";
@@ -141,7 +187,7 @@ SCR.list=()=>{const s=sub(S.subj),qs=DATA[S.subj];S.open=S.open||{};chSeed();
     return `<div class="qg${open?" open":""}" data-gi="${gi}" style="--sc:${s.c}"><button class="qg-h" data-a="grp:${gi}" aria-expanded="${open}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,54,f.all,f.nw)}<div class="qg-t"><b>${esc(g.k)}</b>${chName(S.subj,g.k)?`<em class="qg-nm">${esc(chName(S.subj,g.k))}</em>`:""}<small>${f.all?"Chapter complete":f.done+" of "+g.items.length+" done"}</small>${topics}</div>${f.avg!=null?`<div class="gr">${grade(f.avg)[1]}</div>`:""}<span class="qg-v">${gicon("keyboard_arrow_down")}</span></button></div>`}).join("")}</div><div class="mdl-r" style="--sc:${s.c}">${gs.map((g,gi)=>`<div class="mdl-p${gi===oi?" open":""}" data-gi="${gi}"><div class="qg-b"><div class="qg-c"><div class="qg-i">${g.items.map((x,n)=>qr2(x.qz,x.i,n+1,s,tagFor(x.i),n)).join("")}</div></div></div></div>`).join("")}</div></div>`}
 }
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2></div>
-<div class="body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${qs.length} quiz${qs.length>1?"zes":""}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div style="padding:0 20px">${body}</div></div>${bookBtn(s)}</div>`};
+<div class="body" id="list-body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${qs.length} quiz${qs.length>1?"zes":""}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div style="padding:0 20px">${body}</div></div>${bookBtn(s)}</div>`};
 SCR.landing=()=>{const qz=S.quiz;if(examOnlyQuiz(qz)&&S.mode==="study")S.mode="exam";const nq=qz.questions.filter(q=>S.mode==="exam"?!q.studyOnly:!q.examOnly).length,s=sub(S.subj),tp=[...new Set(qz.questions.map(q=>q.type))],tm=qz.questions.reduce((a,q)=>a+q.marks,0);return `<div class="scr"><div class="ph"><button class="iconb" data-a="back-list" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2></div>
 <div class="body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${esc(qz.title)}</h1><p>${esc(qz.description)}</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="chip n">${esc(qz.level)}</span><span class="chip n">${esc(qz.difficulty.toUpperCase())}</span>${qz.confidence?'<span class="chip y">CONFIDENCE ON</span>':''}</div></div>
 <div class="stats"><div class="card stat"><b>${nq}</b><small>QUESTIONS</small></div>${S.mode==="study"?`<div class="card stat"><b>${(qz.pre||[]).length}</b><small>LESSON PAGES</small></div><div class="card stat"><b>∞</b><small>NO TIMER</small></div>`:`<div class="card stat"><b>${tm}</b><small>MARKS</small></div><div class="card stat"><b>${qz.timerType==="wholeQuiz"?Math.round(qz.totalTime/60)+"m":qz.totalTime+"s"}</b><small>${qz.timerType==="wholeQuiz"?"TOTAL":"PER QUESTION"}</small></div>`}</div>
@@ -168,7 +214,7 @@ SCR.review=()=>{const R=S.run,qs=R.qz.questions;const items=qs.map((q,i)=>({q,i,
  const card=(x,flag)=>{const st=stateOf(x.r),col={ok:"var(--ok)",part:"var(--part)",bad:"var(--bad)"}[st];return `<div class="card rv" id="rv${x.i}" style="border-left:10px solid ${col}">${flag?`<div class="flag">⚠ CERTAIN BUT WRONG</div>`:""}<div class="h"><span class="n" style="background:${col};${st==="part"?"color:#1c2a5e":""}">${x.i+1}</span><span class="chip">${TYPES[x.q.type]}</span>${x.c!=null?`<span class="chip">${["GUESS","FAIRLY SURE","CERTAIN"][x.c]}</span>`:""}<em>${fmt(x.r.got)}/${x.r.max}</em></div><div class="q">${md(x.q.type==="assertion"?x.q.assertion:x.q.question.split("\n")[0])}</div><div class="a ${st==="ok"?"c":"y"}"><b>YOURS</b><span>${md(showA(x.q,x.a))}</span></div><div class="a c"><b>CORRECT</b><span>${md(showC(x.q))}</span></div><div class="ex">${md(x.q.explanation)}</div></div>`};
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="result" aria-label="Back">${icoB}</button><h2>Review</h2></div><div class="body">${cbw.length?`<div class="sec">REVIEW THESE FIRST</div>${cbw.map(x=>card(x,1)).join("")}<div class="sec">ALL OTHER QUESTIONS</div>`:""}${rest.map(x=>card(x)).join("")}</div></div>`};
 SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:110px"><div class="stamp" style="background:var(--blu);color:#fff;box-shadow:1px 1px 0 var(--blud),2px 2px 0 var(--blud),3px 3px 0 var(--blud),4px 4px 0 var(--blud),5px 5px 0 var(--blud)">✓</div><h1>${R.redo?"Round done":"Lesson done"}</h1><p>${r.ok} of ${r.n} right first time · not a result</p></div>${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="finback" style="flex:.6">BACK</button>${m.length?`<button class="btn" data-a="redo">REDO THE MISSED ONES</button>`:`<button class="btn" data-a="landing">TEST YOURSELF</button>`}</div></div>`};
-const iconSm=x=>x.ic?x.ic.replace(/<svg /,'<svg style="width:30px;height:30px;display:block" '):`<span style="font:800 24px 'DM Sans';color:#fff">${esc(x.g)}</span>`;
+const iconSm=x=>x.icon&&/\.svg(?:$|\?)/i.test(x.icon)?`<img src="${esc(encPath(x.icon))}" loading="lazy" alt="">`:x.ic?x.ic.replace(/<svg /,'<svg style="width:30px;height:30px;display:block" '):`<span style="font:800 24px 'DM Sans';color:#fff">${esc(x.g)}</span>`;
 /* Where to continue: the next quiz you have not done in the chapter you were last working in; when that chapter is finished, the next chapter with one left. */
 function nextUp(){
  const done=z=>HIST.some(h=>h.q===z.qid);
@@ -194,7 +240,7 @@ function homeMsg(){const s=streakInfo(),c=comboInfo();
  if(sOk&&cOk){kind=HMC.u<.65?"combo":"streak";if(rep(kind))kind=kind==="combo"?"streak":"combo"}else kind=cOk?"combo":sOk?"streak":null;
  if(kind&&!HMC.logged){HMC.logged=true;HMC.h.push(kind);try{localStorage.setItem(HMK,JSON.stringify(HMC.h.slice(-6)))}catch(e){}}
  return kind?{kind,s,c}:null}
-function hmHtml(m){const nx=nextUp(),go=nx?"quizgo:"+esc(nx.s)+":"+nx.i:"tab:subjects",s=m.s,c=m.c;let cls,ic,head,sub,cta;
+function hmHtml(m){const nx=nextUpLazy(),go=nx?"continue":"tab:subjects",s=m.s,c=m.c;let cls,ic,head,sub,cta;
  if(m.kind==="streak"){
   if(s.state==="ice"){cls="hw";ic=FX.ice;head=`Keep your ${s.cur}-day streak`;sub="You haven't studied yet today. One quiz keeps the fire lit.";cta="START A QUIZ"}
   else{cls="hs";ic=FX.flame("#ff7a59","#ffcb3d","fl");head=`${s.cur} days in a row`;sub=`Study again tomorrow to make it ${s.cur+1}.`;cta="ONE MORE"}
@@ -205,14 +251,16 @@ function hmHtml(m){const nx=nextUp(),go=nx?"quizgo:"+esc(nx.s)+":"+nx.i:"tab:sub
 SCR.home=()=>{
  const sk=streak(),sv=savedRun(),has=HIST.length>0,cards=[],hm=has?homeMsg():null;
  const ring=(x,bg)=>`<div class="ring" style="background:${bg||"rgba(255,255,255,.25)"}"><i style="background:none;width:auto;height:auto">${x}</i></div>`;
- if(sv){const n=sv.qz.questions.length;cards.push(`<div class="card cont sl" data-a="resume"><div class="ring" style="background:conic-gradient(var(--y) ${Math.round(sv.i/n*100)}%,rgba(255,255,255,.25) 0)"><i>${sv.i}/${n}</i></div><div style="flex:1;min-width:0"><small>RESUME QUIZ</small><b>${esc(sv.qz.title)}</b><small>Question ${sv.i+1} · ${sv.mode.charAt(0).toUpperCase()+sv.mode.slice(1)} mode</small></div><span class="chip y">GO ›</span></div>`)}
+ if(sv){const n=sv.qz?sv.qz.questions.length:0;cards.push(`<div class="card cont sl" data-a="resume"><div class="ring" style="background:${n?`conic-gradient(var(--y) ${Math.round(sv.i/n*100)}%,rgba(255,255,255,.25) 0)`:"rgba(255,255,255,.25)"}"><i>${n?sv.i+"/"+n:"↻"}</i></div><div style="flex:1;min-width:0"><small>RESUME QUIZ</small><b>${esc(sv.qz?sv.qz.title:"Saved quiz")}</b><small>${n?"Question "+(sv.i+1)+" · "+sv.mode.charAt(0).toUpperCase()+sv.mode.slice(1)+" mode":"Load your saved progress"}</small></div><span class="chip y">GO ›</span></div>`)}
  if(has){
-  const nx=nextUp();
-  if(nx){const ls=sub(nx.s);
-   cards.push(`<div class="card cont sl" style="background:${ls.c};box-shadow:${sh(ls.d,4)}" data-a="quizgo:${esc(ls.n)}:${nx.i}">${ring(iconSm(ls))}<div style="flex:1;min-width:0"><small>CONTINUE · ${esc(ls.n)}</small><b>${esc(nx.qz.title)}</b><small>${nx.again?"Practise again":"Next up"}${nx.chap?" · "+esc(nx.chap)+" · "+nx.done+" of "+nx.total+" done":""}</small></div><span class="chip y">GO ›</span></div>`)}
-  const ov=agg(HIST.filter(h=>real(h.s))).subs;
-  if(ov.length){const ws=sub(ov[ov.length-1].s),w=HIST.filter(h=>h.s===ws.n).sort((a,b)=>a.p-b.p)[0],wi=Math.max(0,DATA[ws.n].findIndex(z=>z.qid===w.q));
-   cards.push(`<div class="card cont sl" style="background:var(--cor);box-shadow:${sh("#c4492b",4)}" data-a="quizgo:${esc(ws.n)}:${wi}">${ring(gicon("trending_up","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>IMPROVE YOUR WEAKNESS</small><b>${esc(w.t)}</b><small>${esc(ws.n)} · best so far ${w.p}% · retry it</small></div><span class="chip y">GO ›</span></div>`)}
+  const nx=nextUpLazy();
+  if(nx){const ls=nx.sub;
+   cards.push(`<div class="card cont sl" style="background:${ls.c};box-shadow:${sh(ls.d,4)}" data-a="continue">${ring(iconSm(ls))}<div style="flex:1;min-width:0"><small>CONTINUE · ${esc(ls.n)}</small><b>${esc(nx.quiz?nx.quiz.title:"Continue learning")}</b><small>${nx.quiz?"Next up":"Next quiz"}${lastStudied(ls.n)?" · studied "+lastStudied(ls.n).toLowerCase():""}</small></div><span class="chip y">GO ›</span></div>`)}
+  const bySubject={};
+  HIST.forEach(h=>{const name=h.sub||h.s||h.subject;if(name&&real(name))(bySubject[name]=bySubject[name]||[]).push(h)});
+  const weak=Object.keys(bySubject).map(name=>({name,avg:bySubject[name].reduce((sum,h)=>sum+h.p,0)/bySubject[name].length})).sort((a,b)=>a.avg-b.avg)[0];
+  if(weak){const ws=getSubject(weak.name),w=bySubject[weak.name].slice().sort((a,b)=>a.p-b.p)[0],file=w.file||w.quiz||(w.qid&&w.qid.split("/").pop())||(w.q&&w.q.split("/").pop())||"";
+   cards.push(`<div class="card cont sl" style="background:var(--cor);box-shadow:${sh("#c4492b",4)}" data-a="weak:${encodeURIComponent(ws.name||ws.n)}:${encodeURIComponent(file)}">${ring(gicon("trending_up","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>IMPROVE YOUR WEAKNESS</small><b>${esc(w.t||w.title||"Review your weakest quiz")}</b><small>${esc(ws.name||ws.n)} · best so far ${w.p}% · retry it</small></div><span class="chip y">GO ›</span></div>`)}
  }else{
   cards.push(`<div class="card cont sl" style="background:var(--blu);box-shadow:${sh("#3a5fc4",4)}" data-a="tab:subjects">${ring(gicon("arrow_forward","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>GET STARTED</small><b>Take your first quiz</b><small>Pick a subject to begin</small></div><span class="chip y">GO ›</span></div>`)}
  if(!AC.ses&&AC.cfg&&HIST.length>=3)cards.push(`<div class="card cont sl" style="background:var(--teal);box-shadow:${sh("#1d8174",4)}" data-a="account">${ring(gicon("person","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>KEEP YOUR RESULTS SAFE</small><b>Create a free account</b><small>Sync across devices, never lose your scores</small></div><span class="chip y">GO ›</span></div>`);

@@ -12,15 +12,22 @@ function registerSW(){if(!("serviceWorker" in navigator)||isNative())return;   /
  navigator.serviceWorker.register("sw.js").then(reg=>{
   const offer=()=>modal(`<h3>New version ready</h3><p>Reload to get the latest Gradis. Your results are kept.</p><button class="btn" data-a="reload">RELOAD</button><button class="btn w" data-a="keep" style="margin-bottom:0">LATER</button>`);
   if(reg.waiting&&navigator.serviceWorker.controller)offer();
-  reg.addEventListener("updatefound",()=>{const nw=reg.installing;if(nw)nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller)offer()})})
+  reg.addEventListener("updatefound",()=>{const nw=reg.installing;if(nw)nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller)offer()})});
+  navigator.serviceWorker.ready.then(r=>{
+   if(r.active)setTimeout(()=>r.active.postMessage("warmCache"),2000);
+  });
  }).catch(e=>console.warn("service worker not registered",e))}
-/* Opening: badge pops in, then the letters arrive from the right and settle next to it; the loader square spins until the quizzes are ready. */
+/* Opening: fast non-blocking splash (capped at 350ms instead of forced 2500ms). */
 async function boot(){
  fit();
  const t0=performance.now(),quick=calm();let err=null;
  $("app").innerHTML=`<div class="scr splash"><div class="spl-in">${LOGO.full()}</div><div class="spl-ld">${loaderHtml()}</div></div>`;S.shown="boot";
  try{await loadAll()}catch(e){err=e}
- const left=(quick?200:2500)-(performance.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left));
+ const minSplash=quick?0:350;
+ const left=minSplash-(performance.now()-t0);
+ if(left>0)await new Promise(r=>setTimeout(r,left));
+ window.__BOOT_MS=Math.round(performance.now()-t0);
+ console.info(`[Gradis ${APP_VERSION}] Boot ready in ${window.__BOOT_MS} ms`);
  if(err){S.err=err;return scr("error")}
  loadHist();loadStudy();acInit();
  if(S.warn)setTimeout(()=>toast(S.warn+" QUESTION"+(S.warn>1?"S":"")+" SKIPPED · SEE CONSOLE"),600);

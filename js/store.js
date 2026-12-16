@@ -1,5 +1,5 @@
 /* Data: subjects and quizzes are loaded from subjects-manifest.json and subjects/<Subject>/<quiz>.json */
-const DATA={},IMGS={},SUBJ=[];
+const DATA={},IMGS={},SUBJ=[],SUBS=SUBJ;
 let HIST=[];
 let S={scr:"home",dash:"day",from:"home",q:"",flt:"all",subj:null,quiz:null,mode:"study",mark:"overall",run:null,tab:"home",warn:0};
 const K_RES="gradis.v1.results",K_RUN="gradis.v1.run",K_STUDY="gradis.v1.study";
@@ -11,7 +11,7 @@ const chLabel=(n,k)=>{const s=SUBJ.find(x=>x.n===n),t=s&&s.chn[k];return t?k+" �
 const chName=(n,k)=>{const s=SUBJ.find(x=>x.n===n);return s&&s.chn[k]||""};
 const lastStudied=n=>{const h=HIST.find(x=>x.s===n);return h?dayLbl(h.ago,h.ts):null};
 const sub=n=>SUBJ.find(s=>s.n===n)||{n,c:"#8a94a6",d:"#5d6678",g:(n||"?")[0].toUpperCase()};
-const real=n=>!!(DATA[n]&&DATA[n].length);
+const real=n=>!!(DATA[n]&&DATA[n].length)||!!(getSubject(n)&&getSubject(n).files.length);
 
 async function getJSON(u){const r=await fetch(encPath(u));if(!r.ok)throw new Error(u+" ("+r.status+")");return r.json()}
 function normQ(q,i,where){
@@ -37,21 +37,205 @@ function normQuiz(raw,name,file){
   if(!qz.totalTime)qz.totalTime=qz.timerType==="perQuestion"?45:Math.max(60,qz.questions.length*60);
   return qz}
 function imagePaths(o,out){if(Array.isArray(o))o.forEach(x=>imagePaths(x,out));else if(o&&typeof o==="object")for(const[k,v]of Object.entries(o)){if(k==="image"&&typeof v==="string")out.add(v);else imagePaths(v,out)}return out}
-async function loadAll(){
-  const man=await getJSON("subjects-manifest.json");
-  SUBJ.length=0;Object.keys(DATA).forEach(k=>delete DATA[k]);S.warn=0;
-  const entries=Object.entries(man.subjects||{});
-  entries.forEach(([name,val],i)=>{const m=Array.isArray(val)?{quizzes:val}:(val||{}),p=PAL[i%PAL.length];
-    const hex=v=>/^#[0-9a-f]{3,8}$/i.test(v||"")?v:null;
-    SUBJ.push({n:name,c:hex(m.color)||p[0],d:hex(m.dark)||p[1],ic:ICONS[m.icon]||null,g:m.glyph||name[0].toUpperCase(),desc:m.description||"",files:m.quizzes||[],book:typeof m.book==="string"?m.book:"",sample:!!m.sample,hidden:!!m.hidden,chn:(m.chapters&&typeof m.chapters==="object"&&!Array.isArray(m.chapters))?m.chapters:{}});DATA[name]=[]});
-  const imgs=new Set();
-  await Promise.all(SUBJ.map(async s=>{
-    const got=await Promise.all(s.files.map(async f=>{try{const raw=await getJSON(`subjects/${s.n}/${f}.json`);imagePaths(raw,imgs);return raw.kind==="summary"?normSummary(raw,s.n,f):normQuiz(raw,s.n,f)}catch(e){console.warn("could not load quiz",s.n,f,e.message);S.warn++;return null}}));
-    const list=[];let pend=[];const seen=[];
-    got.forEach(z=>{if(!z)return;if(z.summary){pend.push(z);seen.push(z);return}if(!z.questions.length)return;const sums=pend;pend=[];z.pre=sums.concat(z.teach||[]).sort((a,b)=>a.at-b.at);z.notes=z.chapter?seen.filter(p=>p.chapter===z.chapter):sums.slice();list.push(z)});
-    if(pend.length){S.warn+=pend.length;console.warn(s.n,"a summary has no quiz after it and was ignored")}
-    DATA[s.n]=list}));
-  await Promise.all([...imgs].filter(p=>/\.svg$/i.test(p)).map(async p=>{try{const r=await fetch(encPath(p));if(r.ok)IMGS[p]=await r.text()}catch(e){}}));
+// --- Chargement paresseux des matières (v2.0.2) ---
+
+function getSubject(subOrName) {
+  if (!subOrName) return null;
+  if (typeof subOrName === "object" && (subOrName.name || subOrName.n)) return subOrName;
+  return SUBS.find(s => s.name === subOrName || s.n === subOrName) || null;
+}
+
+/**
+ * Boot ultra-rapide : charge uniquement subjects-manifest.json (0 JSON de matière au démarrage).
+ */
+async function loadAll() {
+  const man = await getJSON("subjects-manifest.json");
+  const source = man.subjects || man;
+  const list = Array.isArray(source)
+    ? source.map(entry => [entry.name, entry])
+    : Object.entries(source);
+  SUBS.length = 0;
+  Object.keys(DATA).forEach(name => delete DATA[name]);
+  S.warn = 0;
+
+  for (const [name, raw] of list) {
+    const entry = Array.isArray(raw) ? { quizzes: raw } : (raw || {});
+    const files = Array.isArray(entry.files) ? entry.files : (entry.quizzes || []);
+    const color = entry.color || "";
+    const dark = entry.dark || entry.accent || "";
+    const sub = {
+      name,
+      n: name,
+      color,
+      accent: dark,
+      tint: entry.tint || "",
+      icon: entry.icon || "",
+      desc: entry.desc || entry.description || "",
+      c: color || "#8a94a6",
+      d: dark || "#5d6678",
+      ic: ICONS[entry.icon] || null,
+      g: entry.glyph || name[0].toUpperCase(),
+      book: typeof entry.book === "string"
+        ? entry.book
+        : (entry.book ? "subjects/" + name + "/" + entry.book : ""),
+      files,
+      fileCount: files.length,
+      quizCount: typeof entry.quizCount === "number"
+        ? entry.quizCount
+        : files.filter(file => !/(?:s\d+|sum\d+)(?:\.json)?$/i.test(file)).length,
+      chapterCount: typeof entry.chapterCount === "number" ? entry.chapterCount : null,
+      sample: !!entry.sample,
+      hidden: !!entry.hidden,
+      chn: entry.chapters && typeof entry.chapters === "object" && !Array.isArray(entry.chapters) ? entry.chapters : {},
+      items: [],
+      quizzes: [],
+      summaries: [],
+      loaded: false,
+      _loading: null
+    };
+    SUBS.push(sub);
+    DATA[name] = [];
+  }
+
+  return SUBS;
+}
+
+/**
+ * Charge les JSON d'une seule matière à la demande, par lots parallèles de 8, avec cache mémoire.
+ */
+async function loadSubject(subOrName) {
+  const sub = getSubject(subOrName);
+  if (!sub) return null;
+  if (sub.loaded) return sub;
+  if (sub._loading) return sub._loading;
+
+  sub._loading = (async () => {
+    const items = [];
+    const BATCH_SIZE = 8;
+    const files = sub.files || [];
+
+    for (let i = 0; i < files.length; i += BATCH_SIZE) {
+      const batch = files.slice(i, i + BATCH_SIZE);
+      const results = await Promise.all(
+        batch.map(async file => {
+          const stem = file.replace(/\.json$/i, "");
+          const path = "subjects/" + sub.name + "/" + (/\.json$/i.test(file) ? file : file + ".json");
+          try {
+            const raw = await getJSON(path);
+            const kind = raw.kind || (Array.isArray(raw.blocks) ? "summary" : "quiz");
+            const data = kind === "summary" ? normSummary(raw, sub.name, stem) : normQuiz(raw, sub.name, stem);
+            if (!data || (kind !== "summary" && !data.questions.length)) {
+              S.warn++;
+              return null;
+            }
+            return { kind, file: stem, path, data, chapter: raw.chapter || 1, order: raw.order || 0 };
+          } catch (e) {
+            console.warn("Could not load quiz", sub.name, stem, e.message);
+            S.warn++;
+            return null;
+          }
+        })
+      );
+
+      for (const item of results) {
+        if (item) items.push(item);
+      }
+    }
+
+    if (files.length > 0 && items.length === 0) {
+      sub._loading = null;
+      throw new Error("OFFLINE_SUBJECT_UNAVAILABLE");
+    }
+
+    const quizzes = [];
+    const summaries = [];
+    const pending = [];
+    for (const item of items) {
+      if (item.kind === "summary") {
+        summaries.push(item.data);
+        pending.push(item.data);
+        continue;
+      }
+      const quiz = item.data;
+      quiz.file = item.file;
+      const readySummaries = pending.splice(0);
+      quiz.pre = readySummaries.concat(quiz.teach || []).sort((a, b) => a.at - b.at);
+      quiz.notes = quiz.chapter ? summaries.filter(summary => summary.chapter === quiz.chapter) : readySummaries.slice();
+      quizzes.push(quiz);
+    }
+    if (pending.length) {
+      S.warn += pending.length;
+      console.warn(sub.name, "a summary has no quiz after it and was ignored");
+    }
+    sub.items = items;
+    sub.quizzes = quizzes;
+    sub.summaries = summaries;
+    DATA[sub.name] = quizzes;
+    sub.quizCount = quizzes.length;
+    sub.loaded = true;
+    sub._loading = null;
+    return sub;
+  })();
+
+  try {
+    return await sub._loading;
+  } catch (e) {
+    sub._loading = null;
+    throw e;
+  }
+}
+
+/**
+ * Calcule la progression d'une matière à partir de HIST + métadonnées manifeste (sans charger les JSON).
+ */
+function subjectStats(sub) {
+  const hist = typeof HIST !== "undefined" && Array.isArray(HIST) ? HIST : [];
+  const name = sub.name || sub.n;
+  const subHist = hist.filter(h => (h.sub || h.s || h.subject) === name);
+  const doneFiles = new Set(subHist.map(h => h.file || h.quiz || (h.q && h.q.split("/").pop())).filter(Boolean));
+  const total = sub.loaded
+    ? (sub.quizzes || []).length
+    : (sub.quizCount != null ? sub.quizCount : sub.fileCount);
+  return {
+    done: doneFiles.size,
+    total,
+    attempts: subHist.length
+  };
+}
+
+/**
+ * Version paresseuse de nextUp() : fonctionne immédiatement sur SCR.home sans que SUBS soit chargé.
+ * Retourne { sub, quiz } si la matière est déjà en mémoire, ou { sub, quiz: null, lazy: true } sinon.
+ */
+function nextUpLazy() {
+  if (!SUBS.length) return null;
+  const hist = typeof HIST !== "undefined" && Array.isArray(HIST) ? HIST : [];
+
+  let targetSub = null;
+  if (hist.length) {
+    const last = hist[0];
+    targetSub = getSubject(last.sub || last.s || last.subject);
+  }
+  if (!targetSub) targetSub = SUBS[0];
+
+  if (targetSub.loaded && targetSub.quizzes.length && typeof nextUp === "function") {
+    const next = nextUp();
+    if (next) {
+      const nextSub = getSubject(next.s);
+      if (nextSub) return { sub: nextSub, quiz: next.qz, lazy: false };
+    }
+  }
+  if (targetSub.loaded && targetSub.quizzes.length) {
+    const done = new Set(
+      hist
+        .filter(h => (h.sub || h.s || h.subject) === targetSub.name)
+        .map(h => h.file || h.quiz || (h.q && h.q.split("/").pop()))
+    );
+    const nextQuiz = targetSub.quizzes.find(q => !done.has(q.file)) || targetSub.quizzes[0];
+    return { sub: targetSub, quiz: nextQuiz, lazy: false };
+  }
+
+  return { sub: targetSub, quiz: null, lazy: true };
 }
 
 /* Results: saved on this device */
@@ -99,8 +283,8 @@ function exportResults(){const text=JSON.stringify({app:"gradis",version:1,expor
 /* Quiz in progress: saved so it can be resumed */
 function persistRun(){const R=S.run;if(!R||S.scr!=="q"||R.redo||R.lab)return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,inst:!!R.inst,seed:R.seed,i:R.i,ans:R.ans,res:R.res,conf:R.conf,stu:R.stu,checked:R.checked,left:R.left,t:R.t,ts:Date.now()}))}catch(e){}}
 function clearRun(){try{localStorage.removeItem(K_RUN)}catch(e){}}
-function savedRun(){try{const s=JSON.parse(localStorage.getItem(K_RUN)||"null");if(!s)return null;if(s.mode==="practice")s.mode="study";const qz=(DATA[s.subj]||[]).find(z=>z.qid===s.qid);if(!qz)return null;const rz=runQuiz(qz,s.mode,s.seed);if(s.i>=rz.questions.length)return null;s.qz=rz;return s}catch(e){return null}}
-function resumeRun(){const s=savedRun();if(!s){toast("NOTHING TO RESUME");return scr("home")}
+function savedRun(){try{const s=JSON.parse(localStorage.getItem(K_RUN)||"null");if(!s)return null;if(s.mode==="practice")s.mode="study";s.sub=s.subj;s.file=(s.qid||"").split("/").pop();const qz=(DATA[s.subj]||[]).find(z=>z.qid===s.qid);if(!qz)return s;s.qz=runQuiz(qz,s.mode,s.seed);if(s.i>=s.qz.questions.length)return null;return s}catch(e){return null}}
+function resumeRun(){const s=savedRun();if(!s||!s.qz){toast("NOTHING TO RESUME");return scr("home")}
   S.subj=s.subj;S.from="home";S.quiz=s.qz;S.mode=s.mode;
   S.run={seed:s.seed,inst:!!s.inst,qz:s.qz,mode:s.mode,i:s.i,ans:s.ans,res:s.res||[],conf:s.conf||[],stu:s.stu||{},checked:!!s.checked,left:s.left,hint:false,ui:{},t:s.t||0};
   clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
