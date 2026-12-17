@@ -65,16 +65,27 @@ function sumBody(q){
 /* ---------- Study pages: sections slide in one after another and their text types in. A tap on the screen finishes the section that is playing. ---------- */
 const TP={tok:0,skip:null,lab:null};
 /* while a page is typing, the main button reads SKIP and finishes the section; when it is done the button goes back */
-function tpBtn(on){const b=document.getElementById("main");if(!b)return;if(on){if(TP.lab===null)TP.lab=b.innerHTML;b.textContent="SKIP ›"}else if(TP.lab!==null){b.innerHTML=TP.lab;TP.lab=null}}
+function tpBtn(on,label){const b=document.getElementById("main");if(!b)return;if(on){if(TP.lab===null)TP.lab=b.innerHTML;b.textContent=label||"SKIP ›"}else if(TP.lab!==null){b.innerHTML=TP.lab;TP.lab=null}}
 function tpUnits(sec){const u=[],w=document.createTreeWalker(sec,NodeFilter.SHOW_ALL,{acceptNode:n=>n.nodeType===3?(n.parentElement&&n.parentElement.closest(".katex,.katex-display,.mx")?NodeFilter.FILTER_REJECT:(n.data.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT)):(n.nodeType===1&&n.matches(".katex-display,.katex,.mx")?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP)});
  let n;while(n=w.nextNode()){if(n.nodeType===3)u.push({t:n,s:n.data});else u.push({e:n});}
  return u}
 function tpAnimate(){const R=S.run,q=R&&curQ();TP.tok++;TP.skip=null;TP.all=false;TP.lab=null;if(!q||!isPage(q))return;
+ const useTw=typeof isTypewriterOn==="function"&&isTypewriterOn()&&!calm();
  const body=document.querySelector("#app > :not(.out) .body")||document.querySelector(".body");if(!body)return;
- const secs=[...body.querySelectorAll(".sumh,.sb,.tst,.fw")];const seen=R.ui.tpDone||0;
+ const secs=[...body.querySelectorAll(".sumh,.sb,.tst,.fw")],seen=Math.min(R.ui.tpDone||0,secs.length),scr=body.closest(".scr");
+ const tap=e=>{if(e.target.closest("#main"))return;if(TP.skip)TP.skip()};
+ if(scr)scr.addEventListener("pointerdown",tap,{passive:true});
+ if(!useTw){
+  secs.forEach((sec,i)=>{sec.hidden=i>=seen});
+  let next=seen;const tok=TP.tok;
+  const reveal=()=>{if(tok!==TP.tok||next>=secs.length){TP.skip=null;tpBtn(false);return}
+   secs[next].hidden=false;next++;R.ui.tpDone=next;
+   if(next<secs.length){TP.skip=reveal;tpBtn(true,"NEXT BLOCK ›")}else{TP.skip=null;tpBtn(false)}};
+  if(next<secs.length)reveal();else{TP.skip=null;tpBtn(false)}
+  if(next<secs.length)TP.skip=reveal;
+  return}
  const todo=secs.slice(seen);if(!todo.length)return;
  const tok=TP.tok,prep=todo.map(sec=>{const isFlow=sec.classList.contains("fw"),u=isFlow?[]:tpUnits(sec);u.forEach(x=>{if(x.t)x.t.data="";else x.e.style.visibility="hidden"});sec.classList.add("tpre");return{sec,u}});
- const tap=()=>{if(TP.skip)TP.skip()};const scr=body.closest(".scr");if(scr)scr.addEventListener("pointerdown",tap,{passive:true});
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  (async()=>{for(const p of prep){if(tok!==TP.tok)return;
    p.sec.classList.add("tin");p.sec.scrollIntoView({block:"nearest",behavior:"smooth"});

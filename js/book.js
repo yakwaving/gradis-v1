@@ -40,13 +40,42 @@ async function bookLoad(name){
  const s=sub(name);if(!s||!s.book)throw new Error("no book");
  const r=await fetch(encodeURI(s.book));if(!r.ok)throw new Error("HTTP "+r.status);
  return BOOKS[name]=bookParse(await r.text())}
-const bookBtn=s=>s&&s.book?`<div class="foot"><button class="btn bkb" data-a="book">${gicon("menu_book")}<span>MASTER BOOK</span></button></div>`:"";
+function bookHeaderBtn(s){
+ if(!s||!s.book)return "";
+ return `<button class="bkh-btn" data-a="book" aria-label="Open Master Book">${icoBook}<span>BOOK</span></button>`;
+}
+function bookQuizForSection(subjName,secTitle,secIndex){
+ const qs=DATA[subjName]||[];
+ if(!qs.length)return null;
+ const gs=typeof quizGroups==="function"?quizGroups(qs):[];
+ const titleNorm=norm(secTitle||"");
+ const numMatch=/(?:chapter|ch\.?|unit|module|part)\s*(\d+)/i.exec(secTitle||"")||/^(\d+)[.\s:-]/.exec(secTitle||"");
+ const num=numMatch?numMatch[1]:null;
+ let targetGroup=null;
+ if(gs.length){
+  if(num)targetGroup=gs.find(g=>{const gm=/(\d+)/.exec(g.k||"");return gm&&gm[1]===num})||null;
+  if(!targetGroup&&titleNorm)targetGroup=gs.find(g=>{
+   const gk=norm(g.k||""),gn=norm(typeof chName==="function"?chName(subjName,g.k):"");
+   return(gk&&(titleNorm.includes(gk)||gk.includes(titleNorm)))||(gn&&(titleNorm.includes(gn)||gn.includes(titleNorm)))} )||null;
+ }
+ if(targetGroup&&targetGroup.items.length){
+  const nextItem=targetGroup.items.find(x=>typeof bestOf==="function"?bestOf(x.qz)==null:true)||targetGroup.items[0];
+  return{index:nextItem.i,label:targetGroup.k,title:nextItem.qz.title};
+ }
+ const directIdx=qs.findIndex(qz=>{
+  const qt=norm(qz.title||""),tp=norm(qz.topic||"");
+  return(qt&&titleNorm.includes(qt))||(tp&&titleNorm.includes(tp))});
+ if(directIdx>=0)return{index:directIdx,label:qs[directIdx].title,title:qs[directIdx].title};
+ return null;
+}
 function bookRows(){
  const B=BOOKS[S.subj],q=(S.bq||"").trim().toLowerCase();S.bo=S.bo||{};
  const list=B.secs.map((s,i)=>({s,i})).filter(o=>!q||o.s.text.includes(q));
  if(!list.length)return `<div class="bkno">Nothing in the book matches “${esc(S.bq.trim())}”.</div>`;
  return list.map(({s,i})=>{const open=(i in S.bo)?S.bo[i]:!!q;
-  return `<section class="bks${open?" open":""}" id="bks${i}" style="--sc:${sub(S.subj).c}"><button class="bksh" data-a="bksec:${i}" aria-expanded="${open}"><span class="bksn">${s.n||gicon("menu_book")}</span><span class="bkst">${esc(s.t)}</span><span class="bkv">${gicon("keyboard_arrow_down")}</span></button>${open?`<div class="bksb">${s.html}</div>`:""}</section>`}).join("")}
+  const bq=bookQuizForSection(S.subj,`${s.n?s.n+". ":""}${s.t}`,i);
+  const cta=bq?`<div class="bk-cta"><button class="btn bk-prac" data-a="bookquiz:${bq.index}">Practice this chapter ›</button></div>`:"";
+  return `<section class="bks${open?" open":""}" id="bks${i}" style="--sc:${sub(S.subj).c}"><button class="bksh" data-a="bksec:${i}" aria-expanded="${open}"><span class="bksn">${s.n||gicon("menu_book")}</span><span class="bkst">${esc(s.t)}</span><span class="bkv">${gicon("keyboard_arrow_down")}</span></button>${open?`<div class="bksb">${s.html}${cta}</div>`:""}</section>`}).join("")}
 SCR.book=()=>{const s=sub(S.subj),B=BOOKS[S.subj];
  const head=`<div class="ph"><button class="iconb" data-a="bookback" aria-label="Back">${icoB}</button><h2>Master book</h2></div>`;
  if(!B)return `<div class="scr">${head}<div class="body" style="display:grid;place-items:center">${loaderHtml()}</div></div>`;
@@ -57,6 +86,11 @@ async function bookOpen(){
  if(!BOOKS[S.subj]){scr("book");try{await bookLoad(S.subj)}catch(e){toast("THE BOOK IS NOT AVAILABLE OFFLINE YET");return scr("list")}}
  scr("book")}
 function bookAction(k,v,b){
+ if(k==="bookquiz"){
+  const i=+v,qs=DATA[S.subj]||[];
+  if(qs[i]){S.quiz=qs[i];S.mode="study";scr("landing")}
+  return true;
+ }
  if(k==="book"){bookOpen();return true}
  if(k==="bookback"){S.bq="";scr("list");return true}
  if(k==="bksec"){const i=+v,q=(S.bq||"").trim();S.bo=S.bo||{};S.bo[i]=!((i in S.bo)?S.bo[i]:!!q);

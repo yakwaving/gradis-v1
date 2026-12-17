@@ -17,8 +17,12 @@ function setThemePref(mode){
 }
 applyTheme();
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(getThemePref()==="auto")applyTheme("auto")})}catch(_){}
+/* ---------- summary animation preference (v2.0.5: instant by default) ---------- */
+const K_TW="gradis.v1.typewriter";
+const isTypewriterOn=()=>{try{return localStorage.getItem(K_TW)==="1"}catch(_){return false}};
+function toggleTypewriter(){try{localStorage.setItem(K_TW,isTypewriterOn()?"0":"1")}catch(_){}}
 /* ---------- events ---------- */
-document.addEventListener("scroll",e=>{const t=e.target;if(t.id==="slr"){const i=Math.round(t.scrollLeft/(t.firstElementChild.offsetWidth+12));document.querySelectorAll("#dts i").forEach((d,k)=>d.classList.toggle("on",k===i))}},true);
+document.addEventListener("scroll",e=>{const t=e.target;if(t.id==="slr"){const first=t.firstElementChild,gap=parseFloat(getComputedStyle(t).columnGap)||0,i=first?Math.round(t.scrollLeft/(first.offsetWidth+gap)):0;document.querySelectorAll("#dts i").forEach((d,k)=>d.classList.toggle("on",k===i))}},true);
 document.addEventListener("scroll",e=>{const t=e.target;if(t.classList&&t.classList.contains("tk")){const i=Math.round(t.scrollLeft/t.clientWidth);t.parentNode.querySelectorAll(".tkd i").forEach((d,k)=>d.classList.toggle("on",k===i))}},true);
 function ddShut(d){d.classList.remove("open");const b=d.querySelector(".ddb");if(b)b.setAttribute("aria-expanded","false")}
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("gap")){e.preventDefault();const g=[...document.querySelectorAll(".gap")],i=g.indexOf(e.target);if(g[i+1])g[i+1].focus();else e.target.blur()}if(e.key==="Escape")document.querySelectorAll(".dd.open").forEach(ddShut)});
@@ -75,6 +79,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"settings":return settingsModal();
  case"sfx":Sfx.set(!Sfx.isOn());closeModal();return settingsModal();
  case"theme":setThemePref(v);closeModal();return settingsModal();
+ case"tw":toggleTypewriter();closeModal();return settingsModal();
  case"export":if(!HIST.length){toast("NO RESULTS YET");return}exportResults();toast("RESULTS EXPORTED");return;
  case"clear":return modal(`<h3>Delete all results?</h3><p>This removes your scores and history from this device. It can't be undone.</p><button class="btn" data-a="clear2" style="background:var(--cor);box-shadow:1px 1px 0 var(--cord),2px 2px 0 var(--cord),3px 3px 0 var(--cord),4px 4px 0 var(--cord)">DELETE</button><button class="btn w" data-a="keep" style="margin-bottom:0">CANCEL</button>`);
  case"clear2":HIST=[];saveHist();clearRun();closeModal();S.tab="home";return scr("home");
@@ -159,7 +164,7 @@ function matchLines(){const mt=document.querySelector(".mt"),R=S.run;if(!mt||!R|
 function settingsModal(){
  const tp=getThemePref();
  const thm=`<div class="thm-box"><div class="lbl">THEME</div><div class="thm-seg" role="group" aria-label="Theme">${[["auto","AUTO"],["light","LIGHT"],["dark","DARK"]].map(([m,lb])=>`<button type="button" class="${tp===m?"on":""}" data-a="theme:${m}" aria-pressed="${tp===m}">${lb}</button>`).join("")}</div></div>`;
- modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
+ modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button><button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
 }
 /* maths keypad: keep the cursor in the text box while keys are tapped */
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".mk"))e.preventDefault()});
