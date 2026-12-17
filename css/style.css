@@ -1,8 +1,8 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--t-fast:120ms;--t-med:240ms;--t-slow:500ms;--e-spring:cubic-bezier(.34,1.56,.64,1);--e-out:cubic-bezier(.22,.61,.36,1);--navy:#1c2a5e;--y:#ffcb3d;--yd:#c98a00;--cor:#ff7a59;--cord:#c4492b;--teal:#2fb5a3;--teald:#1d8174;--blu:#5b8cff;--blud:#3a5fc4;--sh:#7d97d1;--bg:#eef3ff;--ink2:#5b6a9a;--ok:#2fb5a3;--bad:#ff7a59;--part:#ffcb3d}
-html,body{width:100%;height:100%;position:fixed;inset:0;background:var(--bg);overflow:hidden;font-family:'DM Sans',system-ui,sans-serif;color:var(--navy)}
+html,body{width:100%;height:100%;height:100dvh;margin:0;padding:0;position:fixed;inset:0;background:var(--bg);overflow:hidden;font-family:'DM Sans',system-ui,sans-serif;color:var(--navy)}
 button{font-family:inherit;color:inherit}
-#st{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;overflow:hidden;background:var(--bg);
+#st{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;transform:none;overflow:hidden;background:var(--bg);
  background-image:radial-gradient(rgba(91,140,255,.22) 1.6px,transparent 1.8px);background-size:24px 24px}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column}
 /* page transitions: new screen slides in, the old one slides out and fades (direction set from JS: --dx / --ox) */
@@ -1530,3 +1530,613 @@ svg.edit{touch-action:none;cursor:ns-resize}
 .lab2b .cd-go i,.lab2b .qy-run i{width:auto;height:auto;border-radius:0;background:none;color:#1b2a5c;display:inline-flex;align-items:center}
 .lab2b .cd-go.cdtl i{color:#1b2a5c}
 .lab2b .cd-go:hover i,.lab2b .qy-run:hover i{transform:translateX(2px)}
+/* ==========================================================================
+   v2.0.3 — Ergonomie tactile 44–48 px & Plancher typographique >= 12 px
+   ========================================================================== */
+
+/* Cibles tactiles 44–48 px minimum */
+.iconb {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.mk {
+  min-height: 48px;
+}
+
+.gap {
+  min-height: 48px;
+}
+
+.ord .ar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ord .ar button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.ms button {
+  min-height: 48px;
+  gap: 12px;
+}
+
+.ms button i {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+button.cl.sl {
+  min-height: 46px;
+}
+
+.flt button,
+.sqc {
+  min-height: 44px;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Extension zone tactile 44 px pour les chips cliquables */
+.chip[data-a],
+button.chip,
+a.chip {
+  position: relative;
+}
+
+.chip[data-a]::after,
+button.chip::after,
+a.chip::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Plancher typographique strict (>= 12 px) */
+.tl small,
+.rc small,
+.qr2 .gr.n,
+.stat small,
+.sc2 small,
+.conf button small,
+.chip,
+.dgt,
+.lbl,
+.lnk,
+.flt button,
+.dt button,
+.dl,
+.flag,
+.fl,
+.kcard small,
+.sbh,
+.sr .slb,
+.qr2t small,
+.clc small,
+.nxt small,
+.qq b,
+.lg,
+.cbc {
+  font-size: 12px;
+}
+
+/* Légère réduction du letter-spacing sur les tuiles 3 colonnes pour éviter tout débordement à 360px */
+.tl small,
+.rc small,
+.stat small,
+.conf button small {
+  letter-spacing: 0.06em;
+}
+
+/* Confort de lecture longue (15–16 px) */
+.bkp,
+.bkl li,
+.fb p {
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+/* ==========================================================================
+   v2.0.4 — Contrastes WCAG 2.1 AA, Focus Clavier & Mode Sombre (data-theme)
+   ========================================================================== */
+
+/* 1. Focus clavier accessible partout */
+:focus-visible {
+  outline: 3px solid var(--blu);
+  outline-offset: 2px;
+}
+
+.inp:focus-visible,
+.gap:focus-visible,
+.fld:focus-visible,
+.sqe:focus-visible,
+.nwin:focus-visible,
+.srch input:focus-visible {
+  outline: 3px solid var(--blu);
+  outline-offset: 2px;
+}
+
+/* 2. Corrections contrastes WCAG 2.1 AA (>= 4.5:1) en mode clair */
+
+/* Texte blanc sur boutons/badges colorés : fonds assombris (#1d8174, #c4492b, #3a5fc4) */
+.opt.ok .k,
+.sr.ok .sn,
+.strip .ok,
+.dia .dot.f.ok,
+.cg.f.ok,
+.dgx span,
+.labt.on {
+  background: var(--teald);
+  color: #fff;
+}
+
+.opt.bad .k,
+.sr.bad .sn,
+.strip .bad,
+.dia .dot.f.bad,
+.cg.bad,
+.cg.f.bad,
+.flag,
+.tmr.u,
+.cbc.end {
+  background: var(--cord);
+  color: #fff;
+}
+
+.foot .btn.calm,
+.foot .btn.bkb,
+.av,
+.tn {
+  background: var(--blud);
+  color: #fff;
+}
+
+/* Puces pastel turquoise / corail / bleu / ambre : texte foncé >= 4.5:1 */
+.chip.t,
+.dl.up,
+.fb .cc.ok,
+.gfix {
+  background: #cdf1ec;
+  color: #115e53;
+}
+
+.chip.c,
+.dl.dn,
+.fb .cc.bad {
+  background: #ffdcd2;
+  color: #9c3219;
+}
+
+.dl.ice {
+  background: #d8efff;
+  color: #145980;
+}
+
+.dl.warn {
+  background: #ffe3c2;
+  color: #8a4500;
+}
+
+.chip.b {
+  background: #dbe5ff;
+  color: #2748a3;
+}
+
+/* Placeholders foncés (#b4c0e0 / #c3cde8 -> #5b6a9a, >= 4.5:1 sur fond blanc) */
+input::placeholder,
+textarea::placeholder,
+.gap::placeholder,
+.nin::placeholder,
+.mph {
+  color: #5b6a9a;
+  opacity: 1;
+}
+
+/* Sélecteur de thème dans la modale Settings */
+.thm-box {
+  margin: 0 0 14px;
+  text-align: left;
+}
+
+.thm-box .lbl {
+  margin-bottom: 6px;
+}
+
+.thm-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #dfe7fb;
+}
+
+.thm-seg button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: 800 12px 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--ink2);
+  cursor: pointer;
+}
+
+.thm-seg button.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 1px 1px 0 #0d1636, 2px 2px 0 #0d1636;
+}
+
+/* ==========================================================================
+   3. Mode Sombre (gris-bleu foncé #11172a / cartes #1a2340, jamais noir pur)
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --bg: #11172a;
+  --surf: #1a2340;
+  --surf2: #222d4f;
+  --bdr: #2e3c68;
+  --navy: #eef3ff;
+  --ink2: #a9b8e6;
+  --sh: #0a0f1f;
+  --y: #ffcb3d;
+  --yd: #b37a00;
+  --blu: #6b98ff;
+  --blud: #3a5fc4;
+  --teal: #2fb5a3;
+  --teald: #1d8174;
+  --cor: #ff7a59;
+  --cord: #c4492b;
+  --ok: #2fb5a3;
+  --bad: #ff7a59;
+  --part: #ffcb3d;
+}
+
+:root[data-theme="dark"] html,
+:root[data-theme="dark"] body {
+  background: #0d1324;
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] #st {
+  background: var(--bg);
+  background-image: radial-gradient(rgba(107, 152, 255, 0.14) 1.6px, transparent 1.8px);
+  box-shadow: 0 0 0 2px var(--bdr), 0 0 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Surfaces et cartes */
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .btn.w,
+:root[data-theme="dark"] .iconb,
+:root[data-theme="dark"] .nav button,
+:root[data-theme="dark"] .srch,
+:root[data-theme="dark"] .seg3 button,
+:root[data-theme="dark"] .opt,
+:root[data-theme="dark"] .inp,
+:root[data-theme="dark"] .fld,
+:root[data-theme="dark"] .gap,
+:root[data-theme="dark"] .nbox,
+:root[data-theme="dark"] .mi,
+:root[data-theme="dark"] .ord,
+:root[data-theme="dark"] .lab,
+:root[data-theme="dark"] .cbk,
+:root[data-theme="dark"] .mk,
+:root[data-theme="dark"] .mpv,
+:root[data-theme="dark"] .sr,
+:root[data-theme="dark"] .sb,
+:root[data-theme="dark"] .bks,
+:root[data-theme="dark"] .qq,
+:root[data-theme="dark"] .conf button,
+:root[data-theme="dark"] .cpl,
+:root[data-theme="dark"] .qg-v,
+:root[data-theme="dark"] .ddb,
+:root[data-theme="dark"] .dgc,
+:root[data-theme="dark"] .dgt,
+:root[data-theme="dark"] .sqe,
+:root[data-theme="dark"] .fps,
+:root[data-theme="dark"] .sbn,
+:root[data-theme="dark"] .ext,
+:root[data-theme="dark"] .lwcd,
+:root[data-theme="dark"] .kcsheet,
+:root[data-theme="dark"] .labland .labc {
+  background: var(--surf);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .inp,
+:root[data-theme="dark"] .fld,
+:root[data-theme="dark"] .gap,
+:root[data-theme="dark"] .nbox,
+:root[data-theme="dark"] .mpv,
+:root[data-theme="dark"] .ddb,
+:root[data-theme="dark"] .sqe,
+:root[data-theme="dark"] .part textarea,
+:root[data-theme="dark"] table.g input,
+:root[data-theme="dark"] table.g select,
+:root[data-theme="dark"] .nwin,
+:root[data-theme="dark"] .aci,
+:root[data-theme="dark"] .acn,
+:root[data-theme="dark"] .stnum,
+:root[data-theme="dark"] .trin,
+:root[data-theme="dark"] .vnin,
+:root[data-theme="dark"] .vnxin {
+  background: var(--surf);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
+
+/* Boutons primaires jaunes et badges jaunes : texte foncé pour fort contraste */
+:root[data-theme="dark"] .btn:not(.w):not(.off):not(.calm):not(.bkb),
+:root[data-theme="dark"] .chip.y,
+:root[data-theme="dark"] .gr:not(.n),
+:root[data-theme="dark"] .stamp,
+:root[data-theme="dark"] .seg3 button.on,
+:root[data-theme="dark"] .seg3 button.on small,
+:root[data-theme="dark"] .opt.sel .k,
+:root[data-theme="dark"] .ddo.on,
+:root[data-theme="dark"] .kck.eq,
+:root[data-theme="dark"] .ych b:not(.ok),
+:root[data-theme="dark"] .fqb {
+  color: #141d3d;
+}
+
+/* Éléments actifs qui utilisaient background: var(--navy) en clair */
+:root[data-theme="dark"] .nav button.on,
+:root[data-theme="dark"] .flt button.on,
+:root[data-theme="dark"] .dt button.on,
+:root[data-theme="dark"] .thm-seg button.on,
+:root[data-theme="dark"] .conf button.on,
+:root[data-theme="dark"] .cpl.on,
+:root[data-theme="dark"] .qg.open .qg-v,
+:root[data-theme="dark"] .sbn.on,
+:root[data-theme="dark"] .dgc.sel,
+:root[data-theme="dark"] .dgt.sel,
+:root[data-theme="dark"] .chip.n,
+:root[data-theme="dark"] .chip.nt,
+:root[data-theme="dark"] .tmr:not(.u),
+:root[data-theme="dark"] .cbc:not(.end),
+:root[data-theme="dark"] .ord .n,
+:root[data-theme="dark"] .part h4 span,
+:root[data-theme="dark"] .toast {
+  background: var(--blud);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .cont {
+  background: #233363;
+  color: #fff;
+}
+
+/* Fonds secondaires / rails / puces neutres */
+:root[data-theme="dark"] .chip,
+:root[data-theme="dark"] .gr.n,
+:root[data-theme="dark"] .flt button,
+:root[data-theme="dark"] .dt,
+:root[data-theme="dark"] .thm-seg,
+:root[data-theme="dark"] .dl.n,
+:root[data-theme="dark"] .opt .k,
+:root[data-theme="dark"] .ord .ar button,
+:root[data-theme="dark"] .sr .sn,
+:root[data-theme="dark"] .ms button,
+:root[data-theme="dark"] .rv .ex,
+:root[data-theme="dark"] .note,
+:root[data-theme="dark"] .card.sumn,
+:root[data-theme="dark"] .card.stem,
+:root[data-theme="dark"] .tray,
+:root[data-theme="dark"] .dgp,
+:root[data-theme="dark"] .sqc,
+:root[data-theme="dark"] .ddo,
+:root[data-theme="dark"] .bar,
+:root[data-theme="dark"] .segs i,
+:root[data-theme="dark"] .kck,
+:root[data-theme="dark"] .dms,
+:root[data-theme="dark"] .kbox,
+:root[data-theme="dark"] .chk,
+:root[data-theme="dark"] code {
+  background: var(--surf2);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .ms button i {
+  background: var(--surf);
+  border-color: #4f639e;
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .ms button.t {
+  background: #163b3b;
+}
+
+/* États sélection / succès / erreur / partiel en mode sombre */
+:root[data-theme="dark"] .opt.sel,
+:root[data-theme="dark"] .sr.sel {
+  background: #332e1d;
+}
+
+:root[data-theme="dark"] .opt.ok,
+:root[data-theme="dark"] .fb.ok,
+:root[data-theme="dark"] .inp.ok,
+:root[data-theme="dark"] .gap.ok,
+:root[data-theme="dark"] .mpv.ok,
+:root[data-theme="dark"] .sr.ok,
+:root[data-theme="dark"] .ddb.ok,
+:root[data-theme="dark"] .nin.ok {
+  background: #143838;
+  color: #d7faf4;
+}
+
+:root[data-theme="dark"] .opt.bad,
+:root[data-theme="dark"] .fb.bad,
+:root[data-theme="dark"] .inp.bad,
+:root[data-theme="dark"] .gap.bad,
+:root[data-theme="dark"] .mpv.bad,
+:root[data-theme="dark"] .sr.bad,
+:root[data-theme="dark"] .ddb.bad,
+:root[data-theme="dark"] .nin.bad {
+  background: #3d1f21;
+  color: #ffe2dc;
+}
+
+:root[data-theme="dark"] .fb.part,
+:root[data-theme="dark"] .hbox,
+:root[data-theme="dark"] .bkp.trap {
+  background: #362e19;
+  color: #fff3cc;
+}
+
+:root[data-theme="dark"] .fb.study {
+  background: #1d2a4d;
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .hm.hs { background: #36231f; }
+:root[data-theme="dark"] .hm.hc { background: #332c19; }
+:root[data-theme="dark"] .hm.hw { background: #1a2c47; }
+:root[data-theme="dark"] .hm.hw .hmt b { color: #8fd0ff; }
+:root[data-theme="dark"] .hm .hmi { background: var(--surf2); box-shadow: 0 0 0 3px var(--bdr); }
+
+/* Puces colorées en mode sombre */
+:root[data-theme="dark"] .chip.t,
+:root[data-theme="dark"] .dl.up,
+:root[data-theme="dark"] .fb .cc.ok,
+:root[data-theme="dark"] .gfix {
+  background: #15403d;
+  color: #8cf0df;
+}
+
+:root[data-theme="dark"] .chip.c,
+:root[data-theme="dark"] .dl.dn,
+:root[data-theme="dark"] .fb .cc.bad {
+  background: #47201c;
+  color: #ffb4a2;
+}
+
+:root[data-theme="dark"] .dl.ice {
+  background: #17344d;
+  color: #8cd4ff;
+}
+
+:root[data-theme="dark"] .dl.warn {
+  background: #453014;
+  color: #ffd38c;
+}
+
+:root[data-theme="dark"] .chip.b {
+  background: #203161;
+  color: #b4cbff;
+}
+
+/* Textes secondaires, tableaux, livres, barres latérales */
+:root[data-theme="dark"] .btn.off {
+  background: #1d2642;
+  color: #7c8cb8;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh), 4px 4px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .qg-h {
+  background: var(--bg);
+}
+
+:root[data-theme="dark"] .clr i {
+  background: var(--surf);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .clr.dn i {
+  background: #3b3114;
+  color: var(--y);
+}
+
+:root[data-theme="dark"] .bksb,
+:root[data-theme="dark"] .sync,
+:root[data-theme="dark"] table.g td,
+:root[data-theme="dark"] table.bk td {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] table.g,
+:root[data-theme="dark"] table.bk {
+  background: var(--surf);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] table.g th,
+:root[data-theme="dark"] table.bk th {
+  background: #253463;
+  color: #fff;
+}
+
+:root[data-theme="dark"] table.g td.gv,
+:root[data-theme="dark"] table.bk tbody tr:nth-child(even) td {
+  background: #1f2a4c;
+  color: var(--ink2);
+}
+
+:root[data-theme="dark"] .rv .a.y span { color: #ff9c85; }
+:root[data-theme="dark"] .rv .a.c span { color: #6be6d3; }
+:root[data-theme="dark"] .lnk { color: #92b4ff; }
+:root[data-theme="dark"] .sbb b { color: #92b4ff; }
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder,
+:root[data-theme="dark"] .gap::placeholder,
+:root[data-theme="dark"] .nin::placeholder,
+:root[data-theme="dark"] .mph {
+  color: #93a4d4;
+}
+
+:root[data-theme="dark"] #sbar {
+  background: rgba(17, 23, 42, 0.92);
+  border-right-color: var(--bdr);
+}
+
+:root[data-theme="dark"] #st.wide .mdl .qg-h:hover,
+:root[data-theme="dark"] #st.wide .mdl .qg.open .qg-h {
+  background: var(--surf);
+}
+
+:root[data-theme="dark"] .modal {
+  background: rgba(6, 10, 22, 0.8);
+}
+
+:root[data-theme="dark"] .nav {
+  background: linear-gradient(180deg, transparent, var(--bg) 30%);
+}
+
+:root[data-theme="dark"] .qfoot {
+  background: linear-gradient(180deg, rgba(17, 23, 42, 0), var(--bg) 22%);
+}
+
+/* Garder les figures SVG/graphiques/images lisibles sur fond clair dédié */
+:root[data-theme="dark"] .qimg,
+:root[data-theme="dark"] .dgb,
+:root[data-theme="dark"] .gcard,
+:root[data-theme="dark"] .stcard,
+:root[data-theme="dark"] .eccard,
+:root[data-theme="dark"] .pscard,
+:root[data-theme="dark"] .fcb {
+  background: #f4f7ff;
+  color: #1c2a5e;
+}
+
+/* ==========================================================================
+   Protocole de test v2.0.4
+   ========================================================================== */

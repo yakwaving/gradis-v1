@@ -1,11 +1,20 @@
 let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
-function fit(){const iw=innerWidth,ih=innerHeight,st=$("st");let W,H,k,x=0,y=0;
- if(iw/0.9<540){k=0.9;W=iw/k;H=ih/k}            /* phones: fill the screen */
- else{W=iw;H=ih;k=1}   /* laptops: the whole window, with its own layout (sidebar, two-pane quiz) */
- const was=window.WIDE;window.WIDE=iw/0.9>=540;st.classList.toggle("wide",WIDE);st.style.width=W+"px";st.style.height=H+"px";st.style.transform=`translate(${x}px,${y}px) scale(${k})`;
- const p=document.createElement("div");p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";document.body.appendChild(p);
- const cs=getComputedStyle(p),root=document.documentElement.style;root.setProperty("--sat",(parseFloat(cs.paddingTop)||0)/k+"px");root.setProperty("--sab",(parseFloat(cs.paddingBottom)||0)/k+"px");p.remove()}
+function fit(){
+ const iw=innerWidth,st=$("st");
+ window.WIDE=iw>=540;
+ st.classList.toggle("wide",window.WIDE);
+ st.style.width="100%";
+ st.style.height="100%";
+ st.style.transform="none";
+ const p=document.createElement("div");
+ p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+ document.body.appendChild(p);
+ const cs=getComputedStyle(p),root=document.documentElement.style;
+ root.setProperty("--sat",(parseFloat(cs.paddingTop)||0)+"px");
+ root.setProperty("--sab",(parseFloat(cs.paddingBottom)||0)+"px");
+ p.remove();
+}
 function applyUpdate(){closeModal();const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card" style="display:grid;justify-items:center;gap:18px;padding:34px 20px"><b>Updating…</b>${loaderHtml()}</div>`;$("st").appendChild(m);
  navigator.serviceWorker.getRegistration().then(r=>{if(r&&r.waiting)r.waiting.postMessage("skip");setTimeout(()=>location.reload(),1200)})}
 function registerSW(){if(!("serviceWorker" in navigator)||isNative())return;   /* the Android app already carries all its files */

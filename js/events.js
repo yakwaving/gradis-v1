@@ -1,3 +1,22 @@
+/* ---------- theme (v2.0.4: Auto / Light / Dark) ---------- */
+const K_THEME="gradis.v1.theme";
+const THEME_MODES=["auto","light","dark"];
+function getThemePref(){try{const v=localStorage.getItem(K_THEME);return THEME_MODES.includes(v)?v:"auto"}catch(_){return"auto"}}
+function applyTheme(pref){
+ const mode=THEME_MODES.includes(pref)?pref:getThemePref();
+ const dark=mode==="dark"||(mode==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+ document.documentElement.dataset.theme=dark?"dark":"light";
+ document.documentElement.dataset.themePref=mode;
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute("content",dark?"#11172a":"#eef3ff");
+}
+function setThemePref(mode){
+ if(!THEME_MODES.includes(mode))return;
+ try{localStorage.setItem(K_THEME,mode)}catch(_){}
+ applyTheme(mode);
+}
+applyTheme();
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(getThemePref()==="auto")applyTheme("auto")})}catch(_){}
 /* ---------- events ---------- */
 document.addEventListener("scroll",e=>{const t=e.target;if(t.id==="slr"){const i=Math.round(t.scrollLeft/(t.firstElementChild.offsetWidth+12));document.querySelectorAll("#dts i").forEach((d,k)=>d.classList.toggle("on",k===i))}},true);
 document.addEventListener("scroll",e=>{const t=e.target;if(t.classList&&t.classList.contains("tk")){const i=Math.round(t.scrollLeft/t.clientWidth);t.parentNode.querySelectorAll(".tkd i").forEach((d,k)=>d.classList.toggle("on",k===i))}},true);
@@ -55,6 +74,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"keep":closeModal();return;
  case"settings":return settingsModal();
  case"sfx":Sfx.set(!Sfx.isOn());closeModal();return settingsModal();
+ case"theme":setThemePref(v);closeModal();return settingsModal();
  case"export":if(!HIST.length){toast("NO RESULTS YET");return}exportResults();toast("RESULTS EXPORTED");return;
  case"clear":return modal(`<h3>Delete all results?</h3><p>This removes your scores and history from this device. It can't be undone.</p><button class="btn" data-a="clear2" style="background:var(--cor);box-shadow:1px 1px 0 var(--cord),2px 2px 0 var(--cord),3px 3px 0 var(--cord),4px 4px 0 var(--cord)">DELETE</button><button class="btn w" data-a="keep" style="margin-bottom:0">CANCEL</button>`);
  case"clear2":HIST=[];saveHist();clearRun();closeModal();S.tab="home";return scr("home");
@@ -136,6 +156,10 @@ function matchLines(){const mt=document.querySelector(".mt"),R=S.run;if(!mt||!R|
  if(ch)q.pairs.forEach(([l,r])=>{if(a[l]!==r){const p=pt(l,r);if(p)h+=path(p,"#2fb5a3","fix")}});
  Object.entries(a).forEach(([l,r])=>{const p=pt(l,r);if(!p)return;const fresh=!ch&&R.mx&&R.mx.l==l&&!R.mx.s;const ok=q.pairs.some(([x,y])=>x==l&&y===r);h+=path(p,ch?(ok?"#2fb5a3":"#ff7a59"):MC[l],fresh?"new":"")});
  if(R.mx)R.mx.s=1;svg.innerHTML=h}
-function settingsModal(){modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn" data-a="account" style="background:#fff;box-shadow:1px 1px 0 var(--sh),2px 2px 0 var(--sh),3px 3px 0 var(--sh),4px 4px 0 var(--sh)">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`)}
+function settingsModal(){
+ const tp=getThemePref();
+ const thm=`<div class="thm-box"><div class="lbl">THEME</div><div class="thm-seg" role="group" aria-label="Theme">${[["auto","AUTO"],["light","LIGHT"],["dark","DARK"]].map(([m,lb])=>`<button type="button" class="${tp===m?"on":""}" data-a="theme:${m}" aria-pressed="${tp===m}">${lb}</button>`).join("")}</div></div>`;
+ modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
+}
 /* maths keypad: keep the cursor in the text box while keys are tapped */
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".mk"))e.preventDefault()});
