@@ -45,6 +45,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"tkflip":{const t=b.querySelector(".tk"),n=t.children.length,i=Math.round(t.scrollLeft/t.clientWidth);t.scrollTo({left:((i+1)%n)*t.clientWidth,behavior:calm()?"auto":"smooth"});return}
  case"dot":{const[id,s,i]=v.split(":"),c=CH[id];if(!c)return;const p=(s==="c"?c.cur:c.prev)[+i],el=$("cd-"+id);if(!p||!el)return;el.textContent=(s==="p"?(c.pl||"Before")+" · ":"")+p.t;const svg=b.closest("svg");if(svg)svg.querySelectorAll(".dtp.sel").forEach(x=>x.classList.remove("sel"));const d=$("dt-"+id+"-"+s+"-"+i);if(d)d.classList.add("sel");return}
  case"home":S.tab="home";return scr("home");
+ case"buddy":if(typeof buddyAction==="function")buddyAction(v);return;
  case"calco":return calcOpen();
  case"calcx":return calcClose();
  case"calc":return calcKey(v);

@@ -1,5 +1,5 @@
 /* Gradis service worker: fast install + background batched offline warm-up. */
-const VERSION = "gradis-2.0.5";
+const VERSION = "gradis-2.1.2b";
 const CORE_SHELL=[
   "./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css",
   "vendor/katex/katex.min.css", "vendor/katex/katex.min.js",
@@ -10,7 +10,7 @@ const CORE_SHELL=[
   "fonts/DMSans-Medium.woff2", "fonts/DMSans-Bold.woff2", "fonts/DMSans-ExtraBold.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",
   "js/icons-material.js", "js/icons.js", "js/util.js", "js/ads-config.js", "js/ads.js",
-  "js/logo.js", "js/store.js", "js/sfx.js", "js/marking.js", "js/screens.js", "js/book.js",
+  "js/logo.js", "js/store.js", "js/sfx.js", "js/marking.js", "js/buddy.js", "js/screens.js", "js/book.js",
   "js/qcode.js", "js/qmath.js", "js/qplot.js", "js/qstat.js", "js/qlogic.js", "js/qkmap.js",
   "js/qacct.js", "js/qnet.js", "js/qacirc.js", "js/wide.js", "js/labs.js",
   "js/labvenn.js", "js/labplot.js", "js/labcirc.js", "js/labsim.js", "js/laboptic.js", "js/labwave.js",

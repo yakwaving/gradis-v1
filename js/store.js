@@ -269,11 +269,11 @@ function comboInfo(){let run=0,best=0,bestTs=null,last=null;
 /* Study log: Study has no marks, so it is not a result. It only remembers that you studied (day streak, the "studied" tick on a quiz). Kept on this device. */
 let STUDY=[];
 function loadStudy(){try{STUDY=JSON.parse(localStorage.getItem(K_STUDY)||"[]").filter(e=>e&&e.ts)}catch(e){STUDY=[]}}
-function studyPing(done){const R=S.run;if(!R||R.redo)return;const day=dayNum(Date.now());let e=STUDY.find(x=>x.q===R.qz.qid&&dayNum(x.ts)===day);if(!e){e={ts:Date.now(),s:S.subj,q:R.qz.qid,done:false};STUDY.push(e)}if(done)e.done=true;try{localStorage.setItem(K_STUDY,JSON.stringify(STUDY.slice(-400)))}catch(x){}}
+function studyPing(done){const R=S.run;if(!R||R.redo)return;const day=dayNum(Date.now());let e=STUDY.find(x=>x.q===R.qz.qid&&dayNum(x.ts)===day);if(!e){e={ts:Date.now(),s:S.subj,q:R.qz.qid,done:false};STUDY.push(e)}if(done)e.done=true;try{localStorage.setItem(K_STUDY,JSON.stringify(STUDY.slice(-400)))}catch(x){console.error("Could not save study activity:",x)}if(typeof syncBuddyUnlocks==="function")syncBuddyUnlocks()}
 const studied=qz=>STUDY.some(e=>e.q===qz.qid&&e.done);
 function saveHist(){try{localStorage.setItem(K_RES,JSON.stringify(HIST.map(({ago,d,...r})=>r)))}catch(e){}}
 function loadHist(){try{const a=JSON.parse(localStorage.getItem(K_RES)||"[]");HIST=a.filter(h=>h&&h.ts&&h.p!=null).map(hydrate).sort((x,y)=>y.ts-x.ts);let fix=0;HIST.forEach(h=>{if(!h.id){h.id=legacyId(h);fix++}});if(fix)saveHist()}catch(e){HIST=[]}}
-function addResult(r){r.ts=Date.now();r.id=r.ts.toString(36)+Math.random().toString(36).slice(2,6);HIST.unshift(hydrate(r));if(HIST.length>500)HIST.length=500;saveHist()}
+function addResult(r){r.ts=Date.now();r.id=r.ts.toString(36)+Math.random().toString(36).slice(2,6);HIST.unshift(hydrate(r));if(HIST.length>500)HIST.length=500;saveHist();if(typeof syncBuddyUnlocks==="function")syncBuddyUnlocks()}
 function exportResults(){const text=JSON.stringify({app:"gradis",version:1,exported:new Date().toISOString(),results:HIST.map(({ago,d,...r})=>r)},null,2),name="gradis-results-"+new Date().toISOString().slice(0,10)+".json";
  const download=()=>{const blob=new Blob([text],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
  const P=window.Capacitor&&window.Capacitor.Plugins;
@@ -287,4 +287,4 @@ function savedRun(){try{const s=JSON.parse(localStorage.getItem(K_RUN)||"null");
 function resumeRun(){const s=savedRun();if(!s||!s.qz){toast("NOTHING TO RESUME");return scr("home")}
   S.subj=s.subj;S.from="home";S.quiz=s.qz;S.mode=s.mode;
   S.run={seed:s.seed,inst:!!s.inst,qz:s.qz,mode:s.mode,i:s.i,ans:s.ans,res:s.res||[],conf:s.conf||[],stu:s.stu||{},checked:!!s.checked,left:s.left,hint:false,ui:{},t:s.t||0};
-  clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
+  if(typeof buddyOnQuizStart==="function")buddyOnQuizStart();clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
