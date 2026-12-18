@@ -46,6 +46,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"dot":{const[id,s,i]=v.split(":"),c=CH[id];if(!c)return;const p=(s==="c"?c.cur:c.prev)[+i],el=$("cd-"+id);if(!p||!el)return;el.textContent=(s==="p"?(c.pl||"Before")+" · ":"")+p.t;const svg=b.closest("svg");if(svg)svg.querySelectorAll(".dtp.sel").forEach(x=>x.classList.remove("sel"));const d=$("dt-"+id+"-"+s+"-"+i);if(d)d.classList.add("sel");return}
  case"home":S.tab="home";return scr("home");
  case"buddy":if(typeof buddyAction==="function")buddyAction(v);return;
+ case"sprint":if(typeof startSprint==="function")startSprint();return;
  case"calco":return calcOpen();
  case"calcx":return calcClose();
  case"calc":return calcKey(v);
@@ -87,7 +88,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"install":if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}closeModal();return;
  case"reload":return applyUpdate();
  case"retry":return boot();
- case"leave":clearInterval(S.tm);clearRun();return scr("landing");
+ case"leave":{const wasSprint=!!(S.run&&S.run.sprint);clearInterval(S.tm);if(!wasSprint)clearRun();S.run=null;if(wasSprint){S.tab="home";return scr("home")}return scr("landing")}
  case"result":return scr("result");
  case"redo":return redoMissed();
  case"review":return scr("review");

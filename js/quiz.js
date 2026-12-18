@@ -8,8 +8,50 @@ const inst=R=>!!R&&R.mode==="exam"&&!!R.inst;
 function startRun(){const qz=S.quiz,whole=qz.timerType==="wholeQuiz";
  const seed=(Math.random()*2147483646|0)+1,rq=runQuiz(qz,S.mode,seed);S.run={seed,inst:S.mode==="exam"&&S.mark==="instant",qz:rq,mode:S.mode,i:0,ans:rq.questions.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:qz.totalTime,hint:false,ui:{},t:0};
  if(typeof buddyOnQuizStart==="function")buddyOnQuizStart();clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
+
+async function startSprint(){
+ let sub=null, targetQuiz=null;
+ const nu=typeof nextUpLazy==="function"?nextUpLazy():null;
+ if(nu&&nu.sub){sub=nu.sub;targetQuiz=nu.quiz}
+ if(!sub&&Array.isArray(SUBJ)&&SUBJ.length){
+  sub=SUBJ.find(x=>!x.hidden&&!x.sample&&x.files&&x.files.length)||SUBJ.find(x=>!x.hidden&&x.files&&x.files.length)||SUBJ[0];
+ }
+ if(!sub){toast("PICK A SUBJECT FIRST");return scr("subjects")}
+ try{
+  if(!sub.loaded){toast("LOADING SPRINT...");await loadSubject(sub)}
+  const qs=sub.quizzes||DATA[sub.name||sub.n]||[];
+  if(!qs.length){toast("NO QUIZZES AVAILABLE");return scr("subjects")}
+  const qz=targetQuiz&&qs.includes(targetQuiz)?targetQuiz:(qs.find(z=>typeof bestOf==="function"&&bestOf(z)==null)||qs[0]);
+  const pool=qz.questions.filter(q=>!isPage(q)&&!q.examOnly);
+  if(!pool.length){toast("NO QUESTIONS READY");return openSubject(sub)}
+  const count=Math.min(4,pool.length);
+  const startIdx=pool.length>count?(Math.floor(Math.random()*(pool.length-count+1))):0;
+  const picked=pool.slice(startIdx,startIdx+count);
+  const seed=(Math.random()*2147483646|0)+1;
+  const base=Object.assign({},qz,{questions:picked,pre:[],teach:[],totalTime:120,timerType:"wholeQuiz"});
+  const rq=typeof runQuiz==="function"?runQuiz(base,"study",seed):base;
+  S.subj=sub.name||sub.n;S.quiz=qz;S.mode="study";S.from="home";
+  S.run={seed,inst:false,sprint:true,qz:rq,mode:"study",i:0,ans:rq.questions.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:120,hint:false,ui:{},t:0};
+  if(typeof buddyOnQuizStart==="function")buddyOnQuizStart({sprint:true});
+  clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q");
+ }catch(e){
+  console.warn("Could not start sprint:",e);
+  toast("COULD NOT LOAD SPRINT");
+ }
+}
+
+function buddySkipQuestion(){
+ const R=S.run;
+ if(!R||R.mode!=="study"||R.checked)return;
+ const st=R.stu[R.i]||(R.stu[R.i]={n:0});
+ st.done=true;st.ok=false;st.wrong=false;st.skipped=true;
+ R.res[R.i]=mark(curQ(),R.ans[R.i]);
+ next();
+}
 function initA(q){switch(q.type){case"circuit":return lcInit(q);case"kmap":return kmInit(q);case"journal":case"taccount":case"tb":case"statement":return axInit(q);case"bits":case"subnet":case"packet":return nwInit(q);case"acirc":return ecInit(q);case"case":case"classify":return lwInit(q);case"sim":return psInit(q);case"timing":return tmInit(q);case"chartfill":return cfInit(q);case"tree":return treeInit(q);case"venn":return vennInit(q);case"plot":return plotInit(q);case"multiple":return[];case"fill":return q.blanks.map(()=>"");case"numeric":return{v:"",u:q.unit||""};case"matching":return{};case"ordering":return q.items.map((_,i)=>q.items.length-1-i);case"labelling":return{};case"grid":return{};case"code":return{};case"bugline":case"stepline":return[];case"bugfix":case"stepfix":return{l:null,f:null};case"math":return{v:""};case"flowchart":return{shapes:{},text:{}};case"er":case"uml":case"net":case"graph":return diaInit(q);case"draw":return{nodes:[],edges:[],n:0};case"table":return q.slots&&q.slots.length?{}:[];case"sql":return q.starter||"";case"growth":return q.slots?{}:q.find?[]:null;case"exec":return q.starter||"";case"structured":return{x:q.parts.map(()=>""),t:q.parts.map(p=>p.markScheme.map(()=>false)),show:false};default:return null}}
-function tick(){const R=S.run;if(!R||S.scr!=="q"||R.mode==="study"||(inst(R)&&R.checked))return;R.t++;R.left--;if(R.t%5===0)persistRun();const e=$("tm");if(e){e.lastChild.textContent=fmtT(Math.max(0,R.left));e.classList.toggle("u",R.left<=10)}
+function tick(){const R=S.run;if(!R||S.scr!=="q")return;if(document.querySelector(".modal"))return;
+ if(R.sprint){R.t++;if(R.left>0)R.left--;const e=$("tm");if(e){e.lastChild.textContent=R.left>0?fmtT(R.left):"NO RUSH";e.classList.toggle("calm-end",R.left<=0)}return}
+ if(R.mode==="study"||(inst(R)&&R.checked))return;R.t++;R.left--;if(R.t%5===0)persistRun();const e=$("tm");if(e){e.lastChild.textContent=fmtT(Math.max(0,R.left));e.classList.toggle("u",R.left<=10)}
  if(R.left<=0){if(R.qz.timerType==="perQuestion"){toast("TIME UP");next(true)}else{toast("TIME UP");finish()}}}
 /* Live combo (Practice only): the combo carried in from earlier quizzes, then this quiz's answers so far. Exam hides right/wrong, so it never shows there. */
 const fbIcon=(st,f)=>st==="ok"?kit("check",{size:22,c:"#157060",still:!f}):st==="bad"?kit("cross",{size:19,c:"#b53a1e",still:!f}):ST[st][1];
@@ -35,7 +77,7 @@ function studyAct(R,q){
  if(R.checked)return next();
  if(!answered(q,R.ans[R.i])){const b=$("main");b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast("ANSWER FIRST");return}
  if(q.type==="exec"&&!execReady(q,R.ans[R.i])){toast("RUNNING TESTS");execRun(q,R.ans[R.i]||"").then(()=>{if(S.run===R)studyAct(R,q)});return}
- const st=R.stu[R.i]||(R.stu[R.i]={n:0}),res=mark(q,R.ans[R.i]),full=res.got>=res.max;st.n++;R.res[R.i]=res;R.sx=null;if(!R.lab&&typeof buddyOnAnswer==="function")buddyOnAnswer(full);Sfx.answer(q,res);studyPing();
+ const st=R.stu[R.i]||(R.stu[R.i]={n:0}),res=mark(q,R.ans[R.i]),full=res.got>=res.max;st.n++;R.res[R.i]=res;R.sx=null;if(!R.lab&&typeof buddyOnAnswer==="function")buddyOnAnswer(full,{repeated:!full&&st.n>=2});Sfx.answer(q,res);studyPing();
  if(full||st.n>=2){st.done=true;st.ok=full&&st.n===1;st.late=full&&st.n>1;st.wrong=false;R.checked=true;R.fbx={i:R.i,s:0};R.hint=false}
  else{st.wrong=true;if(q.hint)R.hint=true}
  renderQ()}
@@ -46,9 +88,9 @@ function redoMissed(){const R=S.run;if(!R||!R.sres||!R.sres.miss.length)return;
  const qs=R.sres.miss.map(i=>R.qz.questions[i]),rq=Object.assign({},R.qz,{questions:qs,pre:[],redo:true});
  S.run={qz:rq,mode:"study",i:0,ans:qs.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:0,hint:false,ui:{},t:0,redo:true};scr("q")}
 function prev(){const R=S.run;if(R.i<=0||inst(R))return;R.sx=null;R.i--;R.hint=false;R.ui={};R.checked=(R.mode==="study"&&studyDone(R,R.i));renderQ(-1)}
-function next(force){const R=S.run;if(R&&R.lab){labRebuild();return}R.sx=null;if(!R.res[R.i]||(R.mode==="exam"&&!R.inst))R.res[R.i]=mark(curQ(),R.ans[R.i]);if(R.i>=R.qz.questions.length-1)return finish();R.i++;R.checked=(R.mode==="study"&&studyDone(R,R.i));R.hint=false;R.ui={};if(R.qz.timerType==="perQuestion")R.left=R.qz.totalTime;renderQ(true)}
+function next(force){const R=S.run;if(R&&R.lab){labRebuild();return}R.sx=null;if(!R.res[R.i]||(R.mode==="exam"&&!R.inst))R.res[R.i]=mark(curQ(),R.ans[R.i]);if(R.i>=R.qz.questions.length-1)return finish();R.i++;R.checked=(R.mode==="study"&&studyDone(R,R.i));R.hint=false;R.ui={};if(R.qz.timerType==="perQuestion")R.left=R.qz.totalTime;if(!R.lab&&typeof buddyOnNextQuestion==="function")buddyOnNextQuestion();renderQ(true)}
 function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)=>{if(!R.res[i]||(R.mode==="exam"&&!R.inst))R.res[i]=mark(q,R.ans[i])});
- if(R.mode==="study"){clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();scr("done");return}
+ if(R.mode==="study"){if(!R.sprint)clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();scr("done");return}
  const got=R.res.reduce((a,r)=>a+r.got,0),max=R.res.reduce((a,r)=>a+r.max,0);R.got=got;R.max=max;R.pct=Math.round(got/max*100);
  R.cal=R.conf.length?R.qz.questions.reduce((a,q,i)=>{const c=R.conf[i];if(c==null)return a;const right=R.res[i].got>=R.res[i].max;return a+[[.5,1,2],[0,-1,-2]][right?0:1][c]},0):null;
  const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.inst?"practice":R.mode,cal:R.cal,cb:comboOf(R.res)});if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
@@ -57,7 +99,7 @@ function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.in
 SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=R.checked,rs=R.res[R.i]||mark(q,a),conf=qz.confidence&&R.mode!=="study";
  const fresh=!!(R.checked&&R.fbx&&R.fbx.i===R.i&&!R.fbx.s);if(fresh)R.fbx.s=1;
  const segs=qz.questions.map((_,i)=>{let c=i<R.i?"d":i===R.i?"cur":"";if(isPage(qz.questions[i]))c+=" sm";else if(R.mode==="study"&&studyDone(R,i)&&(i<R.i||ch&&i===R.i)){const t=R.stu[i];c=t.ok?"ok":t.late?"part":"bad"}else if(inst(R)&&R.res[i]&&(i<R.i||ch&&i===R.i))c=stateOf(R.res[i]);return `<i class="${c}"></i>`}).join("");
- const tmr=R.mode==="study"?`<div class="tmr" style="background:var(--blu)">STUDY</div>`:`<div class="tmr${R.left<=10?" u":""}" id="tm">${icoClock}<span>${fmtT(Math.max(0,R.left))}</span></div>`;
+ const tmr=R.sprint?`<div class="tmr spr${R.left<=0?" calm-end":""}" id="tm">${icoClock}<span>${R.left>0?fmtT(R.left):"NO RUSH"}</span></div>`:R.mode==="study"?`<div class="tmr" style="background:var(--blu)">STUDY</div>`:`<div class="tmr${R.left<=10?" u":""}" id="tm">${icoClock}<span>${fmtT(Math.max(0,R.left))}</span></div>`;
  const img=q.image&&q.type!=="labelling"?`<div class="qimg">${imgHtml(q.image)}</div>`:"";
  let fb="";
  if(R.mode==="study"){const t=R.stu[R.i]||{};
