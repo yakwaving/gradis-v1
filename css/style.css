@@ -2712,3 +2712,203 @@ textarea::placeholder,
 :root[data-theme="dark"] .dcl-box p {
   color: var(--navy);
 }
+
+/* ==========================================================================
+   v2.1.4 - Celebrating & Tea Break Results, Buddy's Room Modal & Sprint Polish
+   ========================================================================== */
+
+/* Calm Tea Break sipping cadence */
+.bd-svg.anim4.calm .bd-fr {
+  animation-duration: 1.65s;
+}
+
+/* v2.1.3 polish: WCAG AA contrast on NO RUSH pill + Dark Mode Sprint timer specificity */
+.tmr.spr.calm-end {
+  background: var(--teald);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .tmr.spr:not(.calm-end) {
+  background: var(--y);
+  color: #141d3d;
+}
+
+:root[data-theme="dark"] .tmr.spr.calm-end {
+  background: var(--teald);
+  color: #fff;
+}
+
+/* Result & Done Buddy card */
+.bd-card.bd-res {
+  margin: 14px 20px 0;
+}
+
+.bd-card.bd-res.st-celebrating {
+  border-color: var(--y);
+  background: #fffbeb;
+}
+
+.bd-card.bd-res.st-teabreak {
+  border-color: #b7dfd9;
+}
+
+:root[data-theme="dark"] .bd-card.bd-res.st-celebrating {
+  background: #2b2616;
+  border-color: var(--yd);
+}
+
+:root[data-theme="dark"] .bd-card.bd-res.st-teabreak {
+  border-color: #274a4d;
+}
+
+/* Compact "X/5 ROOM ›" button with 44px extended touch target */
+.bd-room-btn {
+  position: relative;
+  margin-left: auto;
+  border: 0;
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: #e3ebff;
+  color: var(--navy);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bd-room-btn::after {
+  content: "";
+  position: absolute;
+  inset: -11px -6px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.bd-room-btn:active {
+  transform: translateY(1px);
+}
+
+:root[data-theme="dark"] .bd-room-btn {
+  background: var(--surf2);
+  color: var(--navy);
+}
+
+/* Buddy's Room & Unlocks Modal */
+.bdr-mod {
+  text-align: left;
+}
+
+.bdr-head {
+  margin-bottom: 10px;
+}
+
+.bdr-head h3 {
+  font-size: 22px;
+  margin: 4px 0 0;
+}
+
+.bdr-stage {
+  width: 100%;
+  height: 132px;
+  border-radius: 14px;
+  background: var(--bd-bg);
+  border: 2px solid #c3cde8;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+/* Crisp 3x integer scale (192x120) inside the Room modal */
+.bdr-stage .bd-svg.wide {
+  width: 192px;
+  height: 120px;
+}
+
+.bdr-sub {
+  font: 600 13.5px/1.4 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin: 0 0 12px !important;
+}
+
+.bdr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.bdr-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #eef3ff;
+  border: 1.5px solid #d4def5;
+}
+
+.bdr-item.on {
+  background: #d9f5f0;
+  border-color: var(--teal);
+}
+
+.bdr-ck {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: 800 13px 'DM Sans', sans-serif;
+  background: #fff;
+  color: var(--ink2);
+}
+
+.bdr-item.on .bdr-ck {
+  background: var(--teald);
+  color: #fff;
+}
+
+.bdr-txt {
+  min-width: 0;
+}
+
+.bdr-txt b {
+  display: block;
+  font: 800 13.5px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.bdr-txt small {
+  display: block;
+  font: 600 12px/1.3 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-top: 2px;
+}
+
+:root[data-theme="dark"] .bdr-stage {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .bdr-item {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .bdr-item.on {
+  background: #143838;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .bdr-ck {
+  background: var(--surf);
+  color: var(--ink2);
+}
+
+:root[data-theme="dark"] .bdr-item.on .bdr-ck {
+  background: var(--teald);
+  color: #fff;
+}

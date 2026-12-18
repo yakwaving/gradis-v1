@@ -1,4 +1,4 @@
-/* ---------- Gradis Buddy (v2.1.3) : 64x40 Table Engine + Sprint & Déclic Shield ---------- */
+/* ---------- Gradis Buddy (v2.1.4) : 64x40 Table Engine (8 States + Results + Room) ---------- */
 const K_BUDDY = "gradis.v1.buddy";
 
 const BD_W = 64;
@@ -241,6 +241,87 @@ function _bdDeclicBulb(ox, oy, f) {
   }
 }
 
+/* Approved v2.1.4 prop: 9x8 1-bit Desk Trophy with hollow handles & rim glint */
+function _bdDeskTrophy(ox, oy, f) {
+  _bdStamp([
+    "..#####..",
+    "##=*==*##",
+    "#.#***#.#",
+    ".##***##.",
+    "...###...",
+    "...#=#...",
+    "..#####..",
+    ".#######."
+  ], ox, oy);
+  _bdPx(ox + 3, oy + 1, "=");
+  _bdPx(ox + 4, oy + 1, "*");
+  _bdPx(ox + 5, oy + 1, "*");
+  if (f === 1) {
+    _bdPx(ox + 2, oy - 1, "*");
+    _bdPx(ox + 1, oy - 2, "*");
+  } else if (f === 3) {
+    _bdPx(ox + 6, oy - 1, "*");
+    _bdPx(ox + 7, oy - 2, "*");
+  }
+}
+
+/* Approved v2.1.4 prop: Two-handed Tea Break mug (5px sealed bottom + rising vapour) */
+function _bdHeldTeaMug(cx, oy, f) {
+  const ox = cx - 4;
+  _bdStamp([
+    ".#.###.#.",
+    "##==*==##",
+    "##=====##",
+    "..#####.."
+  ], ox, oy);
+
+  const lx = cx - 7;
+  const rx = cx + 7;
+  const rimY = oy;
+
+  if (f === 0) {
+    _bdPx(rx,     rimY - 2, "~");
+    _bdPx(rx + 1, rimY - 3, "~");
+    _bdPx(rx + 2, rimY - 4, "=");
+    _bdPx(rx + 1, rimY - 5, "~");
+    _bdPx(rx + 2, rimY - 7, "~");
+    _bdPx(lx,     rimY - 2, "~");
+    _bdPx(lx - 1, rimY - 3, "=");
+    _bdPx(lx,     rimY - 5, "~");
+  } else if (f === 1) {
+    _bdPx(rx,     rimY - 1, "~");
+    _bdPx(rx + 1, rimY - 2, "~");
+    _bdPx(rx + 2, rimY - 3, "=");
+    _bdPx(rx + 1, rimY - 4, "~");
+    _bdPx(rx,     rimY - 5, "~");
+    _bdPx(rx + 1, rimY - 6, "*");
+    _bdPx(rx + 2, rimY - 8, "~");
+    _bdPx(lx - 1, rimY - 2, "~");
+    _bdPx(lx,     rimY - 3, "=");
+    _bdPx(lx - 1, rimY - 5, "~");
+  } else if (f === 2) {
+    _bdPx(rx,     rimY - 1, "~");
+    _bdPx(rx + 1, rimY - 2, "=");
+    _bdPx(rx + 2, rimY - 3, "~");
+    _bdPx(rx + 1, rimY - 4, "~");
+    _bdPx(rx + 2, rimY - 6, "~");
+    _bdPx(rx + 2, rimY - 7, "*");
+    _bdPx(lx,     rimY - 1, "=");
+    _bdPx(lx - 1, rimY - 2, "~");
+    _bdPx(lx,     rimY - 4, "*");
+    _bdPx(lx - 1, rimY - 5, "~");
+  } else {
+    _bdPx(rx,     rimY - 2, "=");
+    _bdPx(rx + 1, rimY - 3, "~");
+    _bdPx(rx,     rimY - 4, "~");
+    _bdPx(rx + 1, rimY - 5, "~");
+    _bdPx(rx + 2, rimY - 7, "~");
+    _bdPx(lx,     rimY - 3, "~");
+    _bdPx(lx - 1, rimY - 4, "~");
+    _bdPx(lx,     rimY - 6, "=");
+  }
+}
+
 /* ---------- Passive Unlockable Room Accents (Never Overlap Buddy or Desk) ---------- */
 
 function _bdRoomUnlocks(unlocked) {
@@ -477,7 +558,7 @@ function _bdOpenBook(cx, oy, f) {
   }
 }
 
-/* ---------- 6 Core Table Scene Composers ---------- */
+/* ---------- 8 Core Table Scene Composers ---------- */
 
 function _bdComposeFrame(scene, f, unlocked, mini) {
   _bdClear();
@@ -565,7 +646,7 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     return;
   }
 
-  /* 5. SPRINTING (Approved v2.1.3: Focus headband + fast scribble + stopwatch) */
+  /* 5. SPRINTING (Approved v2.1.3) */
   if (scene === "sprinting") {
     const headDip = f === 2 ? 1 : 0;
     const headY = 10 + headDip;
@@ -600,7 +681,7 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     return;
   }
 
-  /* 6. DECLIC (Approved v2.1.3: "Aha!" Lightbulb + Eureka gesture + Clue card) */
+  /* 6. DÉCLIC (Approved v2.1.3) */
   if (scene === "declic") {
     const lift = f === 1 ? -1 : (f === 3 ? 1 : 0);
     const headY = 10 + lift;
@@ -637,6 +718,89 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
       "############"
     ], cx - 7, 22);
     _bdStamp(["##", "#=", "##"], cx - 9, 23);
+    return;
+  }
+
+  /* 7. CELEBRATING (Approved v2.1.4: V-arm bounce + Desk Trophy + Confetti) */
+  if (scene === "celebrating") {
+    const bounce = f === 1 ? -1 : (f === 2 ? -2 : 0);
+    const isSquash = f === 0 || f === 3;
+    const headY = 10 + bounce + (isSquash ? 1 : 0);
+    const tuftMode = f === 2 ? "up" : (isSquash ? "flat" : "normal");
+
+    _bdFloorAndChair(cx, f === 1, f === 2);
+    _bdTorso(cx, 20 + bounce + (isSquash ? 1 : 0), isSquash ? "squash" : "normal");
+
+    const armY = isSquash ? 17 : (13 + bounce);
+    _bdStamp(isSquash ? [
+      "###",
+      "#=#",
+      ".##"
+    ] : [
+      "##.",
+      "#=#",
+      "#=#",
+      ".##"
+    ], cx - 9, armY);
+    _bdStamp(isSquash ? [
+      "###",
+      "#=#",
+      "##."
+    ] : [
+      ".##",
+      "#=#",
+      "#=#",
+      "##."
+    ], cx + 7, armY);
+
+    _bdHead(cx, headY, isSquash ? "squash" : "normal", "happy", 0, bounce < 0 ? -1 : 0, true, "smile");
+    _bdHairTuft(cx, headY, tuftMode);
+
+    _bdDeskTable();
+    _bdDeskLamp(true, f);
+    _bdDeskTrophy(42, 18, f);
+
+    _bdStamp([
+      ".####..####.",
+      "#~*~###~~~~#",
+      "############"
+    ], cx - 6, 23);
+
+    const cDrop = f;
+    if (f === 1 || f === 2) {
+      const sy = f === 1 ? 6 : 4;
+      _bdStamp([".*.", "***", ".*."], 20, sy);
+      _bdStamp([".*.", "***", ".*."], 41, sy + 1);
+    }
+    _bdPx(25, 4 + cDrop, "*");
+    _bdPx(38, 3 + cDrop, "#");
+    _bdPx(29, 2 + ((f + 2) % 4), "~");
+    _bdPx(47, 7 + ((f + 1) % 4), "*");
+    _bdPx(17, 6 + ((f + 3) % 4), "#");
+    return;
+  }
+
+  /* 8. TEA BREAK (Approved v2.1.4: Two-handed warm mug sip + rising vapour + coaster) */
+  if (scene === "teabreak") {
+    const sip = f === 2;
+    const liftMug = f === 1 ? -1 : (sip ? -2 : 0);
+    const headDip = (f === 1 || sip) ? 1 : 0;
+    const eyeStyle = sip ? "closed" : (f === 1 || f === 3 ? "happy" : "normal");
+    const mouth = sip ? null : "smile";
+    const tuftMode = f === 1 ? "up" : (f === 3 ? "flat" : "normal");
+
+    _bdFloorAndChair(cx, false, false);
+    _bdTorso(cx, 20, sip ? "squash" : "normal");
+    _bdHead(cx, 10 + headDip, "normal", eyeStyle, 0, 0, f >= 1, mouth);
+    _bdHairTuft(cx, 10 + headDip, tuftMode);
+
+    _bdDeskTable();
+    _bdDeskLamp(true, f);
+    _bdClosedBooks(42, 21);
+    if (f === 1 || f === 3) _bdPx(49, 19, "*");
+
+    _bdRect(cx - 2, 25, 5, 1, "~");
+    _bdHeldTeaMug(cx, 20 + liftMug, f);
     return;
   }
 
@@ -694,6 +858,8 @@ function _bdSceneFor(state) {
   if (state === "distracted" || state === "playing") return "playing";
   if (state === "sprinting" || state === "sprint") return "sprinting";
   if (state === "declic") return "declic";
+  if (state === "celebrating" || state === "celebrate") return "celebrating";
+  if (state === "teabreak" || state === "tea") return "teabreak";
   if (state === "studying" || state === "reading") return "reading";
   if (state === "cheer") return "cheer";
   if (state === "awake" || state === "encourage" || state === "encouraging") return "encouraging";
@@ -715,7 +881,6 @@ function buddySvg(state, opts) {
     groups += `<g class="bd-fr bd-f${f + 1}">${_bdBufferToRects()}</g>`;
   }
 
-  /* Precise 32x23 mini crop per scene so headband, stopwatch & lightbulb are never clipped */
   let vb = "0 0 64 40";
   if (mini) {
     vb = scene === "declic"
@@ -727,8 +892,9 @@ function buddySvg(state, opts) {
 
   const speedCls =
     scene === "sleeping" ? " slow" :
+    scene === "teabreak" ? " calm" :
     scene === "sprinting" ? " sprint" :
-    scene === "playing" ? " fast" : "";
+    (scene === "playing" || scene === "celebrating") ? " fast" : "";
   const cls = `bd-svg anim4${speedCls}${mini ? " mini" : " wide"}`;
 
   const svg = `<svg class="${cls}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${groups}</svg>`;
@@ -736,7 +902,15 @@ function buddySvg(state, opts) {
   return svg;
 }
 
-/* ---------- Buddy Persistence, Dialogue & Unlocks ---------- */
+/* ---------- Buddy Persistence, Dialogue & Room Unlocks ---------- */
+
+const BD_ROOM_ITEMS = [
+  { id: "books1", name: "Desk Book Stack",   goal: "Finish 1 quiz, study session, or wake Buddy up" },
+  { id: "plant",  name: "Potted Floor Plant", goal: "Finish 3 quizzes or complete 1 full chapter" },
+  { id: "window", name: "Day / Night Window", goal: "Finish 6 quizzes, a 3-day streak, or 1 chapter" },
+  { id: "books2", name: "Tall Book Tower",    goal: "Finish 10 quizzes or complete 2 chapters" },
+  { id: "poster", name: "Star Wall Poster",   goal: "Reach a 5-day streak or complete 2 chapters" }
+];
 
 const BD_LINES = {
   sleeping: [
@@ -889,7 +1063,6 @@ function buddyHomeCard() {
     studying: "READING NOTES"
   };
 
-  /* Zero-cost wake-up when idle; 1-tap 2-Min Sprint CTA once awake or studying */
   const cta = st === "sleeping"
     ? `<button class="bd-cta" data-a="buddy:wake">Wake up</button>`
     : st === "distracted"
@@ -897,17 +1070,116 @@ function buddyHomeCard() {
       : `<button class="bd-cta spr" data-a="sprint">⚡ 2-Min Sprint</button>`;
 
   const hop = _bdJustWoke && st === "awake" ? " hop" : "";
+  const roomCount = (b.unlocked || []).length;
 
   return `<div class="card bd-card st-${st}${hop}" id="buddy-home">` +
     `<div class="bd-win" data-a="${(st === "sleeping" || st === "distracted") ? "buddy:wake" : "sprint"}">${buddySvg(st, { props: b.unlocked })}</div>` +
     `<div class="bd-row">` +
       `<div class="bd-info">` +
-        `<div class="bd-meta"><span class="bd-tag">${labelMap[st]}</span>${b.helps > 0 ? `<span class="bd-cnt">★ ${b.helps}</span>` : ""}</div>` +
+        `<div class="bd-meta">` +
+          `<span class="bd-tag">${labelMap[st]}</span>` +
+          `${b.helps > 0 ? `<span class="bd-cnt">★ ${b.helps}</span>` : ""}` +
+          `<button type="button" class="bd-room-btn" data-a="buddy:room" aria-label="View Buddy's Room unlocks">${roomCount}/${BD_ROOM_ITEMS.length} ROOM ›</button>` +
+        `</div>` +
         `<p class="bd-msg">${esc(msg)}</p>` +
       `</div>` +
       `<div class="bd-act">${cta}</div>` +
     `</div>` +
   `</div>`;
+}
+
+function buddyResultCard(opts) {
+  const b = syncBuddyUnlocks();
+  const kind = (opts && opts.kind) || "study";
+  let scene = "teabreak";
+  let tag = "TEA BREAK";
+  let msg = "Session done! Take a breath - you earned this warm break.";
+
+  if (kind === "exam") {
+    const pct = Number(opts && opts.pct) || 0;
+    if (pct >= 75) {
+      scene = "celebrating";
+      tag = pct === 100 ? "FLAWLESS!" : "MILESTONE!";
+      msg = pct === 100
+        ? "Not a single slip! Putting this one straight on the trophy shelf!"
+        : "WE DID IT! That score belongs right on the trophy shelf!";
+    } else if (pct >= 50) {
+      scene = "teabreak";
+      tag = "TEA BREAK";
+      msg = "Solid effort! Take a warm sip before reviewing the tricky ones.";
+    } else {
+      scene = "encouraging";
+      tag = "KEEP GOING";
+      msg = "Tough quiz - showing up is half the win. Let's review together!";
+    }
+  } else if (kind === "sprint") {
+    const ok = Number(opts && opts.ok) || 0;
+    const n = Number(opts && opts.n) || 0;
+    if (n > 0 && ok === n) {
+      scene = "celebrating";
+      tag = "CLEAN SPRINT!";
+      msg = "Every single one right first try! That 2-minute burst paid off!";
+    } else {
+      scene = "teabreak";
+      tag = "TEA BREAK";
+      msg = "Sprint done! Take a warm sip - you kept the momentum alive.";
+    }
+  } else {
+    const ok = Number(opts && opts.ok) || 0;
+    const n = Number(opts && opts.n) || 0;
+    if (n > 0 && ok === n) {
+      scene = "celebrating";
+      tag = "NAILED IT!";
+      msg = "All right first try! You're totally ready to test yourself!";
+    } else {
+      scene = "teabreak";
+      tag = "TEA BREAK";
+      msg = "Lesson done! Grab a warm sip - you earned this break.";
+    }
+  }
+
+  const roomCount = (b.unlocked || []).length;
+
+  return `<div class="card bd-card bd-res st-${scene}">` +
+    `<div class="bd-win" data-a="buddy:room">${buddySvg(scene, { props: b.unlocked })}</div>` +
+    `<div class="bd-row">` +
+      `<div class="bd-info">` +
+        `<div class="bd-meta">` +
+          `<span class="bd-tag">${tag}</span>` +
+          `<button type="button" class="bd-room-btn" data-a="buddy:room">${roomCount}/${BD_ROOM_ITEMS.length} ROOM ›</button>` +
+        `</div>` +
+        `<p class="bd-msg">${esc(msg)}</p>` +
+      `</div>` +
+    `</div>` +
+  `</div>`;
+}
+
+function buddyOpenRoom() {
+  const b = syncBuddyUnlocks();
+  const unlocked = new Set(b.unlocked || []);
+  const studiedToday = typeof streakInfo === "function" && streakInfo().today;
+  const previewScene = studiedToday ? "teabreak" : buddyState();
+
+  const rows = BD_ROOM_ITEMS.map(item => {
+    const has = unlocked.has(item.id);
+    return `<div class="bdr-item${has ? " on" : ""}">` +
+      `<span class="bdr-ck" aria-hidden="true">${has ? "✓" : "○"}</span>` +
+      `<div class="bdr-txt"><b>${esc(item.name)}</b><small>${has ? "Unlocked in Buddy's room" : esc(item.goal)}</small></div>` +
+    `</div>`;
+  }).join("");
+
+  modal(
+    `<div class="bdr-mod">` +
+      `<div class="bdr-head">` +
+        `<span class="bd-tag">BUDDY'S DESK · ${unlocked.size}/${BD_ROOM_ITEMS.length} UNLOCKED</span>` +
+        `<h3>His Little Space</h3>` +
+      `</div>` +
+      `<div class="bdr-stage">${buddySvg(previewScene, { props: b.unlocked })}</div>` +
+      `<p class="bdr-sub">Every quiz, sprint, and chapter passively decorates Buddy's desk - unlocked items stay yours forever.</p>` +
+      `<div class="bdr-list">${rows}</div>` +
+      `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
+    `</div>`
+  );
 }
 
 function buddyAction(v) {
@@ -922,6 +1194,10 @@ function buddyAction(v) {
     const el = document.getElementById("buddy-home");
     if (el) el.outerHTML = buddyHomeCard();
     setTimeout(() => { _bdJustWoke = false; }, 650);
+    return true;
+  }
+  if (v === "room") {
+    buddyOpenRoom();
     return true;
   }
   if (v === "declic") {
@@ -992,7 +1268,6 @@ function buddyOnAnswer(isCorrect, opts) {
     _bdQuiz.streak = 0;
     _bdQuiz.missRun = (_bdQuiz.missRun || 0) + 1;
 
-    /* Trigger Déclic Express shield on 2+ consecutive misses or repeated miss on same question */
     if (_bdQuiz.missRun >= 2 || repeatedSame) {
       _bdQuiz.mood = "declic";
       _bdQuiz.declicReady = true;
@@ -1011,7 +1286,6 @@ function buddyOnAnswer(isCorrect, opts) {
 }
 
 function buddyOnNextQuestion() {
-  /* If student is still in a slump (>=2 misses), keep Déclic ready gently; otherwise restore sprint/study mood */
   if (_bdQuiz.missRun >= 2) {
     _bdQuiz.mood = "declic";
     _bdQuiz.declicReady = true;
@@ -1067,14 +1341,12 @@ function buddyOpenDeclic() {
   let bodyHtml = "";
 
   if (R.checked) {
-    /* Already checked: give a calm, clear "Aha!" takeaway */
     bodyHtml =
       `<div class="dcl-box">` +
         `<div class="lbl">KEY TAKEAWAY</div>` +
         `<p>${q.explanation ? md(q.explanation) : esc(tip)}</p>` +
       `</div>`;
   } else {
-    /* Still trying: coach with hint + strategy without spoiling the answer */
     bodyHtml =
       (q.hint ? `<div class="dcl-box hint"><div class="lbl">CLUE</div><p>${md(q.hint)}</p></div>` : "") +
       `<div class="dcl-box"><div class="lbl">QUICK STRATEGY</div><p>${esc(tip)}</p></div>`;
