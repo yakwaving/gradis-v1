@@ -1,5 +1,5 @@
 function scr(n){S.scr=n;render()}
-const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,landing:3,q:4,flash:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
+const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* page transition: the old screen is copied, slides out and fades; the new one slides in. fwd=true goes deeper, false goes back. */
 function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())return;
@@ -7,7 +7,7 @@ function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())re
  c.style.setProperty("--ox",fwd?"-26px":"26px");nu.style.setProperty("--dx",fwd?"38px":"-38px");nu.classList.add("an");A.insertBefore(c,nu);setTimeout(()=>c.remove(),340)}
 function render(){document.querySelectorAll(".modal").forEach(m=>m.remove());const A=$("app"),old=A.firstElementChild,prev=S.shown;A.innerHTML=SCR[S.scr]();
  if(prev&&prev!==S.scr){const a=DEPTH[prev]==null?0:DEPTH[prev],b=DEPTH[S.scr]==null?0:DEPTH[S.scr];slideIn(A,old,b!==a?b>a:TABS.indexOf(S.scr)>=TABS.indexOf(prev))}
- S.shown=S.scr;bind();if(S.scr!=="q"&&typeof CALC!=="undefined"&&CALC.open){CALC.open=false;calcRender()}if(S.scr==="acct")acPost();if(S.scr==="q"&&typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();if(S.scr==="q")wkFit()}}
+ S.shown=S.scr;bind();if(S.scr!=="q"&&typeof CALC!=="undefined"&&CALC.open){CALC.open=false;calcRender()}if(S.scr!=="focus"&&typeof buddyFocusPause==="function")buddyFocusPause();if(S.scr==="acct")acPost();if(S.scr==="q"&&typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();if(S.scr==="q")wkFit()}}
 const SCR={};
 const stat=n=>{const h=HIST.filter(x=>x.s===n);return{done:new Set(h.map(x=>x.q)).size,avg:h.length?Math.round(h.reduce((a,x)=>a+x.p,0)/h.length):null}};
 const sh=(d,k)=>Array.from({length:k},(_,i)=>`${i+1}px ${i+1}px 0 ${d}`).join(",");
@@ -259,6 +259,7 @@ SCR.flash = () => {
     `</div>` +
   `</div>`;
 };
+SCR.focus = () => typeof buddyFocusScreen === "function" ? buddyFocusScreen() : SCR.home();
 SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
  if(R.sprint){
   return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--y);color:#141d3d">⚡</div><h1>Sprint done!</h1><p>${r.ok} of ${r.n} right first time · ${fmtT(R.t)} · ${esc(S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"sprint",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="home" style="flex:.6">HOME</button><button class="btn" data-a="sprint">ANOTHER SPRINT ⚡</button></div></div>`;

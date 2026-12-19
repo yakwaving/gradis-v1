@@ -3520,3 +3520,54 @@ textarea::placeholder,
 :root[data-theme="dark"] .fc-hint {
   border-top-color: var(--bdr);
 }
+
+/* ==========================================================================
+   v2.2.4 - Expandable Full Room, Trophy Shelf & Focus Timer
+   ========================================================================== */
+.bd-win{transition:height 260ms var(--e-out),border-color 200ms ease}
+.bd-win.is-exp{height:96px}
+.bd-svg.room{width:224px;height:80px;display:block;image-rendering:pixelated;color:var(--navy)}
+.bd-main{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+#st.wide .bd-card.is-exp{flex-direction:column;align-items:stretch;gap:10px}
+#st.wide .bd-card.is-exp .bd-win{width:100%;height:136px}
+#st.wide .bd-svg.room{width:336px;height:120px}
+.bd-win-btn{position:absolute;top:6px;min-width:28px;height:26px;padding:0 7px;border:1.5px solid #c3cde8;border-radius:8px;background:rgba(255,255,255,.88);color:var(--navy);font:800 12px/1 'DM Sans',sans-serif;display:inline-grid;place-items:center;cursor:pointer}
+.bd-win-btn::after{content:"";position:absolute;inset:-9px;min-width:44px;min-height:44px}
+.bd-win-btn.tl{left:6px}.bd-win-btn.tr{right:6px}
+.bd-win-btn:active{transform:scale(.94)}
+.bd-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bd-pill{min-height:44px;padding:0 8px;border:1.5px solid #d4def5;border-radius:11px;background:#f4f7ff;color:var(--navy);font:800 12px/1.1 'DM Sans',sans-serif;letter-spacing:.03em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bd-pill:active{transform:translateY(1px)}
+.bdr-stage.room{height:104px;overflow-x:auto}
+.bdr-stage.room .bd-svg.room{width:224px;height:80px}
+@media(min-width:540px){.bdr-stage.room{height:136px}.bdr-stage.room .bd-svg.room{width:336px;height:120px}}
+.bdr-tbox{padding:9px 12px;border-radius:12px;background:#fff6d6;border-left:5px solid var(--y);margin-bottom:10px}
+.bdr-tbox b{display:block;font:800 13.5px/1.2 'DM Sans',sans-serif;color:#141d3d}
+.bdr-tbox small{display:block;font:700 12px/1.3 'DM Sans',sans-serif;color:#5b6a9a;margin-top:2px}
+.bdr-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.btn.bdr-sm{height:46px;font-size:12px;letter-spacing:.06em;margin-bottom:0!important}
+.fcs-card{padding:14px;text-align:center;border:2px solid #d4def5}
+.bd-win.fcs-win{height:100px;margin-bottom:12px;cursor:default}
+.bd-win.fcs-win.is-exp{height:112px}
+#st.wide .bd-win.fcs-win.is-exp{height:144px}
+.fcs-meta{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
+.fcs-time{font:800 52px/1.05 'DM Sans',sans-serif;letter-spacing:-.02em;color:var(--navy);font-variant-numeric:tabular-nums;margin:4px 0 12px}
+.fcs-prog{height:10px;border-radius:6px;background:#e3ebff;overflow:hidden;margin-bottom:12px}
+.fcs-prog i{display:block;height:100%;border-radius:6px;background:var(--teald);transition:width 350ms var(--e-out)}
+.fcs-sub{font:600 14px/1.45 'DM Sans',sans-serif;color:var(--ink2);margin:0}
+.fcs-mins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fcs-mins button{min-height:48px;border:2px solid #d4def5;border-radius:12px;background:#fff;color:var(--navy);font:800 13px 'DM Sans',sans-serif;cursor:pointer;box-shadow:1px 1px 0 var(--sh),2px 2px 0 var(--sh)}
+.fcs-mins button.on{background:var(--y);color:#141d3d;border-color:var(--yd);box-shadow:1px 1px 0 var(--yd),2px 2px 0 var(--yd)}
+.fcs-mins button:disabled{opacity:.5;cursor:not-allowed}
+:root[data-theme="dark"] .bd-win-btn{background:rgba(26,35,64,.9);border-color:var(--bdr);color:var(--navy)}
+:root[data-theme="dark"] .bd-pill{background:var(--surf2);border-color:var(--bdr);color:var(--navy)}
+:root[data-theme="dark"] .bd-pill.on{background:var(--blud);border-color:var(--blud);color:#fff}
+:root[data-theme="dark"] .bdr-tbox{background:#362e19;border-left-color:var(--y)}
+:root[data-theme="dark"] .bdr-tbox b{color:var(--navy)}
+:root[data-theme="dark"] .bdr-tbox small{color:var(--ink2)}
+:root[data-theme="dark"] .fcs-card{border-color:var(--bdr)}
+:root[data-theme="dark"] .fcs-prog{background:var(--surf2)}
+:root[data-theme="dark"] .fcs-mins button{background:var(--surf);border-color:var(--bdr);color:var(--navy)}
+:root[data-theme="dark"] .fcs-mins button.on{background:var(--y);color:#141d3d;border-color:var(--yd)}
+@media(prefers-reduced-motion:reduce){.bd-win,.fcs-prog i{transition:none!important}}

@@ -1,5 +1,5 @@
 /* Gradis service worker: fast install + background batched offline warm-up. */
-const VERSION = "gradis-2.2.3";
+const VERSION = "gradis-2.2.4";
 const CORE_SHELL=[
   "./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css",
   "vendor/katex/katex.min.css", "vendor/katex/katex.min.js",

@@ -1,4 +1,4 @@
-/* ---------- Gradis Buddy (v2.2.2) : 64x40 Table Engine (Planner + Searching + Results + Room) ---------- */
+/* ---------- Gradis Buddy (v2.2.4) : Compact Desk + Expanded Room + Trophy Shelf + Focus Timer ---------- */
 const K_BUDDY = "gradis.v1.buddy";
 
 const BD_W = 64;
@@ -1201,10 +1201,14 @@ function _bdSceneFor(state) {
 
 function buddySvg(state, opts) {
   const mini = !!(opts && opts.mini);
+  const expanded = !mini && !!(opts && opts.expanded);
   const scene = _bdSceneFor(state);
   const unlocked = (!mini && opts && Array.isArray(opts.props)) ? opts.props : [];
+  const trophies = expanded ? Math.max(0, Math.min(6, Number(opts && opts.trophies) || 0)) : 0;
+  const lamp = opts && "lamp" in opts ? opts.lamp : loadBuddy().lamp;
   const hourBucket = unlocked.includes("window") ? (new Date().getHours() >= 19 || new Date().getHours() < 6 ? "n" : "d") : "";
-  const cacheKey = `${scene}|${mini ? "m" : "w"}|${unlocked.slice().sort().join(",")}|${hourBucket}`;
+  const lampKey = lamp === true ? "1" : lamp === false ? "0" : "a";
+  const cacheKey = `${scene}|${mini ? "m" : expanded ? "r" : "w"}|${trophies}|${lampKey}|${unlocked.slice().sort().join(",")}|${hourBucket}`;
 
   if (_bdSvgCache.has(cacheKey)) return _bdSvgCache.get(cacheKey);
 
@@ -1214,7 +1218,7 @@ function buddySvg(state, opts) {
     groups += `<g class="bd-fr bd-f${f + 1}">${_bdBufferToRects()}</g>`;
   }
 
-  let vb = "0 0 64 40";
+  let vb = expanded ? "0 0 112 40" : "0 0 64 40";
   if (mini) {
     vb = scene === "declic"
       ? "20 2 32 23"
@@ -1232,21 +1236,47 @@ function buddySvg(state, opts) {
     scene === "teabreak" ? " calm" :
     scene === "sprinting" ? " sprint" :
     (scene === "playing" || scene === "celebrating") ? " fast" : "";
-  const cls = `bd-svg anim4${speedCls}${mini ? " mini" : " wide"}`;
+  const cls = `bd-svg anim4${speedCls}${mini ? " mini" : expanded ? " room" : " wide"}`;
 
-  const svg = `<svg class="${cls}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${groups}</svg>`;
+  let roomProps = "";
+  if (expanded) {
+    const set = new Set(unlocked);
+    roomProps = `<g transform="translate(24 0)">` +
+      `<rect class="bd-px" x="0" y="36" width="108" height="1"/>` +
+      (set.has("window") ? `<rect class="bd-px" x="4" y="3" width="12" height="10"/><rect class="bd-px f" x="6" y="5" width="8" height="6"/>` : "") +
+      (set.has("poster") ? `<rect class="bd-px" x="18" y="4" width="12" height="8"/><rect class="bd-px y" x="21" y="6" width="6" height="3"/>` : "") +
+      (set.has("clock") ? `<rect class="bd-px" x="35" y="3" width="9" height="9"/><rect class="bd-px f" x="38" y="6" width="3" height="3"/>` : "") +
+      (set.has("cat") ? `<rect class="bd-px s" x="7" y="33" width="12" height="4"/><rect class="bd-px" x="11" y="31" width="6" height="5"/>` : "") +
+      (set.has("plant") ? `<rect class="bd-px" x="103" y="30" width="6" height="8"/><rect class="bd-px s" x="104" y="27" width="4" height="3"/>` : "");
+    if (trophies > 0) {
+      const topCount = Math.min(3, trophies);
+      const bottomCount = trophies > 3 ? trophies - 3 : 0;
+      for (let i = 0; i < topCount; i++) {
+        roomProps += `<rect class="bd-px y" x="${82 + i * 10}" y="3" width="8" height="8"/>`;
+      }
+      for (let i = 0; i < bottomCount; i++) {
+        roomProps += `<rect class="bd-px y" x="${82 + i * 10}" y="16" width="8" height="8"/>`;
+      }
+      roomProps += `<rect class="bd-px" x="79" y="11" width="31" height="1"/><rect class="bd-px" x="79" y="24" width="31" height="1"/>`;
+    }
+    roomProps += `</g>`;
+  }
+
+  const svg = `<svg class="${cls}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${expanded ? `<g transform="translate(24 0)">${groups}</g>${roomProps}` : groups}</svg>`;
   _bdSvgCache.set(cacheKey, svg);
   return svg;
 }
 
-/* ---------- Buddy Persistence, Dialogue & Room Unlocks (v2.2.3) ---------- */
+/* ---------- Buddy Persistence, Dialogue & Room Unlocks (v2.2.4) ---------- */
 
 const BD_ROOM_ITEMS = [
   { id: "books1", name: "Desk Book Stack",   goal: "Finish 1 quiz, study session, or wake Buddy up" },
   { id: "plant",  name: "Potted Floor Plant", goal: "Finish 3 quizzes or complete 1 full chapter" },
   { id: "window", name: "Day / Night Window", goal: "Finish 6 quizzes, a 3-day streak, or 1 chapter" },
   { id: "books2", name: "Tall Book Tower",    goal: "Finish 10 quizzes or complete 2 chapters" },
-  { id: "poster", name: "Star Wall Poster",   goal: "Reach a 5-day streak or complete 2 chapters" }
+  { id: "poster", name: "Star Wall Poster",   goal: "Reach a 5-day streak or complete 2 chapters" },
+  { id: "clock",  name: "Ticking Wall Clock", goal: "Complete 1 Focus Timer session or 15 quizzes" },
+  { id: "cat",    name: "Cozy Sleeping Cat",  goal: "Complete 3 Focus sessions, earn 3 trophies, or 7-day streak" }
 ];
 
 const BD_LINES = {
@@ -1341,6 +1371,7 @@ const BD_TYPE_TIPS = {
 let _bdSessionIdle = null;
 let _bdJustWoke = false;
 let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, mixed: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
+let _bdFocus = { mins: 25, left: 25 * 60, running: false, done: false, expanded: true };
 
 function loadBuddy() {
   try {
@@ -1352,13 +1383,17 @@ function loadBuddy() {
         state,
         lastWake: Number(raw.lastWake) || 0,
         helps: Number(raw.helps) || 0,
+        focus: Number(raw.focus) || 0,
+        trophies: Math.max(0, Math.min(6, Number(raw.trophies) || 0)),
+        lamp: raw.lamp === true ? true : raw.lamp === false ? false : null,
+        expanded: !!raw.expanded,
         unlocked: Array.isArray(raw.unlocked) ? raw.unlocked : []
       };
     }
   } catch (e) {
     console.warn("Could not read Gradis Buddy state:", e);
   }
-  return { state: "sleeping", lastWake: 0, helps: 0, unlocked: [] };
+  return { state: "sleeping", lastWake: 0, helps: 0, focus: 0, trophies: 0, lamp: null, expanded: false, unlocked: [] };
 }
 
 function saveBuddy(b) {
@@ -1385,16 +1420,33 @@ function syncBuddyUnlocks() {
   const quizzes = (typeof HIST !== "undefined" && Array.isArray(HIST)) ? HIST.length : 0;
   const studied = (typeof STUDY !== "undefined" && Array.isArray(STUDY)) ? STUDY.length : 0;
   const chDone = buddyCompletedChapters();
+  const hiCount = (typeof HIST !== "undefined" && Array.isArray(HIST))
+    ? HIST.filter(h => h && Number(h.p) >= 75).length
+    : 0;
+  const perfect = (typeof HIST !== "undefined" && Array.isArray(HIST))
+    ? HIST.some(h => h && Number(h.p) === 100)
+    : false;
+  let trophies = 0;
+  if (hiCount >= 1) trophies++;
+  if (perfect || hiCount >= 3) trophies++;
+  if (chDone >= 1) trophies++;
+  if (sk.best >= 3) trophies++;
+  if (quizzes >= 10 || (Number(b.focus) || 0) >= 1) trophies++;
+  if (chDone >= 2 || sk.best >= 5) trophies++;
+  trophies = Math.max(Number(b.trophies) || 0, Math.min(6, trophies));
 
   if (quizzes >= 1 || studied >= 1 || b.helps >= 1) set.add("books1");
   if (quizzes >= 3 || chDone >= 1) set.add("plant");
   if (quizzes >= 6 || sk.best >= 3 || chDone >= 1) set.add("window");
   if (quizzes >= 10 || chDone >= 2) set.add("books2");
   if (sk.best >= 5 || chDone >= 2) set.add("poster");
+  if ((Number(b.focus) || 0) >= 1 || quizzes >= 15) set.add("clock");
+  if ((Number(b.focus) || 0) >= 3 || trophies >= 3 || sk.best >= 7) set.add("cat");
 
   const next = [...set];
-  if (next.length !== (b.unlocked || []).length) {
+  if (next.length !== (b.unlocked || []).length || trophies !== b.trophies) {
     b.unlocked = next;
+    b.trophies = trophies;
     saveBuddy(b);
   }
   return b;
@@ -1455,19 +1507,31 @@ function buddyHomeCard() {
       : "sprint";
   const hop = _bdJustWoke && (baseSt === "awake") ? " hop" : "";
   const roomCount = (b.unlocked || []).length;
+  const expCls = b.expanded ? " is-exp" : "";
+  const lampLbl = b.lamp === true ? "💡" : b.lamp === false ? "○" : "☀";
 
-  return `<div class="card bd-card st-${st}${hop}" id="buddy-home">` +
-    `<div class="bd-win" data-a="${winAct}">${buddySvg(st, { props: b.unlocked })}</div>` +
-    `<div class="bd-row">` +
-      `<div class="bd-info">` +
-        `<div class="bd-meta">` +
-          `<span class="bd-tag">${labelMap[st]}</span>` +
-          `${b.helps > 0 ? `<span class="bd-cnt">★ ${b.helps}</span>` : ""}` +
-          `<button type="button" class="bd-room-btn" data-a="buddy:room" aria-label="View Buddy's Room unlocks">${roomCount}/${BD_ROOM_ITEMS.length} ROOM ›</button>` +
+  return `<div class="card bd-card st-${st}${hop}${expCls}" id="buddy-home">` +
+    `<div class="bd-win${expCls}" data-a="${winAct}">` +
+      `${buddySvg(st, { expanded: b.expanded, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}` +
+      `<button type="button" class="bd-win-btn tl" data-a="buddy:lamp" aria-label="Toggle desk lamp">${lampLbl}</button>` +
+      `<button type="button" class="bd-win-btn tr" data-a="buddy:expand" aria-label="${b.expanded ? "Collapse to desk" : "Expand full room"}">${b.expanded ? "⤡" : "⤢"}</button>` +
+    `</div>` +
+    `<div class="bd-main">` +
+      `<div class="bd-row">` +
+        `<div class="bd-info">` +
+          `<div class="bd-meta">` +
+            `<span class="bd-tag">${labelMap[st]}</span>` +
+            `${b.helps > 0 ? `<span class="bd-cnt">★ ${b.helps}</span>` : ""}` +
+          `</div>` +
+          `<p class="bd-msg">${esc(msg)}</p>` +
         `</div>` +
-        `<p class="bd-msg">${esc(msg)}</p>` +
+        `<div class="bd-act">${cta}</div>` +
       `</div>` +
-      `<div class="bd-act">${cta}</div>` +
+      `<div class="bd-bar">` +
+        `<button type="button" class="bd-pill" data-a="buddy:focus">⏱ Focus</button>` +
+        `<button type="button" class="bd-pill${b.expanded ? " on" : ""}" data-a="buddy:expand">${b.expanded ? "⤡ Desk" : "⤢ Full Room"}</button>` +
+        `<button type="button" class="bd-pill" data-a="buddy:room">🏆 ${b.trophies}/6 · ${roomCount}/${BD_ROOM_ITEMS.length}</button>` +
+      `</div>` +
     `</div>` +
   `</div>`;
 }
@@ -1567,7 +1631,7 @@ function buddyResultCard(opts) {
   const roomCount = (b.unlocked || []).length;
 
   return `<div class="card bd-card bd-res st-${scene}">` +
-    `<div class="bd-win" data-a="buddy:room">${buddySvg(scene, { props: b.unlocked })}</div>` +
+    `<div class="bd-win" data-a="buddy:room">${buddySvg(scene, { expanded: false, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}</div>` +
     `<div class="bd-row">` +
       `<div class="bd-info">` +
         `<div class="bd-meta">` +
@@ -1585,6 +1649,10 @@ function buddyOpenRoom() {
   const unlocked = new Set(b.unlocked || []);
   const studiedToday = typeof streakInfo === "function" && streakInfo().today;
   const previewScene = studiedToday ? "teabreak" : buddyState();
+  const lampText = b.lamp === true ? "LAMP: ON" : b.lamp === false ? "LAMP: OFF" : "LAMP: AUTO";
+  const trophyGoal = b.trophies < 6
+    ? ["Score A or A* (75%+) on any Exam","Score 100% flawless","Complete 1 full chapter","Reach a 3-day study streak","Finish 10 quizzes or 1 Focus session","Complete 2 chapters or 5-day streak"][b.trophies]
+    : "Full 2-tier trophy case unlocked!";
 
   const rows = BD_ROOM_ITEMS.map(item => {
     const has = unlocked.has(item.id);
@@ -1600,7 +1668,9 @@ function buddyOpenRoom() {
         `<span class="bd-tag">BUDDY'S DESK · ${unlocked.size}/${BD_ROOM_ITEMS.length} UNLOCKED</span>` +
         `<h3>His Little Space</h3>` +
       `</div>` +
-      `<div class="bdr-stage">${buddySvg(previewScene, { props: b.unlocked })}</div>` +
+      `<div class="bdr-stage room">${buddySvg(previewScene, { expanded: true, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}</div>` +
+      `<div class="bdr-tbox"><b>🏆 Evolving Trophy Shelf (${b.trophies}/6)</b><small>${esc(trophyGoal)}</small></div>` +
+      `<div class="bdr-acts"><button type="button" class="btn w bdr-sm" data-a="buddy:lampmodal">${lampText}</button><button type="button" class="btn bdr-sm" data-a="buddy:focus">⏱ FOCUS TIMER</button></div>` +
       `<p class="bdr-sub">Every quiz, sprint, and chapter passively decorates Buddy's desk - unlocked items stay yours forever.</p>` +
       `<div class="bdr-list">${rows}</div>` +
       `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
@@ -1678,7 +1748,132 @@ function buddyOpenGoal() {
   );
 }
 
+function buddyFocusPause() {
+  _bdFocus.running = false;
+  if (typeof S !== "undefined" && S.ftm) {
+    clearInterval(S.ftm);
+    S.ftm = null;
+  }
+}
+
+function buddyFocusComplete() {
+  buddyFocusPause();
+  _bdFocus.done = true;
+  const b = loadBuddy();
+  b.focus = (Number(b.focus) || 0) + 1;
+  b.state = "studying";
+  b.lastWake = Date.now();
+  saveBuddy(b);
+  if (typeof logFocusStudy === "function") logFocusStudy(_bdFocus.mins);
+  syncBuddyUnlocks();
+  if (typeof buzz === "function") buzz(18);
+  if (typeof toast === "function") toast("FOCUS SESSION COMPLETE!");
+  if (typeof scr === "function") scr("focus");
+}
+
+function buddyFocusTick() {
+  if (!_bdFocus.running || typeof S === "undefined" || S.scr !== "focus") {
+    buddyFocusPause();
+    return;
+  }
+  if (_bdFocus.left > 0) _bdFocus.left--;
+  const total = _bdFocus.mins * 60;
+  const pct = total > 0 ? Math.min(100, Math.round(((total - _bdFocus.left) / total) * 100)) : 0;
+  const tEl = document.getElementById("fcs-time");
+  const bEl = document.getElementById("fcs-bar");
+  if (tEl) tEl.textContent = fmtT(_bdFocus.left);
+  if (bEl) bEl.style.width = pct + "%";
+  if (_bdFocus.left === 120 && _bdFocus.mins >= 5) scr("focus");
+  if (_bdFocus.left <= 0) buddyFocusComplete();
+}
+
+function buddyFocusScreen() {
+  const b = syncBuddyUnlocks();
+  const total = _bdFocus.mins * 60;
+  const pct = total > 0 ? Math.min(100, Math.round(((total - _bdFocus.left) / total) * 100)) : 0;
+  const elapsed = total - _bdFocus.left;
+  const scene = _bdFocus.done ? "teabreak" : (_bdFocus.running && _bdFocus.left <= 120 && _bdFocus.mins >= 5) ? "sprinting" : "reading";
+  const statusTag = _bdFocus.done ? "TEA BREAK · SESSION DONE!" : _bdFocus.running ? (scene === "sprinting" ? "FINAL 2 MINUTES!" : "STUDYING TOGETHER") : "READY TO FOCUS";
+  const subMsg = _bdFocus.done ? `Awesome! ${_bdFocus.mins} min logged toward your streak & room unlocks.` : _bdFocus.running ? "Open your textbook or notebook—Buddy is studying right beside you." : "Pick a calm focus block for paper notes, homework, or reading.";
+
+  return `<div class="scr"><div class="ph"><button class="iconb" data-a="buddy:fquit" aria-label="Back">${icoB}</button><h2>Study With Buddy</h2><button type="button" class="bd-room-btn" data-a="buddy:room">🏆 ${b.trophies}/6 ›</button></div>` +
+    `<div class="body"><div class="card fcs-card"><div class="bd-win fcs-win${_bdFocus.expanded ? " is-exp" : ""}">` +
+      `${buddySvg(scene, { expanded: _bdFocus.expanded, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}` +
+      `<button type="button" class="bd-win-btn tl" data-a="buddy:lampfocus" aria-label="Toggle desk lamp">${b.lamp === true ? "💡" : b.lamp === false ? "○" : "☀"}</button>` +
+      `<button type="button" class="bd-win-btn tr" data-a="buddy:fexpand" aria-label="Toggle room size">${_bdFocus.expanded ? "⤡" : "⤢"}</button>` +
+    `</div><div class="fcs-meta"><span class="bd-tag">${statusTag}</span></div><div class="fcs-time" id="fcs-time">${fmtT(_bdFocus.left)}</div><div class="fcs-prog"><i id="fcs-bar" style="width:${pct}%"></i></div><p class="fcs-sub">${esc(subMsg)}</p></div>` +
+    `<div class="lbl" style="margin:14px 2px 8px">DURATION</div><div class="fcs-mins">${[5,15,25,45].map(m => `<button type="button" class="${_bdFocus.mins===m?"on":""}" data-a="buddy:fmin:${m}"${_bdFocus.running?" disabled":""}>${m} MIN</button>`).join("")}</div></div>` +
+    `<div class="foot">${_bdFocus.done ? `<button class="btn w" data-a="buddy:fquit" style="flex:.6">HOME</button><button class="btn" data-a="buddy:freset">NEW SESSION ↻</button>` : `<button class="btn w" data-a="buddy:${elapsed>=60&&!_bdFocus.running?"fdone":"freset"}" style="flex:.65">${elapsed>=60&&!_bdFocus.running?"LOG & FINISH":"RESET"}</button><button class="btn" data-a="buddy:ftog">${_bdFocus.running?"PAUSE ⏸":elapsed>0?"RESUME ▶":"START FOCUS ▶"}</button>`}</div></div>`;
+}
+
 function buddyAction(v) {
+  if (v === "expand") {
+    const b = loadBuddy();
+    b.expanded = !b.expanded;
+    saveBuddy(b);
+    if (typeof buzz === "function") buzz(6);
+    const el = document.getElementById("buddy-home");
+    if (el) el.outerHTML = buddyHomeCard();
+    return true;
+  }
+  if (v === "lamp" || v === "lampmodal" || v === "lampfocus") {
+    const b = loadBuddy();
+    b.lamp = b.lamp === null ? false : b.lamp === false ? true : null;
+    saveBuddy(b);
+    if (typeof buzz === "function") buzz(6);
+    if (v === "lampmodal") buddyOpenRoom();
+    else if (v === "lampfocus") scr("focus");
+    else {
+      const el = document.getElementById("buddy-home");
+      if (el) el.outerHTML = buddyHomeCard();
+    }
+    return true;
+  }
+  if (v === "focus") {
+    closeModal();
+    if (_bdFocus.done) { _bdFocus.left = _bdFocus.mins * 60; _bdFocus.done = false; }
+    scr("focus");
+    return true;
+  }
+  if (v === "fexpand") {
+    _bdFocus.expanded = !_bdFocus.expanded;
+    scr("focus");
+    return true;
+  }
+  if (v && v.startsWith("fmin:")) {
+    if (_bdFocus.running) return true;
+    const m = Math.max(5, Math.min(60, Number(v.split(":")[1]) || 25));
+    _bdFocus.mins = m;
+    _bdFocus.left = m * 60;
+    _bdFocus.done = false;
+    scr("focus");
+    return true;
+  }
+  if (v === "ftog") {
+    if (_bdFocus.running) buddyFocusPause();
+    else {
+      if (_bdFocus.done || _bdFocus.left <= 0) { _bdFocus.left = _bdFocus.mins * 60; _bdFocus.done = false; }
+      _bdFocus.running = true;
+      clearInterval(S.ftm);
+      S.ftm = setInterval(buddyFocusTick, 1000);
+    }
+    scr("focus");
+    return true;
+  }
+  if (v === "freset") {
+    buddyFocusPause();
+    _bdFocus.left = _bdFocus.mins * 60;
+    _bdFocus.done = false;
+    scr("focus");
+    return true;
+  }
+  if (v === "fdone") { buddyFocusComplete(); return true; }
+  if (v === "fquit") {
+    buddyFocusPause();
+    S.tab = "home";
+    scr("home");
+    return true;
+  }
   if (v && v.startsWith("goald:")) {
     const n = Math.max(1, Math.min(3, Number(v.split(":")[1]) || 1));
     const hid = document.getElementById("gl-daily-val");
