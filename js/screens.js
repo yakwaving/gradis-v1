@@ -1,5 +1,5 @@
 function scr(n){S.scr=n;render()}
-const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,landing:3,q:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
+const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,landing:3,q:4,flash:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* page transition: the old screen is copied, slides out and fades; the new one slides in. fwd=true goes deeper, false goes back. */
 function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())return;
@@ -190,11 +190,14 @@ SCR.list=()=>{const s=sub(S.subj),subject=getSubject(S.subj),qs=DATA[S.subj]||[]
  const mvkBanner = subDue > 0
   ? `<div class="card mvk-bar" data-a="mistakes:${esc(s.n)}"><span class="mvk-ic" aria-hidden="true">✓</span><div class="mvk-txt"><small>MISTAKE VAULT · ${esc(s.n.toUpperCase())}</small><b>Fix ${subDue} due mistake${subDue > 1 ? "s" : ""}</b></div><span class="chip y">FIX ›</span></div>`
   : "";
- const mixBanner = qs.length >= 2
-  ? `<div class="card mix-bar" data-a="mixed:${esc(s.n)}"><span class="mix-ic" aria-hidden="true">📅</span><div class="mix-txt"><small>EXAM PRACTICE · ${qs.length} QUIZZES</small><b>Mixed Chapter Drill (8 Qs)</b></div><span class="chip y">MIX ›</span></div>`
-  : "";
+ const toolsHtml = `<div class="sub-tools">` +
+  (qs.length >= 2
+    ? `<button type="button" class="card stool mix" data-a="mixed:${esc(s.n)}"><span class="st-ic" aria-hidden="true">📅</span><span class="st-tx"><small>EXAM MIX</small><b>Mixed Drill (8)</b></span></button>`
+    : "") +
+  `<button type="button" class="card stool flc" data-a="flash:${esc(s.n)}"><span class="st-ic" aria-hidden="true">🗂️</span><span class="st-tx"><small>60s RECALL</small><b>Flashcards (10)</b></span></button>` +
+ `</div>`;
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div>
-<div class="body" id="list-body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${qs.length} quiz${qs.length>1?"zes":""}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div style="padding:0 20px">${mvkBanner}${mixBanner}${body}</div></div></div>`};
+<div class="body" id="list-body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${qs.length} quiz${qs.length>1?"zes":""}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div style="padding:0 20px">${mvkBanner}${toolsHtml}${body}</div></div></div>`};
 SCR.landing=()=>{const qz=S.quiz;if(examOnlyQuiz(qz)&&S.mode==="study")S.mode="exam";const nq=qz.questions.filter(q=>S.mode==="exam"?!q.studyOnly:!q.examOnly).length,s=sub(S.subj),tp=[...new Set(qz.questions.map(q=>q.type))],tm=qz.questions.reduce((a,q)=>a+q.marks,0);return `<div class="scr"><div class="ph"><button class="iconb" data-a="back-list" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2></div>
 <div class="body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${esc(qz.title)}</h1><p>${esc(qz.description)}</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="chip n">${esc(qz.level)}</span><span class="chip n">${esc(qz.difficulty.toUpperCase())}</span>${qz.confidence?'<span class="chip y">CONFIDENCE ON</span>':''}</div></div>
 <div class="stats"><div class="card stat"><b>${nq}</b><small>QUESTIONS</small></div>${S.mode==="study"?`<div class="card stat"><b>${(qz.pre||[]).length}</b><small>LESSON PAGES</small></div><div class="card stat"><b>∞</b><small>NO TIMER</small></div>`:`<div class="card stat"><b>${tm}</b><small>MARKS</small></div><div class="card stat"><b>${qz.timerType==="wholeQuiz"?Math.round(qz.totalTime/60)+"m":qz.totalTime+"s"}</b><small>${qz.timerType==="wholeQuiz"?"TOTAL":"PER QUESTION"}</small></div>`}</div>
@@ -221,6 +224,41 @@ ${R.cbq>=2?`<div class="card cbres">${FX.bolt("#ffcb3d")}<div style="flex:1"><b>
 SCR.review=()=>{const R=S.run,qs=R.qz.questions;const items=qs.map((q,i)=>({q,i,r:R.res[i],a:R.ans[i],c:R.conf[i]}));const cbw=items.filter(x=>x.c===2&&x.r.got<x.r.max);const rest=items.filter(x=>!cbw.includes(x));
  const card=(x,flag)=>{const st=stateOf(x.r),col={ok:"var(--ok)",part:"var(--part)",bad:"var(--bad)"}[st];return `<div class="card rv" id="rv${x.i}" style="border-left:10px solid ${col}">${flag?`<div class="flag">⚠ CERTAIN BUT WRONG</div>`:""}<div class="h"><span class="n" style="background:${col};${st==="part"?"color:#1c2a5e":""}">${x.i+1}</span><span class="chip">${TYPES[x.q.type]}</span>${x.c!=null?`<span class="chip">${["GUESS","FAIRLY SURE","CERTAIN"][x.c]}</span>`:""}<em>${fmt(x.r.got)}/${x.r.max}</em></div><div class="q">${md(x.q.type==="assertion"?x.q.assertion:x.q.question.split("\n")[0])}</div><div class="a ${st==="ok"?"c":"y"}"><b>YOURS</b><span>${md(showA(x.q,x.a))}</span></div><div class="a c"><b>CORRECT</b><span>${md(showC(x.q))}</span></div><div class="ex">${md(x.q.explanation)}</div></div>`};
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="result" aria-label="Back">${icoB}</button><h2>Review</h2></div><div class="body">${cbw.length?`<div class="sec">REVIEW THESE FIRST</div>${cbw.map(x=>card(x,1)).join("")}<div class="sec">ALL OTHER QUESTIONS</div>`:""}${rest.map(x=>card(x)).join("")}</div></div>`};
+SCR.flash = () => {
+  const R = S.run;
+  if (!R || !R.flash || !R.cards || !R.cards.length) return SCR.home();
+  const c = R.cards[R.i];
+  const N = R.cards.length;
+  const segs = R.cards.map((_, i) => {
+    const r = R.ratings[i];
+    const cls = r === "ok" ? "ok" : r === "bad" ? "bad" : i === R.i ? "cur" : "";
+    return `<i class="${cls}"></i>`;
+  }).join("");
+
+  const bBar = typeof buddyFlashBar === "function" ? buddyFlashBar(R.msg, R.mood) : "";
+
+  return `<div class="scr">` +
+    `<div class="qtop"><button class="iconb" data-a="fc:quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div><div class="tmr flc">${R.i + 1}/${N}</div></div>` +
+    bBar +
+    `<div class="body">` +
+      `<div class="fc-wrap">` +
+        `<div class="card fc-card${R.flipped ? " flipped" : ""}" data-a="fc:flip" role="button" tabindex="0" aria-label="${R.flipped ? "Showing answer, tap to show question" : "Showing question, tap to reveal answer"}">` +
+          `<div class="fc-top">` +
+            `<span class="chip${c.isDue ? " c" : " b"}">${esc(String(c.tag || "RECALL").toUpperCase())}</span>` +
+            `<span class="fc-side">${R.flipped ? "ANSWER" : "QUESTION"}</span>` +
+          `</div>` +
+          `<div class="fc-body">${R.flipped ? `<div class="fc-ans">${md(c.back)}</div>${c.explain ? `<div class="fc-exp">${md(c.explain)}</div>` : ""}` : `<div class="fc-q">${md(c.front)}</div>`}</div>` +
+          `<div class="fc-hint">${R.flipped ? "Tap card to see question ↻" : "Tap card to flip & check ↻"}</div>` +
+        `</div>` +
+      `</div>` +
+    `</div>` +
+    `<div class="qfoot">` +
+      (R.flipped
+        ? `<div class="frow fc-rate"><button class="btn fc-no" data-a="fc:rate:0">STILL LEARNING</button><button class="btn fc-yes" data-a="fc:rate:1">GOT IT ✓</button></div>`
+        : `<div class="frow"><button class="btn" data-a="fc:flip">SHOW ANSWER ↻</button></div>`) +
+    `</div>` +
+  `</div>`;
+};
 SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
  if(R.sprint){
   return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--y);color:#141d3d">⚡</div><h1>Sprint done!</h1><p>${r.ok} of ${r.n} right first time · ${fmtT(R.t)} · ${esc(S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"sprint",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="home" style="flex:.6">HOME</button><button class="btn" data-a="sprint">ANOTHER SPRINT ⚡</button></div></div>`;
@@ -237,6 +275,9 @@ SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
  }
  if (R.mixed) {
   return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--blud);color:#fff;box-shadow:1px 1px 0 #1c2a5e,2px 2px 0 #1c2a5e,3px 3px 0 #1c2a5e,4px 4px 0 #1c2a5e">★</div><h1>Mixed drill done!</h1><p>${r.ok} of ${r.n} right first time · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mixed",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">ADDED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="mixed:${esc(R.mSub || S.subj)}">ANOTHER MIX ›</button></div></div>`;
+ }
+ if (R.flash) {
+  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--navy);color:var(--y);box-shadow:1px 1px 0 #0d1636,2px 2px 0 #0d1636,3px 3px 0 #0d1636,4px 4px 0 #0d1636">↻</div><h1>Deck complete!</h1><p>${r.ok} of ${r.n} recalled cleanly · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"flashcards",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">SAVED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.cards[i].front.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="flash:${esc(R.mSub || S.subj)}">ANOTHER DECK ↻</button></div></div>`;
  }
  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:52px"><div class="stamp" style="background:var(--blu);color:#fff;box-shadow:1px 1px 0 var(--blud),2px 2px 0 var(--blud),3px 3px 0 var(--blud),4px 4px 0 var(--blud),5px 5px 0 var(--blud)">✓</div><h1>${R.redo?"Round done":"Lesson done"}</h1><p>${r.ok} of ${r.n} right first time · not a result</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"study",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="finback" style="flex:.6">BACK</button>${m.length?`<button class="btn" data-a="redo">REDO THE MISSED ONES</button>`:`<button class="btn" data-a="landing">TEST YOURSELF</button>`}</div></div>`};
 const iconSm=x=>x.icon&&/\.svg(?:$|\?)/i.test(x.icon)?`<img src="${esc(encPath(x.icon))}" loading="lazy" alt="">`:x.ic?x.ic.replace(/<svg /,'<svg style="width:30px;height:30px;display:block" '):`<span style="font:800 24px 'DM Sans';color:#fff">${esc(x.g)}</span>`;

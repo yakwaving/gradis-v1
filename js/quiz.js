@@ -220,6 +220,161 @@ async function startMixedDrill(subjName) {
   }
 }
 
+/* ---------- Instant Offline Flashcards (v2.2.3) ---------- */
+const FC_TYPES = new Set(["single", "multiple", "truefalse", "fill", "short", "numeric", "assertion"]);
+
+function _fcCardFromQuestion(subName, qz, q, isDue) {
+  if (!q || isPage(q) || !FC_TYPES.has(q.type)) return null;
+  let front = "";
+  if (q.type === "assertion") {
+    front = `**Assertion:** ${q.assertion}\n\n**Reason:** ${q.reason}`;
+  } else if (q.type === "fill") {
+    front = String(q.question || "").replace(/\{\{(\d)\}\}/g, "______");
+  } else {
+    front = String(q.question || "");
+  }
+  const back = typeof showC === "function" ? showC(q) : "";
+  if (!front.trim() || !String(back).trim()) return null;
+  return {
+    sub: subName,
+    qid: qz.qid,
+    file: qz.file || "",
+    id: q.id,
+    tag: isDue ? "MISTAKE REVIEW" : (qz.chapter || qz.topic || "RECALL"),
+    front,
+    back: String(back),
+    explain: q.explanation || "",
+    rawQ: q,
+    isDue: !!isDue
+  };
+}
+
+function _fcCardsFromSummaries(subName, summaries) {
+  const out = [];
+  (summaries || []).forEach((sm, si) => {
+    (sm.blocks || []).forEach((b, bi) => {
+      if (!b || !b.kind) return;
+      if (!["remember", "formula", "hint"].includes(b.kind)) return;
+      const title = b.title || sm.title || "";
+      const body = Array.isArray(b.items) ? b.items.map(x => "• " + x).join("\n") : (b.text || b.body || "");
+      if (!title || !body) return;
+      out.push({
+        sub: subName,
+        qid: null,
+        file: "",
+        id: `sum_${si}_${bi}`,
+        tag: b.kind === "formula" ? "FORMULA" : "KEY FACT",
+        front: `Recall: **${title}**`,
+        back: body,
+        explain: "",
+        rawQ: null,
+        isDue: false
+      });
+    });
+  });
+  return out;
+}
+
+async function startFlashcards(subjName) {
+  const sObj = typeof getSubject === "function" ? getSubject(subjName || S.subj) : null;
+  if (!sObj) { toast("PICK A SUBJECT FIRST"); return scr("subjects"); }
+  try {
+    if (!sObj.loaded) { toast("BUILDING FLASHCARDS…"); await loadSubject(sObj); }
+    const name = sObj.name || sObj.n;
+    const qs = sObj.quizzes || DATA[name] || [];
+    const dueSet = new Set(
+      (typeof dueMistakes === "function" ? dueMistakes(name) : []).map(m => m.key)
+    );
+
+    const dueCards = [];
+    const freshCards = [];
+
+    qs.forEach(qz => {
+      (qz.questions || []).forEach(q => {
+        const key = typeof mistakeKey === "function" ? mistakeKey(qz.qid, q.id) : "";
+        const isDue = key && dueSet.has(key);
+        const c = _fcCardFromQuestion(name, qz, q, isDue);
+        if (c) (isDue ? dueCards : freshCards).push(c);
+      });
+    });
+
+    const sumCards = _fcCardsFromSummaries(name, sObj.summaries);
+    const pool = freshCards.concat(sumCards);
+
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    const deck = dueCards.slice(0, 4).concat(pool).slice(0, 10);
+    if (!deck.length) {
+      toast("NO FLASHCARDS AVAILABLE FOR THIS SUBJECT");
+      return scr("list");
+    }
+
+    S.subj = name;
+    S.from = "list";
+    S.run = {
+      flash: true,
+      mSub: name,
+      qz: { qid: "flash/" + name, title: `${name} · Flashcards`, questions: [] },
+      mode: "study",
+      cards: deck,
+      i: 0,
+      flipped: false,
+      ratings: [],
+      mood: "flashcards",
+      msg: "Say the answer in your head first, then tap to flip!",
+      t: 0
+    };
+    clearInterval(S.tm);
+    scr("flash");
+  } catch (e) {
+    console.warn("Could not build flashcards:", e);
+    toast("COULD NOT LOAD FLASHCARDS");
+  }
+}
+
+function flashFlip() {
+  const R = S.run;
+  if (!R || !R.flash) return;
+  R.flipped = !R.flipped;
+  if (typeof buzz === "function") buzz(6);
+  scr("flash");
+}
+
+function flashRate(gotIt) {
+  const R = S.run;
+  if (!R || !R.flash) return;
+  const card = R.cards[R.i];
+  const ok = !!gotIt;
+  R.ratings[R.i] = ok ? "ok" : "bad";
+
+  if (card && card.rawQ && typeof mistakeRecord === "function") {
+    mistakeRecord(card.sub, { qid: card.qid, file: card.file }, card.rawQ, ok);
+  }
+  if (typeof studyPing === "function") studyPing(false);
+  if (typeof buzz === "function") buzz(ok ? 8 : 14);
+
+  if (R.i >= R.cards.length - 1) {
+    const okCount = R.ratings.filter(x => x === "ok").length;
+    const missIdx = [];
+    R.ratings.forEach((v, idx) => { if (v !== "ok") missIdx.push(idx); });
+    R.sres = { n: R.cards.length, ok: okCount, miss: missIdx };
+    if (typeof studyPing === "function") studyPing(true);
+    if (typeof buddyOnQuizFinish === "function") buddyOnQuizFinish();
+    return scr("done");
+  }
+
+  R.i++;
+  R.flipped = false;
+  R.mood = ok ? "cheer" : "encourage";
+  R.msg = ok
+    ? "Clean recall! Next card—keep the flow going."
+    : "No worries—saved to your Mistake Vault for later!";
+  scr("flash");
+}
+
 function buddySkipQuestion(){
  const R=S.run;
  if(!R||R.mode!=="study"||R.checked)return;

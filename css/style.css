@@ -3282,3 +3282,241 @@ textarea::placeholder,
 :root[data-theme="dark"] .mix-txt small {
   color: #b4cbff;
 }
+
+/* ==========================================================================
+   v2.2.3 - Instant Offline Flashcards & Compact Subject Quick-Practice Row
+   ========================================================================== */
+
+.sub-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.stool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stool:only-child {
+  grid-column: 1 / -1;
+}
+
+.stool.mix {
+  border-left: 7px solid var(--blud);
+  background: #f0f5ff;
+}
+
+.stool.flc {
+  border-left: 7px solid var(--navy);
+  background: #f5f7ff;
+}
+
+.st-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 16px;
+  background: #e3ebff;
+}
+
+.stool.mix .st-ic {
+  background: var(--blud);
+  color: #fff;
+}
+
+.stool.flc .st-ic {
+  background: var(--navy);
+  color: var(--y);
+}
+
+.st-tx {
+  min-width: 0;
+}
+
+.st-tx small {
+  display: block;
+  font: 800 12px/1.1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--ink2);
+}
+
+.st-tx b {
+  display: block;
+  font: 800 14px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tmr.flc,
+:root[data-theme="dark"] .tmr.flc {
+  background: var(--navy);
+  color: var(--y);
+  min-width: 66px;
+}
+
+:root[data-theme="dark"] .tmr.flc {
+  background: var(--surf2);
+  color: var(--y);
+}
+
+.bd-qbar.m-flashcards,
+.bd-qbar.m-cheer,
+.bd-qbar.m-encourage {
+  background: #f5f7ff;
+  border-color: #c3cde8;
+}
+
+.fc-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100% - 8px);
+  padding: 10px 0 14px;
+}
+
+.fc-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 270px;
+  padding: 18px;
+  border: 2.5px solid #c3cde8;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--e-out), border-color var(--t-med);
+}
+
+.fc-card.flipped {
+  border-color: var(--teal);
+  background: #f4fbf9;
+}
+
+.fc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.fc-side {
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--ink2);
+}
+
+.fc-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.fc-q {
+  font: 800 19px/1.45 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.fc-ans {
+  font: 800 19px/1.4 'DM Sans', sans-serif;
+  color: #115e53;
+}
+
+.fc-exp {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #e6f7f4;
+  font: 600 14.5px/1.5 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.fc-hint {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 2px dashed #dbe4fa;
+  text-align: center;
+  font: 800 12px/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+
+.fc-rate .btn {
+  flex: 1;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+
+.btn.fc-no {
+  background: var(--cord);
+  color: #fff;
+  box-shadow: 1px 1px 0 #8a2c15, 2px 2px 0 #8a2c15, 3px 3px 0 #8a2c15, 4px 4px 0 #8a2c15;
+}
+
+.btn.fc-yes {
+  background: var(--teald);
+  color: #fff;
+  box-shadow: 1px 1px 0 #115e53, 2px 2px 0 #115e53, 3px 3px 0 #115e53, 4px 4px 0 #115e53;
+}
+
+:root[data-theme="dark"] .stool.mix {
+  background: #1b284d;
+  border-left-color: var(--blu);
+}
+
+:root[data-theme="dark"] .stool.flc {
+  background: var(--surf);
+  border-left-color: var(--y);
+}
+
+:root[data-theme="dark"] .stool.flc .st-ic {
+  background: var(--surf2);
+  color: var(--y);
+}
+
+:root[data-theme="dark"] .st-tx b,
+:root[data-theme="dark"] .fc-q {
+  color: #eef3ff;
+}
+
+:root[data-theme="dark"] .bd-qbar.m-flashcards,
+:root[data-theme="dark"] .bd-qbar.m-cheer,
+:root[data-theme="dark"] .bd-qbar.m-encourage {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .fc-card {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .fc-card.flipped {
+  background: #143638;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .fc-ans {
+  color: #8cf0df;
+}
+
+:root[data-theme="dark"] .fc-exp {
+  background: #1a2d3a;
+  color: #eef3ff;
+}
+
+:root[data-theme="dark"] .fc-hint {
+  border-top-color: var(--bdr);
+}

@@ -464,6 +464,60 @@ function _bdSearchBookAndGlass(cx, oy, f) {
   _bdStamp(["###", "#=#", "###"], gx + 7, gy + 4);
 }
 
+/* Approved v2.2.3 prop: Clean Paper Flashcard Deck (Zero Yellow Emission) */
+function _bdFlashcardDeck(ox, oy, f) {
+  _bdStamp([
+    ".######.",
+    "#======#",
+    "########",
+    "#=~~~~=#",
+    "########"
+  ], ox, oy);
+  _bdPx(ox + 2, oy + 1, "~");
+  _bdPx(ox + 3, oy + 1, "~");
+  if (f === 2) _bdPx(ox + 5, oy + 1, "#");
+}
+
+/* Approved v2.2.3 prop: Two-handed Paper Flashcard Flip (Pure Ink & Paper) */
+function _bdHeldFlashcard(cx, oy, f) {
+  if (f === 1) {
+    _bdStamp([
+      ".###.",
+      "#===#",
+      "#=~=#",
+      "#=~=#",
+      "#===#",
+      ".###."
+    ], cx - 2, oy - 2);
+    _bdStamp(["##", "#=", "##"], cx - 5, oy);
+    _bdStamp(["##", "=#", "##"], cx + 4, oy);
+    _bdPx(cx - 4, oy - 2, "~");
+    _bdPx(cx + 4, oy - 2, "~");
+    return;
+  }
+
+  const lifted = f === 2 ? -1 : 0;
+  const revealed = f >= 2;
+  const card = revealed ? [
+    ".#########.",
+    "#=========#",
+    "#==#####==#",
+    "#===~~~===#",
+    "#=========#",
+    ".#########."
+  ] : [
+    ".#########.",
+    "#=========#",
+    "#==~~=~~==#",
+    "#===~~~===#",
+    "#=========#",
+    ".#########."
+  ];
+  _bdStamp(card, cx - 5, oy + lifted);
+  _bdStamp(["##", "#=", "##"], cx - 7, oy + 1 + lifted);
+  _bdStamp(["##", "=#", "##"], cx + 6, oy + 1 + lifted);
+}
+
 
 /* ---------- Passive Unlockable Room Accents (Never Overlap Buddy or Desk) ---------- */
 
@@ -1058,6 +1112,27 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     return;
   }
 
+  /* 11. FLASHCARDS (Approved v2.2.3: Clean paper card flip) */
+  if (scene === "flashcards") {
+    const headDip = f === 3 ? 1 : 0;
+    const eyeDip = f === 0 ? 1 : 0;
+    const eyeStyle = f === 2 ? "happy" : "normal";
+    const mouth = f >= 2 ? "smile" : null;
+    const blush = f === 2;
+    const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
+
+    _bdFloorAndChair(cx, f === 1, f === 2);
+    _bdTorso(cx, 20, f === 3 ? "squash" : "normal");
+    _bdHead(cx, 10 + headDip, "normal", eyeStyle, 0, eyeDip, blush, mouth);
+    _bdHairTuft(cx, 10 + headDip, tuftMode);
+
+    _bdDeskTable();
+    _bdDeskLamp(true, f);
+    _bdFlashcardDeck(44, 21, f);
+    _bdHeldFlashcard(cx, 20, f);
+    return;
+  }
+
   /* 4. SLEEPING (Gradis state: "sleeping") */
   const inhale = f === 1 || f === 2;
   const exhale = f === 3;
@@ -1113,6 +1188,7 @@ function _bdSceneFor(state) {
   if (state === "reviewing" || state === "mistakes") return "reviewing";
   if (state === "planning" || state === "planner" || state === "mixed") return "planning";
   if (state === "searching" || state === "search") return "searching";
+  if (state === "flashcards" || state === "flash") return "flashcards";
   if (state === "sprinting" || state === "sprint") return "sprinting";
   if (state === "declic") return "declic";
   if (state === "celebrating" || state === "celebrate") return "celebrating";
@@ -1146,7 +1222,7 @@ function buddySvg(state, opts) {
         ? "21 5 32 23"
         : scene === "planning"
           ? "20 4 32 23"
-          : (scene === "reviewing" || scene === "searching")
+          : (scene === "reviewing" || scene === "searching" || scene === "flashcards")
           ? "16 4 32 23"
           : "16 5 32 23";
   }
@@ -1163,7 +1239,7 @@ function buddySvg(state, opts) {
   return svg;
 }
 
-/* ---------- Buddy Persistence, Dialogue & Room Unlocks ---------- */
+/* ---------- Buddy Persistence, Dialogue & Room Unlocks (v2.2.3) ---------- */
 
 const BD_ROOM_ITEMS = [
   { id: "books1", name: "Desk Book Stack",   goal: "Finish 1 quiz, study session, or wake Buddy up" },
@@ -1224,6 +1300,10 @@ const BD_QUIZ_LINES = {
   searching: [
     "Hmm... let's inspect this past mistake carefully!",
     "Spotted a tricky one—take your time and nail it!"
+  ],
+  flashcards: [
+    "60 seconds free? Let's flip a few quick flashcards!",
+    "Say the answer in your head first, then tap to flip!"
   ],
   ok: [
     "Clean! Got that one too.",
@@ -1457,6 +1537,18 @@ function buddyResultCard(opts) {
       scene = "teabreak";
       tag = "TEA BREAK";
       msg = "Mixed drill complete! Take a warm sip—any misses are saved in your vault.";
+    }
+  } else if (kind === "flashcards") {
+    const ok = Number(opts && opts.ok) || 0;
+    const n = Number(opts && opts.n) || 0;
+    if (n > 0 && ok === n) {
+      scene = "celebrating";
+      tag = "SHARP MEMORY!";
+      msg = "Every single card recalled cleanly! Your memory is locked in.";
+    } else {
+      scene = "teabreak";
+      tag = "TEA BREAK";
+      msg = "Quick deck complete! Any 'Still learning' cards are saved in your vault.";
     }
   } else {
     const ok = Number(opts && opts.ok) || 0;
@@ -1786,6 +1878,20 @@ function buddyQuizBar() {
       `<p class="bd-qmsg">${esc(_bdQuiz.msg)}</p>` +
     `</div>` +
     declicBtn +
+  `</div>`;
+}
+
+function buddyFlashBar(msg, mood) {
+  const m = mood || "flashcards";
+  const scene = m === "cheer" ? "cheer" : m === "encourage" ? "encourage" : "flashcards";
+  const tag = m === "cheer" ? "SHARP RECALL!" : m === "encourage" ? "SAVED TO VAULT" : "FLASHCARDS";
+  const text = msg || BD_QUIZ_LINES.flashcards[0];
+  return `<div class="bd-qbar m-${m}" id="buddy-qbar" aria-live="polite">` +
+    `<div class="bd-qwin">${buddySvg(scene, { mini: true })}</div>` +
+    `<div class="bd-qinfo">` +
+      `<span class="bd-qtag">${tag}</span>` +
+      `<p class="bd-qmsg">${esc(text)}</p>` +
+    `</div>` +
   `</div>`;
 }
 
