@@ -1306,97 +1306,6 @@ svg.edit{touch-action:none;cursor:ns-resize}
 /* v1.87 lab-acct */
 .lab2b .lk-paper{font-family:"DM Sans",sans-serif;color:#1b2a5c}
 
-/* ==========================================================================
-   v2.2.1 - Smart Mistake Vault (General + Per-Subject) & Mistake Fixer Buddy
-   ========================================================================== */
-
-.bd-cta.fix {
-  background: var(--teald);
-  color: #fff;
-  box-shadow: 1px 1px 0 #115e53, 2px 2px 0 #115e53, 3px 3px 0 #115e53;
-}
-
-.bd-cta.fix:active {
-  box-shadow: 1px 1px 0 #115e53;
-}
-
-.tmr.mvk {
-  background: var(--teald);
-  color: #fff;
-}
-
-:root[data-theme="dark"] .tmr.mvk {
-  background: var(--teald);
-  color: #fff;
-}
-
-.bd-qbar.m-reviewing {
-  background: #e6f7f4;
-  border-color: var(--teal);
-}
-
-:root[data-theme="dark"] .bd-qbar.m-reviewing {
-  background: #143638;
-  border-color: var(--teald);
-}
-
-.cont.mvk-home {
-  background: var(--teald);
-  color: #fff;
-  box-shadow: 1px 1px 0 #115e53, 2px 2px 0 #115e53, 3px 3px 0 #115e53, 4px 4px 0 #115e53;
-}
-
-.mvk-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 12px 14px;
-  margin: 0 0 14px;
-  cursor: pointer;
-  border-left: 9px solid var(--teald);
-  background: #eefaf7;
-}
-
-.mvk-ic {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--teald);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  flex: none;
-  font: 800 18px 'DM Sans', sans-serif;
-}
-
-.mvk-txt {
-  flex: 1;
-  min-width: 0;
-}
-
-.mvk-txt small {
-  display: block;
-  font: 800 12px/1.15 'DM Sans', sans-serif;
-  letter-spacing: 0.08em;
-  color: #115e53;
-}
-
-.mvk-txt b {
-  display: block;
-  font: 800 16px/1.25 'DM Sans', sans-serif;
-  color: var(--navy);
-  margin-top: 2px;
-}
-
-:root[data-theme="dark"] .mvk-bar {
-  background: #143638;
-  border-left-color: var(--teal);
-}
-
-:root[data-theme="dark"] .mvk-txt small {
-  color: #8cf0df;
-}
 .lab2b .ac-empty{display:flex;align-items:center;justify-content:center;height:100%;min-height:160px;text-align:center;color:#5a6a9a;font-weight:600;font-size:15px;padding:20px}
 .lab2b .ac-tb{width:100%;border-collapse:collapse;font-size:14px}
 .lab2b .ac-tb th{font:800 11px "DM Sans";letter-spacing:.06em;text-transform:uppercase;color:#5a6a9a;text-align:left;padding:6px 8px;border-bottom:2px solid #1b2a5c}
@@ -3003,4 +2912,373 @@ textarea::placeholder,
 :root[data-theme="dark"] .bdr-item.on .bdr-ck {
   background: var(--teald);
   color: #fff;
+}
+
+/* ==========================================================================
+   v2.2.1 - Smart Mistake Vault (Moved to end for Dark Mode cascade)
+   ========================================================================== */
+
+.bd-cta.fix {
+  background: var(--teald);
+  color: #fff;
+  box-shadow: 1px 1px 0 #115e53, 2px 2px 0 #115e53, 3px 3px 0 #115e53;
+}
+
+.bd-cta.fix:active {
+  box-shadow: 1px 1px 0 #115e53;
+}
+
+.tmr.mvk,
+:root[data-theme="dark"] .tmr.mvk {
+  background: var(--teald);
+  color: #fff;
+}
+
+.bd-qbar.m-reviewing,
+.bd-qbar.m-searching {
+  background: #e6f7f4;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .bd-qbar.m-reviewing,
+:root[data-theme="dark"] .bd-qbar.m-searching {
+  background: #143638;
+  border-color: var(--teald);
+}
+
+.cont.mvk-home {
+  background: var(--teald);
+  color: #fff;
+  box-shadow: 1px 1px 0 #115e53, 2px 2px 0 #115e53, 3px 3px 0 #115e53, 4px 4px 0 #115e53;
+}
+
+.mvk-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  cursor: pointer;
+  border-left: 9px solid var(--teald);
+  background: #eefaf7;
+}
+
+.mvk-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--teald);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: 800 18px 'DM Sans', sans-serif;
+}
+
+.mvk-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.mvk-txt small {
+  display: block;
+  font: 800 12px/1.15 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  color: #115e53;
+}
+
+.mvk-txt b {
+  display: block;
+  font: 800 16px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-top: 2px;
+}
+
+:root[data-theme="dark"] .mvk-bar {
+  background: #143638;
+  border-left-color: var(--teal);
+}
+
+:root[data-theme="dark"] .mvk-txt small {
+  color: #8cf0df;
+}
+
+/* ==========================================================================
+   v2.2.2 - Exam Countdown & Daily Rhythm + Mixed Chapter Drill + Planner Buddy
+   ========================================================================== */
+
+.tmr.mix,
+:root[data-theme="dark"] .tmr.mix {
+  background: var(--blud);
+  color: #fff;
+}
+
+.bd-qbar.m-planning {
+  background: #eef3ff;
+  border-color: var(--blu);
+}
+
+:root[data-theme="dark"] .bd-qbar.m-planning {
+  background: #1b284d;
+  border-color: var(--blud);
+}
+
+.gl-card {
+  margin: 0 20px 12px;
+  padding: 11px 13px;
+  cursor: pointer;
+  border: 2px solid #d4def5;
+}
+
+.gl-card.hit {
+  border-color: var(--teal);
+  background: #eefaf7;
+}
+
+.gl-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.gl-badge {
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--y);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex: none;
+}
+
+.gl-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.gl-info small {
+  display: block;
+  font: 800 12px/1.1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--ink2);
+}
+
+.gl-info b {
+  display: block;
+  font: 800 15px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gl-rhythm {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #e3ebff;
+  color: var(--navy);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  white-space: nowrap;
+  flex: none;
+}
+
+.gl-rhythm.ok {
+  background: #cdf1ec;
+  color: #115e53;
+}
+
+.gl-bar {
+  height: 8px;
+  border-radius: 5px;
+  background: #e3ebff;
+  overflow: hidden;
+}
+
+.gl-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--blud);
+}
+
+.gl-card.hit .gl-bar i {
+  background: var(--teald);
+}
+
+.gl-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 40px);
+  margin: 0 20px 12px;
+  padding: 10px 12px;
+  border: 2px dashed #b9c8ee;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.gl-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #eef3ff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 16px;
+}
+
+.gl-atxt {
+  flex: 1;
+  min-width: 0;
+}
+
+.gl-atxt b {
+  display: block;
+  font: 800 14px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.gl-atxt small {
+  display: block;
+  font: 600 12px/1.25 'DM Sans', sans-serif;
+  color: var(--ink2);
+}
+
+.gl-mod {
+  text-align: left;
+}
+
+.gl-mod .fld {
+  margin-bottom: 4px;
+}
+
+.gl-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #dfe7fb;
+  margin-bottom: 14px;
+}
+
+.gl-seg button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: 800 12px 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--ink2);
+  cursor: pointer;
+}
+
+.gl-seg button.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 1px 1px 0 #0d1636, 2px 2px 0 #0d1636;
+}
+
+.mix-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  cursor: pointer;
+  border-left: 9px solid var(--blud);
+  background: #f0f5ff;
+}
+
+.mix-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--blud);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 18px;
+}
+
+.mix-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.mix-txt small {
+  display: block;
+  font: 800 12px/1.15 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  color: #2748a3;
+}
+
+.mix-txt b {
+  display: block;
+  font: 800 16px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-top: 2px;
+}
+
+:root[data-theme="dark"] .gl-card {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .gl-card.hit {
+  background: #143638;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .gl-badge {
+  background: var(--blud);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .gl-rhythm {
+  background: var(--surf2);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .gl-rhythm.ok {
+  background: #15403d;
+  color: #8cf0df;
+}
+
+:root[data-theme="dark"] .gl-bar {
+  background: var(--surf2);
+}
+
+:root[data-theme="dark"] .gl-add {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .gl-ic {
+  background: var(--surf2);
+}
+
+:root[data-theme="dark"] .gl-seg {
+  background: var(--surf2);
+}
+
+:root[data-theme="dark"] .gl-seg button.on {
+  background: var(--blud);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .mix-bar {
+  background: #1b284d;
+  border-left-color: var(--blu);
+}
+
+:root[data-theme="dark"] .mix-txt small {
+  color: #b4cbff;
 }

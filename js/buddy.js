@@ -1,4 +1,4 @@
-/* ---------- Gradis Buddy (v2.2.1) : 64x40 Table Engine (Mistake Fixer + Results + Room) ---------- */
+/* ---------- Gradis Buddy (v2.2.2) : 64x40 Table Engine (Planner + Searching + Results + Room) ---------- */
 const K_BUDDY = "gradis.v1.buddy";
 
 const BD_W = 64;
@@ -359,6 +359,108 @@ function _bdMistakeBook(cx, oy, f) {
       _bdPx(px - 1, oy - 2, "*");
       _bdPx(px + 5, oy - 2, "*");
     }
+  }
+
+  /* Approved v2.2.2 prop: 11x10 Desk Calendar with real Page Tear + ★ Exam Target */
+  function _bdTearCalendar(ox, oy, f) {
+    _bdStamp([
+      "..#.....#..",
+      ".#########.",
+      "#=========##",
+      "###########",
+      "#=========#",
+      "#=========#",
+      "#=========#",
+      "#=========#",
+      "#=========#",
+      "###########"
+    ], ox, oy);
+    _bdRect(ox + 1, oy + 2, 9, 1, "#");
+    _bdPx(ox + 2, oy + 2, "=");
+    _bdPx(ox + 8, oy + 2, "=");
+
+    if (f === 0) {
+      _bdRect(ox + 2, oy + 5, 7, 1, "~");
+      _bdRect(ox + 2, oy + 7, 5, 1, "~");
+      _bdPx(ox + 1, oy + 8, "~");
+      _bdPx(ox + 2, oy + 8, "#");
+    } else if (f === 1) {
+      _bdPx(ox + 5, oy + 6, "~");
+      _bdStamp([
+        "..#####.",
+        ".#=====#",
+        "#=~~~==#",
+        "#=====#.",
+        "######.."
+      ], ox + 2, oy - 3);
+    } else if (f === 2) {
+      _bdStamp([
+        ".###.",
+        "#=~=#",
+        "###.."
+      ], ox + 10, oy - 5);
+      _bdPx(ox + 9, oy - 1, "~");
+      _bdStamp([
+        ".*.",
+        "***",
+        ".*."
+      ], ox + 4, oy + 5);
+      _bdPx(ox + 5, oy - 2, "*");
+    } else {
+      _bdStamp([
+        ".*.",
+        "***",
+        ".*."
+      ], ox + 4, oy + 5);
+    }
+  }
+
+  /* Approved v2.2.2 prop: Open Workbook + Sweeping 1-bit Magnifying Glass (spots hidden ✗) */
+  function _bdSearchBookAndGlass(cx, oy, f) {
+    const ox = cx - 8;
+    _bdStamp([
+      ".#######.#######.",
+      "#=======#=======#",
+      "#=~~~~~=#=~~~~~=#",
+      "#=~~~~==#=~~===~#",
+      "#=======#=======#",
+      "########~########"
+    ], ox, oy);
+
+    if (f < 2) _bdPx(ox + 12, oy + 3, "#");
+
+    const gx = [ox + 1, ox + 5, ox + 9, ox + 9][f];
+    const gy = [oy - 2, oy - 2, oy - 3, oy - 2][f];
+
+    _bdPx(gx + 6, gy + 5, "#");
+    _bdPx(gx + 7, gy + 6, "#");
+
+    _bdStamp([
+      "..###..",
+      ".#===#.",
+      "#=====#",
+      "#=====#",
+      ".#===#.",
+      "..###.."
+    ], gx, gy);
+
+    if (f === 0 || f === 1) {
+      _bdRect(gx + 2, gy + 2, 3, 1, "~");
+      _bdRect(gx + 2, gy + 3, 2, 1, "~");
+      _bdPx(gx + 2, gy + 1, "=");
+    } else {
+      const ix = gx + 2;
+      const iy = gy + 1;
+      _bdPx(ix,     iy,     "#"); _bdPx(ix + 2, iy,     "#");
+      _bdPx(ix + 1, iy + 1, "#");
+      _bdPx(ix,     iy + 2, "#"); _bdPx(ix + 2, iy + 2, "#");
+      if (f === 2) {
+        _bdPx(gx + 1, gy + 2, "*");
+        _bdPx(gx + 5, gy + 2, "*");
+      }
+    }
+
+    _bdStamp(["###", "#=#", "###"], gx + 7, gy + 4);
   }
 }
 
@@ -880,6 +982,81 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     return;
   }
 
+  /* 10. PLANNER (Approved v2.2.2: Tear calendar page -> stamp ★ exam day) */
+  if (scene === "planning") {
+    const headDip = f === 3 ? 1 : 0;
+    const eyeStyle = f === 2 ? "happy" : "normal";
+    const gazeX = (f === 0 || f === 1) ? 1 : 0;
+    const mouth = f >= 2 ? "smile" : null;
+    const blush = f === 2;
+    const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
+
+    _bdFloorAndChair(cx, false, f === 2);
+    _bdTorso(cx, 20, f === 3 ? "squash" : "normal");
+    _bdHead(cx, 10 + headDip, "normal", eyeStyle, gazeX, 0, blush, mouth);
+    _bdHairTuft(cx, 10 + headDip, tuftMode);
+
+    _bdDeskTable();
+    _bdDeskLamp(true, f);
+    _bdTearCalendar(41, 16, f);
+
+    if (f === 0) {
+      _bdStamp(["####", "#==#", "####"], cx + 5, 21);
+    } else if (f === 1) {
+      _bdStamp(["..###", ".#==#", "#==#.", "###.."], cx + 5, 16);
+    } else if (f === 2) {
+      _bdStamp(["###", "#=#", "###"], cx + 5, 21);
+    } else {
+      _bdStamp(["###", "#=#", "###"], cx + 4, 22);
+    }
+
+    _bdStamp([
+      ".########.",
+      "#=~=~~~~=#",
+      "#=~=~~~~=#",
+      "##########"
+    ], cx - 7, 22);
+    _bdPx(cx - 5, 23, "*");
+    _bdPx(cx - 5, 24, f >= 2 ? "*" : "~");
+    _bdStamp(["##", "#=", "##"], cx - 9, 23);
+    return;
+  }
+
+  /* 12. SEARCHING (Approved v2.2.2: Sweeping magnifier scanning book for hidden ✗) */
+  if (scene === "searching") {
+    const headDip = (f === 1 || f === 3) ? 1 : 0;
+    const gazeX = f === 0 ? -1 : (f >= 2 ? 1 : 0);
+    const eyeDip = f === 2 ? 0 : 1;
+    const eyeStyle = f === 2 ? "wide" : (f === 3 ? "intense" : "normal");
+    const mouth = f === 2 ? "o" : null;
+    const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
+
+    _bdFloorAndChair(cx, f === 0, f === 2);
+    _bdTorso(cx, 20, f === 3 ? "squash" : "normal");
+    _bdHead(cx, 9 + headDip, "normal", eyeStyle, gazeX, eyeDip, false, mouth);
+    _bdHairTuft(cx, 9 + headDip, tuftMode);
+
+    if (f === 0 || f === 1) {
+      _bdStamp([
+        ".##.",
+        "#..#",
+        "..#.",
+        "....",
+        "..#."
+      ], 41, f === 0 ? 5 : 4);
+    } else if (f === 2) {
+      _bdRect(42, 4, 2, 3, "*");
+      _bdRect(42, 8, 2, 1, "*");
+    }
+
+    _bdDeskTable();
+    _bdDeskLamp(true, f);
+    _bdClosedBooks(45, 21);
+    _bdStamp(["##", "#=", "##"], cx - 10, 22);
+    _bdSearchBookAndGlass(cx, 20, f);
+    return;
+  }
+
   /* 4. SLEEPING (Gradis state: "sleeping") */
   const inhale = f === 1 || f === 2;
   const exhale = f === 3;
@@ -933,6 +1110,8 @@ function _bdBufferToRects() {
 function _bdSceneFor(state) {
   if (state === "distracted" || state === "playing") return "playing";
   if (state === "reviewing" || state === "mistakes") return "reviewing";
+  if (state === "planning" || state === "planner" || state === "mixed") return "planning";
+  if (state === "searching" || state === "search") return "searching";
   if (state === "sprinting" || state === "sprint") return "sprinting";
   if (state === "declic") return "declic";
   if (state === "celebrating" || state === "celebrate") return "celebrating";
@@ -964,7 +1143,9 @@ function buddySvg(state, opts) {
       ? "20 2 32 23"
       : scene === "sprinting"
         ? "21 5 32 23"
-        : scene === "reviewing"
+        : scene === "planning"
+          ? "20 4 32 23"
+          : (scene === "reviewing" || scene === "searching")
           ? "16 4 32 23"
           : "16 5 32 23";
   }
@@ -1011,6 +1192,14 @@ const BD_LINES = {
   reviewing: [
     "Finished reviewing my book - time to tackle back my mistakes!",
     "Book reviewed! Let's turn those old ✗ marks into ✓ together."
+  ],
+  planning: [
+    "Exam countdown is ticking—one quick session today keeps us right on track!",
+    "Calendar marked! Knock out today's goal and we can relax."
+  ],
+  searching: [
+    "Scanning my notes to find those sneaky mistakes!",
+    "Found where we slipped up—ready to tackle them?"
   ]
 };
 
@@ -1026,6 +1215,14 @@ const BD_QUIZ_LINES = {
   reviewing: [
     "Finished reviewing my book - let's fix these mistakes!",
     "One mistake fixed at a time - we've got this!"
+  ],
+  planning: [
+    "Mixed chapters—just like the real exam! Steady pace.",
+    "Jumping across topics builds real recall. Let's go!"
+  ],
+  searching: [
+    "Hmm... let's inspect this past mistake carefully!",
+    "Spotted a tricky one—take your time and nail it!"
   ],
   ok: [
     "Clean! Got that one too.",
@@ -1062,7 +1259,7 @@ const BD_TYPE_TIPS = {
 
 let _bdSessionIdle = null;
 let _bdJustWoke = false;
-let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
+let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, mixed: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
 
 function loadBuddy() {
   try {
@@ -1142,7 +1339,15 @@ function buddyHomeCard() {
   const b = syncBuddyUnlocks();
   const baseSt = buddyState();
   const dueCount = typeof dueMistakes === "function" ? dueMistakes().length : 0;
-  const st = (dueCount > 0 && (baseSt === "awake" || baseSt === "studying")) ? "reviewing" : baseSt;
+  const goal = typeof loadGoal === "function" ? loadGoal() : null;
+  const gDays = goal && typeof goalDaysLeft === "function" ? goalDaysLeft(goal) : null;
+  const gDone = typeof todaySessionsCount === "function" ? todaySessionsCount() : 0;
+  const needsGoal = goal && gDays != null && gDays >= 0 && gDone < goal.daily;
+  const st = (dueCount > 0 && (baseSt === "awake" || baseSt === "studying"))
+    ? "reviewing"
+    : (needsGoal && (baseSt === "awake" || baseSt === "studying"))
+      ? "planning"
+      : baseSt;
   const lines = BD_LINES[st] || BD_LINES.sleeping;
   const msg = lines[(b.helps + (st === "awake" ? 0 : 1)) % lines.length];
   const labelMap = {
@@ -1150,7 +1355,8 @@ function buddyHomeCard() {
     distracted: "PLAYING GAMES",
     awake: "AWAKE & READY",
     studying: "READING NOTES",
-    reviewing: "MISTAKE FIXER"
+    reviewing: "MISTAKE FIXER",
+    planning: "EXAM PLANNER"
   };
 
   const cta = st === "sleeping"
@@ -1238,6 +1444,19 @@ function buddyResultCard(opts) {
       tag = "KEEP GOING";
       msg = "Tricky ones stay in your vault so we can nail them next time!";
     }
+  } else if (kind === "mixed") {
+    const ok = Number(opts && opts.ok) || 0;
+    const n = Number(opts && opts.n) || 0;
+    const pct = n > 0 ? Math.round((ok / n) * 100) : 0;
+    if (pct >= 75) {
+      scene = "celebrating";
+      tag = "EXAM READY!";
+      msg = "Mixing chapters like a pro! You're building real exam confidence.";
+    } else {
+      scene = "teabreak";
+      tag = "TEA BREAK";
+      msg = "Mixed drill complete! Take a warm sip—any misses are saved in your vault.";
+    }
   } else {
     const ok = Number(opts && opts.ok) || 0;
     const n = Number(opts && opts.n) || 0;
@@ -1296,7 +1515,112 @@ function buddyOpenRoom() {
   );
 }
 
+function buddyGoalCard() {
+  if (typeof loadGoal !== "function") return "";
+  const g = loadGoal();
+  if (!g) {
+    if (typeof HIST === "undefined" || !HIST.length) return "";
+    return `<button type="button" class="card gl-add" data-a="goal">` +
+      `<span class="gl-ic" aria-hidden="true">📅</span>` +
+      `<span class="gl-atxt"><b>Set an Exam Countdown</b><small>Track days left &amp; a calm daily rhythm</small></span>` +
+      `<span class="chip">SET ›</span>` +
+    `</button>`;
+  }
+
+  const days = goalDaysLeft(g);
+  const done = todaySessionsCount();
+  const pct = Math.min(100, Math.round((done / g.daily) * 100));
+  const hit = done >= g.daily;
+  const dBadge = days > 1
+    ? `${days} DAYS`
+    : days === 1
+      ? "TOMORROW"
+      : days === 0
+        ? "EXAM DAY!"
+        : "DONE";
+
+  return `<div class="card gl-card${hit ? " hit" : ""}" data-a="goal">` +
+    `<div class="gl-top">` +
+      `<div class="gl-badge">${dBadge}</div>` +
+      `<div class="gl-info">` +
+        `<small>EXAM COUNTDOWN</small>` +
+        `<b>${esc(g.name)}</b>` +
+      `</div>` +
+      `<span class="gl-rhythm${hit ? " ok" : ""}">${hit ? "✓ " : ""}${done}/${g.daily} TODAY</span>` +
+    `</div>` +
+    `<div class="gl-bar"><i style="width:${pct}%"></i></div>` +
+  `</div>`;
+}
+
+function buddyOpenGoal() {
+  const g = typeof loadGoal === "function" ? loadGoal() : null;
+  const defDate = (() => {
+    const d = new Date(Date.now() + 30 * 864e5);
+    return d.toISOString().slice(0, 10);
+  })();
+  const nameVal = g ? g.name : "";
+  const dateVal = g ? g.date : defDate;
+  const dailyVal = g ? g.daily : 1;
+
+  modal(
+    `<div class="gl-mod">` +
+      `<div class="bdr-head">` +
+        `<span class="bd-tag">EXAM COUNTDOWN &amp; DAILY RHYTHM</span>` +
+        `<h3>Plan Your Target</h3>` +
+      `</div>` +
+      `<div class="bdr-stage">${buddySvg("planning")}</div>` +
+      `<label class="fl" for="gl-name">EXAM NAME</label>` +
+      `<input class="fld" id="gl-name" placeholder="e.g. GCE Mock, IGCSE Maths, Bac" maxlength="48" value="${esc(nameVal)}">` +
+      `<label class="fl" for="gl-date">TARGET DATE</label>` +
+      `<input class="fld" id="gl-date" type="date" value="${esc(dateVal)}">` +
+      `<div class="fl">CALM DAILY GOAL (SESSIONS / DAY)</div>` +
+      `<div class="gl-seg" id="gl-daily" role="group" aria-label="Daily goal">` +
+        `${[1, 2, 3].map(n => `<button type="button" class="${dailyVal === n ? "on" : ""}" data-a="buddy:goald:${n}">${n} / DAY</button>`).join("")}` +
+      `</div>` +
+      `<input type="hidden" id="gl-daily-val" value="${dailyVal}">` +
+      `<button class="btn" data-a="buddy:goalsave">SAVE COUNTDOWN</button>` +
+      `${g ? `<button class="btn w" data-a="buddy:goalclear">REMOVE COUNTDOWN</button>` : ""}` +
+      `<button class="btn w" data-a="keep" style="margin-bottom:0">CANCEL</button>` +
+    `</div>`
+  );
+}
+
 function buddyAction(v) {
+  if (v && v.startsWith("goald:")) {
+    const n = Math.max(1, Math.min(3, Number(v.split(":")[1]) || 1));
+    const hid = document.getElementById("gl-daily-val");
+    if (hid) hid.value = String(n);
+    document.querySelectorAll("#gl-daily button").forEach((b, i) => b.classList.toggle("on", i + 1 === n));
+    return true;
+  }
+  if (v === "goalsave") {
+    const nameEl = document.getElementById("gl-name");
+    const dateEl = document.getElementById("gl-date");
+    const dailyEl = document.getElementById("gl-daily-val");
+    const date = dateEl ? dateEl.value : "";
+    if (!date) {
+      if (typeof toast === "function") toast("PICK A TARGET DATE");
+      return true;
+    }
+    if (typeof saveGoal === "function") {
+      saveGoal({
+        name: (nameEl && nameEl.value.trim()) || "Target Exam",
+        date,
+        daily: Number(dailyEl && dailyEl.value) || 1
+      });
+    }
+    closeModal();
+    if (typeof toast === "function") toast("COUNTDOWN SAVED");
+    if (typeof S !== "undefined" && S.scr === "home" && typeof scr === "function") scr("home");
+    return true;
+  }
+  if (v === "goalclear") {
+    if (typeof clearGoal === "function") clearGoal();
+    closeModal();
+    if (typeof toast === "function") toast("COUNTDOWN REMOVED");
+    if (typeof S !== "undefined" && S.scr === "home" && typeof scr === "function") scr("home");
+    return true;
+  }
   if (v === "wake") {
     const b = loadBuddy();
     b.state = "awake";
@@ -1343,17 +1667,16 @@ function buddyAction(v) {
 function buddyOnQuizStart(opts) {
   const isSprint = !!(opts && opts.sprint);
   const isMistakes = !!(opts && opts.mistakes);
-  const pool = isMistakes
-    ? BD_QUIZ_LINES.reviewing
-    : isSprint
-      ? BD_QUIZ_LINES.sprinting
-      : BD_QUIZ_LINES.studying;
+  const isMixed = !!(opts && opts.mixed);
+  const mood = isMistakes ? "searching" : isMixed ? "planning" : isSprint ? "sprinting" : "studying";
+  const pool = BD_QUIZ_LINES[mood] || BD_QUIZ_LINES.studying;
   _bdQuiz = {
-    mood: isMistakes ? "reviewing" : (isSprint ? "sprinting" : "studying"),
+    mood,
     streak: 0,
     missRun: 0,
     sprint: isSprint,
     mistakes: isMistakes,
+    mixed: isMixed,
     declicReady: false,
     msg: pool[0],
     seq: (_bdQuiz.seq || 0) + 1
@@ -1377,6 +1700,10 @@ function buddyOnAnswer(isCorrect, opts) {
       _bdQuiz.mood = "reviewing";
       const pool = BD_QUIZ_LINES.reviewing;
       _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
+    } else if (_bdQuiz.mixed) {
+      _bdQuiz.mood = "planning";
+      const pool = BD_QUIZ_LINES.planning;
+      _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
     } else if (_bdQuiz.streak >= 2) {
       _bdQuiz.mood = "cheer";
       const pool = BD_QUIZ_LINES.cheer;
@@ -1384,7 +1711,7 @@ function buddyOnAnswer(isCorrect, opts) {
         ? `${_bdQuiz.streak} in a row! You're making me focus too.`
         : pool[_bdQuiz.seq % pool.length];
     } else {
-      _bdQuiz.mood = _bdQuiz.sprint ? "sprinting" : "ok";
+      _bdQuiz.mood = _bdQuiz.mixed ? "planning" : (_bdQuiz.sprint ? "sprinting" : "ok");
       const pool = BD_QUIZ_LINES.ok;
       _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
     }
@@ -1414,13 +1741,9 @@ function buddyOnNextQuestion() {
     _bdQuiz.mood = "declic";
     _bdQuiz.declicReady = true;
   } else {
-    _bdQuiz.mood = _bdQuiz.mistakes ? "reviewing" : (_bdQuiz.sprint ? "sprinting" : "studying");
+    _bdQuiz.mood = _bdQuiz.mistakes ? "searching" : _bdQuiz.mixed ? "planning" : (_bdQuiz.sprint ? "sprinting" : "studying");
     _bdQuiz.declicReady = false;
-    const pool = _bdQuiz.mistakes
-      ? BD_QUIZ_LINES.reviewing
-      : _bdQuiz.sprint
-        ? BD_QUIZ_LINES.sprinting
-        : BD_QUIZ_LINES.studying;
+    const pool = BD_QUIZ_LINES[_bdQuiz.mood] || BD_QUIZ_LINES.studying;
     _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
   }
 }
@@ -1437,14 +1760,18 @@ function buddyQuizBar() {
     _bdQuiz.mood === "declic" ? "declic" :
     _bdQuiz.mood === "cheer" ? "cheer" :
     _bdQuiz.mood === "encourage" ? "encourage" :
-    _bdQuiz.mistakes ? "reviewing" :
+    _bdQuiz.mood === "reviewing" ? "reviewing" :
+    _bdQuiz.mistakes ? "searching" :
+    _bdQuiz.mixed ? "planning" :
     _bdQuiz.sprint ? "sprinting" : "studying";
 
   const tag =
     _bdQuiz.mood === "declic" ? "DÉCLIC EXPRESS" :
     _bdQuiz.mood === "cheer" ? "ON A ROLL" :
     _bdQuiz.mood === "encourage" ? "KEEP GOING" :
-    _bdQuiz.mistakes ? "MISTAKE FIXER" :
+    _bdQuiz.mood === "reviewing" ? "MISTAKE FIXED!" :
+    _bdQuiz.mistakes ? "SEARCHING" :
+    _bdQuiz.mixed ? "MIXED DRILL" :
     _bdQuiz.sprint ? "2-MIN SPRINT" : "STUDY BUDDY";
 
   const declicBtn = _bdQuiz.declicReady

@@ -127,6 +127,99 @@ async function startMistakeDrill(subjName) {
   }
 }
 
+async function startMixedDrill(subjName) {
+  const sObj = typeof getSubject === "function" ? getSubject(subjName || S.subj) : null;
+  if (!sObj) { toast("PICK A SUBJECT FIRST"); return scr("subjects"); }
+  try {
+    if (!sObj.loaded) { toast("LOADING MIXED DRILL…"); await loadSubject(sObj); }
+    const name = sObj.name || sObj.n;
+    const qs = sObj.quizzes || DATA[name] || [];
+    if (!qs.length) { toast("NO QUIZZES AVAILABLE"); return scr("list"); }
+
+    const gs = typeof quizGroups === "function" ? quizGroups(qs) : [];
+    const buckets = (gs.length >= 2 ? gs.map(g => g.items.map(x => x.qz)) : qs.map(z => [z]));
+
+    const scored = buckets.map(list => {
+      const scores = list.map(z => typeof bestOf === "function" ? bestOf(z) : null).filter(v => v != null);
+      const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : -1;
+      const pool = [];
+      list.forEach(qz => {
+        (qz.questions || []).forEach(q => {
+          if (!isPage(q) && !q.examOnly) {
+            pool.push(Object.assign({}, q, { _mSub: name, _mQid: qz.qid, _mFile: qz.file }));
+          }
+        });
+      });
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return { avg, pool };
+    }).filter(b => b.pool.length > 0).sort((a, b) => a.avg - b.avg);
+
+    const TARGET = 8;
+    const picked = [];
+    let guard = 0;
+    while (picked.length < TARGET && guard < 40) {
+      let added = false;
+      for (const b of scored) {
+        if (picked.length >= TARGET) break;
+        if (b.pool.length) { picked.push(b.pool.pop()); added = true; }
+      }
+      if (!added) break;
+      guard++;
+    }
+
+    if (!picked.length) { toast("NO QUESTIONS READY"); return scr("list"); }
+
+    const seed = (Math.random() * 2147483646 | 0) + 1;
+    const rq = {
+      qid: "mixed/" + name,
+      title: `${name} · Mixed Drill`,
+      description: "Interleaved questions across chapters",
+      difficulty: "mixed",
+      level: "",
+      topic: name,
+      timerType: "wholeQuiz",
+      totalTime: 0,
+      confidence: false,
+      instructions: [],
+      pre: [],
+      teach: [],
+      notes: [],
+      questions: picked
+    };
+    S.subj = name;
+    S.quiz = rq;
+    S.mode = "study";
+    S.from = "list";
+    S.run = {
+      seed,
+      inst: false,
+      mixed: true,
+      mSub: name,
+      qz: rq,
+      mode: "study",
+      i: 0,
+      ans: rq.questions.map(q => initA(q)),
+      res: [],
+      conf: [],
+      stu: {},
+      checked: false,
+      left: 0,
+      hint: false,
+      ui: {},
+      t: 0
+    };
+    if (typeof buddyOnQuizStart === "function") buddyOnQuizStart({ mixed: true });
+    clearInterval(S.tm);
+    scr("q");
+  } catch (e) {
+    console.warn("Could not start mixed drill:", e);
+    toast("COULD NOT LOAD MIXED DRILL");
+  }
+}
+
 function buddySkipQuestion(){
  const R=S.run;
  if(!R||R.mode!=="study"||R.checked)return;
@@ -188,7 +281,7 @@ function prev(){const R=S.run;if(R.i<=0||inst(R))return;R.sx=null;R.i--;R.hint=f
 function next(force){const R=S.run;if(R&&R.lab){labRebuild();return}R.sx=null;if(!R.res[R.i]||(R.mode==="exam"&&!R.inst))R.res[R.i]=mark(curQ(),R.ans[R.i]);if(R.i>=R.qz.questions.length-1)return finish();R.i++;R.checked=(R.mode==="study"&&studyDone(R,R.i));R.hint=false;R.ui={};if(R.qz.timerType==="perQuestion")R.left=R.qz.totalTime;if(!R.lab&&typeof buddyOnNextQuestion==="function")buddyOnNextQuestion();renderQ(true)}
 function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)=>{if(!R.res[i]||(R.mode==="exam"&&!R.inst))R.res[i]=mark(q,R.ans[i])});
  if(R.mode==="exam"&&!R.inst&&!R.lab){R.qz.questions.forEach((q,i)=>{_logMistakeFor(R,q,R.res[i].got>=R.res[i].max)})}
- if(R.mode==="study"){if(!R.sprint&&!R.mistakes)clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();scr("done");return}
+ if(R.mode==="study"){if(!R.sprint&&!R.mistakes&&!R.mixed)clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();scr("done");return}
  const got=R.res.reduce((a,r)=>a+r.got,0),max=R.res.reduce((a,r)=>a+r.max,0);R.got=got;R.max=max;R.pct=Math.round(got/max*100);
  R.cal=R.conf.length?R.qz.questions.reduce((a,q,i)=>{const c=R.conf[i];if(c==null)return a;const right=R.res[i].got>=R.res[i].max;return a+[[.5,1,2],[0,-1,-2]][right?0:1][c]},0):null;
  const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.inst?"practice":R.mode,cal:R.cal,cb:comboOf(R.res)});if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
@@ -197,7 +290,7 @@ function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.in
 SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=R.checked,rs=R.res[R.i]||mark(q,a),conf=qz.confidence&&R.mode!=="study";
  const fresh=!!(R.checked&&R.fbx&&R.fbx.i===R.i&&!R.fbx.s);if(fresh)R.fbx.s=1;
  const segs=qz.questions.map((_,i)=>{let c=i<R.i?"d":i===R.i?"cur":"";if(isPage(qz.questions[i]))c+=" sm";else if(R.mode==="study"&&studyDone(R,i)&&(i<R.i||ch&&i===R.i)){const t=R.stu[i];c=t.ok?"ok":t.late?"part":"bad"}else if(inst(R)&&R.res[i]&&(i<R.i||ch&&i===R.i))c=stateOf(R.res[i]);return `<i class="${c}"></i>`}).join("");
- const tmr=R.sprint?`<div class="tmr spr${R.left<=0?" calm-end":""}" id="tm">${icoClock}<span>${R.left>0?fmtT(R.left):"NO RUSH"}</span></div>`:R.mistakes?`<div class="tmr mvk">FIX</div>`:R.mode==="study"?`<div class="tmr" style="background:var(--blu)">STUDY</div>`:`<div class="tmr${R.left<=10?" u":""}" id="tm">${icoClock}<span>${fmtT(Math.max(0,R.left))}</span></div>`;
+ const tmr=R.sprint?`<div class="tmr spr${R.left<=0?" calm-end":""}" id="tm">${icoClock}<span>${R.left>0?fmtT(R.left):"NO RUSH"}</span></div>`:R.mistakes?`<div class="tmr mvk">FIX</div>`:R.mixed?`<div class="tmr mix">MIXED</div>`:R.mode==="study"?`<div class="tmr" style="background:var(--blu)">STUDY</div>`:`<div class="tmr${R.left<=10?" u":""}" id="tm">${icoClock}<span>${fmtT(Math.max(0,R.left))}</span></div>`;
  const img=q.image&&q.type!=="labelling"?`<div class="qimg">${imgHtml(q.image)}</div>`:"";
  let fb="";
  if(R.mode==="study"){const t=R.stu[R.i]||{};

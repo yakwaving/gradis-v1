@@ -281,7 +281,7 @@ function exportResults(){const text=JSON.stringify({app:"gradis",version:1,expor
  download()}
 
 /* Quiz in progress: saved so it can be resumed */
-function persistRun(){const R=S.run;if(!R||S.scr!=="q"||R.redo||R.lab||R.sprint||R.mistakes)return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,inst:!!R.inst,seed:R.seed,i:R.i,ans:R.ans,res:R.res,conf:R.conf,stu:R.stu,checked:R.checked,left:R.left,t:R.t,ts:Date.now()}))}catch(e){console.error("Could not save quiz progress:",e)}}
+function persistRun(){const R=S.run;if(!R||S.scr!=="q"||R.redo||R.lab||R.sprint||R.mistakes||R.mixed)return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,inst:!!R.inst,seed:R.seed,i:R.i,ans:R.ans,res:R.res,conf:R.conf,stu:R.stu,checked:R.checked,left:R.left,t:R.t,ts:Date.now()}))}catch(e){console.error("Could not save quiz progress:",e)}}
 function clearRun(){try{localStorage.removeItem(K_RUN)}catch(e){}}
 function savedRun(){try{const s=JSON.parse(localStorage.getItem(K_RUN)||"null");if(!s)return null;if(s.mode==="practice")s.mode="study";s.sub=s.subj;s.file=(s.qid||"").split("/").pop();const qz=(DATA[s.subj]||[]).find(z=>z.qid===s.qid);if(!qz)return s;s.qz=runQuiz(qz,s.mode,s.seed);if(s.i>=s.qz.questions.length)return null;return s}catch(e){return null}}
 function resumeRun(){const s=savedRun();if(!s||!s.qz){toast("NOTHING TO RESUME");return scr("home")}
@@ -392,4 +392,64 @@ function dueMistakes(subjName) {
   return allMistakes(subjName)
     .filter(m => (Number(m.nextDue) || 0) <= now)
     .sort((a, b) => (a.box - b.box) || (b.misses - a.misses) || (a.lastMiss - b.lastMiss));
+}
+
+/* ---------- Exam Countdown & Daily Rhythm (v2.2.2) ---------- */
+const K_GOAL = "gradis.v1.goal";
+
+function loadGoal() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(K_GOAL) || "null");
+    if (raw && typeof raw === "object" && raw.date) {
+      return {
+        name: String(raw.name || "Target Exam").slice(0, 48),
+        date: String(raw.date),
+        daily: Math.max(1, Math.min(5, Number(raw.daily) || 1))
+      };
+    }
+  } catch (e) {
+    console.warn("Could not read Gradis Exam Goal:", e);
+  }
+  return null;
+}
+
+function saveGoal(goal) {
+  try {
+    if (!goal || !goal.date) {
+      localStorage.removeItem(K_GOAL);
+    } else {
+      localStorage.setItem(K_GOAL, JSON.stringify({
+        name: String(goal.name || "Target Exam").trim().slice(0, 48) || "Target Exam",
+        date: String(goal.date),
+        daily: Math.max(1, Math.min(5, Number(goal.daily) || 1))
+      }));
+    }
+  } catch (e) {
+    console.error("Could not save Gradis Exam Goal:", e);
+  }
+}
+
+function clearGoal() {
+  saveGoal(null);
+}
+
+function goalDaysLeft(goal) {
+  if (!goal || !goal.date) return null;
+  const parts = String(goal.date).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(n => !isFinite(n))) return null;
+  const targetUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((targetUtc - todayUtc) / 864e5);
+}
+
+function todaySessionsCount() {
+  const today = dayNum(Date.now());
+  const examToday = (typeof HIST !== "undefined" && Array.isArray(HIST))
+    ? HIST.filter(h => dayNum(h.ts) === today).length
+    : 0;
+  const studyToday = (typeof STUDY !== "undefined" && Array.isArray(STUDY))
+    ? STUDY.filter(e => e && e.done && dayNum(e.ts) === today).length
+    : 0;
+  return examToday + studyToday;
 }

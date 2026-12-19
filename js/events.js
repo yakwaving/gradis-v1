@@ -48,6 +48,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"buddy":if(typeof buddyAction==="function")buddyAction(v);return;
  case"sprint":if(typeof startSprint==="function")startSprint();return;
  case"mistakes":if(typeof startMistakeDrill==="function")startMistakeDrill(v||null);return;
+ case"mixed":if(typeof startMixedDrill==="function")startMixedDrill(v||S.subj);return;
+ case"goal":if(typeof buddyOpenGoal==="function")buddyOpenGoal();return;
  case"calco":return calcOpen();
  case"calcx":return calcClose();
  case"calc":return calcKey(v);
@@ -89,7 +91,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"install":if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}closeModal();return;
  case"reload":return applyUpdate();
  case"retry":return boot();
- case"leave":{const wasSprint=!!(S.run&&S.run.sprint),wasMistakes=!!(S.run&&S.run.mistakes),mSub=S.run&&S.run.mSub;clearInterval(S.tm);if(!wasSprint&&!wasMistakes)clearRun();S.run=null;if(wasSprint){S.tab="home";return scr("home")}if(wasMistakes){if(mSub)return scr("list");S.tab="home";return scr("home")}return scr("landing")}
+ case"leave":{const wasSprint=!!(S.run&&S.run.sprint),wasMistakes=!!(S.run&&S.run.mistakes),wasMixed=!!(S.run&&S.run.mixed),mSub=S.run&&S.run.mSub;clearInterval(S.tm);if(!wasSprint&&!wasMistakes&&!wasMixed)clearRun();S.run=null;if(wasSprint){S.tab="home";return scr("home")}if(wasMistakes||wasMixed){if(mSub)return scr("list");S.tab="home";return scr("home")}return scr("landing")}
  case"result":return scr("result");
  case"redo":return redoMissed();
  case"review":return scr("review");
@@ -167,7 +169,7 @@ function matchLines(){const mt=document.querySelector(".mt"),R=S.run;if(!mt||!R|
 function settingsModal(){
  const tp=getThemePref();
  const thm=`<div class="thm-box"><div class="lbl">THEME</div><div class="thm-seg" role="group" aria-label="Theme">${[["auto","AUTO"],["light","LIGHT"],["dark","DARK"]].map(([m,lb])=>`<button type="button" class="${tp===m?"on":""}" data-a="theme:${m}" aria-pressed="${tp===m}">${lb}</button>`).join("")}</div></div>`;
- modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button><button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
+ modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="goal">EXAM COUNTDOWN: ${typeof loadGoal==="function"&&loadGoal()?esc(loadGoal().name.toUpperCase()):"OFF"}</button><button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button><button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
 }
 /* maths keypad: keep the cursor in the text box while keys are tapped */
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".mk"))e.preventDefault()});
