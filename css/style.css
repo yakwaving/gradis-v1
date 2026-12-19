@@ -3533,7 +3533,8 @@ textarea::placeholder,
 #st.wide .bd-svg.room{width:336px;height:120px}
 .bd-win-btn{position:absolute;top:6px;min-width:28px;height:26px;padding:0 7px;border:1.5px solid #c3cde8;border-radius:8px;background:rgba(255,255,255,.88);color:var(--navy);font:800 12px/1 'DM Sans',sans-serif;display:inline-grid;place-items:center;cursor:pointer}
 .bd-win-btn::after{content:"";position:absolute;inset:-9px;min-width:44px;min-height:44px}
-.bd-win-btn.tl{left:6px}.bd-win-btn.tr{right:6px}
+.bd-win-btn.bd-l { left: 6px; }
+.bd-win-btn.bd-r { right: 6px; }
 .bd-win-btn:active{transform:scale(.94)}
 .bd-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .bd-pill{min-height:44px;padding:0 8px;border:1.5px solid #d4def5;border-radius:11px;background:#f4f7ff;color:var(--navy);font:800 12px/1.1 'DM Sans',sans-serif;letter-spacing:.03em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3571,3 +3572,14 @@ textarea::placeholder,
 :root[data-theme="dark"] .fcs-mins button{background:var(--surf);border-color:var(--bdr);color:var(--navy)}
 :root[data-theme="dark"] .fcs-mins button.on{background:var(--y);color:#141d3d;border-color:var(--yd)}
 @media(prefers-reduced-motion:reduce){.bd-win,.fcs-prog i{transition:none!important}}
+
+/* Dark Mode specificity polish for yellow CTA chips & Mistake Vault home card */
+:root[data-theme="dark"] .chip.y {
+  background: var(--y);
+  color: #141d3d;
+}
+
+:root[data-theme="dark"] .cont.mvk-home {
+  background: var(--teald);
+  color: #fff;
+}

@@ -1,16 +1,23 @@
-/* ---------- Gradis Buddy (v2.2.4) : Compact Desk + Expanded Room + Trophy Shelf + Focus Timer ---------- */
+/* ---------- Gradis Buddy (v2.2.4b) : 64x40 Compact Desk <-> 112x40 Full Room + Focus Timer ---------- */
 const K_BUDDY = "gradis.v1.buddy";
 
-const BD_W = 64;
+const BD_COMPACT_W = 64;
+const BD_FULL_W = 112;
 const BD_H = 40;
-const _bdBuf = new Array(BD_W * BD_H).fill(null);
+let _bdW = BD_COMPACT_W;
+let _bdOx = 0;
+const _bdBuf = new Array(BD_FULL_W * BD_H).fill(null);
 const _bdSvgCache = new Map();
 
-function _bdClear() { _bdBuf.fill(null); }
+function _bdClear(w) {
+  _bdW = w || BD_COMPACT_W;
+  _bdOx = 0;
+  _bdBuf.fill(null);
+}
 function _bdPx(x, y, t) {
-  const ix = Math.round(x), iy = Math.round(y);
-  if (ix < 0 || ix >= BD_W || iy < 0 || iy >= BD_H) return;
-  _bdBuf[iy * BD_W + ix] = t;
+  const ix = Math.round(x + _bdOx), iy = Math.round(y);
+  if (ix < 0 || ix >= _bdW || iy < 0 || iy >= BD_H) return;
+  _bdBuf[iy * _bdW + ix] = t;
 }
 function _bdRect(x, y, w, h, t) {
   for (let dy = 0; dy < h; dy++) {
@@ -27,7 +34,7 @@ function _bdStamp(grid, ox, oy) {
   }
 }
 
-/* ---------- Shared Table, Chair, Lamp & Props (64x40) ---------- */
+/* ---------- Shared Desk, Chair, Lamp & Props (Local 64x40 Coords) ---------- */
 
 function _bdFloorAndChair(cx, leftFootTap, rightFootTap) {
   _bdRect(4, 36, 56, 1, "#");
@@ -72,7 +79,8 @@ function _bdDeskTable() {
   _bdRect(11, 28, 42, 1, "#");
 }
 
-function _bdDeskLamp(isOn, f) {
+function _bdDeskLamp(defaultOn, f, lampOverride) {
+  const isOn = lampOverride === true ? true : lampOverride === false ? false : defaultOn;
   const flicker = isOn && f === 2;
   if (isOn) {
     const wide = f === 1;
@@ -167,12 +175,10 @@ function _bdMiniTv(ox, oy, f) {
   _bdPx(ox - 1, oy + 4 + (f % 2), "*");
 }
 
-/* Approved v2.1.3 prop: Round 1-bit desk stopwatch */
 function _bdDeskStopwatch(ox, oy, f) {
   const press = (f === 0 || f === 2) ? 1 : 0;
   _bdRect(ox + 2, oy - 1 + press, 3, 1, "#");
   _bdPx(ox + 3, oy, "#");
-
   _bdStamp([
     "..###..",
     ".#===#.",
@@ -183,20 +189,12 @@ function _bdDeskStopwatch(ox, oy, f) {
     "..###.."
   ], ox, oy + 1);
 
-  if (f === 0) {
-    _bdPx(ox + 3, oy + 3, "*");
-  } else if (f === 1) {
-    _bdPx(ox + 4, oy + 4, "*");
-    _bdPx(ox + 7, oy + 2, "*");
-  } else if (f === 2) {
-    _bdPx(ox + 3, oy + 5, "*");
-  } else {
-    _bdPx(ox + 2, oy + 4, "*");
-    _bdPx(ox - 1, oy + 2, "*");
-  }
+  if (f === 0) _bdPx(ox + 3, oy + 3, "*");
+  else if (f === 1) { _bdPx(ox + 4, oy + 4, "*"); _bdPx(ox + 7, oy + 2, "*"); }
+  else if (f === 2) _bdPx(ox + 3, oy + 5, "*");
+  else { _bdPx(ox + 2, oy + 4, "*"); _bdPx(ox - 1, oy + 2, "*"); }
 }
 
-/* Approved v2.1.3 prop: Floating 1-bit "Aha!" Lightbulb for Déclic Express */
 function _bdDeclicBulb(ox, oy, f) {
   const lit = f >= 1;
   _bdStamp([
@@ -216,32 +214,22 @@ function _bdDeclicBulb(ox, oy, f) {
     _bdRect(ox + 2, oy + 4, 3, 1, "*");
     _bdPx(ox + 2, oy + 2, "=");
     _bdPx(ox + 3, oy + 4, "#");
-
     if (f === 1) {
-      _bdPx(ox + 3, oy - 1, "*");
-      _bdPx(ox, oy, "*");
-      _bdPx(ox + 6, oy, "*");
-      _bdPx(ox - 1, oy + 3, "*");
-      _bdPx(ox + 7, oy + 3, "*");
+      _bdPx(ox + 3, oy - 1, "*"); _bdPx(ox, oy, "*"); _bdPx(ox + 6, oy, "*");
+      _bdPx(ox - 1, oy + 3, "*"); _bdPx(ox + 7, oy + 3, "*");
     } else if (f === 2) {
-      _bdPx(ox + 3, oy - 2, "*");
-      _bdPx(ox - 1, oy - 1, "*");
-      _bdPx(ox + 7, oy - 1, "*");
-      _bdPx(ox - 2, oy + 3, "*");
-      _bdPx(ox + 8, oy + 3, "*");
-      _bdPx(ox, oy + 5, "*");
-      _bdPx(ox + 6, oy + 5, "*");
-    } else if (f === 3) {
-      _bdPx(ox + 3, oy - 1, "*");
-      _bdPx(ox, oy, "*");
-      _bdPx(ox + 6, oy, "*");
+      _bdPx(ox + 3, oy - 2, "*"); _bdPx(ox - 1, oy - 1, "*"); _bdPx(ox + 7, oy - 1, "*");
+      _bdPx(ox - 2, oy + 3, "*"); _bdPx(ox + 8, oy + 3, "*");
+      _bdPx(ox, oy + 5, "*"); _bdPx(ox + 6, oy + 5, "*");
+    } else {
+      _bdPx(ox + 3, oy - 1, "*"); _bdPx(ox, oy, "*"); _bdPx(ox + 6, oy, "*");
     }
   } else {
     _bdPx(ox + 3, oy + 3, "~");
   }
 }
 
-/* Approved v2.1.4 prop: 9x8 1-bit Desk Trophy with hollow handles & rim glint */
+/* Exact 9x8 Celebrating Trophy (shared by Celebrating desk & Evolving Trophy Shelf) */
 function _bdDeskTrophy(ox, oy, f) {
   _bdStamp([
     "..#####..",
@@ -265,7 +253,6 @@ function _bdDeskTrophy(ox, oy, f) {
   }
 }
 
-/* Approved v2.1.4 prop: Two-handed Tea Break mug (5px sealed bottom + rising vapour) */
 function _bdHeldTeaMug(cx, oy, f) {
   const ox = cx - 4;
   _bdStamp([
@@ -280,49 +267,26 @@ function _bdHeldTeaMug(cx, oy, f) {
   const rimY = oy;
 
   if (f === 0) {
-    _bdPx(rx,     rimY - 2, "~");
-    _bdPx(rx + 1, rimY - 3, "~");
-    _bdPx(rx + 2, rimY - 4, "=");
-    _bdPx(rx + 1, rimY - 5, "~");
-    _bdPx(rx + 2, rimY - 7, "~");
-    _bdPx(lx,     rimY - 2, "~");
-    _bdPx(lx - 1, rimY - 3, "=");
-    _bdPx(lx,     rimY - 5, "~");
+    _bdPx(rx, rimY - 2, "~"); _bdPx(rx + 1, rimY - 3, "~"); _bdPx(rx + 2, rimY - 4, "=");
+    _bdPx(rx + 1, rimY - 5, "~"); _bdPx(rx + 2, rimY - 7, "~");
+    _bdPx(lx, rimY - 2, "~"); _bdPx(lx - 1, rimY - 3, "="); _bdPx(lx, rimY - 5, "~");
   } else if (f === 1) {
-    _bdPx(rx,     rimY - 1, "~");
-    _bdPx(rx + 1, rimY - 2, "~");
-    _bdPx(rx + 2, rimY - 3, "=");
-    _bdPx(rx + 1, rimY - 4, "~");
-    _bdPx(rx,     rimY - 5, "~");
-    _bdPx(rx + 1, rimY - 6, "*");
+    _bdPx(rx, rimY - 1, "~"); _bdPx(rx + 1, rimY - 2, "~"); _bdPx(rx + 2, rimY - 3, "=");
+    _bdPx(rx + 1, rimY - 4, "~"); _bdPx(rx, rimY - 5, "~"); _bdPx(rx + 1, rimY - 6, "*");
     _bdPx(rx + 2, rimY - 8, "~");
-    _bdPx(lx - 1, rimY - 2, "~");
-    _bdPx(lx,     rimY - 3, "=");
-    _bdPx(lx - 1, rimY - 5, "~");
+    _bdPx(lx - 1, rimY - 2, "~"); _bdPx(lx, rimY - 3, "="); _bdPx(lx - 1, rimY - 5, "~");
   } else if (f === 2) {
-    _bdPx(rx,     rimY - 1, "~");
-    _bdPx(rx + 1, rimY - 2, "=");
-    _bdPx(rx + 2, rimY - 3, "~");
-    _bdPx(rx + 1, rimY - 4, "~");
-    _bdPx(rx + 2, rimY - 6, "~");
-    _bdPx(rx + 2, rimY - 7, "*");
-    _bdPx(lx,     rimY - 1, "=");
-    _bdPx(lx - 1, rimY - 2, "~");
-    _bdPx(lx,     rimY - 4, "*");
+    _bdPx(rx, rimY - 1, "~"); _bdPx(rx + 1, rimY - 2, "="); _bdPx(rx + 2, rimY - 3, "~");
+    _bdPx(rx + 1, rimY - 4, "~"); _bdPx(rx + 2, rimY - 6, "~"); _bdPx(rx + 2, rimY - 7, "*");
+    _bdPx(lx, rimY - 1, "="); _bdPx(lx - 1, rimY - 2, "~"); _bdPx(lx, rimY - 4, "*");
     _bdPx(lx - 1, rimY - 5, "~");
   } else {
-    _bdPx(rx,     rimY - 2, "=");
-    _bdPx(rx + 1, rimY - 3, "~");
-    _bdPx(rx,     rimY - 4, "~");
-    _bdPx(rx + 1, rimY - 5, "~");
-    _bdPx(rx + 2, rimY - 7, "~");
-    _bdPx(lx,     rimY - 3, "~");
-    _bdPx(lx - 1, rimY - 4, "~");
-    _bdPx(lx,     rimY - 6, "=");
+    _bdPx(rx, rimY - 2, "="); _bdPx(rx + 1, rimY - 3, "~"); _bdPx(rx, rimY - 4, "~");
+    _bdPx(rx + 1, rimY - 5, "~"); _bdPx(rx + 2, rimY - 7, "~");
+    _bdPx(lx, rimY - 3, "~"); _bdPx(lx - 1, rimY - 4, "~"); _bdPx(lx, rimY - 6, "=");
   }
 }
 
-/* Approved v2.2.1 prop: Open Mistake Workbook right on the desk (✗ -> erasing -> ✓ on the page) */
 function _bdMistakeBook(cx, oy, f) {
   const ox = cx - 8;
   _bdStamp([
@@ -336,33 +300,23 @@ function _bdMistakeBook(cx, oy, f) {
 
   const px = ox + 10;
   const py = oy + 1;
-
   if (f === 0) {
-    _bdPx(px + 1, py,     "#"); _bdPx(px + 3, py,     "#");
+    _bdPx(px + 1, py, "#"); _bdPx(px + 3, py, "#");
     _bdPx(px + 2, py + 1, "#");
     _bdPx(px + 1, py + 2, "#"); _bdPx(px + 3, py + 2, "#");
   } else if (f === 1) {
-    _bdPx(px + 1, py,     "~"); _bdPx(px + 3, py,     "~");
+    _bdPx(px + 1, py, "~"); _bdPx(px + 3, py, "~");
     _bdPx(px + 2, py + 1, "~");
     _bdPx(px + 1, py + 2, "#"); _bdPx(px + 3, py + 2, "~");
-    _bdPx(px + 1, oy - 1, "~");
-    _bdPx(px + 4, oy - 2, "=");
+    _bdPx(px + 1, oy - 1, "~"); _bdPx(px + 4, oy - 2, "=");
   } else {
-    _bdPx(px,     py + 1, "*");
-    _bdPx(px + 1, py + 2, "*");
-    _bdPx(px + 2, py + 3, "*");
-    _bdPx(px + 2, py + 2, "*");
-    _bdPx(px + 3, py + 1, "*");
-    _bdPx(px + 4, py,     "*");
-
-    if (f === 2) {
-      _bdPx(px - 1, oy - 2, "*");
-      _bdPx(px + 5, oy - 2, "*");
-    }
+    _bdPx(px, py + 1, "*"); _bdPx(px + 1, py + 2, "*");
+    _bdPx(px + 2, py + 3, "*"); _bdPx(px + 2, py + 2, "*");
+    _bdPx(px + 3, py + 1, "*"); _bdPx(px + 4, py, "*");
+    if (f === 2) { _bdPx(px - 1, oy - 2, "*"); _bdPx(px + 5, oy - 2, "*"); }
   }
 }
 
-/* Approved v2.2.2 prop: 11x10 Desk Calendar with real Page Tear + ★ Exam Target */
 function _bdTearCalendar(ox, oy, f) {
   _bdStamp([
     "..#.....#..",
@@ -383,40 +337,20 @@ function _bdTearCalendar(ox, oy, f) {
   if (f === 0) {
     _bdRect(ox + 2, oy + 5, 7, 1, "~");
     _bdRect(ox + 2, oy + 7, 5, 1, "~");
-    _bdPx(ox + 1, oy + 8, "~");
-    _bdPx(ox + 2, oy + 8, "#");
+    _bdPx(ox + 1, oy + 8, "~"); _bdPx(ox + 2, oy + 8, "#");
   } else if (f === 1) {
     _bdPx(ox + 5, oy + 6, "~");
-    _bdStamp([
-      "..#####.",
-      ".#=====#",
-      "#=~~~==#",
-      "#=====#.",
-      "######.."
-    ], ox + 2, oy - 3);
+    _bdStamp(["..#####.", ".#=====#", "#=~~~==#", "#=====#.", "######.."], ox + 2, oy - 3);
   } else if (f === 2) {
-    _bdStamp([
-      ".###.",
-      "#=~=#",
-      "###.."
-    ], ox + 10, oy - 5);
+    _bdStamp([".###.", "#=~=#", "###.."], ox + 10, oy - 5);
     _bdPx(ox + 9, oy - 1, "~");
-    _bdStamp([
-      ".*.",
-      "***",
-      ".*."
-    ], ox + 4, oy + 5);
+    _bdStamp([".*.", "***", ".*."], ox + 4, oy + 5);
     _bdPx(ox + 5, oy - 2, "*");
   } else {
-    _bdStamp([
-      ".*.",
-      "***",
-      ".*."
-    ], ox + 4, oy + 5);
+    _bdStamp([".*.", "***", ".*."], ox + 4, oy + 5);
   }
 }
 
-/* Approved v2.2.2 prop: Open Workbook + Sweeping 1-bit Magnifying Glass (spots hidden ✗) */
 function _bdSearchBookAndGlass(cx, oy, f) {
   const ox = cx - 8;
   _bdStamp([
@@ -427,209 +361,205 @@ function _bdSearchBookAndGlass(cx, oy, f) {
     "#=======#=======#",
     "########~########"
   ], ox, oy);
-
   if (f < 2) _bdPx(ox + 12, oy + 3, "#");
 
   const gx = [ox + 1, ox + 5, ox + 9, ox + 9][f];
   const gy = [oy - 2, oy - 2, oy - 3, oy - 2][f];
-
-  _bdPx(gx + 6, gy + 5, "#");
-  _bdPx(gx + 7, gy + 6, "#");
-
-  _bdStamp([
-    "..###..",
-    ".#===#.",
-    "#=====#",
-    "#=====#",
-    ".#===#.",
-    "..###.."
-  ], gx, gy);
+  _bdPx(gx + 6, gy + 5, "#"); _bdPx(gx + 7, gy + 6, "#");
+  _bdStamp(["..###..", ".#===#.", "#=====#", "#=====#", ".#===#.", "..###.."], gx, gy);
 
   if (f === 0 || f === 1) {
     _bdRect(gx + 2, gy + 2, 3, 1, "~");
     _bdRect(gx + 2, gy + 3, 2, 1, "~");
     _bdPx(gx + 2, gy + 1, "=");
   } else {
-    const ix = gx + 2;
-    const iy = gy + 1;
-    _bdPx(ix,     iy,     "#"); _bdPx(ix + 2, iy,     "#");
+    const ix = gx + 2, iy = gy + 1;
+    _bdPx(ix, iy, "#"); _bdPx(ix + 2, iy, "#");
     _bdPx(ix + 1, iy + 1, "#");
-    _bdPx(ix,     iy + 2, "#"); _bdPx(ix + 2, iy + 2, "#");
-    if (f === 2) {
-      _bdPx(gx + 1, gy + 2, "*");
-      _bdPx(gx + 5, gy + 2, "*");
-    }
+    _bdPx(ix, iy + 2, "#"); _bdPx(ix + 2, iy + 2, "#");
+    if (f === 2) { _bdPx(gx + 1, gy + 2, "*"); _bdPx(gx + 5, gy + 2, "*"); }
   }
-
   _bdStamp(["###", "#=#", "###"], gx + 7, gy + 4);
 }
 
-/* Approved v2.2.3 prop: Clean Paper Flashcard Deck (Zero Yellow Emission) */
 function _bdFlashcardDeck(ox, oy, f) {
-  _bdStamp([
-    ".######.",
-    "#======#",
-    "########",
-    "#=~~~~=#",
-    "########"
-  ], ox, oy);
-  _bdPx(ox + 2, oy + 1, "~");
-  _bdPx(ox + 3, oy + 1, "~");
+  _bdStamp([".######.", "#======#", "########", "#=~~~~=#", "########"], ox, oy);
+  _bdPx(ox + 2, oy + 1, "~"); _bdPx(ox + 3, oy + 1, "~");
   if (f === 2) _bdPx(ox + 5, oy + 1, "#");
 }
 
-/* Approved v2.2.3 prop: Two-handed Paper Flashcard Flip (Pure Ink & Paper) */
 function _bdHeldFlashcard(cx, oy, f) {
   if (f === 1) {
-    _bdStamp([
-      ".###.",
-      "#===#",
-      "#=~=#",
-      "#=~=#",
-      "#===#",
-      ".###."
-    ], cx - 2, oy - 2);
+    _bdStamp([".###.", "#===#", "#=~=#", "#=~=#", "#===#", ".###."], cx - 2, oy - 2);
     _bdStamp(["##", "#=", "##"], cx - 5, oy);
     _bdStamp(["##", "=#", "##"], cx + 4, oy);
-    _bdPx(cx - 4, oy - 2, "~");
-    _bdPx(cx + 4, oy - 2, "~");
+    _bdPx(cx - 4, oy - 2, "~"); _bdPx(cx + 4, oy - 2, "~");
     return;
   }
-
   const lifted = f === 2 ? -1 : 0;
   const revealed = f >= 2;
-  const card = revealed ? [
-    ".#########.",
-    "#=========#",
-    "#==#####==#",
-    "#===~~~===#",
-    "#=========#",
-    ".#########."
+  _bdStamp(revealed ? [
+    ".#########.", "#=========#", "#==#####==#", "#===~~~===#", "#=========#", ".#########."
   ] : [
-    ".#########.",
-    "#=========#",
-    "#==~~=~~==#",
-    "#===~~~===#",
-    "#=========#",
-    ".#########."
-  ];
-  _bdStamp(card, cx - 5, oy + lifted);
+    ".#########.", "#=========#", "#==~~=~~==#", "#===~~~===#", "#=========#", ".#########."
+  ], cx - 5, oy + lifted);
   _bdStamp(["##", "#=", "##"], cx - 7, oy + 1 + lifted);
   _bdStamp(["##", "=#", "##"], cx + 6, oy + 1 + lifted);
 }
 
+/* ---------- v2.2.4 Expandable Full Room (112x40) Props & Evolving Trophy Shelf ---------- */
 
-/* ---------- Passive Unlockable Room Accents (Never Overlap Buddy or Desk) ---------- */
+function _bdWallClock(ox, oy, f) {
+  _bdStamp([
+    "..###..",
+    ".#===#.",
+    "#=====#",
+    "#==#==#",
+    "#=====#",
+    ".#===#.",
+    "..###.."
+  ], ox, oy);
+  _bdPx(ox + 3, oy + 1, "*");
+  if (f === 0) _bdPx(ox + 3, oy + 2, "#");
+  else if (f === 1) _bdPx(ox + 4, oy + 3, "#");
+  else if (f === 2) _bdPx(ox + 3, oy + 4, "#");
+  else _bdPx(ox + 2, oy + 3, "#");
+}
 
-function _bdRoomUnlocks(unlocked) {
+function _bdShelfPlank(ox, oy, width, bracketXs) {
+  _bdRect(ox, oy, width, 1, "#");
+  _bdPx(ox, oy + 1, "#");
+  _bdRect(ox + 1, oy + 1, width - 2, 1, "=");
+  _bdPx(ox + width - 1, oy + 1, "#");
+  _bdRect(ox + 1, oy + 2, width - 2, 1, "~");
+  for (let i = 0; i < bracketXs.length; i++) {
+    const bx = bracketXs[i];
+    _bdPx(bx, oy + 1, "#");
+    _bdPx(bx, oy + 2, "#");
+  }
+}
+
+/* Evolving Trophy Shelf (0 -> 6 exact 9x8 Celebrating Trophies) */
+function _bdEvolvingTrophyShelf(count, f) {
+  const n = Math.max(0, Math.min(6, Number(count) || 0));
+  if (n <= 0) return;
+
+  if (n === 1) {
+    _bdShelfPlank(88, 11, 13, [90, 98]);
+    _bdDeskTrophy(90, 3, f);
+  } else if (n === 2) {
+    _bdShelfPlank(83, 11, 23, [85, 103]);
+    _bdDeskTrophy(85, 3, f);
+    _bdDeskTrophy(95, 3, (f + 2) % 4);
+  } else {
+    _bdShelfPlank(79, 11, 31, [81, 94, 107]);
+    _bdDeskTrophy(80, 3, f);
+    _bdDeskTrophy(90, 3, (f + 1) % 4);
+    _bdDeskTrophy(100, 3, (f + 2) % 4);
+  }
+
+  if (n === 4) {
+    _bdShelfPlank(88, 24, 13, [90, 98]);
+    _bdDeskTrophy(90, 16, (f + 3) % 4);
+  } else if (n === 5) {
+    _bdShelfPlank(83, 24, 23, [85, 103]);
+    _bdDeskTrophy(85, 16, (f + 3) % 4);
+    _bdDeskTrophy(95, 16, (f + 1) % 4);
+  } else if (n >= 6) {
+    _bdShelfPlank(79, 24, 31, [81, 94, 107]);
+    _bdDeskTrophy(80, 16, (f + 3) % 4);
+    _bdDeskTrophy(90, 16, f);
+    _bdDeskTrophy(100, 16, (f + 1) % 4);
+  }
+}
+
+function _bdSleepingCat(ox, oy, f) {
+  const breathe = f === 1 || f === 2;
+  _bdRect(ox - 1, oy + 4, 10, 1, "~");
+  _bdStamp(breathe ? [
+    ".#.#....",
+    "#===###.",
+    "#=~====#",
+    ".######."
+  ] : [
+    "........",
+    ".#.#.##.",
+    "#=~====#",
+    ".######."
+  ], ox, oy + 1);
+
+  if (f === 0 || f === 2) _bdPx(ox + 7, oy + 2, "#");
+  else if (f === 1) _bdPx(ox + 7, oy + 1, "#");
+  else _bdPx(ox + 6, oy + 1, "#");
+  if (f === 2) _bdPx(ox + 2, oy, "*");
+}
+
+function _bdExpandedRoomProps(f, unlocked, trophies) {
   const set = new Set(unlocked || []);
+  _bdOx = 0;
 
-  if (set.has("poster")) {
-    _bdStamp([
-      "######",
-      "#====#",
-      "#=**=#",
-      "#====#",
-      "######"
-    ], 4, 3);
+  /* Full room floor spanning x=2..109 */
+  _bdRect(2, 36, 108, 1, "#");
+  for (let x = 4; x <= 107; x++) {
+    if (x % 2 === 0) _bdPx(x, 37, "~");
   }
 
   if (set.has("window")) {
     const h = new Date().getHours();
     const isNight = h >= 19 || h < 6;
     _bdStamp(isNight ? [
-      "..#####..",
-      ".#.#*#.#.",
-      "#.#.#.#.#",
-      "#..#.#..#",
-      "#=======#",
-      "#==#====#",
-      "#=###=#=#",
-      "#########"
+      "..#####..", ".#.#*#.#.", "#.#.#.#.#", "#..#.#..#",
+      "#=======#", "#==#====#", "#=###=#=#", "#########"
     ] : [
-      "..#####..",
-      ".#=====#.",
-      "#=======#",
-      "#==~~~==#",
-      "#=======#",
-      "#==#====#",
-      "#=###=#=#",
-      "#########"
-    ], 51, 2);
+      "..#####..", ".#=====#.", "#=======#", "#==~~~==#",
+      "#=======#", "#==#====#", "#=###=#=#", "#########"
+    ], 4, 3);
+  }
+
+  if (set.has("poster")) {
+    _bdStamp(["######", "#====#", "#=**=#", "#====#", "######"], 15, 4);
+  }
+
+  if (set.has("clock")) {
+    _bdWallClock(23, 4, f);
   }
 
   if (set.has("books2")) {
-    _bdStamp([
-      ".#####.",
-      "#=====#",
-      "#######",
-      "#=~~~~#",
-      "#######"
-    ], 5, 31);
+    _bdStamp([".#####.", "#=====#", "#######", "#=~~~~#", "#######"], 5, 31);
+    _bdStamp(["#######", "#=~~~~#", "#######"], 83, 33);
   } else if (set.has("books1")) {
-    _bdStamp([
-      "#######",
-      "#=~~~~#",
-      "#######"
-    ], 5, 33);
+    _bdStamp(["#######", "#=~~~~#", "#######"], 5, 33);
+  }
+
+  if (set.has("cat")) {
+    _bdSleepingCat(17, 31, f);
   }
 
   if (set.has("plant")) {
-    _bdStamp([
-      "..#.#..",
-      ".##.##.",
-      "..###..",
-      ".#####.",
-      ".#===#.",
-      "..###..",
-      "..###.."
-    ], 53, 29);
+    _bdStamp(["..#.#..", ".##.##.", "..###..", ".#####.", ".#===#.", "..###..", "..###.."], 99, 29);
   }
+
+  _bdEvolvingTrophyShelf(trophies, f);
 }
 
 /* ---------- Buddy Character Primitives ---------- */
 
 function _bdTorso(cx, topY, shape) {
   const torso = shape === "squash" ? [
-    ".#########.",
-    "#=========#",
-    "#=========#",
-    "#=========#",
-    "#=========#",
-    "#=========#"
+    ".#########.", "#=========#", "#=========#", "#=========#", "#=========#", "#=========#"
   ] : [
-    ".#######.",
-    "#=======#",
-    "#=======#",
-    "#=======#",
-    "#=======#",
-    "#=======#"
+    ".#######.", "#=======#", "#=======#", "#=======#", "#=======#", "#=======#"
   ];
   _bdStamp(torso, Math.round(cx - torso[0].length / 2), topY);
 }
 
 function _bdHead(cx, topY, shape, eyeStyle, gazeX, eyeDipY, blush, mouth) {
   const grid = shape === "squash" ? [
-    "..###########..",
-    ".#===========#.",
-    "#=============#",
-    "#=============#",
-    "#=============#",
-    "#=============#",
-    "#=============#",
-    ".#===========#.",
-    "..###########.."
+    "..###########..", ".#===========#.", "#=============#", "#=============#",
+    "#=============#", "#=============#", "#=============#", ".#===========#.", "..###########.."
   ] : [
-    "..#########..",
-    ".#=========#.",
-    "#===========#",
-    "#===========#",
-    "#===========#",
-    "#===========#",
-    "#===========#",
-    "#===========#",
-    ".#=========#.",
-    "..#########.."
+    "..#########..", ".#=========#.", "#===========#", "#===========#", "#===========#",
+    "#===========#", "#===========#", "#===========#", ".#=========#.", "..#########.."
   ];
   _bdStamp(grid, Math.round(cx - grid[0].length / 2), topY);
 
@@ -672,10 +602,8 @@ function _bdSprintHeadband(cx, headTopY, f) {
   _bdRect(cx - 5, by, 11, 1, "*");
   _bdPx(cx + 6, by, "#");
   const wave = f % 2 === 0 ? 0 : 1;
-  _bdPx(cx + 7, by - 1 + wave, "*");
-  _bdPx(cx + 8, by - 1 + wave, "#");
-  _bdPx(cx + 7, by + 1, "*");
-  _bdPx(cx + 8, by + 2 - wave, "#");
+  _bdPx(cx + 7, by - 1 + wave, "*"); _bdPx(cx + 8, by - 1 + wave, "#");
+  _bdPx(cx + 7, by + 1, "*"); _bdPx(cx + 8, by + 2 - wave, "#");
 }
 
 function _bdHairTuft(cx, headTopY, mode) {
@@ -694,124 +622,80 @@ function _bdHairTuft(cx, headTopY, mode) {
 function _bdTableController(cx, oy, lPress, rPress) {
   const ox = cx - 7;
   _bdStamp([
-    "..###.....###..",
-    ".#===#####===#.",
-    "#=#=========#=#",
-    "#=#===~~~===#=#",
-    ".##==#####==##.",
-    "..###.....###.."
+    "..###.....###..", ".#===#####===#.", "#=#=========#=#",
+    "#=#===~~~===#=#", ".##==#####==##.", "..###.....###.."
   ], ox, oy);
-
   if (lPress) _bdRect(ox + 3, oy + 1, 2, 1, "*");
   else _bdRect(ox + 3, oy, 2, 1, "#");
-
   if (rPress) _bdRect(ox + 10, oy + 1, 2, 1, "*");
   else _bdRect(ox + 10, oy, 2, 1, "#");
-
   _bdPx(cx, oy + 2, (lPress || rPress) ? "*" : "~");
 }
 
 function _bdOpenBook(cx, oy, f) {
   const ox = cx - 7;
   _bdStamp([
-    ".#####...#####.",
-    "#=====#.#=====#",
-    "#=~~~==#==~~~=#",
-    "#=====###=====#",
-    "#######~#######"
+    ".#####...#####.", "#=====#.#=====#", "#=~~~==#==~~~=#", "#=====###=====#", "#######~#######"
   ], ox, oy);
-
   _bdPx(cx + (f === 3 ? 1 : 0), oy + 4, "*");
   _bdPx(cx + (f === 3 ? 1 : 0), oy + 5, "*");
-
   if (f === 0) {
-    _bdPx(ox + 1, oy - 1, "#");
-    _bdPx(ox + 2, oy - 1, "=");
+    _bdPx(ox + 1, oy - 1, "#"); _bdPx(ox + 2, oy - 1, "=");
   } else if (f === 1) {
-    _bdStamp([
-      ".##...",
-      "#==#..",
-      "#===#.",
-      ".#===#",
-      "..####"
-    ], cx - 5, oy - 2);
+    _bdStamp([".##...", "#==#..", "#===#.", ".#===#", "..####"], cx - 5, oy - 2);
   } else if (f === 2) {
-    _bdStamp([
-      "..##",
-      ".#=#",
-      "#==#",
-      "#==#",
-      "#=#.",
-      "##.."
-    ], cx - 1, oy - 3);
+    _bdStamp(["..##", ".#=#", "#==#", "#==#", "#=#.", "##.."], cx - 1, oy - 3);
   } else if (f === 3) {
-    _bdStamp([
-      "...##.",
-      "..#==#",
-      ".#===#",
-      "#===#.",
-      "####.."
-    ], cx, oy - 2);
+    _bdStamp(["...##.", "..#==#", ".#===#", "#===#.", "####.."], cx, oy - 2);
   }
 }
 
-/* ---------- 8 Core Table Scene Composers ---------- */
+/* ---------- 12 Core Table Scene Composers (Compact 64x40 or Expanded 112x40) ---------- */
 
-function _bdComposeFrame(scene, f, unlocked, mini) {
-  _bdClear();
+function _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOverride) {
+  const isExp = !!expanded;
+  _bdClear(isExp ? BD_FULL_W : BD_COMPACT_W);
+
+  if (isExp) {
+    _bdExpandedRoomProps(f, unlocked, trophies);
+    _bdOx = 24;
+  } else {
+    _bdOx = 0;
+  }
   const cx = 32;
 
-  if (!mini && unlocked && unlocked.length) {
-    _bdRoomUnlocks(unlocked);
-  }
-
-  /* 1. PLAYING (Gradis state: "distracted") */
   if (scene === "playing") {
-    const lTap = f === 0;
-    const rTap = f === 2;
+    const lTap = f === 0, rTap = f === 2;
     const bx = cx + (f === 2 ? 1 : 0);
     const ctrlY = (lTap || rTap) ? 20 : 21;
-
     _bdFloorAndChair(cx, f === 1, f === 3);
     _bdTorso(bx, 20, "normal");
     _bdHead(bx, 10, "normal", "normal", 1, f === 3 ? 1 : 0, false, null);
     _bdHairTuft(bx, 10, f === 3 ? "up" : "normal");
-
     _bdDeskTable();
-    _bdDeskLamp(false, f);
+    _bdDeskLamp(false, f, lampOverride);
     _bdMiniTv(42, 17, f);
     _bdRect(bx + 5, 25, 42 - (bx + 5), 1, "#");
     _bdTableController(bx, ctrlY, lTap, rTap);
     return;
   }
 
-  /* 2. ENCOURAGING / CHEERING */
   if (scene === "encouraging" || scene === "cheer") {
     const wavePos = f === 0 ? -1 : (f === 2 ? 1 : 0);
     const isCheer = scene === "cheer";
-
     _bdFloorAndChair(cx, isCheer && f === 1, isCheer && f === 3);
     _bdTorso(cx, 20, "normal");
-
     const ax = cx + 6 + wavePos;
     const ay = 16 + (wavePos === 0 ? -1 : 0);
     _bdStamp(["###", "#=#", "#=#", "###"], ax, ay);
     _bdPx(cx + 5, 20, "#");
-
     _bdHead(cx, 10, "normal", isCheer ? "happy" : "normal", 0, 0, true, "smile");
     _bdHairTuft(cx, 10, f === 2 ? "sway" : "normal");
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdDeskMug(44, 21, f);
-
-    _bdStamp([
-      ".####..####.",
-      "#~~~~##~~~~#",
-      "############"
-    ], cx - 6, 23);
+    _bdStamp([".####..####.", "#~~~~##~~~~#", "############"], cx - 6, 23);
     _bdStamp(["###", "#=#", "###"], cx - 8, 23);
-
     const hy = 7 - (f === 2 ? 1 : 0);
     if (isCheer) {
       _bdStamp([".*.", "***", ".*."], 42, hy);
@@ -822,63 +706,45 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     return;
   }
 
-  /* 3. READING (Gradis state: "studying") */
   if (scene === "reading") {
     const headDip = f === 2 ? 1 : 0;
     const eyeDip = (f === 1 || f === 2) ? 1 : 0;
     const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
-
     _bdFloorAndChair(cx, false, f === 2);
     _bdTorso(cx, 20, "normal");
     _bdHead(cx, 10 + headDip, "normal", "normal", 0, eyeDip, false, null);
     _bdHairTuft(cx, 10 + headDip, tuftMode);
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdDeskMug(44, 21, f);
     _bdOpenBook(cx, 21, f);
-
     _bdStamp(["##", "#=", "##"], cx - 8, 23);
     _bdStamp(["##", "=#", "##"], cx + 7, 23);
     return;
   }
 
-  /* 5. SPRINTING (Approved v2.1.3) */
   if (scene === "sprinting") {
     const headDip = f === 2 ? 1 : 0;
     const headY = 10 + headDip;
     const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
-
     _bdFloorAndChair(cx, f % 2 === 0, f % 2 === 1);
     _bdTorso(cx, 20, f === 2 ? "squash" : "normal");
     _bdHead(cx, headY, "normal", "intense", 0, 1, false, null);
     _bdSprintHeadband(cx, headY, f);
     _bdHairTuft(cx, headY, tuftMode);
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdDeskStopwatch(44, 18, f);
-
-    _bdStamp([
-      ".#####..#####.",
-      "#=~~~=##=~~~=#",
-      "#=====##=====#",
-      "##############"
-    ], cx - 7, 22);
+    _bdStamp([".#####..#####.", "#=~~~=##=~~~=#", "#=====##=====#", "##############"], cx - 7, 22);
     _bdStamp(["##", "#=", "##"], cx - 8, 23);
-
     const jotX = [0, 2, 1, -1][f];
     const jotY = f === 1 ? -1 : 0;
     _bdStamp(["###", "#=#", "###"], cx + 3 + jotX, 22 + jotY);
     _bdPx(cx + 2 + jotX, 21 + jotY, "*");
-    if (f === 1 || f === 3) {
-      _bdPx(cx + 7, 20, "*");
-      _bdPx(cx - 9, 20, "~");
-    }
+    if (f === 1 || f === 3) { _bdPx(cx + 7, 20, "*"); _bdPx(cx - 9, 20, "~"); }
     return;
   }
 
-  /* 6. DÉCLIC (Approved v2.1.3) */
   if (scene === "declic") {
     const lift = f === 1 ? -1 : (f === 3 ? 1 : 0);
     const headY = 10 + lift;
@@ -886,98 +752,48 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     const gazeX = f === 0 ? 1 : 0;
     const mouth = f === 1 ? "o" : (f >= 2 ? "smile" : null);
     const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
-
     _bdFloorAndChair(cx, false, f === 1);
     _bdTorso(cx, 20 + (f === 1 ? -1 : 0), "normal");
-
-    const fingerY = 16 + (f === 1 ? -1 : 0);
-    _bdStamp([
-      ".#.",
-      "###",
-      "#=#",
-      "#=#",
-      "###"
-    ], cx + 6, fingerY);
+    _bdStamp([".#.", "###", "#=#", "#=#", "###"], cx + 6, 16 + (f === 1 ? -1 : 0));
     _bdPx(cx + 5, 20, "#");
-
     _bdHead(cx, headY, "normal", eyeStyle, gazeX, 0, f >= 2, mouth);
     _bdHairTuft(cx, headY, tuftMode);
     _bdDeclicBulb(43, 4, f);
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdDeskMug(46, 21, f);
-
-    _bdStamp([
-      ".##########.",
-      "#==*====~~=#",
-      "#====~~~~~=#",
-      "############"
-    ], cx - 7, 22);
+    _bdStamp([".##########.", "#==*====~~=#", "#====~~~~~=#", "############"], cx - 7, 22);
     _bdStamp(["##", "#=", "##"], cx - 9, 23);
     return;
   }
 
-  /* 7. CELEBRATING (Approved v2.1.4: V-arm bounce + Desk Trophy + Confetti) */
   if (scene === "celebrating") {
     const bounce = f === 1 ? -1 : (f === 2 ? -2 : 0);
     const isSquash = f === 0 || f === 3;
     const headY = 10 + bounce + (isSquash ? 1 : 0);
     const tuftMode = f === 2 ? "up" : (isSquash ? "flat" : "normal");
-
     _bdFloorAndChair(cx, f === 1, f === 2);
     _bdTorso(cx, 20 + bounce + (isSquash ? 1 : 0), isSquash ? "squash" : "normal");
-
     const armY = isSquash ? 17 : (13 + bounce);
-    _bdStamp(isSquash ? [
-      "###",
-      "#=#",
-      ".##"
-    ] : [
-      "##.",
-      "#=#",
-      "#=#",
-      ".##"
-    ], cx - 9, armY);
-    _bdStamp(isSquash ? [
-      "###",
-      "#=#",
-      "##."
-    ] : [
-      ".##",
-      "#=#",
-      "#=#",
-      "##."
-    ], cx + 7, armY);
-
+    _bdStamp(isSquash ? ["###", "#=#", ".##"] : ["##.", "#=#", "#=#", ".##"], cx - 9, armY);
+    _bdStamp(isSquash ? ["###", "#=#", "##."] : [".##", "#=#", "#=#", "##."], cx + 7, armY);
     _bdHead(cx, headY, isSquash ? "squash" : "normal", "happy", 0, bounce < 0 ? -1 : 0, true, "smile");
     _bdHairTuft(cx, headY, tuftMode);
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdDeskTrophy(42, 18, f);
-
-    _bdStamp([
-      ".####..####.",
-      "#~*~###~~~~#",
-      "############"
-    ], cx - 6, 23);
-
-    const cDrop = f;
+    _bdStamp([".####..####.", "#~*~###~~~~#", "############"], cx - 6, 23);
     if (f === 1 || f === 2) {
       const sy = f === 1 ? 6 : 4;
       _bdStamp([".*.", "***", ".*."], 20, sy);
       _bdStamp([".*.", "***", ".*."], 41, sy + 1);
     }
-    _bdPx(25, 4 + cDrop, "*");
-    _bdPx(38, 3 + cDrop, "#");
-    _bdPx(29, 2 + ((f + 2) % 4), "~");
-    _bdPx(47, 7 + ((f + 1) % 4), "*");
+    _bdPx(25, 4 + f, "*"); _bdPx(38, 3 + f, "#");
+    _bdPx(29, 2 + ((f + 2) % 4), "~"); _bdPx(47, 7 + ((f + 1) % 4), "*");
     _bdPx(17, 6 + ((f + 3) % 4), "#");
     return;
   }
 
-  /* 8. TEA BREAK (Approved v2.1.4: Two-handed warm mug sip + rising vapour + coaster) */
   if (scene === "teabreak") {
     const sip = f === 2;
     const liftMug = f === 1 ? -1 : (sip ? -2 : 0);
@@ -985,99 +801,65 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     const eyeStyle = sip ? "closed" : (f === 1 || f === 3 ? "happy" : "normal");
     const mouth = sip ? null : "smile";
     const tuftMode = f === 1 ? "up" : (f === 3 ? "flat" : "normal");
-
     _bdFloorAndChair(cx, false, false);
     _bdTorso(cx, 20, sip ? "squash" : "normal");
     _bdHead(cx, 10 + headDip, "normal", eyeStyle, 0, 0, f >= 1, mouth);
     _bdHairTuft(cx, 10 + headDip, tuftMode);
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdClosedBooks(42, 21);
     if (f === 1 || f === 3) _bdPx(49, 19, "*");
-
     _bdRect(cx - 2, 25, 5, 1, "~");
     _bdHeldTeaMug(cx, 20 + liftMug, f);
     return;
   }
 
-  /* 9. MISTAKE FIXER (Approved v2.2.1: Fix ✗ -> ✓ directly on his open book) */
   if (scene === "reviewing") {
     const headDip = (f === 1 || f === 3) ? 1 : 0;
     const eyeStyle = f === 1 ? "intense" : (f === 2 ? "happy" : "normal");
     const gazeX = (f === 0 || f === 1) ? 1 : 0;
     const eyeDip = (f === 0 || f === 1) ? 1 : 0;
     const mouth = f >= 2 ? "smile" : null;
-    const blush = f === 2;
     const tuftMode = f === 1 ? "up" : (f === 3 ? "flat" : "normal");
-
     _bdFloorAndChair(cx, false, f === 2);
     _bdTorso(cx, 20, f === 3 ? "squash" : "normal");
-    _bdHead(cx, 9 + headDip, "normal", eyeStyle, gazeX, eyeDip, blush, mouth);
+    _bdHead(cx, 9 + headDip, "normal", eyeStyle, gazeX, eyeDip, f === 2, mouth);
     _bdHairTuft(cx, 9 + headDip, tuftMode);
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdClosedBooks(44, 21);
     _bdMistakeBook(cx, 20, f);
-
     _bdStamp(["##", "#=", "##"], cx - 10, 22);
-    if (f === 0) {
-      _bdStamp(["###", "#=#", "###"], cx + 9, 21);
-      _bdPx(cx + 8, 22, "#");
-    } else if (f === 1) {
-      _bdStamp(["###", "#=#", "###"], cx + 6, 20);
-      _bdPx(cx + 5, 22, "*");
-    } else if (f === 2) {
-      _bdStamp(["###", "#=#", "###"], cx + 8, 19);
-      _bdPx(cx + 7, 21, "*");
-    } else {
-      _bdStamp(["##", "=#", "##"], cx + 9, 22);
-    }
+    if (f === 0) { _bdStamp(["###", "#=#", "###"], cx + 9, 21); _bdPx(cx + 8, 22, "#"); }
+    else if (f === 1) { _bdStamp(["###", "#=#", "###"], cx + 6, 20); _bdPx(cx + 5, 22, "*"); }
+    else if (f === 2) { _bdStamp(["###", "#=#", "###"], cx + 8, 19); _bdPx(cx + 7, 21, "*"); }
+    else _bdStamp(["##", "=#", "##"], cx + 9, 22);
     return;
   }
 
-  /* 10. PLANNER (Approved v2.2.2: Tear calendar page -> stamp ★ exam day) */
   if (scene === "planning") {
     const headDip = f === 3 ? 1 : 0;
     const eyeStyle = f === 2 ? "happy" : "normal";
     const gazeX = (f === 0 || f === 1) ? 1 : 0;
     const mouth = f >= 2 ? "smile" : null;
-    const blush = f === 2;
     const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
-
     _bdFloorAndChair(cx, false, f === 2);
     _bdTorso(cx, 20, f === 3 ? "squash" : "normal");
-    _bdHead(cx, 10 + headDip, "normal", eyeStyle, gazeX, 0, blush, mouth);
+    _bdHead(cx, 10 + headDip, "normal", eyeStyle, gazeX, 0, f === 2, mouth);
     _bdHairTuft(cx, 10 + headDip, tuftMode);
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdTearCalendar(41, 16, f);
-
-    if (f === 0) {
-      _bdStamp(["####", "#==#", "####"], cx + 5, 21);
-    } else if (f === 1) {
-      _bdStamp(["..###", ".#==#", "#==#.", "###.."], cx + 5, 16);
-    } else if (f === 2) {
-      _bdStamp(["###", "#=#", "###"], cx + 5, 21);
-    } else {
-      _bdStamp(["###", "#=#", "###"], cx + 4, 22);
-    }
-
-    _bdStamp([
-      ".########.",
-      "#=~=~~~~=#",
-      "#=~=~~~~=#",
-      "##########"
-    ], cx - 7, 22);
-    _bdPx(cx - 5, 23, "*");
-    _bdPx(cx - 5, 24, f >= 2 ? "*" : "~");
+    if (f === 0) _bdStamp(["####", "#==#", "####"], cx + 5, 21);
+    else if (f === 1) _bdStamp(["..###", ".#==#", "#==#.", "###.."], cx + 5, 16);
+    else if (f === 2) _bdStamp(["###", "#=#", "###"], cx + 5, 21);
+    else _bdStamp(["###", "#=#", "###"], cx + 4, 22);
+    _bdStamp([".########.", "#=~=~~~~=#", "#=~=~~~~=#", "##########"], cx - 7, 22);
+    _bdPx(cx - 5, 23, "*"); _bdPx(cx - 5, 24, f >= 2 ? "*" : "~");
     _bdStamp(["##", "#=", "##"], cx - 9, 23);
     return;
   }
 
-  /* 12. SEARCHING (Approved v2.2.2: Sweeping magnifier scanning book for hidden ✗) */
   if (scene === "searching") {
     const headDip = (f === 1 || f === 3) ? 1 : 0;
     const gazeX = f === 0 ? -1 : (f >= 2 ? 1 : 0);
@@ -1085,93 +867,65 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     const eyeStyle = f === 2 ? "wide" : (f === 3 ? "intense" : "normal");
     const mouth = f === 2 ? "o" : null;
     const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
-
     _bdFloorAndChair(cx, f === 0, f === 2);
     _bdTorso(cx, 20, f === 3 ? "squash" : "normal");
     _bdHead(cx, 9 + headDip, "normal", eyeStyle, gazeX, eyeDip, false, mouth);
     _bdHairTuft(cx, 9 + headDip, tuftMode);
-
-    if (f === 0 || f === 1) {
-      _bdStamp([
-        ".##.",
-        "#..#",
-        "..#.",
-        "....",
-        "..#."
-      ], 41, f === 0 ? 5 : 4);
-    } else if (f === 2) {
-      _bdRect(42, 4, 2, 3, "*");
-      _bdRect(42, 8, 2, 1, "*");
-    }
-
+    if (f === 0 || f === 1) _bdStamp([".##.", "#..#", "..#.", "....", "..#."], 41, f === 0 ? 5 : 4);
+    else if (f === 2) { _bdRect(42, 4, 2, 3, "*"); _bdRect(42, 8, 2, 1, "*"); }
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdClosedBooks(45, 21);
     _bdStamp(["##", "#=", "##"], cx - 10, 22);
     _bdSearchBookAndGlass(cx, 20, f);
     return;
   }
 
-  /* 11. FLASHCARDS (Approved v2.2.3: Clean paper card flip) */
   if (scene === "flashcards") {
     const headDip = f === 3 ? 1 : 0;
     const eyeDip = f === 0 ? 1 : 0;
     const eyeStyle = f === 2 ? "happy" : "normal";
     const mouth = f >= 2 ? "smile" : null;
-    const blush = f === 2;
     const tuftMode = f === 2 ? "up" : (f === 3 ? "flat" : "normal");
-
     _bdFloorAndChair(cx, f === 1, f === 2);
     _bdTorso(cx, 20, f === 3 ? "squash" : "normal");
-    _bdHead(cx, 10 + headDip, "normal", eyeStyle, 0, eyeDip, blush, mouth);
+    _bdHead(cx, 10 + headDip, "normal", eyeStyle, 0, eyeDip, f === 2, mouth);
     _bdHairTuft(cx, 10 + headDip, tuftMode);
-
     _bdDeskTable();
-    _bdDeskLamp(true, f);
+    _bdDeskLamp(true, f, lampOverride);
     _bdFlashcardDeck(44, 21, f);
     _bdHeldFlashcard(cx, 20, f);
     return;
   }
 
-  /* 4. SLEEPING (Gradis state: "sleeping") */
+  /* SLEEPING */
   const inhale = f === 1 || f === 2;
   const exhale = f === 3;
   const headY = inhale ? 14 : 15;
   const shape = exhale ? "squash" : "normal";
   const tuftMode = f === 1 ? "flat" : (f === 3 ? "up" : "normal");
-
   _bdFloorAndChair(cx, false, false);
   _bdTorso(cx, 21, "squash");
   _bdDeskTable();
-  _bdDeskLamp(false, f);
+  _bdDeskLamp(false, f, lampOverride);
   _bdClosedBooks(43, 21);
-
-  _bdStamp([
-    ".##############.",
-    "#======##======#",
-    "################"
-  ], cx - 8, 23);
-
+  _bdStamp([".##############.", "#======##======#", "################"], cx - 8, 23);
   _bdHead(cx, headY, shape, "closed", 0, 1, false, inhale ? "snore" : null);
   _bdHairTuft(cx, headY, tuftMode);
-
-  if (f === 1 || f === 2) {
-    _bdStamp(["###", "..#", ".#.", "###"], 40, f === 1 ? 11 : 9);
-  } else if (f === 3) {
-    _bdStamp(["****", "..*.", ".*..", "****"], 42, 6);
-  }
+  if (f === 1 || f === 2) _bdStamp(["###", "..#", ".#.", "###"], 40, f === 1 ? 11 : 9);
+  else if (f === 3) _bdStamp(["****", "..*.", ".*..", "****"], 42, 6);
 }
 
 function _bdBufferToRects() {
   let out = "";
   for (let y = 0; y < BD_H; y++) {
     let x = 0;
-    const rowOff = y * BD_W;
-    while (x < BD_W) {
+    const rowOff = y * _bdW;
+    while (x < _bdW) {
       const t = _bdBuf[rowOff + x];
       if (!t) { x++; continue; }
       let len = 1;
-      while (x + len < BD_W && _bdBuf[rowOff + x + len] === t) len++;
+      while (x + len < _bdW && _bdBuf[rowOff + x + len] === t) len++;
       const cls =
         t === "=" ? "bd-px f" :
         t === "*" ? "bd-px y" :
@@ -1203,18 +957,20 @@ function buddySvg(state, opts) {
   const mini = !!(opts && opts.mini);
   const expanded = !mini && !!(opts && opts.expanded);
   const scene = _bdSceneFor(state);
-  const unlocked = (!mini && opts && Array.isArray(opts.props)) ? opts.props : [];
+  const unlocked = expanded && opts && Array.isArray(opts.props) ? opts.props : [];
   const trophies = expanded ? Math.max(0, Math.min(6, Number(opts && opts.trophies) || 0)) : 0;
-  const lamp = opts && "lamp" in opts ? opts.lamp : loadBuddy().lamp;
-  const hourBucket = unlocked.includes("window") ? (new Date().getHours() >= 19 || new Date().getHours() < 6 ? "n" : "d") : "";
-  const lampKey = lamp === true ? "1" : lamp === false ? "0" : "a";
-  const cacheKey = `${scene}|${mini ? "m" : expanded ? "r" : "w"}|${trophies}|${lampKey}|${unlocked.slice().sort().join(",")}|${hourBucket}`;
+  const lampOv = (opts && "lamp" in opts) ? opts.lamp : loadBuddy().lamp;
+  const hourBucket = (expanded && unlocked.includes("window"))
+    ? (new Date().getHours() >= 19 || new Date().getHours() < 6 ? "n" : "d")
+    : "";
+  const lampKey = lampOv === true ? "1" : lampOv === false ? "0" : "a";
+  const cacheKey = `${scene}|${mini ? "m" : (expanded ? "r" : "w")}|${trophies}|${lampKey}|${unlocked.slice().sort().join(",")}|${hourBucket}`;
 
   if (_bdSvgCache.has(cacheKey)) return _bdSvgCache.get(cacheKey);
 
   let groups = "";
   for (let f = 0; f < 4; f++) {
-    _bdComposeFrame(scene, f, unlocked, mini);
+    _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOv);
     groups += `<g class="bd-fr bd-f${f + 1}">${_bdBufferToRects()}</g>`;
   }
 
@@ -1227,8 +983,8 @@ function buddySvg(state, opts) {
         : scene === "planning"
           ? "20 4 32 23"
           : (scene === "reviewing" || scene === "searching" || scene === "flashcards")
-          ? "16 4 32 23"
-          : "16 5 32 23";
+            ? "16 4 32 23"
+            : "16 5 32 23";
   }
 
   const speedCls =
@@ -1236,38 +992,15 @@ function buddySvg(state, opts) {
     scene === "teabreak" ? " calm" :
     scene === "sprinting" ? " sprint" :
     (scene === "playing" || scene === "celebrating") ? " fast" : "";
-  const cls = `bd-svg anim4${speedCls}${mini ? " mini" : expanded ? " room" : " wide"}`;
+  const modeCls = mini ? " mini" : (expanded ? " room" : " wide");
+  const cls = `bd-svg anim4${speedCls}${modeCls}`;
 
-  let roomProps = "";
-  if (expanded) {
-    const set = new Set(unlocked);
-    roomProps = `<g transform="translate(24 0)">` +
-      `<rect class="bd-px" x="0" y="36" width="108" height="1"/>` +
-      (set.has("window") ? `<rect class="bd-px" x="4" y="3" width="12" height="10"/><rect class="bd-px f" x="6" y="5" width="8" height="6"/>` : "") +
-      (set.has("poster") ? `<rect class="bd-px" x="18" y="4" width="12" height="8"/><rect class="bd-px y" x="21" y="6" width="6" height="3"/>` : "") +
-      (set.has("clock") ? `<rect class="bd-px" x="35" y="3" width="9" height="9"/><rect class="bd-px f" x="38" y="6" width="3" height="3"/>` : "") +
-      (set.has("cat") ? `<rect class="bd-px s" x="7" y="33" width="12" height="4"/><rect class="bd-px" x="11" y="31" width="6" height="5"/>` : "") +
-      (set.has("plant") ? `<rect class="bd-px" x="103" y="30" width="6" height="8"/><rect class="bd-px s" x="104" y="27" width="4" height="3"/>` : "");
-    if (trophies > 0) {
-      const topCount = Math.min(3, trophies);
-      const bottomCount = trophies > 3 ? trophies - 3 : 0;
-      for (let i = 0; i < topCount; i++) {
-        roomProps += `<rect class="bd-px y" x="${82 + i * 10}" y="3" width="8" height="8"/>`;
-      }
-      for (let i = 0; i < bottomCount; i++) {
-        roomProps += `<rect class="bd-px y" x="${82 + i * 10}" y="16" width="8" height="8"/>`;
-      }
-      roomProps += `<rect class="bd-px" x="79" y="11" width="31" height="1"/><rect class="bd-px" x="79" y="24" width="31" height="1"/>`;
-    }
-    roomProps += `</g>`;
-  }
-
-  const svg = `<svg class="${cls}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${expanded ? `<g transform="translate(24 0)">${groups}</g>${roomProps}` : groups}</svg>`;
+  const svg = `<svg class="${cls}" viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${groups}</svg>`;
   _bdSvgCache.set(cacheKey, svg);
   return svg;
 }
 
-/* ---------- Buddy Persistence, Dialogue & Room Unlocks (v2.2.4) ---------- */
+/* ---------- Buddy Persistence, Trophies, Room Unlocks & Dialogue (v2.2.4b) ---------- */
 
 const BD_ROOM_ITEMS = [
   { id: "books1", name: "Desk Book Stack",   goal: "Finish 1 quiz, study session, or wake Buddy up" },
@@ -1277,6 +1010,15 @@ const BD_ROOM_ITEMS = [
   { id: "poster", name: "Star Wall Poster",   goal: "Reach a 5-day streak or complete 2 chapters" },
   { id: "clock",  name: "Ticking Wall Clock", goal: "Complete 1 Focus Timer session or 15 quizzes" },
   { id: "cat",    name: "Cozy Sleeping Cat",  goal: "Complete 3 Focus sessions, earn 3 trophies, or 7-day streak" }
+];
+
+const BD_TROPHY_MILESTONES = [
+  "Score A or A* (75%+) on any Exam",
+  "Score 100% flawless (or 3× A/A* Exams)",
+  "Complete 1 full chapter",
+  "Reach a 3-day study streak",
+  "Finish 10 quizzes or 1 Focus session",
+  "Complete 2 chapters or 5-day streak"
 ];
 
 const BD_LINES = {
@@ -1413,6 +1155,24 @@ function buddyCompletedChapters() {
   }
 }
 
+function buddyComputeTrophies(b) {
+  const hist = (typeof HIST !== "undefined" && Array.isArray(HIST)) ? HIST : [];
+  const sk = typeof streakInfo === "function" ? streakInfo() : { cur: 0, best: 0, today: false };
+  const chDone = buddyCompletedChapters();
+  const hiCount = hist.filter(h => h && Number(h.p) >= 75).length;
+  const perfect = hist.some(h => h && Number(h.p) === 100);
+  const focusCount = Number(b && b.focus) || 0;
+
+  let earned = 0;
+  if (hiCount >= 1) earned++;
+  if (perfect || hiCount >= 3) earned++;
+  if (chDone >= 1) earned++;
+  if (sk.best >= 3) earned++;
+  if (hist.length >= 10 || focusCount >= 1) earned++;
+  if (chDone >= 2 || sk.best >= 5) earned++;
+  return Math.max(Number(b && b.trophies) || 0, Math.min(6, earned));
+}
+
 function syncBuddyUnlocks() {
   const b = loadBuddy();
   const set = new Set(b.unlocked || []);
@@ -1420,28 +1180,15 @@ function syncBuddyUnlocks() {
   const quizzes = (typeof HIST !== "undefined" && Array.isArray(HIST)) ? HIST.length : 0;
   const studied = (typeof STUDY !== "undefined" && Array.isArray(STUDY)) ? STUDY.length : 0;
   const chDone = buddyCompletedChapters();
-  const hiCount = (typeof HIST !== "undefined" && Array.isArray(HIST))
-    ? HIST.filter(h => h && Number(h.p) >= 75).length
-    : 0;
-  const perfect = (typeof HIST !== "undefined" && Array.isArray(HIST))
-    ? HIST.some(h => h && Number(h.p) === 100)
-    : false;
-  let trophies = 0;
-  if (hiCount >= 1) trophies++;
-  if (perfect || hiCount >= 3) trophies++;
-  if (chDone >= 1) trophies++;
-  if (sk.best >= 3) trophies++;
-  if (quizzes >= 10 || (Number(b.focus) || 0) >= 1) trophies++;
-  if (chDone >= 2 || sk.best >= 5) trophies++;
-  trophies = Math.max(Number(b.trophies) || 0, Math.min(6, trophies));
+  const trophies = buddyComputeTrophies(b);
 
   if (quizzes >= 1 || studied >= 1 || b.helps >= 1) set.add("books1");
   if (quizzes >= 3 || chDone >= 1) set.add("plant");
   if (quizzes >= 6 || sk.best >= 3 || chDone >= 1) set.add("window");
   if (quizzes >= 10 || chDone >= 2) set.add("books2");
   if (sk.best >= 5 || chDone >= 2) set.add("poster");
-  if ((Number(b.focus) || 0) >= 1 || quizzes >= 15) set.add("clock");
-  if ((Number(b.focus) || 0) >= 3 || trophies >= 3 || sk.best >= 7) set.add("cat");
+  if (b.focus >= 1 || quizzes >= 15) set.add("clock");
+  if (b.focus >= 3 || trophies >= 3 || sk.best >= 7) set.add("cat");
 
   const next = [...set];
   if (next.length !== (b.unlocked || []).length || trophies !== b.trophies) {
@@ -1476,11 +1223,13 @@ function buddyHomeCard() {
   const gDays = goal && typeof goalDaysLeft === "function" ? goalDaysLeft(goal) : null;
   const gDone = typeof todaySessionsCount === "function" ? todaySessionsCount() : 0;
   const needsGoal = goal && gDays != null && gDays >= 0 && gDone < goal.daily;
+
   const st = (dueCount > 0 && (baseSt === "awake" || baseSt === "studying"))
     ? "reviewing"
     : (needsGoal && (baseSt === "awake" || baseSt === "studying"))
       ? "planning"
       : baseSt;
+
   const lines = BD_LINES[st] || BD_LINES.sleeping;
   const msg = lines[(b.helps + (st === "awake" ? 0 : 1)) % lines.length];
   const labelMap = {
@@ -1505,16 +1254,17 @@ function buddyHomeCard() {
     : st === "reviewing"
       ? "mistakes"
       : "sprint";
+
   const hop = _bdJustWoke && (baseSt === "awake") ? " hop" : "";
-  const roomCount = (b.unlocked || []).length;
   const expCls = b.expanded ? " is-exp" : "";
+  const roomCount = (b.unlocked || []).length;
   const lampLbl = b.lamp === true ? "💡" : b.lamp === false ? "○" : "☀";
 
   return `<div class="card bd-card st-${st}${hop}${expCls}" id="buddy-home">` +
     `<div class="bd-win${expCls}" data-a="${winAct}">` +
       `${buddySvg(st, { expanded: b.expanded, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}` +
-      `<button type="button" class="bd-win-btn tl" data-a="buddy:lamp" aria-label="Toggle desk lamp">${lampLbl}</button>` +
-      `<button type="button" class="bd-win-btn tr" data-a="buddy:expand" aria-label="${b.expanded ? "Collapse to desk" : "Expand full room"}">${b.expanded ? "⤡" : "⤢"}</button>` +
+      `<button type="button" class="bd-win-btn bd-l" data-a="buddy:lamp" aria-label="Toggle desk lamp">${lampLbl}</button>` +
+      `<button type="button" class="bd-win-btn bd-r" data-a="buddy:expand" aria-label="${b.expanded ? "Collapse to desk" : "Expand full room"}">${b.expanded ? "⤡" : "⤢"}</button>` +
     `</div>` +
     `<div class="bd-main">` +
       `<div class="bd-row">` +
@@ -1628,15 +1378,13 @@ function buddyResultCard(opts) {
     }
   }
 
-  const roomCount = (b.unlocked || []).length;
-
   return `<div class="card bd-card bd-res st-${scene}">` +
-    `<div class="bd-win" data-a="buddy:room">${buddySvg(scene, { expanded: false, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}</div>` +
+    `<div class="bd-win" data-a="buddy:room">${buddySvg(scene, { expanded: false, lamp: b.lamp })}</div>` +
     `<div class="bd-row">` +
       `<div class="bd-info">` +
         `<div class="bd-meta">` +
           `<span class="bd-tag">${tag}</span>` +
-          `<button type="button" class="bd-room-btn" data-a="buddy:room">${roomCount}/${BD_ROOM_ITEMS.length} ROOM ›</button>` +
+          `<button type="button" class="bd-room-btn" data-a="buddy:room">🏆 ${b.trophies}/6 ROOM ›</button>` +
         `</div>` +
         `<p class="bd-msg">${esc(msg)}</p>` +
       `</div>` +
@@ -1650,9 +1398,7 @@ function buddyOpenRoom() {
   const studiedToday = typeof streakInfo === "function" && streakInfo().today;
   const previewScene = studiedToday ? "teabreak" : buddyState();
   const lampText = b.lamp === true ? "LAMP: ON" : b.lamp === false ? "LAMP: OFF" : "LAMP: AUTO";
-  const trophyGoal = b.trophies < 6
-    ? ["Score A or A* (75%+) on any Exam","Score 100% flawless","Complete 1 full chapter","Reach a 3-day study streak","Finish 10 quizzes or 1 Focus session","Complete 2 chapters or 5-day streak"][b.trophies]
-    : "Full 2-tier trophy case unlocked!";
+  const nextTrophyGoal = b.trophies < 6 ? BD_TROPHY_MILESTONES[b.trophies] : "Full 2-tier trophy case unlocked!";
 
   const rows = BD_ROOM_ITEMS.map(item => {
     const has = unlocked.has(item.id);
@@ -1665,13 +1411,15 @@ function buddyOpenRoom() {
   modal(
     `<div class="bdr-mod">` +
       `<div class="bdr-head">` +
-        `<span class="bd-tag">BUDDY'S DESK · ${unlocked.size}/${BD_ROOM_ITEMS.length} UNLOCKED</span>` +
-        `<h3>His Little Space</h3>` +
+        `<span class="bd-tag">FULL ROOM · 🏆 ${b.trophies}/6 TROPHIES · ${unlocked.size}/${BD_ROOM_ITEMS.length} PROPS</span>` +
+        `<h3>Buddy's Little Space</h3>` +
       `</div>` +
       `<div class="bdr-stage room">${buddySvg(previewScene, { expanded: true, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}</div>` +
-      `<div class="bdr-tbox"><b>🏆 Evolving Trophy Shelf (${b.trophies}/6)</b><small>${esc(trophyGoal)}</small></div>` +
-      `<div class="bdr-acts"><button type="button" class="btn w bdr-sm" data-a="buddy:lampmodal">${lampText}</button><button type="button" class="btn bdr-sm" data-a="buddy:focus">⏱ FOCUS TIMER</button></div>` +
-      `<p class="bdr-sub">Every quiz, sprint, and chapter passively decorates Buddy's desk - unlocked items stay yours forever.</p>` +
+      `<div class="bdr-tbox"><b>🏆 Evolving Trophy Shelf (${b.trophies}/6)</b><small>${esc(nextTrophyGoal)}</small></div>` +
+      `<div class="bdr-acts">` +
+        `<button type="button" class="btn w bdr-sm" data-a="buddy:lampmodal">${lampText}</button>` +
+        `<button type="button" class="btn bdr-sm" data-a="buddy:focus">⏱ FOCUS TIMER</button>` +
+      `</div>` +
       `<div class="bdr-list">${rows}</div>` +
       `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
     `</div>`
@@ -1694,21 +1442,12 @@ function buddyGoalCard() {
   const done = todaySessionsCount();
   const pct = Math.min(100, Math.round((done / g.daily) * 100));
   const hit = done >= g.daily;
-  const dBadge = days > 1
-    ? `${days} DAYS`
-    : days === 1
-      ? "TOMORROW"
-      : days === 0
-        ? "EXAM DAY!"
-        : "DONE";
+  const dBadge = days > 1 ? `${days} DAYS` : days === 1 ? "TOMORROW" : days === 0 ? "EXAM DAY!" : "DONE";
 
   return `<div class="card gl-card${hit ? " hit" : ""}" data-a="goal">` +
     `<div class="gl-top">` +
       `<div class="gl-badge">${dBadge}</div>` +
-      `<div class="gl-info">` +
-        `<small>EXAM COUNTDOWN</small>` +
-        `<b>${esc(g.name)}</b>` +
-      `</div>` +
+      `<div class="gl-info"><small>EXAM COUNTDOWN</small><b>${esc(g.name)}</b></div>` +
       `<span class="gl-rhythm${hit ? " ok" : ""}">${hit ? "✓ " : ""}${done}/${g.daily} TODAY</span>` +
     `</div>` +
     `<div class="gl-bar"><i style="width:${pct}%"></i></div>` +
@@ -1717,10 +1456,7 @@ function buddyGoalCard() {
 
 function buddyOpenGoal() {
   const g = typeof loadGoal === "function" ? loadGoal() : null;
-  const defDate = (() => {
-    const d = new Date(Date.now() + 30 * 864e5);
-    return d.toISOString().slice(0, 10);
-  })();
+  const defDate = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
   const nameVal = g ? g.name : "";
   const dateVal = g ? g.date : defDate;
   const dailyVal = g ? g.daily : 1;
@@ -1748,11 +1484,37 @@ function buddyOpenGoal() {
   );
 }
 
+/* ---------- "Study With Buddy" Focus Timer (v2.2.4b) ---------- */
+
 function buddyFocusPause() {
   _bdFocus.running = false;
   if (typeof S !== "undefined" && S.ftm) {
     clearInterval(S.ftm);
     S.ftm = null;
+  }
+}
+
+function buddyFocusTick() {
+  if (!_bdFocus.running || typeof S === "undefined" || S.scr !== "focus") {
+    buddyFocusPause();
+    return;
+  }
+  if (_bdFocus.left > 0) _bdFocus.left--;
+
+  const total = _bdFocus.mins * 60;
+  const pct = total > 0 ? Math.min(100, Math.round(((total - _bdFocus.left) / total) * 100)) : 0;
+  const tEl = document.getElementById("fcs-time");
+  const bEl = document.getElementById("fcs-bar");
+  if (tEl) tEl.textContent = fmtT(_bdFocus.left);
+  if (bEl) bEl.style.width = pct + "%";
+
+  if (_bdFocus.left === 120 && _bdFocus.mins >= 5) {
+    scr("focus");
+    return;
+  }
+
+  if (_bdFocus.left <= 0) {
+    buddyFocusComplete();
   }
 }
 
@@ -1771,39 +1533,62 @@ function buddyFocusComplete() {
   if (typeof scr === "function") scr("focus");
 }
 
-function buddyFocusTick() {
-  if (!_bdFocus.running || typeof S === "undefined" || S.scr !== "focus") {
-    buddyFocusPause();
-    return;
-  }
-  if (_bdFocus.left > 0) _bdFocus.left--;
-  const total = _bdFocus.mins * 60;
-  const pct = total > 0 ? Math.min(100, Math.round(((total - _bdFocus.left) / total) * 100)) : 0;
-  const tEl = document.getElementById("fcs-time");
-  const bEl = document.getElementById("fcs-bar");
-  if (tEl) tEl.textContent = fmtT(_bdFocus.left);
-  if (bEl) bEl.style.width = pct + "%";
-  if (_bdFocus.left === 120 && _bdFocus.mins >= 5) scr("focus");
-  if (_bdFocus.left <= 0) buddyFocusComplete();
-}
-
 function buddyFocusScreen() {
   const b = syncBuddyUnlocks();
   const total = _bdFocus.mins * 60;
   const pct = total > 0 ? Math.min(100, Math.round(((total - _bdFocus.left) / total) * 100)) : 0;
   const elapsed = total - _bdFocus.left;
-  const scene = _bdFocus.done ? "teabreak" : (_bdFocus.running && _bdFocus.left <= 120 && _bdFocus.mins >= 5) ? "sprinting" : "reading";
-  const statusTag = _bdFocus.done ? "TEA BREAK · SESSION DONE!" : _bdFocus.running ? (scene === "sprinting" ? "FINAL 2 MINUTES!" : "STUDYING TOGETHER") : "READY TO FOCUS";
-  const subMsg = _bdFocus.done ? `Awesome! ${_bdFocus.mins} min logged toward your streak & room unlocks.` : _bdFocus.running ? "Open your textbook or notebook—Buddy is studying right beside you." : "Pick a calm focus block for paper notes, homework, or reading.";
+  const scene = _bdFocus.done
+    ? "teabreak"
+    : (_bdFocus.running && _bdFocus.left <= 120 && _bdFocus.mins >= 5)
+      ? "sprinting"
+      : "reading";
+  const statusTag = _bdFocus.done
+    ? "TEA BREAK · SESSION DONE!"
+    : _bdFocus.running
+      ? (scene === "sprinting" ? "FINAL 2 MINUTES!" : "STUDYING TOGETHER")
+      : "READY TO FOCUS";
+  const subMsg = _bdFocus.done
+    ? `Awesome! ${_bdFocus.mins} min logged toward your streak & room unlocks.`
+    : _bdFocus.running
+      ? "Open your textbook or notebook—Buddy is studying right beside you."
+      : "Pick a calm focus block for paper notes, homework, or reading.";
+  const lampLbl = b.lamp === true ? "💡 ON" : b.lamp === false ? "○ OFF" : "☀ AUTO";
+  const exp = _bdFocus.expanded;
 
-  return `<div class="scr"><div class="ph"><button class="iconb" data-a="buddy:fquit" aria-label="Back">${icoB}</button><h2>Study With Buddy</h2><button type="button" class="bd-room-btn" data-a="buddy:room">🏆 ${b.trophies}/6 ›</button></div>` +
-    `<div class="body"><div class="card fcs-card"><div class="bd-win fcs-win${_bdFocus.expanded ? " is-exp" : ""}">` +
-      `${buddySvg(scene, { expanded: _bdFocus.expanded, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}` +
-      `<button type="button" class="bd-win-btn tl" data-a="buddy:lampfocus" aria-label="Toggle desk lamp">${b.lamp === true ? "💡" : b.lamp === false ? "○" : "☀"}</button>` +
-      `<button type="button" class="bd-win-btn tr" data-a="buddy:fexpand" aria-label="Toggle room size">${_bdFocus.expanded ? "⤡" : "⤢"}</button>` +
-    `</div><div class="fcs-meta"><span class="bd-tag">${statusTag}</span></div><div class="fcs-time" id="fcs-time">${fmtT(_bdFocus.left)}</div><div class="fcs-prog"><i id="fcs-bar" style="width:${pct}%"></i></div><p class="fcs-sub">${esc(subMsg)}</p></div>` +
-    `<div class="lbl" style="margin:14px 2px 8px">DURATION</div><div class="fcs-mins">${[5,15,25,45].map(m => `<button type="button" class="${_bdFocus.mins===m?"on":""}" data-a="buddy:fmin:${m}"${_bdFocus.running?" disabled":""}>${m} MIN</button>`).join("")}</div></div>` +
-    `<div class="foot">${_bdFocus.done ? `<button class="btn w" data-a="buddy:fquit" style="flex:.6">HOME</button><button class="btn" data-a="buddy:freset">NEW SESSION ↻</button>` : `<button class="btn w" data-a="buddy:${elapsed>=60&&!_bdFocus.running?"fdone":"freset"}" style="flex:.65">${elapsed>=60&&!_bdFocus.running?"LOG & FINISH":"RESET"}</button><button class="btn" data-a="buddy:ftog">${_bdFocus.running?"PAUSE ⏸":elapsed>0?"RESUME ▶":"START FOCUS ▶"}</button>`}</div></div>`;
+  return `<div class="scr">` +
+    `<div class="ph"><button class="iconb" data-a="buddy:fquit" aria-label="Back">${icoB}</button><h2>Study With Buddy</h2><button type="button" class="bd-room-btn" data-a="buddy:room">🏆 ${b.trophies}/6 ›</button></div>` +
+    `<div class="body">` +
+      `<div class="card fcs-card">` +
+        `<div class="bd-win fcs-win${exp ? " is-exp" : ""}">` +
+          `${buddySvg(scene, { expanded: exp, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}` +
+          `<button type="button" class="bd-win-btn bd-l" data-a="buddy:lampfocus" aria-label="Toggle desk lamp">${lampLbl}</button>` +
+          `<button type="button" class="bd-win-btn bd-r" data-a="buddy:fexpand" aria-label="${exp ? "Collapse to desk" : "Expand full room"}">${exp ? "⤡" : "⤢"}</button>` +
+        `</div>` +
+        `<div class="fcs-meta"><span class="bd-tag">${statusTag}</span>${b.focus > 0 ? `<span class="bd-cnt">★ ${b.focus} DONE</span>` : ""}</div>` +
+        `<div class="fcs-time" id="fcs-time">${fmtT(_bdFocus.left)}</div>` +
+        `<div class="fcs-prog"><i id="fcs-bar" style="width:${pct}%"></i></div>` +
+        `<p class="fcs-sub">${esc(subMsg)}</p>` +
+      `</div>` +
+      `<div class="lbl" style="margin:14px 2px 8px">DURATION</div>` +
+      `<div class="fcs-mins" role="group" aria-label="Focus duration">` +
+        `${[5, 15, 25, 45].map(m => `<button type="button" class="${_bdFocus.mins === m ? "on" : ""}" data-a="buddy:fmin:${m}"${_bdFocus.running ? " disabled" : ""}>${m} MIN</button>`).join("")}` +
+      `</div>` +
+    `</div>` +
+    `<div class="foot">` +
+      (_bdFocus.done
+        ? `<button class="btn w" data-a="buddy:fquit" style="flex:.6">HOME</button><button class="btn" data-a="buddy:freset">NEW SESSION ↻</button>`
+        : `<button class="btn w" data-a="buddy:${elapsed >= 60 && !_bdFocus.running ? "fdone" : "freset"}" style="flex:.65">${elapsed >= 60 && !_bdFocus.running ? "LOG & FINISH" : "RESET"}</button><button class="btn" data-a="buddy:ftog">${_bdFocus.running ? "PAUSE ⏸" : (elapsed > 0 ? "RESUME ▶" : "START FOCUS ▶")}</button>`) +
+    `</div>` +
+  `</div>`;
+}
+
+function _bdCycleLamp() {
+  const b = loadBuddy();
+  b.lamp = b.lamp === null ? false : (b.lamp === false ? true : null);
+  saveBuddy(b);
+  if (typeof buzz === "function") buzz(6);
+  return b;
 }
 
 function buddyAction(v) {
@@ -1816,28 +1601,35 @@ function buddyAction(v) {
     if (el) el.outerHTML = buddyHomeCard();
     return true;
   }
-  if (v === "lamp" || v === "lampmodal" || v === "lampfocus") {
-    const b = loadBuddy();
-    b.lamp = b.lamp === null ? false : b.lamp === false ? true : null;
-    saveBuddy(b);
-    if (typeof buzz === "function") buzz(6);
-    if (v === "lampmodal") buddyOpenRoom();
-    else if (v === "lampfocus") scr("focus");
-    else {
-      const el = document.getElementById("buddy-home");
-      if (el) el.outerHTML = buddyHomeCard();
-    }
+  if (v === "lamp") {
+    _bdCycleLamp();
+    const el = document.getElementById("buddy-home");
+    if (el) el.outerHTML = buddyHomeCard();
+    return true;
+  }
+  if (v === "lampmodal") {
+    _bdCycleLamp();
+    buddyOpenRoom();
+    return true;
+  }
+  if (v === "lampfocus") {
+    _bdCycleLamp();
+    if (typeof scr === "function") scr("focus");
     return true;
   }
   if (v === "focus") {
     closeModal();
-    if (_bdFocus.done) { _bdFocus.left = _bdFocus.mins * 60; _bdFocus.done = false; }
-    scr("focus");
+    if (!_bdFocus.running && _bdFocus.done) {
+      _bdFocus.left = _bdFocus.mins * 60;
+      _bdFocus.done = false;
+    }
+    if (typeof scr === "function") scr("focus");
     return true;
   }
   if (v === "fexpand") {
     _bdFocus.expanded = !_bdFocus.expanded;
-    scr("focus");
+    if (typeof buzz === "function") buzz(6);
+    if (typeof scr === "function") scr("focus");
     return true;
   }
   if (v && v.startsWith("fmin:")) {
@@ -1846,32 +1638,40 @@ function buddyAction(v) {
     _bdFocus.mins = m;
     _bdFocus.left = m * 60;
     _bdFocus.done = false;
-    scr("focus");
+    if (typeof scr === "function") scr("focus");
     return true;
   }
   if (v === "ftog") {
-    if (_bdFocus.running) buddyFocusPause();
-    else {
-      if (_bdFocus.done || _bdFocus.left <= 0) { _bdFocus.left = _bdFocus.mins * 60; _bdFocus.done = false; }
+    if (_bdFocus.running) {
+      buddyFocusPause();
+    } else {
+      if (_bdFocus.done || _bdFocus.left <= 0) {
+        _bdFocus.left = _bdFocus.mins * 60;
+        _bdFocus.done = false;
+      }
       _bdFocus.running = true;
       clearInterval(S.ftm);
       S.ftm = setInterval(buddyFocusTick, 1000);
     }
-    scr("focus");
+    if (typeof buzz === "function") buzz(8);
+    if (typeof scr === "function") scr("focus");
     return true;
   }
   if (v === "freset") {
     buddyFocusPause();
     _bdFocus.left = _bdFocus.mins * 60;
     _bdFocus.done = false;
-    scr("focus");
+    if (typeof scr === "function") scr("focus");
     return true;
   }
-  if (v === "fdone") { buddyFocusComplete(); return true; }
+  if (v === "fdone") {
+    buddyFocusComplete();
+    return true;
+  }
   if (v === "fquit") {
     buddyFocusPause();
-    S.tab = "home";
-    scr("home");
+    if (typeof S !== "undefined") S.tab = "home";
+    if (typeof scr === "function") scr("home");
     return true;
   }
   if (v && v.startsWith("goald:")) {
@@ -1986,22 +1786,18 @@ function buddyOnAnswer(isCorrect, opts) {
 
     if (_bdQuiz.mistakes) {
       _bdQuiz.mood = "reviewing";
-      const pool = BD_QUIZ_LINES.reviewing;
-      _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
+      _bdQuiz.msg = BD_QUIZ_LINES.reviewing[_bdQuiz.seq % BD_QUIZ_LINES.reviewing.length];
     } else if (_bdQuiz.mixed) {
       _bdQuiz.mood = "planning";
-      const pool = BD_QUIZ_LINES.planning;
-      _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
+      _bdQuiz.msg = BD_QUIZ_LINES.planning[_bdQuiz.seq % BD_QUIZ_LINES.planning.length];
     } else if (_bdQuiz.streak >= 2) {
       _bdQuiz.mood = "cheer";
-      const pool = BD_QUIZ_LINES.cheer;
       _bdQuiz.msg = _bdQuiz.streak >= 3
         ? `${_bdQuiz.streak} in a row! You're making me focus too.`
-        : pool[_bdQuiz.seq % pool.length];
+        : BD_QUIZ_LINES.cheer[_bdQuiz.seq % BD_QUIZ_LINES.cheer.length];
     } else {
-      _bdQuiz.mood = _bdQuiz.mixed ? "planning" : (_bdQuiz.sprint ? "sprinting" : "ok");
-      const pool = BD_QUIZ_LINES.ok;
-      _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
+      _bdQuiz.mood = _bdQuiz.sprint ? "sprinting" : "ok";
+      _bdQuiz.msg = BD_QUIZ_LINES.ok[_bdQuiz.seq % BD_QUIZ_LINES.ok.length];
     }
   } else {
     _bdQuiz.streak = 0;
@@ -2010,13 +1806,11 @@ function buddyOnAnswer(isCorrect, opts) {
     if (_bdQuiz.missRun >= 2 || repeatedSame) {
       _bdQuiz.mood = "declic";
       _bdQuiz.declicReady = true;
-      const pool = BD_QUIZ_LINES.declic;
-      _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
+      _bdQuiz.msg = BD_QUIZ_LINES.declic[_bdQuiz.seq % BD_QUIZ_LINES.declic.length];
     } else {
       _bdQuiz.mood = "encourage";
       _bdQuiz.declicReady = false;
-      const pool = BD_QUIZ_LINES.encourage;
-      _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
+      _bdQuiz.msg = BD_QUIZ_LINES.encourage[_bdQuiz.seq % BD_QUIZ_LINES.encourage.length];
     }
   }
 
