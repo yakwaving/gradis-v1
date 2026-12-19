@@ -1,4 +1,4 @@
-/* ---------- Gradis Buddy (v2.1.4) : 64x40 Table Engine (8 States + Results + Room) ---------- */
+/* ---------- Gradis Buddy (v2.2.1) : 64x40 Table Engine (Mistake Fixer + Results + Room) ---------- */
 const K_BUDDY = "gradis.v1.buddy";
 
 const BD_W = 64;
@@ -319,6 +319,46 @@ function _bdHeldTeaMug(cx, oy, f) {
     _bdPx(lx,     rimY - 3, "~");
     _bdPx(lx - 1, rimY - 4, "~");
     _bdPx(lx,     rimY - 6, "=");
+  }
+}
+
+/* Approved v2.2.1 prop: Open Mistake Workbook right on the desk (✗ -> erasing -> ✓ on the page) */
+function _bdMistakeBook(cx, oy, f) {
+  const ox = cx - 8;
+  _bdStamp([
+    ".#######.#######.",
+    "#=======#=======#",
+    "#=~~~~~=#=======#",
+    "#=~~~~==#=======#",
+    "#=======#=======#",
+    "########~########"
+  ], ox, oy);
+
+  const px = ox + 10;
+  const py = oy + 1;
+
+  if (f === 0) {
+    _bdPx(px + 1, py,     "#"); _bdPx(px + 3, py,     "#");
+    _bdPx(px + 2, py + 1, "#");
+    _bdPx(px + 1, py + 2, "#"); _bdPx(px + 3, py + 2, "#");
+  } else if (f === 1) {
+    _bdPx(px + 1, py,     "~"); _bdPx(px + 3, py,     "~");
+    _bdPx(px + 2, py + 1, "~");
+    _bdPx(px + 1, py + 2, "#"); _bdPx(px + 3, py + 2, "~");
+    _bdPx(px + 1, oy - 1, "~");
+    _bdPx(px + 4, oy - 2, "=");
+  } else {
+    _bdPx(px,     py + 1, "*");
+    _bdPx(px + 1, py + 2, "*");
+    _bdPx(px + 2, py + 3, "*");
+    _bdPx(px + 2, py + 2, "*");
+    _bdPx(px + 3, py + 1, "*");
+    _bdPx(px + 4, py,     "*");
+
+    if (f === 2) {
+      _bdPx(px - 1, oy - 2, "*");
+      _bdPx(px + 5, oy - 2, "*");
+    }
   }
 }
 
@@ -804,6 +844,42 @@ function _bdComposeFrame(scene, f, unlocked, mini) {
     return;
   }
 
+  /* 9. MISTAKE FIXER (Approved v2.2.1: Fix ✗ -> ✓ directly on his open book) */
+  if (scene === "reviewing") {
+    const headDip = (f === 1 || f === 3) ? 1 : 0;
+    const eyeStyle = f === 1 ? "intense" : (f === 2 ? "happy" : "normal");
+    const gazeX = (f === 0 || f === 1) ? 1 : 0;
+    const eyeDip = (f === 0 || f === 1) ? 1 : 0;
+    const mouth = f >= 2 ? "smile" : null;
+    const blush = f === 2;
+    const tuftMode = f === 1 ? "up" : (f === 3 ? "flat" : "normal");
+
+    _bdFloorAndChair(cx, false, f === 2);
+    _bdTorso(cx, 20, f === 3 ? "squash" : "normal");
+    _bdHead(cx, 9 + headDip, "normal", eyeStyle, gazeX, eyeDip, blush, mouth);
+    _bdHairTuft(cx, 9 + headDip, tuftMode);
+
+    _bdDeskTable();
+    _bdDeskLamp(true, f);
+    _bdClosedBooks(44, 21);
+    _bdMistakeBook(cx, 20, f);
+
+    _bdStamp(["##", "#=", "##"], cx - 10, 22);
+    if (f === 0) {
+      _bdStamp(["###", "#=#", "###"], cx + 9, 21);
+      _bdPx(cx + 8, 22, "#");
+    } else if (f === 1) {
+      _bdStamp(["###", "#=#", "###"], cx + 6, 20);
+      _bdPx(cx + 5, 22, "*");
+    } else if (f === 2) {
+      _bdStamp(["###", "#=#", "###"], cx + 8, 19);
+      _bdPx(cx + 7, 21, "*");
+    } else {
+      _bdStamp(["##", "=#", "##"], cx + 9, 22);
+    }
+    return;
+  }
+
   /* 4. SLEEPING (Gradis state: "sleeping") */
   const inhale = f === 1 || f === 2;
   const exhale = f === 3;
@@ -856,6 +932,7 @@ function _bdBufferToRects() {
 
 function _bdSceneFor(state) {
   if (state === "distracted" || state === "playing") return "playing";
+  if (state === "reviewing" || state === "mistakes") return "reviewing";
   if (state === "sprinting" || state === "sprint") return "sprinting";
   if (state === "declic") return "declic";
   if (state === "celebrating" || state === "celebrate") return "celebrating";
@@ -887,7 +964,9 @@ function buddySvg(state, opts) {
       ? "20 2 32 23"
       : scene === "sprinting"
         ? "21 5 32 23"
-        : "16 5 32 23";
+        : scene === "reviewing"
+          ? "16 4 32 23"
+          : "16 5 32 23";
   }
 
   const speedCls =
@@ -928,6 +1007,10 @@ const BD_LINES = {
   studying: [
     "Desk lamp on. Ready for a quick 2-minute sprint?",
     "Already on my notebook - let's keep the momentum going."
+  ],
+  reviewing: [
+    "Finished reviewing my book - time to tackle back my mistakes!",
+    "Book reviewed! Let's turn those old ✗ marks into ✓ together."
   ]
 };
 
@@ -939,6 +1022,10 @@ const BD_QUIZ_LINES = {
   sprinting: [
     "Headband on! 2-minute sprint - let's fly!",
     "Short burst, zero pressure - you've got this!"
+  ],
+  reviewing: [
+    "Finished reviewing my book - let's fix these mistakes!",
+    "One mistake fixed at a time - we've got this!"
   ],
   ok: [
     "Clean! Got that one too.",
@@ -975,7 +1062,7 @@ const BD_TYPE_TIPS = {
 
 let _bdSessionIdle = null;
 let _bdJustWoke = false;
-let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
+let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
 
 function loadBuddy() {
   try {
@@ -1053,27 +1140,37 @@ function buddyState() {
 
 function buddyHomeCard() {
   const b = syncBuddyUnlocks();
-  const st = buddyState();
+  const baseSt = buddyState();
+  const dueCount = typeof dueMistakes === "function" ? dueMistakes().length : 0;
+  const st = (dueCount > 0 && (baseSt === "awake" || baseSt === "studying")) ? "reviewing" : baseSt;
   const lines = BD_LINES[st] || BD_LINES.sleeping;
   const msg = lines[(b.helps + (st === "awake" ? 0 : 1)) % lines.length];
   const labelMap = {
     sleeping: "ASLEEP AT DESK",
     distracted: "PLAYING GAMES",
     awake: "AWAKE & READY",
-    studying: "READING NOTES"
+    studying: "READING NOTES",
+    reviewing: "MISTAKE FIXER"
   };
 
   const cta = st === "sleeping"
     ? `<button class="bd-cta" data-a="buddy:wake">Wake up</button>`
     : st === "distracted"
       ? `<button class="bd-cta" data-a="buddy:wake">Take controller</button>`
-      : `<button class="bd-cta spr" data-a="sprint">⚡ 2-Min Sprint</button>`;
+      : st === "reviewing"
+        ? `<button class="bd-cta fix" data-a="mistakes">✓ Fix ${dueCount}</button>`
+        : `<button class="bd-cta spr" data-a="sprint">⚡ 2-Min Sprint</button>`;
 
-  const hop = _bdJustWoke && st === "awake" ? " hop" : "";
+  const winAct = (st === "sleeping" || st === "distracted")
+    ? "buddy:wake"
+    : st === "reviewing"
+      ? "mistakes"
+      : "sprint";
+  const hop = _bdJustWoke && (baseSt === "awake") ? " hop" : "";
   const roomCount = (b.unlocked || []).length;
 
   return `<div class="card bd-card st-${st}${hop}" id="buddy-home">` +
-    `<div class="bd-win" data-a="${(st === "sleeping" || st === "distracted") ? "buddy:wake" : "sprint"}">${buddySvg(st, { props: b.unlocked })}</div>` +
+    `<div class="bd-win" data-a="${winAct}">${buddySvg(st, { props: b.unlocked })}</div>` +
     `<div class="bd-row">` +
       `<div class="bd-info">` +
         `<div class="bd-meta">` +
@@ -1123,6 +1220,23 @@ function buddyResultCard(opts) {
       scene = "teabreak";
       tag = "TEA BREAK";
       msg = "Sprint done! Take a warm sip - you kept the momentum alive.";
+    }
+  } else if (kind === "mistakes") {
+    const ok = Number(opts && opts.ok) || 0;
+    const n = Number(opts && opts.n) || 0;
+    const mastered = Number(opts && opts.mastered) || 0;
+    if (n > 0 && ok === n) {
+      scene = "celebrating";
+      tag = mastered > 0 ? `${mastered} MASTERED!` : "MISTAKES FIXED!";
+      msg = "Every mistake turned into a ✓! That's how real mastery sticks!";
+    } else if (ok > 0) {
+      scene = "teabreak";
+      tag = "GREAT PROGRESS";
+      msg = `${ok} mistake${ok > 1 ? "s" : ""} fixed! Take a warm sip before the next round.`;
+    } else {
+      scene = "encouraging";
+      tag = "KEEP GOING";
+      msg = "Tricky ones stay in your vault so we can nail them next time!";
     }
   } else {
     const ok = Number(opts && opts.ok) || 0;
@@ -1228,12 +1342,18 @@ function buddyAction(v) {
 
 function buddyOnQuizStart(opts) {
   const isSprint = !!(opts && opts.sprint);
-  const pool = isSprint ? BD_QUIZ_LINES.sprinting : BD_QUIZ_LINES.studying;
+  const isMistakes = !!(opts && opts.mistakes);
+  const pool = isMistakes
+    ? BD_QUIZ_LINES.reviewing
+    : isSprint
+      ? BD_QUIZ_LINES.sprinting
+      : BD_QUIZ_LINES.studying;
   _bdQuiz = {
-    mood: isSprint ? "sprinting" : "studying",
+    mood: isMistakes ? "reviewing" : (isSprint ? "sprinting" : "studying"),
     streak: 0,
     missRun: 0,
     sprint: isSprint,
+    mistakes: isMistakes,
     declicReady: false,
     msg: pool[0],
     seq: (_bdQuiz.seq || 0) + 1
@@ -1253,7 +1373,11 @@ function buddyOnAnswer(isCorrect, opts) {
     _bdQuiz.missRun = 0;
     _bdQuiz.declicReady = false;
 
-    if (_bdQuiz.streak >= 2) {
+    if (_bdQuiz.mistakes) {
+      _bdQuiz.mood = "reviewing";
+      const pool = BD_QUIZ_LINES.reviewing;
+      _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
+    } else if (_bdQuiz.streak >= 2) {
       _bdQuiz.mood = "cheer";
       const pool = BD_QUIZ_LINES.cheer;
       _bdQuiz.msg = _bdQuiz.streak >= 3
@@ -1290,9 +1414,13 @@ function buddyOnNextQuestion() {
     _bdQuiz.mood = "declic";
     _bdQuiz.declicReady = true;
   } else {
-    _bdQuiz.mood = _bdQuiz.sprint ? "sprinting" : "studying";
+    _bdQuiz.mood = _bdQuiz.mistakes ? "reviewing" : (_bdQuiz.sprint ? "sprinting" : "studying");
     _bdQuiz.declicReady = false;
-    const pool = _bdQuiz.sprint ? BD_QUIZ_LINES.sprinting : BD_QUIZ_LINES.studying;
+    const pool = _bdQuiz.mistakes
+      ? BD_QUIZ_LINES.reviewing
+      : _bdQuiz.sprint
+        ? BD_QUIZ_LINES.sprinting
+        : BD_QUIZ_LINES.studying;
     _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
   }
 }
@@ -1309,12 +1437,14 @@ function buddyQuizBar() {
     _bdQuiz.mood === "declic" ? "declic" :
     _bdQuiz.mood === "cheer" ? "cheer" :
     _bdQuiz.mood === "encourage" ? "encourage" :
+    _bdQuiz.mistakes ? "reviewing" :
     _bdQuiz.sprint ? "sprinting" : "studying";
 
   const tag =
     _bdQuiz.mood === "declic" ? "DÉCLIC EXPRESS" :
     _bdQuiz.mood === "cheer" ? "ON A ROLL" :
     _bdQuiz.mood === "encourage" ? "KEEP GOING" :
+    _bdQuiz.mistakes ? "MISTAKE FIXER" :
     _bdQuiz.sprint ? "2-MIN SPRINT" : "STUDY BUDDY";
 
   const declicBtn = _bdQuiz.declicReady

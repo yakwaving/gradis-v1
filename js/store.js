@@ -281,10 +281,115 @@ function exportResults(){const text=JSON.stringify({app:"gradis",version:1,expor
  download()}
 
 /* Quiz in progress: saved so it can be resumed */
-function persistRun(){const R=S.run;if(!R||S.scr!=="q"||R.redo||R.lab||R.sprint)return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,inst:!!R.inst,seed:R.seed,i:R.i,ans:R.ans,res:R.res,conf:R.conf,stu:R.stu,checked:R.checked,left:R.left,t:R.t,ts:Date.now()}))}catch(e){console.error("Could not save quiz progress:",e)}}
+function persistRun(){const R=S.run;if(!R||S.scr!=="q"||R.redo||R.lab||R.sprint||R.mistakes)return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,inst:!!R.inst,seed:R.seed,i:R.i,ans:R.ans,res:R.res,conf:R.conf,stu:R.stu,checked:R.checked,left:R.left,t:R.t,ts:Date.now()}))}catch(e){console.error("Could not save quiz progress:",e)}}
 function clearRun(){try{localStorage.removeItem(K_RUN)}catch(e){}}
 function savedRun(){try{const s=JSON.parse(localStorage.getItem(K_RUN)||"null");if(!s)return null;if(s.mode==="practice")s.mode="study";s.sub=s.subj;s.file=(s.qid||"").split("/").pop();const qz=(DATA[s.subj]||[]).find(z=>z.qid===s.qid);if(!qz)return s;s.qz=runQuiz(qz,s.mode,s.seed);if(s.i>=s.qz.questions.length)return null;return s}catch(e){return null}}
 function resumeRun(){const s=savedRun();if(!s||!s.qz){toast("NOTHING TO RESUME");return scr("home")}
   S.subj=s.subj;S.from="home";S.quiz=s.qz;S.mode=s.mode;
   S.run={seed:s.seed,inst:!!s.inst,qz:s.qz,mode:s.mode,i:s.i,ans:s.ans,res:s.res||[],conf:s.conf||[],stu:s.stu||{},checked:!!s.checked,left:s.left,hint:false,ui:{},t:s.t||0};
   if(typeof buddyOnQuizStart==="function")buddyOnQuizStart();clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
+
+/* ---------- Smart Mistake Vault + 3-Box Leitner Spacing (v2.2.1) ---------- */
+const K_MISTAKES = "gradis.v1.mistakes";
+const MISTAKE_WAIT_DAYS = { 1: 0, 2: 1, 3: 3 };
+let _MISTAKES = null;
+
+function loadMistakes() {
+  if (_MISTAKES !== null) return _MISTAKES;
+  try {
+    const raw = JSON.parse(localStorage.getItem(K_MISTAKES) || "[]");
+    _MISTAKES = Array.isArray(raw)
+      ? raw.filter(m => m && typeof m === "object" && m.key && m.sub && m.qid && m.id)
+      : [];
+  } catch (e) {
+    console.warn("Could not read Gradis Mistake Vault:", e);
+    _MISTAKES = [];
+  }
+  return _MISTAKES;
+}
+
+function saveMistakes() {
+  try {
+    localStorage.setItem(K_MISTAKES, JSON.stringify((_MISTAKES || []).slice(0, 200)));
+  } catch (e) {
+    console.error("Could not save Gradis Mistake Vault:", e);
+  }
+}
+
+function mistakeKey(qid, id) {
+  return String(qid || "") + "::" + String(id || "");
+}
+
+/**
+ * Logs a miss or advances an existing mistake entry on a correct answer.
+ * Returns "logged" | "upgraded" | "mastered" | null.
+ */
+function mistakeRecord(subjName, qz, q, isCorrect) {
+  if (!subjName || !qz || !q || !q.id) return null;
+  if (typeof isPage === "function" && isPage(q)) return null;
+  const list = loadMistakes();
+  const qid = qz.qid || (subjName + "/" + (qz.file || ""));
+  const file = qz.file || (qid.split("/").pop() || "");
+  const key = mistakeKey(qid, q.id);
+  const idx = list.findIndex(m => m.key === key);
+  const now = Date.now();
+
+  if (isCorrect) {
+    if (idx < 0) return null;
+    const item = list[idx];
+    item.box = (Number(item.box) || 1) + 1;
+    item.lastFix = now;
+    if (item.box > 3) {
+      list.splice(idx, 1);
+      saveMistakes();
+      return "mastered";
+    }
+    const waitDays = MISTAKE_WAIT_DAYS[item.box] || 3;
+    item.nextDue = now + waitDays * 864e5;
+    saveMistakes();
+    return "upgraded";
+  }
+
+  if (idx >= 0) {
+    const item = list[idx];
+    item.box = 1;
+    item.nextDue = now;
+    item.misses = (Number(item.misses) || 1) + 1;
+    item.lastMiss = now;
+  } else {
+    list.unshift({
+      key,
+      sub: subjName,
+      qid,
+      file,
+      id: q.id,
+      box: 1,
+      nextDue: now,
+      misses: 1,
+      lastMiss: now
+    });
+  }
+  saveMistakes();
+  return "logged";
+}
+
+function mistakePrune(key) {
+  const list = loadMistakes();
+  const idx = list.findIndex(m => m.key === key);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    saveMistakes();
+  }
+}
+
+function allMistakes(subjName) {
+  const list = loadMistakes();
+  return subjName ? list.filter(m => m.sub === subjName) : list.slice();
+}
+
+function dueMistakes(subjName) {
+  const now = Date.now();
+  return allMistakes(subjName)
+    .filter(m => (Number(m.nextDue) || 0) <= now)
+    .sort((a, b) => (a.box - b.box) || (b.misses - a.misses) || (a.lastMiss - b.lastMiss));
+}

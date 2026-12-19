@@ -40,6 +40,93 @@ async function startSprint(){
  }
 }
 
+async function startMistakeDrill(subjName) {
+  const due = typeof dueMistakes === "function" ? dueMistakes(subjName || null) : [];
+  if (!due.length) {
+    toast(subjName ? "NO DUE MISTAKES IN " + subjName.toUpperCase() : "NO MISTAKES DUE RIGHT NOW");
+    return;
+  }
+  const targetEntries = due.slice(0, 6);
+  const neededSubs = [...new Set(targetEntries.map(m => m.sub))];
+  try {
+    for (const sName of neededSubs) {
+      const sObj = typeof getSubject === "function" ? getSubject(sName) : null;
+      if (sObj && !sObj.loaded) {
+        toast("LOADING MISTAKES…");
+        await loadSubject(sObj);
+      }
+    }
+    const picked = [];
+    for (const entry of targetEntries) {
+      const qs = DATA[entry.sub] || [];
+      const qz = qs.find(z => z.qid === entry.qid || z.file === entry.file);
+      const found = qz && qz.questions ? qz.questions.find(q => q.id === entry.id) : null;
+      if (found && !isPage(found)) {
+        picked.push(Object.assign({}, found, {
+          _mSub: entry.sub,
+          _mQid: qz.qid,
+          _mFile: qz.file || entry.file,
+          _mBox: entry.box || 1
+        }));
+      } else if (typeof mistakePrune === "function") {
+        mistakePrune(entry.key);
+      }
+    }
+    if (!picked.length) {
+      toast("MISTAKES ALREADY CLEARED");
+      return scr(subjName ? "list" : "home");
+    }
+    const seed = (Math.random() * 2147483646 | 0) + 1;
+    const title = subjName ? `${subjName} · Mistake Fixer` : "Mistake Vault";
+    const rq = {
+      qid: "mistakes/" + (subjName || "all"),
+      title,
+      description: "Fix your past mistakes",
+      difficulty: "review",
+      level: "",
+      topic: subjName || "Mixed",
+      timerType: "wholeQuiz",
+      totalTime: 0,
+      confidence: false,
+      instructions: [],
+      pre: [],
+      teach: [],
+      notes: [],
+      questions: picked
+    };
+    S.subj = subjName || picked[0]._mSub;
+    S.quiz = rq;
+    S.mode = "study";
+    S.from = subjName ? "list" : "home";
+    S.run = {
+      seed,
+      inst: false,
+      mistakes: true,
+      mSub: subjName || null,
+      mFixed: 0,
+      mMastered: 0,
+      qz: rq,
+      mode: "study",
+      i: 0,
+      ans: rq.questions.map(q => initA(q)),
+      res: [],
+      conf: [],
+      stu: {},
+      checked: false,
+      left: 0,
+      hint: false,
+      ui: {},
+      t: 0
+    };
+    if (typeof buddyOnQuizStart === "function") buddyOnQuizStart({ mistakes: true });
+    clearInterval(S.tm);
+    scr("q");
+  } catch (e) {
+    console.warn("Could not start mistake drill:", e);
+    toast("COULD NOT LOAD MISTAKES");
+  }
+}
+
 function buddySkipQuestion(){
  const R=S.run;
  if(!R||R.mode!=="study"||R.checked)return;
@@ -62,12 +149,22 @@ function cbBar(R){if(!inst(R))return"";const n=liveCombo(R),x=R.cbx&&R.cbx.i===R
  return `<div class="cbr"><div class="cbc${x?" "+x.k:""}${fresh?" fresh":""}">${FX.bolt("#ffcb3d")}<b>${n}</b>COMBO</div></div>`}
 const sxc=(R,v)=>R&&R.sx&&R.sx.i===R.i&&R.sx.v===v?" sn":"";
 const curQ=()=>S.run?S.run.qz.questions[S.run.i]:null;
+function _logMistakeFor(R, q, isCorrect) {
+  if (!R || R.lab || !q || isPage(q) || typeof mistakeRecord !== "function") return;
+  const subName = q._mSub || S.subj;
+  const qzRef = { qid: q._mQid || (R.qz && R.qz.qid), file: q._mFile || (R.qz && R.qz.file) };
+  const status = mistakeRecord(subName, qzRef, q, isCorrect);
+  if (R.mistakes && isCorrect) {
+    if (status === "upgraded" || status === "mastered") R.mFixed = (R.mFixed || 0) + 1;
+    if (status === "mastered") R.mMastered = (R.mMastered || 0) + 1;
+  }
+}
 function mainAct(){const R=S.run,q=curQ();const needC=R.qz.confidence&&R.mode!=="study";
  if(R.mode==="study")return studyAct(R,q);
  if(!R.checked&&(!answered(q,R.ans[R.i])||(needC&&R.conf[R.i]==null))){const b=$("main");b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast(!answered(q,R.ans[R.i])?"ANSWER FIRST":"PICK HOW SURE YOU ARE");return}
  if(q.type==="exec"&&!R.checked&&!execReady(q,R.ans[R.i])){toast("RUNNING TESTS");execRun(q,R.ans[R.i]||"").then(()=>{if(S.run===R)mainAct()});return}
 
- if(inst(R)&&!R.checked){const before=liveCombo(R);R.sx=null;R.fbx={i:R.i,s:0};R.checked=true;const m=mark(q,R.ans[R.i]);R.res[R.i]=m;if(!R.lab&&typeof buddyOnAnswer==="function")buddyOnAnswer(m.got>=m.max);Sfx.answer(q,m);const after=liveCombo(R);R.cbx=after>before?{k:after>=5&&after%5===0?"ms":"up",n:after,i:R.i}:before>=3?{k:"end",n:before,i:R.i}:null;renderQ();return}
+ if(inst(R)&&!R.checked){const before=liveCombo(R);R.sx=null;R.fbx={i:R.i,s:0};R.checked=true;const m=mark(q,R.ans[R.i]);R.res[R.i]=m;_logMistakeFor(R,q,m.got>=m.max);if(!R.lab&&typeof buddyOnAnswer==="function")buddyOnAnswer(m.got>=m.max);Sfx.answer(q,m);const after=liveCombo(R);R.cbx=after>before?{k:after>=5&&after%5===0?"ms":"up",n:after,i:R.i}:before>=3?{k:"end",n:before,i:R.i}:null;renderQ();return}
  next()}
 /* ---------- Study: answer, Check, feedback without marks. A first miss gives a hint and a second try; a second miss (or SHOW) gives the answer. ---------- */
 const studyDone=(R,i)=>!!(R.stu&&R.stu[i]&&R.stu[i].done);
@@ -78,11 +175,11 @@ function studyAct(R,q){
  if(!answered(q,R.ans[R.i])){const b=$("main");b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast("ANSWER FIRST");return}
  if(q.type==="exec"&&!execReady(q,R.ans[R.i])){toast("RUNNING TESTS");execRun(q,R.ans[R.i]||"").then(()=>{if(S.run===R)studyAct(R,q)});return}
  const st=R.stu[R.i]||(R.stu[R.i]={n:0}),res=mark(q,R.ans[R.i]),full=res.got>=res.max;st.n++;R.res[R.i]=res;R.sx=null;if(!R.lab&&typeof buddyOnAnswer==="function")buddyOnAnswer(full,{repeated:!full&&st.n>=2});Sfx.answer(q,res);studyPing();
- if(full||st.n>=2){st.done=true;st.ok=full&&st.n===1;st.late=full&&st.n>1;st.wrong=false;R.checked=true;R.fbx={i:R.i,s:0};R.hint=false}
+ if(full||st.n>=2){_logMistakeFor(R,q,full);st.done=true;st.ok=full&&st.n===1;st.late=full&&st.n>1;st.wrong=false;R.checked=true;R.fbx={i:R.i,s:0};R.hint=false}
  else{st.wrong=true;if(q.hint)R.hint=true}
  renderQ()}
 function studyShow(){const R=S.run,q=curQ();if(!R||R.mode!=="study"||R.checked||isPage(q))return;
- const st=R.stu[R.i]||(R.stu[R.i]={n:0});st.done=true;st.shown=true;st.ok=false;st.wrong=false;R.res[R.i]=mark(q,R.ans[R.i]);R.checked=true;R.fbx={i:R.i,s:0};R.hint=false;R.sx=null;studyPing();renderQ()}
+ const st=R.stu[R.i]||(R.stu[R.i]={n:0});st.done=true;st.shown=true;st.ok=false;st.wrong=false;R.res[R.i]=mark(q,R.ans[R.i]);_logMistakeFor(R,q,false);R.checked=true;R.fbx={i:R.i,s:0};R.hint=false;R.sx=null;studyPing();renderQ()}
 /* replay only the questions that were not right first time */
 function redoMissed(){const R=S.run;if(!R||!R.sres||!R.sres.miss.length)return;
  const qs=R.sres.miss.map(i=>R.qz.questions[i]),rq=Object.assign({},R.qz,{questions:qs,pre:[],redo:true});
@@ -90,7 +187,8 @@ function redoMissed(){const R=S.run;if(!R||!R.sres||!R.sres.miss.length)return;
 function prev(){const R=S.run;if(R.i<=0||inst(R))return;R.sx=null;R.i--;R.hint=false;R.ui={};R.checked=(R.mode==="study"&&studyDone(R,R.i));renderQ(-1)}
 function next(force){const R=S.run;if(R&&R.lab){labRebuild();return}R.sx=null;if(!R.res[R.i]||(R.mode==="exam"&&!R.inst))R.res[R.i]=mark(curQ(),R.ans[R.i]);if(R.i>=R.qz.questions.length-1)return finish();R.i++;R.checked=(R.mode==="study"&&studyDone(R,R.i));R.hint=false;R.ui={};if(R.qz.timerType==="perQuestion")R.left=R.qz.totalTime;if(!R.lab&&typeof buddyOnNextQuestion==="function")buddyOnNextQuestion();renderQ(true)}
 function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)=>{if(!R.res[i]||(R.mode==="exam"&&!R.inst))R.res[i]=mark(q,R.ans[i])});
- if(R.mode==="study"){if(!R.sprint)clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();scr("done");return}
+ if(R.mode==="exam"&&!R.inst&&!R.lab){R.qz.questions.forEach((q,i)=>{_logMistakeFor(R,q,R.res[i].got>=R.res[i].max)})}
+ if(R.mode==="study"){if(!R.sprint&&!R.mistakes)clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();scr("done");return}
  const got=R.res.reduce((a,r)=>a+r.got,0),max=R.res.reduce((a,r)=>a+r.max,0);R.got=got;R.max=max;R.pct=Math.round(got/max*100);
  R.cal=R.conf.length?R.qz.questions.reduce((a,q,i)=>{const c=R.conf[i];if(c==null)return a;const right=R.res[i].got>=R.res[i].max;return a+[[.5,1,2],[0,-1,-2]][right?0:1][c]},0):null;
  const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.inst?"practice":R.mode,cal:R.cal,cb:comboOf(R.res)});if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
@@ -99,7 +197,7 @@ function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.in
 SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=R.checked,rs=R.res[R.i]||mark(q,a),conf=qz.confidence&&R.mode!=="study";
  const fresh=!!(R.checked&&R.fbx&&R.fbx.i===R.i&&!R.fbx.s);if(fresh)R.fbx.s=1;
  const segs=qz.questions.map((_,i)=>{let c=i<R.i?"d":i===R.i?"cur":"";if(isPage(qz.questions[i]))c+=" sm";else if(R.mode==="study"&&studyDone(R,i)&&(i<R.i||ch&&i===R.i)){const t=R.stu[i];c=t.ok?"ok":t.late?"part":"bad"}else if(inst(R)&&R.res[i]&&(i<R.i||ch&&i===R.i))c=stateOf(R.res[i]);return `<i class="${c}"></i>`}).join("");
- const tmr=R.sprint?`<div class="tmr spr${R.left<=0?" calm-end":""}" id="tm">${icoClock}<span>${R.left>0?fmtT(R.left):"NO RUSH"}</span></div>`:R.mode==="study"?`<div class="tmr" style="background:var(--blu)">STUDY</div>`:`<div class="tmr${R.left<=10?" u":""}" id="tm">${icoClock}<span>${fmtT(Math.max(0,R.left))}</span></div>`;
+ const tmr=R.sprint?`<div class="tmr spr${R.left<=0?" calm-end":""}" id="tm">${icoClock}<span>${R.left>0?fmtT(R.left):"NO RUSH"}</span></div>`:R.mistakes?`<div class="tmr mvk">FIX</div>`:R.mode==="study"?`<div class="tmr" style="background:var(--blu)">STUDY</div>`:`<div class="tmr${R.left<=10?" u":""}" id="tm">${icoClock}<span>${fmtT(Math.max(0,R.left))}</span></div>`;
  const img=q.image&&q.type!=="labelling"?`<div class="qimg">${imgHtml(q.image)}</div>`:"";
  let fb="";
  if(R.mode==="study"){const t=R.stu[R.i]||{};
