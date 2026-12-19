@@ -360,109 +360,110 @@ function _bdMistakeBook(cx, oy, f) {
       _bdPx(px + 5, oy - 2, "*");
     }
   }
+}
 
-  /* Approved v2.2.2 prop: 11x10 Desk Calendar with real Page Tear + ★ Exam Target */
-  function _bdTearCalendar(ox, oy, f) {
+/* Approved v2.2.2 prop: 11x10 Desk Calendar with real Page Tear + ★ Exam Target */
+function _bdTearCalendar(ox, oy, f) {
+  _bdStamp([
+    "..#.....#..",
+    ".#########.",
+    "#=========##",
+    "###########",
+    "#=========#",
+    "#=========#",
+    "#=========#",
+    "#=========#",
+    "#=========#",
+    "###########"
+  ], ox, oy);
+  _bdRect(ox + 1, oy + 2, 9, 1, "#");
+  _bdPx(ox + 2, oy + 2, "=");
+  _bdPx(ox + 8, oy + 2, "=");
+
+  if (f === 0) {
+    _bdRect(ox + 2, oy + 5, 7, 1, "~");
+    _bdRect(ox + 2, oy + 7, 5, 1, "~");
+    _bdPx(ox + 1, oy + 8, "~");
+    _bdPx(ox + 2, oy + 8, "#");
+  } else if (f === 1) {
+    _bdPx(ox + 5, oy + 6, "~");
     _bdStamp([
-      "..#.....#..",
-      ".#########.",
-      "#=========##",
-      "###########",
-      "#=========#",
-      "#=========#",
-      "#=========#",
-      "#=========#",
-      "#=========#",
-      "###########"
-    ], ox, oy);
-    _bdRect(ox + 1, oy + 2, 9, 1, "#");
-    _bdPx(ox + 2, oy + 2, "=");
-    _bdPx(ox + 8, oy + 2, "=");
-
-    if (f === 0) {
-      _bdRect(ox + 2, oy + 5, 7, 1, "~");
-      _bdRect(ox + 2, oy + 7, 5, 1, "~");
-      _bdPx(ox + 1, oy + 8, "~");
-      _bdPx(ox + 2, oy + 8, "#");
-    } else if (f === 1) {
-      _bdPx(ox + 5, oy + 6, "~");
-      _bdStamp([
-        "..#####.",
-        ".#=====#",
-        "#=~~~==#",
-        "#=====#.",
-        "######.."
-      ], ox + 2, oy - 3);
-    } else if (f === 2) {
-      _bdStamp([
-        ".###.",
-        "#=~=#",
-        "###.."
-      ], ox + 10, oy - 5);
-      _bdPx(ox + 9, oy - 1, "~");
-      _bdStamp([
-        ".*.",
-        "***",
-        ".*."
-      ], ox + 4, oy + 5);
-      _bdPx(ox + 5, oy - 2, "*");
-    } else {
-      _bdStamp([
-        ".*.",
-        "***",
-        ".*."
-      ], ox + 4, oy + 5);
-    }
-  }
-
-  /* Approved v2.2.2 prop: Open Workbook + Sweeping 1-bit Magnifying Glass (spots hidden ✗) */
-  function _bdSearchBookAndGlass(cx, oy, f) {
-    const ox = cx - 8;
+      "..#####.",
+      ".#=====#",
+      "#=~~~==#",
+      "#=====#.",
+      "######.."
+    ], ox + 2, oy - 3);
+  } else if (f === 2) {
     _bdStamp([
-      ".#######.#######.",
-      "#=======#=======#",
-      "#=~~~~~=#=~~~~~=#",
-      "#=~~~~==#=~~===~#",
-      "#=======#=======#",
-      "########~########"
-    ], ox, oy);
-
-    if (f < 2) _bdPx(ox + 12, oy + 3, "#");
-
-    const gx = [ox + 1, ox + 5, ox + 9, ox + 9][f];
-    const gy = [oy - 2, oy - 2, oy - 3, oy - 2][f];
-
-    _bdPx(gx + 6, gy + 5, "#");
-    _bdPx(gx + 7, gy + 6, "#");
-
+      ".###.",
+      "#=~=#",
+      "###.."
+    ], ox + 10, oy - 5);
+    _bdPx(ox + 9, oy - 1, "~");
     _bdStamp([
-      "..###..",
-      ".#===#.",
-      "#=====#",
-      "#=====#",
-      ".#===#.",
-      "..###.."
-    ], gx, gy);
-
-    if (f === 0 || f === 1) {
-      _bdRect(gx + 2, gy + 2, 3, 1, "~");
-      _bdRect(gx + 2, gy + 3, 2, 1, "~");
-      _bdPx(gx + 2, gy + 1, "=");
-    } else {
-      const ix = gx + 2;
-      const iy = gy + 1;
-      _bdPx(ix,     iy,     "#"); _bdPx(ix + 2, iy,     "#");
-      _bdPx(ix + 1, iy + 1, "#");
-      _bdPx(ix,     iy + 2, "#"); _bdPx(ix + 2, iy + 2, "#");
-      if (f === 2) {
-        _bdPx(gx + 1, gy + 2, "*");
-        _bdPx(gx + 5, gy + 2, "*");
-      }
-    }
-
-    _bdStamp(["###", "#=#", "###"], gx + 7, gy + 4);
+      ".*.",
+      "***",
+      ".*."
+    ], ox + 4, oy + 5);
+    _bdPx(ox + 5, oy - 2, "*");
+  } else {
+    _bdStamp([
+      ".*.",
+      "***",
+      ".*."
+    ], ox + 4, oy + 5);
   }
 }
+
+/* Approved v2.2.2 prop: Open Workbook + Sweeping 1-bit Magnifying Glass (spots hidden ✗) */
+function _bdSearchBookAndGlass(cx, oy, f) {
+  const ox = cx - 8;
+  _bdStamp([
+    ".#######.#######.",
+    "#=======#=======#",
+    "#=~~~~~=#=~~~~~=#",
+    "#=~~~~==#=~~===~#",
+    "#=======#=======#",
+    "########~########"
+  ], ox, oy);
+
+  if (f < 2) _bdPx(ox + 12, oy + 3, "#");
+
+  const gx = [ox + 1, ox + 5, ox + 9, ox + 9][f];
+  const gy = [oy - 2, oy - 2, oy - 3, oy - 2][f];
+
+  _bdPx(gx + 6, gy + 5, "#");
+  _bdPx(gx + 7, gy + 6, "#");
+
+  _bdStamp([
+    "..###..",
+    ".#===#.",
+    "#=====#",
+    "#=====#",
+    ".#===#.",
+    "..###.."
+  ], gx, gy);
+
+  if (f === 0 || f === 1) {
+    _bdRect(gx + 2, gy + 2, 3, 1, "~");
+    _bdRect(gx + 2, gy + 3, 2, 1, "~");
+    _bdPx(gx + 2, gy + 1, "=");
+  } else {
+    const ix = gx + 2;
+    const iy = gy + 1;
+    _bdPx(ix,     iy,     "#"); _bdPx(ix + 2, iy,     "#");
+    _bdPx(ix + 1, iy + 1, "#");
+    _bdPx(ix,     iy + 2, "#"); _bdPx(ix + 2, iy + 2, "#");
+    if (f === 2) {
+      _bdPx(gx + 1, gy + 2, "*");
+      _bdPx(gx + 5, gy + 2, "*");
+    }
+  }
+
+  _bdStamp(["###", "#=#", "###"], gx + 7, gy + 4);
+}
+
 
 /* ---------- Passive Unlockable Room Accents (Never Overlap Buddy or Desk) ---------- */
 
