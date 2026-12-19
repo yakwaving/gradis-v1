@@ -3583,3 +3583,30 @@ textarea::placeholder,
   background: var(--teald);
   color: #fff;
 }
+
+/* Keep Focus Timer desk window centered and full-width on desktop */
+#st.wide .bd-win.fcs-win {
+  width: 100%;
+  height: 136px;
+}
+
+/* ==========================================================================
+   v2.3.0 - Mastery Readout on Flashcards & Adaptive Drill Polish
+   ========================================================================== */
+
+.fc-mast {
+  font: 700 12px/1.3 'DM Sans', sans-serif;
+  color: var(--ink2);
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding-top: 2px;
+}
+
+:root[data-theme="dark"] .fc-mast {
+  color: #a9b8e6;
+}
+
+.fc-tag,
+.qmeta .mastery-tag {
+  font-size: 12px;
+}

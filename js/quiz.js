@@ -9,35 +9,156 @@ function startRun(){const qz=S.quiz,whole=qz.timerType==="wholeQuiz";
  const seed=(Math.random()*2147483646|0)+1,rq=runQuiz(qz,S.mode,seed);S.run={seed,inst:S.mode==="exam"&&S.mark==="instant",qz:rq,mode:S.mode,i:0,ans:rq.questions.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:qz.totalTime,hint:false,ui:{},t:0};
  if(typeof buddyOnQuizStart==="function")buddyOnQuizStart();clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
 
-async function startSprint(){
- let sub=null, targetQuiz=null;
- const nu=typeof nextUpLazy==="function"?nextUpLazy():null;
- if(nu&&nu.sub){sub=nu.sub;targetQuiz=nu.quiz}
- if(!sub&&Array.isArray(SUBJ)&&SUBJ.length){
-  sub=SUBJ.find(x=>!x.hidden&&!x.sample&&x.files&&x.files.length)||SUBJ.find(x=>!x.hidden&&x.files&&x.files.length)||SUBJ[0];
- }
- if(!sub){toast("PICK A SUBJECT FIRST");return scr("subjects")}
- try{
-  if(!sub.loaded){toast("LOADING SPRINT...");await loadSubject(sub)}
-  const qs=sub.quizzes||DATA[sub.name||sub.n]||[];
-  if(!qs.length){toast("NO QUIZZES AVAILABLE");return scr("subjects")}
-  const qz=targetQuiz&&qs.includes(targetQuiz)?targetQuiz:(qs.find(z=>typeof bestOf==="function"&&bestOf(z)==null)||qs[0]);
-  const pool=qz.questions.filter(q=>!isPage(q)&&!q.examOnly);
-  if(!pool.length){toast("NO QUESTIONS READY");return openSubject(sub)}
-  const count=Math.min(4,pool.length);
-  const startIdx=pool.length>count?(Math.floor(Math.random()*(pool.length-count+1))):0;
-  const picked=pool.slice(startIdx,startIdx+count);
-  const seed=(Math.random()*2147483646|0)+1;
-  const base=Object.assign({},qz,{questions:picked,pre:[],teach:[],totalTime:120,timerType:"wholeQuiz"});
-  const rq=typeof runQuiz==="function"?runQuiz(base,"study",seed):base;
-  S.subj=sub.name||sub.n;S.quiz=qz;S.mode="study";S.from="home";
-  S.run={seed,inst:false,sprint:true,qz:rq,mode:"study",i:0,ans:rq.questions.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:120,hint:false,ui:{},t:0};
-  if(typeof buddyOnQuizStart==="function")buddyOnQuizStart({sprint:true});
-  clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q");
- }catch(e){
-  console.warn("Could not start sprint:",e);
-  toast("COULD NOT LOAD SPRINT");
- }
+function _shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+async function startSprint(subjName) {
+  let sub = subjName && typeof getSubject === "function" ? getSubject(subjName) : null;
+  const nu = !sub && typeof nextUpLazy === "function" ? nextUpLazy() : null;
+  if (!sub && nu && nu.sub) sub = nu.sub;
+  if (!sub && Array.isArray(SUBJ) && SUBJ.length) {
+    sub = SUBJ.find(x => !x.hidden && !x.sample && x.files && x.files.length)
+      || SUBJ.find(x => !x.hidden && x.files && x.files.length)
+      || SUBJ[0];
+  }
+  if (!sub) { toast("PICK A SUBJECT FIRST"); return scr("subjects"); }
+
+  try {
+    if (!sub.loaded) { toast("LOADING FAST DRILL…"); await loadSubject(sub); }
+    const name = sub.name || sub.n;
+    const qs = sub.quizzes || DATA[name] || [];
+    if (!qs.length) { toast("NO QUIZZES AVAILABLE"); return scr("subjects"); }
+
+    const mom = typeof momentumInfo === "function"
+      ? momentumInfo()
+      : { tier: 1, size: 4, label: "Warm-up" };
+    const targetSize = mom.size;
+    const now = Date.now();
+
+    const newPool = [];
+    const weakPool = [];
+    const knownPool = [];
+
+    qs.forEach(qz => {
+      (qz.questions || []).forEach(q => {
+        if (isPage(q) || q.examOnly) return;
+        const entry = typeof masteryGet === "function" ? masteryGet(qz.qid, q.id) : null;
+        const bkt = typeof masteryBucket === "function" ? masteryBucket(entry, now) : "new";
+        const eff = entry && typeof masteryEffective === "function" ? masteryEffective(entry, now) : 0;
+        const wrapped = Object.assign({}, q, {
+          _mSub: name,
+          _mQid: qz.qid,
+          _mFile: qz.file || "",
+          _mBucket: bkt === "mastered" ? "known" : bkt,
+          _mMisses: entry ? (Number(entry.m) || 0) : 0,
+          _mMastery: Math.round(eff),
+          _mStubborn: typeof isStubbornMistake === "function" ? isStubbornMistake(entry, now) : false,
+          _mLast: entry ? (Number(entry.t) || 0) : 0
+        });
+        if (bkt === "new") newPool.push(wrapped);
+        else if (bkt === "weak") weakPool.push(wrapped);
+        else knownPool.push(wrapped);
+      });
+    });
+
+    if (!newPool.length && !weakPool.length && !knownPool.length) {
+      toast("NO QUESTIONS READY");
+      return openSubject(sub);
+    }
+
+    /* Rank buckets: weak = lowest mastery & highest misses; known = stalest first; new = shuffled */
+    _shuffleArr(newPool);
+    weakPool.sort((a, b) => (a._mMastery - b._mMastery) || (b._mMisses - a._mMisses) || (a._mLast - b._mLast));
+    knownPool.sort((a, b) => (a._mLast - b._mLast) || (a._mMastery - b._mMastery));
+
+    /* Exact adaptive mix: 20/30/50 when new concepts exist; 40/60 fallback when no new concepts remain */
+    const QUOTAS = newPool.length > 0
+      ? { 4: [1, 1, 2], 6: [1, 2, 3], 8: [2, 2, 4] }[targetSize] || [1, 1, 2]
+      : { 4: [2, 2, 0], 6: [2, 4, 0], 8: [3, 5, 0] }[targetSize] || [2, 2, 0];
+
+    const take = (pool, n) => pool.splice(0, Math.min(n, pool.length));
+    const selKnown = take(knownPool, QUOTAS[0]);
+    const selWeak = take(weakPool, QUOTAS[1]);
+    const selNew = take(newPool, QUOTAS[2]);
+
+    /* Clean overflow cascade so we always reach targetSize when questions exist */
+    const totalPicked = () => selKnown.length + selWeak.length + selNew.length;
+    const fillFrom = (pool, dest) => {
+      while (totalPicked() < targetSize && pool.length) dest.push(pool.shift());
+    };
+    fillFrom(weakPool, selWeak);
+    fillFrom(newPool, selNew);
+    fillFrom(knownPool, selKnown);
+
+    /* Confidence Sandwich ordering: open with 1 Known (or gentle New), tough Weak in middle, avoid ending on hardest leech */
+    const ordered = [];
+    if (selKnown.length) ordered.push(selKnown.shift());
+    else if (selNew.length) ordered.push(selNew.shift());
+
+    const tail = selNew.length ? selNew.pop() : (selKnown.length ? selKnown.pop() : null);
+    const middle = [];
+    while (selWeak.length || selNew.length || selKnown.length) {
+      if (selWeak.length) middle.push(selWeak.shift());
+      if (selNew.length) middle.push(selNew.shift());
+      if (selKnown.length) middle.push(selKnown.shift());
+    }
+    ordered.push(...middle);
+    if (tail) ordered.push(tail);
+
+    const seed = (Math.random() * 2147483646 | 0) + 1;
+    const totalSecs = ordered.length * 30;
+    const rq = {
+      qid: "sprint/" + name,
+      title: `${name} · ${mom.label} Drill`,
+      description: `Adaptive ${ordered.length}-question fast drill`,
+      difficulty: "adaptive",
+      level: "",
+      topic: name,
+      timerType: "wholeQuiz",
+      totalTime: totalSecs,
+      confidence: false,
+      instructions: [],
+      pre: [],
+      teach: [],
+      notes: [],
+      questions: ordered
+    };
+    S.subj = name;
+    S.quiz = qs[0];
+    S.mode = "study";
+    S.from = "home";
+    S.run = {
+      seed,
+      inst: false,
+      sprint: true,
+      momTier: mom.tier,
+      momLabel: mom.label,
+      qz: rq,
+      mode: "study",
+      i: 0,
+      ans: rq.questions.map(q => initA(q)),
+      res: [],
+      conf: [],
+      stu: {},
+      checked: false,
+      left: totalSecs,
+      hint: false,
+      ui: {},
+      t: 0
+    };
+    if (typeof buddyOnQuizStart === "function") buddyOnQuizStart({ sprint: true });
+    clearInterval(S.tm);
+    S.tm = setInterval(tick, 1000);
+    scr("q");
+  } catch (e) {
+    console.warn("Could not start fast drill:", e);
+    toast("COULD NOT LOAD DRILL");
+  }
 }
 
 async function startMistakeDrill(subjName) {
@@ -66,7 +187,10 @@ async function startMistakeDrill(subjName) {
           _mSub: entry.sub,
           _mQid: qz.qid,
           _mFile: qz.file || entry.file,
-          _mBox: entry.box || 1
+          _mBox: entry.box || 1,
+          _mMisses: entry.misses || 1,
+          _mMastery: entry.mastery || 0,
+          _mStubborn: !!entry.stubborn
         }));
       } else if (typeof mistakePrune === "function") {
         mistakePrune(entry.key);
@@ -220,10 +344,10 @@ async function startMixedDrill(subjName) {
   }
 }
 
-/* ---------- Instant Offline Flashcards (v2.2.3) ---------- */
+/* ---------- Mastery-Driven Offline Flashcards (v2.3.0) ---------- */
 const FC_TYPES = new Set(["single", "multiple", "truefalse", "fill", "short", "numeric", "assertion"]);
 
-function _fcCardFromQuestion(subName, qz, q, isDue) {
+function _fcCardFromQuestion(subName, qz, q) {
   if (!q || isPage(q) || !FC_TYPES.has(q.type)) return null;
   let front = "";
   if (q.type === "assertion") {
@@ -240,12 +364,11 @@ function _fcCardFromQuestion(subName, qz, q, isDue) {
     qid: qz.qid,
     file: qz.file || "",
     id: q.id,
-    tag: isDue ? "MISTAKE REVIEW" : (qz.chapter || qz.topic || "RECALL"),
+    baseTag: qz.chapter || qz.topic || "RECALL",
     front,
     back: String(back),
     explain: q.explanation || "",
-    rawQ: q,
-    isDue: !!isDue
+    rawQ: q
   };
 }
 
@@ -260,15 +383,14 @@ function _fcCardsFromSummaries(subName, summaries) {
       if (!title || !body) return;
       out.push({
         sub: subName,
-        qid: null,
+        qid: "sum/" + subName,
         file: "",
         id: `sum_${si}_${bi}`,
-        tag: b.kind === "formula" ? "FORMULA" : "KEY FACT",
+        baseTag: b.kind === "formula" ? "FORMULA" : "KEY FACT",
         front: `Recall: **${title}**`,
         back: body,
         explain: "",
-        rawQ: null,
-        isDue: false
+        rawQ: { id: `sum_${si}_${bi}` }
       });
     });
   });
@@ -282,34 +404,98 @@ async function startFlashcards(subjName) {
     if (!sObj.loaded) { toast("BUILDING FLASHCARDS…"); await loadSubject(sObj); }
     const name = sObj.name || sObj.n;
     const qs = sObj.quizzes || DATA[name] || [];
-    const dueSet = new Set(
-      (typeof dueMistakes === "function" ? dueMistakes(name) : []).map(m => m.key)
-    );
-
-    const dueCards = [];
-    const freshCards = [];
+    const now = Date.now();
+    const allCards = [];
 
     qs.forEach(qz => {
       (qz.questions || []).forEach(q => {
-        const key = typeof mistakeKey === "function" ? mistakeKey(qz.qid, q.id) : "";
-        const isDue = key && dueSet.has(key);
-        const c = _fcCardFromQuestion(name, qz, q, isDue);
-        if (c) (isDue ? dueCards : freshCards).push(c);
+        const c = _fcCardFromQuestion(name, qz, q);
+        if (c) allCards.push(c);
       });
     });
+    allCards.push(..._fcCardsFromSummaries(name, sObj.summaries));
 
-    const sumCards = _fcCardsFromSummaries(name, sObj.summaries);
-    const pool = freshCards.concat(sumCards);
-
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-
-    const deck = dueCards.slice(0, 4).concat(pool).slice(0, 10);
-    if (!deck.length) {
+    if (!allCards.length) {
       toast("NO FLASHCARDS AVAILABLE FOR THIS SUBJECT");
       return scr("list");
+    }
+
+    const weakPool = [];
+    const newPool = [];
+    const refreshPool = [];
+    const refreshBackup = [];
+
+    allCards.forEach(c => {
+      const entry = typeof masteryGet === "function" ? masteryGet(c.qid, c.id) : null;
+      const bkt = typeof masteryBucket === "function" ? masteryBucket(entry, now) : "new";
+      const eff = entry && typeof masteryEffective === "function" ? masteryEffective(entry, now) : 0;
+      const misses = entry ? (Number(entry.m) || 0) : 0;
+      const hrs = entry && entry.t ? Math.max(0, (now - entry.t) / 36e5) : 999;
+      const days = hrs / 24;
+      const recentPen = (entry && entry.t && (now - entry.t) < 10 * 60 * 1000) ? 40 : 0;
+
+      c.bucket = bkt;
+      c.mastery = Math.round(eff);
+      c.misses = misses;
+      c.stubborn = typeof isStubbornMistake === "function" ? isStubbornMistake(entry, now) : false;
+
+      if (bkt === "new") {
+        c.tag = "NEW · " + c.baseTag;
+        c.kindCls = "b";
+        newPool.push(c);
+      } else if (bkt === "weak") {
+        c.pWeak = (100 - eff) + 12 * misses + 8 * Math.min(14, days) - recentPen;
+        c.tag = c.stubborn ? `STUBBORN · ${misses}×` : (misses > 0 ? "WEAK SPOT" : "LEARNING");
+        c.kindCls = "c";
+        c.isDue = true;
+        weakPool.push(c);
+      } else {
+        c.pRefresh = hrs + 2 * (100 - eff);
+        c.tag = "MEMORY CHECK";
+        c.kindCls = "t";
+        c.isRefresh = true;
+        if (hrs >= 24) refreshPool.push(c);
+        else refreshBackup.push(c);
+      }
+    });
+
+    /* Rank: Weak by highest priority; Refreshers by stalest first; New shuffled */
+    weakPool.sort((a, b) => b.pWeak - a.pWeak);
+    refreshPool.sort((a, b) => b.pRefresh - a.pRefresh);
+    refreshBackup.sort((a, b) => b.pRefresh - a.pRefresh);
+    _shuffleArr(newPool);
+
+    /* Deck mix (10 cards): 60% Weak / 30% New / 10% Refresher (or 80% Weak / 20% Refresher when no New) */
+    const DECK_SIZE = 10;
+    const hasNew = newPool.length > 0;
+    const qWeak = hasNew ? 6 : 8;
+    const qNew = hasNew ? 3 : 0;
+    const qRef = hasNew ? 1 : 2;
+
+    const take = (pool, n) => pool.splice(0, Math.min(n, pool.length));
+    const selWeak = take(weakPool, qWeak);
+    const selNew = take(newPool, qNew);
+    const selRef = take(refreshPool, qRef);
+    if (!selRef.length && refreshBackup.length) selRef.push(refreshBackup.shift());
+
+    /* Overflow cascade: Missing Weak -> New -> Refresher; Missing New -> Weak -> Refresher */
+    const pickedCount = () => selWeak.length + selNew.length + selRef.length;
+    const fill = (pool, dest) => {
+      while (pickedCount() < DECK_SIZE && pool.length) dest.push(pool.shift());
+    };
+    fill(weakPool, selWeak);
+    fill(newPool, selNew);
+    fill(refreshPool, selRef);
+    fill(refreshBackup, selRef);
+
+    /* Ordering: Card 1 = Refresher (fast opening win), then Weak -> Weak -> New rhythm */
+    const deck = [];
+    if (selRef.length) deck.push(selRef.shift());
+    while (selWeak.length || selNew.length || selRef.length) {
+      if (selWeak.length) deck.push(selWeak.shift());
+      if (selWeak.length) deck.push(selWeak.shift());
+      if (selNew.length) deck.push(selNew.shift());
+      if (selRef.length) deck.push(selRef.shift());
     }
 
     S.subj = name;
@@ -324,7 +510,9 @@ async function startFlashcards(subjName) {
       flipped: false,
       ratings: [],
       mood: "flashcards",
-      msg: "Say the answer in your head first, then tap to flip!",
+      msg: deck[0].isRefresh
+        ? "Quick memory check first—let's keep mastered facts fresh!"
+        : "Say the answer in your head first, then tap to flip!",
       t: 0
     };
     clearInterval(S.tm);
@@ -350,9 +538,10 @@ function flashRate(gotIt) {
   const ok = !!gotIt;
   R.ratings[R.i] = ok ? "ok" : "bad";
 
-  if (card && card.rawQ && typeof mistakeRecord === "function") {
-    mistakeRecord(card.sub, { qid: card.qid, file: card.file }, card.rawQ, ok);
+  if (card && card.rawQ && typeof masteryRecord === "function") {
+    masteryRecord(card.sub, { qid: card.qid, file: card.file }, card.rawQ, ok, { source: "flash" });
   }
+  if (typeof momentumPingAnswer === "function") momentumPingAnswer();
   if (typeof studyPing === "function") studyPing(false);
   if (typeof buzz === "function") buzz(ok ? 8 : 14);
 
@@ -361,6 +550,7 @@ function flashRate(gotIt) {
     const missIdx = [];
     R.ratings.forEach((v, idx) => { if (v !== "ok") missIdx.push(idx); });
     R.sres = { n: R.cards.length, ok: okCount, miss: missIdx };
+    if (typeof momentumCompleteDrill === "function") momentumCompleteDrill(okCount, R.cards.length);
     if (typeof studyPing === "function") studyPing(true);
     if (typeof buddyOnQuizFinish === "function") buddyOnQuizFinish();
     return scr("done");
@@ -368,10 +558,13 @@ function flashRate(gotIt) {
 
   R.i++;
   R.flipped = false;
+  const nextCard = R.cards[R.i];
   R.mood = ok ? "cheer" : "encourage";
-  R.msg = ok
-    ? "Clean recall! Next card—keep the flow going."
-    : "No worries—saved to your Mistake Vault for later!";
+  R.msg = nextCard && nextCard.isRefresh
+    ? "Quick memory check—do you still know this mastered one?"
+    : ok
+      ? "Clean recall! Next card—keep the flow going."
+      : "No worries—saved to your weak spots so it comes back soon!";
   scr("flash");
 }
 
@@ -398,10 +591,11 @@ function cbBar(R){if(!inst(R))return"";const n=liveCombo(R),x=R.cbx&&R.cbx.i===R
 const sxc=(R,v)=>R&&R.sx&&R.sx.i===R.i&&R.sx.v===v?" sn":"";
 const curQ=()=>S.run?S.run.qz.questions[S.run.i]:null;
 function _logMistakeFor(R, q, isCorrect) {
-  if (!R || R.lab || !q || isPage(q) || typeof mistakeRecord !== "function") return;
+  if (!R || R.lab || !q || isPage(q) || typeof masteryRecord !== "function") return;
   const subName = q._mSub || S.subj;
   const qzRef = { qid: q._mQid || (R.qz && R.qz.qid), file: q._mFile || (R.qz && R.qz.file) };
-  const status = mistakeRecord(subName, qzRef, q, isCorrect);
+  const status = masteryRecord(subName, qzRef, q, isCorrect, { source: "quiz" });
+  if (typeof momentumPingAnswer === "function") momentumPingAnswer();
   if (R.mistakes && isCorrect) {
     if (status === "upgraded" || status === "mastered") R.mFixed = (R.mFixed || 0) + 1;
     if (status === "mastered") R.mMastered = (R.mMastered || 0) + 1;
@@ -422,7 +616,10 @@ function studyAct(R,q){
  if(R.checked)return next();
  if(!answered(q,R.ans[R.i])){const b=$("main");b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast("ANSWER FIRST");return}
  if(q.type==="exec"&&!execReady(q,R.ans[R.i])){toast("RUNNING TESTS");execRun(q,R.ans[R.i]||"").then(()=>{if(S.run===R)studyAct(R,q)});return}
- const st=R.stu[R.i]||(R.stu[R.i]={n:0}),res=mark(q,R.ans[R.i]),full=res.got>=res.max;st.n++;R.res[R.i]=res;R.sx=null;if(!R.lab&&typeof buddyOnAnswer==="function")buddyOnAnswer(full,{repeated:!full&&st.n>=2});Sfx.answer(q,res);studyPing();
+ const st=R.stu[R.i]||(R.stu[R.i]={n:0}),res=mark(q,R.ans[R.i]),full=res.got>=res.max;st.n++;R.res[R.i]=res;R.sx=null;
+ const mEntry=typeof masteryGet==="function"?masteryGet(q._mQid||(R.qz&&R.qz.qid),q.id):null;
+ const isStubborn=!!q._mStubborn||(typeof isStubbornMistake==="function"&&isStubbornMistake(mEntry));
+ if(!R.lab&&typeof buddyOnAnswer==="function")buddyOnAnswer(full,{repeated:!full&&st.n>=2,stubborn:!full&&isStubborn});Sfx.answer(q,res);studyPing();
  if(full||st.n>=2){_logMistakeFor(R,q,full);st.done=true;st.ok=full&&st.n===1;st.late=full&&st.n>1;st.wrong=false;R.checked=true;R.fbx={i:R.i,s:0};R.hint=false}
  else{st.wrong=true;if(q.hint)R.hint=true}
  renderQ()}
@@ -436,7 +633,7 @@ function prev(){const R=S.run;if(R.i<=0||inst(R))return;R.sx=null;R.i--;R.hint=f
 function next(force){const R=S.run;if(R&&R.lab){labRebuild();return}R.sx=null;if(!R.res[R.i]||(R.mode==="exam"&&!R.inst))R.res[R.i]=mark(curQ(),R.ans[R.i]);if(R.i>=R.qz.questions.length-1)return finish();R.i++;R.checked=(R.mode==="study"&&studyDone(R,R.i));R.hint=false;R.ui={};if(R.qz.timerType==="perQuestion")R.left=R.qz.totalTime;if(!R.lab&&typeof buddyOnNextQuestion==="function")buddyOnNextQuestion();renderQ(true)}
 function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)=>{if(!R.res[i]||(R.mode==="exam"&&!R.inst))R.res[i]=mark(q,R.ans[i])});
  if(R.mode==="exam"&&!R.inst&&!R.lab){R.qz.questions.forEach((q,i)=>{_logMistakeFor(R,q,R.res[i].got>=R.res[i].max)})}
- if(R.mode==="study"){if(!R.sprint&&!R.mistakes&&!R.mixed)clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();scr("done");return}
+ if(R.mode==="study"){if(!R.sprint&&!R.mistakes&&!R.mixed)clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();if((R.sprint||R.mistakes||R.mixed)&&typeof momentumCompleteDrill==="function")R.momAfter=momentumCompleteDrill(ok,n);scr("done");return}
  const got=R.res.reduce((a,r)=>a+r.got,0),max=R.res.reduce((a,r)=>a+r.max,0);R.got=got;R.max=max;R.pct=Math.round(got/max*100);
  R.cal=R.conf.length?R.qz.questions.reduce((a,q,i)=>{const c=R.conf[i];if(c==null)return a;const right=R.res[i].got>=R.res[i].max;return a+[[.5,1,2],[0,-1,-2]][right?0:1][c]},0):null;
  const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.inst?"practice":R.mode,cal:R.cal,cb:comboOf(R.res)});if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
@@ -461,7 +658,17 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
 <div class="qfoot"><div class="frow">${pvB}<button class="btn" id="main" data-a="main">${tc?(teachMore(q,R)?"NEXT STEP ›":"CONTINUE ›"):"GOT IT ›"}</button></div></div></div>`}
  const lbl=R.mode==="study"?(R.checked?(R.i===N-1?"DONE":"NEXT ›"):(R.stu[R.i]&&R.stu[R.i].wrong?"CHECK AGAIN":"CHECK")):inst(R)&&!R.checked?"CHECK":R.i===N-1?"FINISH":"NEXT ›";
  return `<div class="scr${fresh?" fxn":""}"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div>${cbBar(R)}${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
-<div class="body"><div class="qpg${R.lab?" labq":""}"><div class="qpl">${R.lab?labPanel(R):""}<div class="qmeta"><span class="chip n">${qp.i} / ${qp.n}</span><span class="chip">${esc(q.label||TYPES[q.type])}</span>${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}</div>
+<div class="body"><div class="qpg${R.lab?" labq":""}"><div class="qpl">${R.lab?labPanel(R):""}<div class="qmeta"><span class="chip n">${qp.i} / ${qp.n}</span><span class="chip">${esc(q.label||TYPES[q.type])}</span>${(() => {
+  const me = !R.lab && typeof masteryGet === "function" ? masteryGet(q._mQid || (qz && qz.qid), q.id) : null;
+  const stubborn = !!q._mStubborn || (typeof isStubbornMistake === "function" && isStubbornMistake(me));
+  const mCnt = (me && me.m) || q._mMisses || 0;
+  if (stubborn) return `<span class="chip c mastery-tag">STUBBORN · ${mCnt}×</span>`;
+  if (R.sprint && q._mBucket) {
+    const lbl = q._mBucket === "weak" ? "WEAK SPOT" : q._mBucket === "known" ? "REFRESH" : "NEW";
+    return `<span class="chip mastery-tag ${q._mBucket === "weak" ? "c" : q._mBucket === "known" ? "t" : "b"}">${lbl}</span>`;
+  }
+  return "";
+})()}${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}</div>
 ${q.stem?stemCard(q):""}${q.type==="assertion"?"":`<div class="card qcard">${q.type==="fill"?fillQ(q,a,ch,rs):md(q.question)}${img}</div>`}
 ${R.hint&&q.hint?`<div class="hbox">${gicon("lightbulb","width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:4px")} ${md(q.hint)}</div>`:""}
 ${q.flow||!replayable(q)?flowCard(q,R):""}${typeof lgFigure==="function"?lgFigure(q,R):""}${typeof axFigure==="function"?axFigure(q,R):""}${typeof nwFigure==="function"?nwFigure(q,R):""}${typeof ecFigure==="function"?ecFigure(q,R):""}${typeof psFigure==="function"?psFigure(q,R):""}${q.chart&&q.chart.kind&&q.type!=="growth"&&q.type!=="chartfill"?stCard(q.chart,stId(q,R),{}):""}${q.graph&&q.type!=="plot"?plCard(q.graph,plId(q,R),{hint:q.graph.interactive===false?"":undefined,mode:"trace"}):""}</div><div class="qpr">${wkWrap(q,R,q.labview?"":typeUI(q,a,ch,R))}${q.flow||!replayable(q)?"":flowCard(q,R)}${R.mode==="study"&&!ch&&!(R.lab&&q.labview)?`<button class="shwl" data-a="show">Show the answer</button>`:""}${fb}</div></div></div>

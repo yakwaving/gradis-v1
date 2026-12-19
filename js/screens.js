@@ -244,10 +244,10 @@ SCR.flash = () => {
       `<div class="fc-wrap">` +
         `<div class="card fc-card${R.flipped ? " flipped" : ""}" data-a="fc:flip" role="button" tabindex="0" aria-label="${R.flipped ? "Showing answer, tap to show question" : "Showing question, tap to reveal answer"}">` +
           `<div class="fc-top">` +
-            `<span class="chip${c.isDue ? " c" : " b"}">${esc(String(c.tag || "RECALL").toUpperCase())}</span>` +
+            `<span class="chip fc-tag ${c.kindCls || (c.isDue ? "c" : "b")}">${esc(String(c.tag || "RECALL").toUpperCase())}</span>` +
             `<span class="fc-side">${R.flipped ? "ANSWER" : "QUESTION"}</span>` +
           `</div>` +
-          `<div class="fc-body">${R.flipped ? `<div class="fc-ans">${md(c.back)}</div>${c.explain ? `<div class="fc-exp">${md(c.explain)}</div>` : ""}` : `<div class="fc-q">${md(c.front)}</div>`}</div>` +
+          `<div class="fc-body">${R.flipped ? `<div class="fc-ans">${md(c.back)}</div>${c.explain ? `<div class="fc-exp">${md(c.explain)}</div>` : ""}${c.mastery > 0 ? `<div class="fc-mast">Current mastery: ${c.mastery}%${c.misses > 0 ? ` · missed ${c.misses}×` : ""}</div>` : ""}` : `<div class="fc-q">${md(c.front)}</div>`}</div>` +
           `<div class="fc-hint">${R.flipped ? "Tap card to see question ↻" : "Tap card to flip & check ↻"}</div>` +
         `</div>` +
       `</div>` +
@@ -262,7 +262,8 @@ SCR.flash = () => {
 SCR.focus = () => typeof buddyFocusScreen === "function" ? buddyFocusScreen() : SCR.home();
 SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
  if(R.sprint){
-  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--y);color:#141d3d">⚡</div><h1>Sprint done!</h1><p>${r.ok} of ${r.n} right first time · ${fmtT(R.t)} · ${esc(S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"sprint",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="home" style="flex:.6">HOME</button><button class="btn" data-a="sprint">ANOTHER SPRINT ⚡</button></div></div>`;
+  const momNext = R.momAfter || (typeof momentumInfo === "function" ? momentumInfo() : { size: 4, label: "Warm-up" });
+  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--y);color:#141d3d">⚡</div><h1>${esc(R.momLabel || "Fast")} drill done!</h1><p>${r.ok} of ${r.n} right first time · ${fmtT(R.t)} · ${esc(S.subj)}</p><p class="rm">Momentum: <b>${esc(momNext.label)}</b> · next drill is ${momNext.size} questions</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"sprint",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">SAVED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="home" style="flex:.6">HOME</button><button class="btn" data-a="sprint">NEXT ${momNext.size}-Q DRILL ⚡</button></div></div>`;
  }
  if (R.mistakes) {
   const fixed = Number(R.mFixed) || r.ok;

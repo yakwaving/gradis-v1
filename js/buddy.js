@@ -1113,7 +1113,7 @@ const BD_TYPE_TIPS = {
 let _bdSessionIdle = null;
 let _bdJustWoke = false;
 let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, mixed: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
-let _bdFocus = { mins: 25, left: 25 * 60, running: false, done: false, expanded: true };
+let _bdFocus = { mins: 25, left: 25 * 60, running: false, done: false };
 
 function loadBuddy() {
   try {
@@ -1223,6 +1223,12 @@ function buddyHomeCard() {
   const gDays = goal && typeof goalDaysLeft === "function" ? goalDaysLeft(goal) : null;
   const gDone = typeof todaySessionsCount === "function" ? todaySessionsCount() : 0;
   const needsGoal = goal && gDays != null && gDays >= 0 && gDone < goal.daily;
+  const mom = typeof momentumInfo === "function" ? momentumInfo() : { tier: 1, size: 4, label: "Warm-up" };
+  const sprintBtnLbl = mom.tier === 1
+    ? `⚡ ${mom.size}-Q Warm-up`
+    : mom.tier === 2
+      ? `⚡ ${mom.size}-Q Flow`
+      : `⚡ ${mom.size}-Q Drill`;
 
   const st = (dueCount > 0 && (baseSt === "awake" || baseSt === "studying"))
     ? "reviewing"
@@ -1247,7 +1253,7 @@ function buddyHomeCard() {
       ? `<button class="bd-cta" data-a="buddy:wake">Take controller</button>`
       : st === "reviewing"
         ? `<button class="bd-cta fix" data-a="mistakes">✓ Fix ${dueCount}</button>`
-        : `<button class="bd-cta spr" data-a="sprint">⚡ 2-Min Sprint</button>`;
+          : `<button class="bd-cta spr" data-a="sprint">${sprintBtnLbl}</button>`;
 
   const winAct = (st === "sleeping" || st === "distracted")
     ? "buddy:wake"
@@ -1554,16 +1560,14 @@ function buddyFocusScreen() {
       ? "Open your textbook or notebook—Buddy is studying right beside you."
       : "Pick a calm focus block for paper notes, homework, or reading.";
   const lampLbl = b.lamp === true ? "💡 ON" : b.lamp === false ? "○ OFF" : "☀ AUTO";
-  const exp = _bdFocus.expanded;
 
   return `<div class="scr">` +
-    `<div class="ph"><button class="iconb" data-a="buddy:fquit" aria-label="Back">${icoB}</button><h2>Study With Buddy</h2><button type="button" class="bd-room-btn" data-a="buddy:room">🏆 ${b.trophies}/6 ›</button></div>` +
+    `<div class="ph"><button class="iconb" data-a="buddy:fquit" aria-label="Back">${icoB}</button><h2>Study With Buddy</h2></div>` +
     `<div class="body">` +
       `<div class="card fcs-card">` +
-        `<div class="bd-win fcs-win${exp ? " is-exp" : ""}">` +
-          `${buddySvg(scene, { expanded: exp, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}` +
+        `<div class="bd-win fcs-win">` +
+          `${buddySvg(scene, { expanded: false, lamp: b.lamp })}` +
           `<button type="button" class="bd-win-btn bd-l" data-a="buddy:lampfocus" aria-label="Toggle desk lamp">${lampLbl}</button>` +
-          `<button type="button" class="bd-win-btn bd-r" data-a="buddy:fexpand" aria-label="${exp ? "Collapse to desk" : "Expand full room"}">${exp ? "⤡" : "⤢"}</button>` +
         `</div>` +
         `<div class="fcs-meta"><span class="bd-tag">${statusTag}</span>${b.focus > 0 ? `<span class="bd-cnt">★ ${b.focus} DONE</span>` : ""}</div>` +
         `<div class="fcs-time" id="fcs-time">${fmtT(_bdFocus.left)}</div>` +
@@ -1623,12 +1627,6 @@ function buddyAction(v) {
       _bdFocus.left = _bdFocus.mins * 60;
       _bdFocus.done = false;
     }
-    if (typeof scr === "function") scr("focus");
-    return true;
-  }
-  if (v === "fexpand") {
-    _bdFocus.expanded = !_bdFocus.expanded;
-    if (typeof buzz === "function") buzz(6);
     if (typeof scr === "function") scr("focus");
     return true;
   }
@@ -1777,6 +1775,7 @@ function buddyOnQuizStart(opts) {
 
 function buddyOnAnswer(isCorrect, opts) {
   const repeatedSame = !!(opts && opts.repeated);
+  const stubbornMiss = !!(opts && opts.stubborn);
   _bdQuiz.seq = (_bdQuiz.seq || 0) + 1;
 
   if (isCorrect) {
@@ -1803,10 +1802,12 @@ function buddyOnAnswer(isCorrect, opts) {
     _bdQuiz.streak = 0;
     _bdQuiz.missRun = (_bdQuiz.missRun || 0) + 1;
 
-    if (_bdQuiz.missRun >= 2 || repeatedSame) {
+    if (_bdQuiz.missRun >= 2 || repeatedSame || stubbornMiss) {
       _bdQuiz.mood = "declic";
       _bdQuiz.declicReady = true;
-      _bdQuiz.msg = BD_QUIZ_LINES.declic[_bdQuiz.seq % BD_QUIZ_LINES.declic.length];
+      _bdQuiz.msg = stubbornMiss
+        ? "This one's been stubborn! Tap Déclic so we crack it for good."
+        : BD_QUIZ_LINES.declic[_bdQuiz.seq % BD_QUIZ_LINES.declic.length];
     } else {
       _bdQuiz.mood = "encourage";
       _bdQuiz.declicReady = false;

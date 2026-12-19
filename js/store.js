@@ -299,109 +299,321 @@ function resumeRun(){const s=savedRun();if(!s||!s.qz){toast("NOTHING TO RESUME")
   S.run={seed:s.seed,inst:!!s.inst,qz:s.qz,mode:s.mode,i:s.i,ans:s.ans,res:s.res||[],conf:s.conf||[],stu:s.stu||{},checked:!!s.checked,left:s.left,hint:false,ui:{},t:s.t||0};
   if(typeof buddyOnQuizStart==="function")buddyOnQuizStart();clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
 
-/* ---------- Smart Mistake Vault + 3-Box Leitner Spacing (v2.2.1) ---------- */
-const K_MISTAKES = "gradis.v1.mistakes";
-const MISTAKE_WAIT_DAYS = { 1: 0, 2: 1, 3: 3 };
-let _MISTAKES = null;
-
-function loadMistakes() {
-  if (_MISTAKES !== null) return _MISTAKES;
-  try {
-    const raw = JSON.parse(localStorage.getItem(K_MISTAKES) || "[]");
-    _MISTAKES = Array.isArray(raw)
-      ? raw.filter(m => m && typeof m === "object" && m.key && m.sub && m.qid && m.id)
-      : [];
-  } catch (e) {
-    console.warn("Could not read Gradis Mistake Vault:", e);
-    _MISTAKES = [];
-  }
-  return _MISTAKES;
-}
-
-function saveMistakes() {
-  try {
-    localStorage.setItem(K_MISTAKES, JSON.stringify((_MISTAKES || []).slice(0, 200)));
-  } catch (e) {
-    console.error("Could not save Gradis Mistake Vault:", e);
-  }
-}
+/* ---------- Unified Mastery Engine & Mistake Frequency Tracker (v2.3.0) ---------- */
+const K_MISTAKES = "gradis.v1.mistakes"; // Legacy v2.2.1 key (migrated read-only on first boot)
+const K_MASTERY = "gradis.v1.mastery";
+let _MASTERY = null;
 
 function mistakeKey(qid, id) {
   return String(qid || "") + "::" + String(id || "");
 }
+const masteryKey = mistakeKey;
+
+function loadMastery() {
+  if (_MASTERY !== null) return _MASTERY;
+  let map = {};
+  try {
+    const rawStr = localStorage.getItem(K_MASTERY);
+    if (rawStr) {
+      const parsed = JSON.parse(rawStr);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        map = parsed;
+      }
+    } else {
+      /* One-time lossless migration from legacy v2.2.1 gradis.v1.mistakes */
+      const legacy = JSON.parse(localStorage.getItem(K_MISTAKES) || "[]");
+      if (Array.isArray(legacy) && legacy.length) {
+        const boxToScore = { 1: 10, 2: 35, 3: 55 };
+        legacy.forEach(m => {
+          if (!m || !m.key || !m.sub || !m.qid || !m.id) return;
+          const b = Number(m.box) || 1;
+          const misses = Math.max(1, Number(m.misses) || 1);
+          map[m.key] = {
+            sub: m.sub,
+            qid: m.qid,
+            f: m.file || (String(m.qid).split("/").pop() || ""),
+            id: m.id,
+            a: misses + Math.max(0, b - 1),
+            p: Math.max(0, b - 1),
+            m: misses,
+            ms: b === 1 ? 1 : 0,
+            s: boxToScore[b] || 10,
+            t: Number(m.lastFix) || Number(m.lastMiss) || Date.now()
+          };
+        });
+        try {
+          localStorage.setItem(K_MASTERY, JSON.stringify(map));
+        } catch (e) {
+          console.warn("Could not save migrated Gradis Mastery store:", e);
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("Could not read Gradis Mastery store:", e);
+    map = {};
+  }
+  _MASTERY = map;
+  return _MASTERY;
+}
+
+function saveMastery() {
+  try {
+    localStorage.setItem(K_MASTERY, JSON.stringify(_MASTERY || {}));
+  } catch (e) {
+    console.error("Could not save Gradis Mastery store:", e);
+  }
+}
+
+function masteryGet(qid, id) {
+  const map = loadMastery();
+  return map[masteryKey(qid, id)] || null;
+}
 
 /**
- * Logs a miss or advances an existing mistake entry on a correct answer.
- * Returns "logged" | "upgraded" | "mastered" | null.
+ * Dynamic effective mastery with gentle forgetting decay after 7 inactive days.
+ * Never artificially boosts low scores (<= 40) upward.
  */
-function mistakeRecord(subjName, qz, q, isCorrect) {
+function masteryEffective(entry, now) {
+  if (!entry) return 0;
+  const s = Math.max(0, Math.min(100, Number(entry.s) || 0));
+  if (s <= 40) return s;
+  const days = Math.max(0, ((now || Date.now()) - (Number(entry.t) || 0)) / 864e5);
+  const decay = Math.max(0, days - 7) * 1.5;
+  return Math.max(40, s - decay);
+}
+
+/**
+ * Classifies a question into: "new" | "weak" (Don't Know) | "known" | "mastered".
+ */
+function masteryBucket(entry, now) {
+  if (!entry || !(Number(entry.a) > 0)) return "new";
+  const eff = masteryEffective(entry, now);
+  if (eff < 65) return "weak";
+  if (eff < 90) return "known";
+  return "mastered";
+}
+
+function isStubbornMistake(entry, now) {
+  return !!entry && (Number(entry.m) || 0) >= 3 && masteryEffective(entry, now) < 65;
+}
+
+/**
+ * Records an attempt and updates mastery using:
+ *   - 30-minute anti-cramming zero floor + 12-hour full-credit spacing ramp
+ *   - Mistake-history drag D(m) = max(0.60, 1 - 0.08 * m)
+ *   - Lighter base gain for self-rated Flashcards (22) vs graded Quizzes/Drills (35)
+ * Returns "logged" | "upgraded" | "mastered" | "refreshed" | null.
+ */
+function masteryRecord(subjName, qz, q, isCorrect, opts) {
   if (!subjName || !qz || !q || !q.id) return null;
   if (typeof isPage === "function" && isPage(q)) return null;
-  const list = loadMistakes();
+  const source = (opts && opts.source) || "quiz";
+  const isFlash = source === "flash";
+  const map = loadMastery();
   const qid = qz.qid || (subjName + "/" + (qz.file || ""));
   const file = qz.file || (qid.split("/").pop() || "");
-  const key = mistakeKey(qid, q.id);
-  const idx = list.findIndex(m => m.key === key);
+  const key = masteryKey(qid, q.id);
   const now = Date.now();
 
-  if (isCorrect) {
-    if (idx < 0) return null;
-    const item = list[idx];
-    item.box = (Number(item.box) || 1) + 1;
-    item.lastFix = now;
-    if (item.box > 3) {
-      list.splice(idx, 1);
-      saveMistakes();
-      return "mastered";
-    }
-    const waitDays = MISTAKE_WAIT_DAYS[item.box] || 3;
-    item.nextDue = now + waitDays * 864e5;
-    saveMistakes();
-    return "upgraded";
+  let entry = map[key];
+  if (!entry) {
+    entry = { sub: subjName, qid, f: file, id: q.id, a: 0, p: 0, m: 0, ms: 0, s: 0, t: 0 };
+    map[key] = entry;
   }
 
-  if (idx >= 0) {
-    const item = list[idx];
-    item.box = 1;
-    item.nextDue = now;
-    item.misses = (Number(item.misses) || 1) + 1;
-    item.lastMiss = now;
-  } else {
-    list.unshift({
-      key,
-      sub: subjName,
-      qid,
-      file,
-      id: q.id,
-      box: 1,
-      nextDue: now,
-      misses: 1,
-      lastMiss: now
-    });
+  const prevS = Number(entry.s) || 0;
+  const prevEff = entry.a > 0 ? masteryEffective(entry, now) : 0;
+  const dtHours = entry.a > 0 ? Math.max(0, (now - (Number(entry.t) || 0)) / 36e5) : 999;
+
+  if (isCorrect) {
+    const base = isFlash ? 22 : 35;
+    const cap = isFlash ? 20 : 25;
+    const ack = isFlash ? 6 : 10;
+    const drag = Math.max(0.60, 1 - 0.08 * (Number(entry.m) || 0));
+
+    let delta = 0;
+    if (entry.a === 0) {
+      delta = Math.round(base * drag);
+    } else if (dtHours < 0.5) {
+      /* 30-min anti-cramming floor (only tiny immediate-fix ack if score < cap) */
+      delta = prevS < cap ? Math.min(ack, cap - prevS) : 0;
+    } else {
+      const spacing = Math.min(1, dtHours / 12);
+      delta = Math.round(base * spacing * drag);
+    }
+
+    entry.s = Math.min(100, prevS + delta);
+    entry.a = (Number(entry.a) || 0) + 1;
+    entry.p = (Number(entry.p) || 0) + 1;
+    entry.ms = 0;
+    entry.t = now;
+    saveMastery();
+
+    if ((entry.m > 0 && prevEff < 65 && entry.s >= 65) || (prevEff < 90 && entry.s >= 90)) {
+      return "mastered";
+    }
+    return delta > 0 ? "upgraded" : "refreshed";
   }
-  saveMistakes();
+
+  /* Wrong answer */
+  entry.s = isFlash
+    ? Math.max(0, Math.floor(0.55 * prevS) - 12)
+    : Math.max(0, Math.floor(0.50 * prevS) - 15);
+  entry.a = (Number(entry.a) || 0) + 1;
+  entry.m = (Number(entry.m) || 0) + 1;
+  entry.ms = (Number(entry.ms) || 0) + 1;
+  entry.t = now;
+  saveMastery();
   return "logged";
 }
 
+/* Backwards-compatible Mistake Vault wrappers powered by gradis.v1.mastery */
+function mistakeRecord(subjName, qz, q, isCorrect, opts) {
+  return masteryRecord(subjName, qz, q, isCorrect, opts);
+}
+
 function mistakePrune(key) {
-  const list = loadMistakes();
-  const idx = list.findIndex(m => m.key === key);
-  if (idx >= 0) {
-    list.splice(idx, 1);
-    saveMistakes();
+  const map = loadMastery();
+  if (map[key]) {
+    delete map[key];
+    saveMastery();
   }
 }
 
 function allMistakes(subjName) {
-  const list = loadMistakes();
-  return subjName ? list.filter(m => m.sub === subjName) : list.slice();
+  const now = Date.now();
+  const map = loadMastery();
+  const out = [];
+  Object.keys(map).forEach(key => {
+    const e = map[key];
+    if (!e || !e.qid || String(e.qid).startsWith("sum/")) return;
+    if (subjName && e.sub !== subjName) return;
+    const eff = masteryEffective(e, now);
+    if ((Number(e.m) || 0) > 0 && eff < 65) {
+      out.push({
+        key,
+        sub: e.sub,
+        qid: e.qid,
+        file: e.f || (String(e.qid).split("/").pop() || ""),
+        id: e.id,
+        box: eff < 25 ? 1 : eff < 45 ? 2 : 3,
+        misses: Number(e.m) || 1,
+        streakMiss: Number(e.ms) || 0,
+        mastery: Math.round(eff),
+        stubborn: (Number(e.m) || 0) >= 3,
+        lastMiss: Number(e.t) || 0,
+        s: Number(e.s) || 0,
+        t: Number(e.t) || 0
+      });
+    }
+  });
+  return out;
 }
 
 function dueMistakes(subjName) {
   const now = Date.now();
   return allMistakes(subjName)
-    .filter(m => (Number(m.nextDue) || 0) <= now)
-    .sort((a, b) => (a.box - b.box) || (b.misses - a.misses) || (a.lastMiss - b.lastMiss));
+    .filter(item => {
+      if (item.streakMiss > 0) return true; // Fresh miss is always immediately due
+      const waitHrs = item.s < 25 ? 0 : item.s < 45 ? 12 : 24;
+      return (now - item.t) >= waitHrs * 36e5;
+    })
+    .sort((a, b) => (a.mastery - b.mastery) || (b.misses - a.misses) || (a.t - b.t));
+}
+
+/* ---------- Active Momentum Tracker for Fast Drills (v2.3.0) ---------- */
+const K_MOMENTUM = "gradis.v1.momentum";
+const MOM_IDLE_RESET_MS = 15 * 60 * 1000; // Reset after 15 mins of inactivity
+
+function _loadMomentumRaw() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(K_MOMENTUM) || "null");
+    if (raw && typeof raw === "object") {
+      return {
+        activeMs: Number(raw.activeMs) || 0,
+        drills: Number(raw.drills) || 0,
+        tier: Math.max(1, Math.min(3, Number(raw.tier) || 1)),
+        lastAcc: raw.lastAcc != null ? Number(raw.lastAcc) : 1,
+        lastActive: Number(raw.lastActive) || 0
+      };
+    }
+  } catch (e) {
+    console.warn("Could not read Gradis Momentum:", e);
+  }
+  return { activeMs: 0, drills: 0, tier: 1, lastAcc: 1, lastActive: 0 };
+}
+
+function _saveMomentum(m) {
+  try {
+    localStorage.setItem(K_MOMENTUM, JSON.stringify(m));
+  } catch (e) {
+    console.error("Could not save Gradis Momentum:", e);
+  }
+}
+
+/**
+ * Logs active study/answering engagement (capped at 45s per interaction so idle time never inflates momentum).
+ */
+function momentumPingAnswer() {
+  const now = Date.now();
+  let m = _loadMomentumRaw();
+  if (!m.lastActive || (now - m.lastActive) > MOM_IDLE_RESET_MS) {
+    m = { activeMs: 15000, drills: 0, tier: 1, lastAcc: 1, lastActive: now };
+  } else {
+    const dt = Math.min(45000, Math.max(3000, now - m.lastActive));
+    m.activeMs += dt;
+    m.lastActive = now;
+  }
+  const desired = (m.drills >= 3 || m.activeMs >= 15 * 60 * 1000) ? 3
+    : (m.drills >= 1 || m.activeMs >= 6 * 60 * 1000) ? 2 : 1;
+  if (desired > m.tier && m.lastAcc >= 0.5) m.tier = desired;
+  _saveMomentum(m);
+  return m;
+}
+
+/**
+ * Updates momentum when a Fast Drill, Mistake Fixer, Mixed Drill, or Flashcard deck finishes.
+ * Frustration safety valve: never increases drill size if accuracy on this drill was < 50%.
+ */
+function momentumCompleteDrill(ok, total) {
+  const now = Date.now();
+  let m = _loadMomentumRaw();
+  if (!m.lastActive || (now - m.lastActive) > MOM_IDLE_RESET_MS) {
+    m = { activeMs: 0, drills: 0, tier: 1, lastAcc: 1, lastActive: now };
+  }
+  const acc = total > 0 ? (ok / total) : 0;
+  m.drills = (Number(m.drills) || 0) + 1;
+  m.activeMs += Math.min(180000, Math.max(30000, (total || 4) * 15000));
+  m.lastAcc = acc;
+  m.lastActive = now;
+
+  const desired = (m.drills >= 3 || m.activeMs >= 15 * 60 * 1000) ? 3
+    : (m.drills >= 1 || m.activeMs >= 6 * 60 * 1000) ? 2 : 1;
+  if (desired > m.tier) {
+    if (acc >= 0.5) m.tier = desired;
+  } else {
+    m.tier = desired;
+  }
+  _saveMomentum(m);
+  return momentumInfo();
+}
+
+function momentumInfo() {
+  const now = Date.now();
+  const m = _loadMomentumRaw();
+  if (!m.lastActive || (now - m.lastActive) > MOM_IDLE_RESET_MS) {
+    return { tier: 1, size: 4, label: "Warm-up", drills: 0, activeMins: 0 };
+  }
+  const tier = Math.max(1, Math.min(3, m.tier));
+  const sizes = { 1: 4, 2: 6, 3: 8 };
+  const labels = { 1: "Warm-up", 2: "In Flow", 3: "Peak Flow" };
+  return {
+    tier,
+    size: sizes[tier],
+    label: labels[tier],
+    drills: m.drills,
+    activeMins: Math.round(m.activeMs / 60000)
+  };
 }
 
 /* ---------- Exam Countdown & Daily Rhythm (v2.2.2) ---------- */
