@@ -49,6 +49,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"sprint":if(typeof startSprint==="function")startSprint();return;
  case"mistakes":if(typeof startMistakeDrill==="function")startMistakeDrill(v||null);return;
  case"mixed":if(typeof startMixedDrill==="function")startMixedDrill(v||S.subj);return;
+ case"mock":if(typeof mockAction==="function")mockAction(v);return;
  case"flash":if(typeof startFlashcards==="function")startFlashcards(v||S.subj);return;
  case"fc":{
   if(v==="flip"&&typeof flashFlip==="function")return flashFlip();
@@ -99,7 +100,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"install":if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}closeModal();return;
  case"reload":return applyUpdate();
  case"retry":return boot();
- case"leave":{const wasSprint=!!(S.run&&S.run.sprint),wasMistakes=!!(S.run&&S.run.mistakes),wasMixed=!!(S.run&&S.run.mixed),mSub=S.run&&S.run.mSub;clearInterval(S.tm);if(!wasSprint&&!wasMistakes&&!wasMixed)clearRun();S.run=null;if(wasSprint){S.tab="home";return scr("home")}if(wasMistakes||wasMixed){if(mSub)return scr("list");S.tab="home";return scr("home")}return scr("landing")}
+ case"leave":{const wasSprint=!!(S.run&&S.run.sprint),wasMistakes=!!(S.run&&S.run.mistakes),wasMixed=!!(S.run&&S.run.mixed),wasMock=!!(S.run&&S.run.mock),mSub=S.run&&S.run.mSub;clearInterval(S.tm);if(!wasSprint&&!wasMistakes&&!wasMixed&&!wasMock)clearRun();S.run=null;if(wasSprint){S.tab="home";return scr("home")}if(wasMistakes||wasMixed){if(mSub)return scr("list");S.tab="home";return scr("home")}if(wasMock)return scr("list");return scr("landing")}
  case"result":return scr("result");
  case"redo":return redoMissed();
  case"review":return scr("review");

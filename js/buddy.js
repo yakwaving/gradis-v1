@@ -407,6 +407,90 @@ function _bdHeldFlashcard(cx, oy, f) {
   _bdStamp(["##", "=#", "##"], cx + 6, oy + 1 + lifted);
 }
 
+/* Approved v2.3.1 prop: 7x9 1-bit Timed Exam Hourglass */
+function _bdDeskHourglass(ox, oy, f) {
+  _bdStamp([
+    "#######",
+    ".#===#.",
+    ".#===#.",
+    "..#=#..",
+    "..#=#..",
+    ".#===#.",
+    ".#===#.",
+    ".#===#.",
+    "#######"
+  ], ox, oy);
+
+  if (f === 0) {
+    _bdRect(ox + 2, oy + 1, 3, 2, "*");
+    _bdPx(ox + 3, oy + 3, "*");
+    _bdPx(ox + 3, oy + 7, "*");
+  } else if (f === 1) {
+    _bdRect(ox + 2, oy + 2, 3, 1, "*");
+    _bdPx(ox + 3, oy + 3, "*");
+    _bdPx(ox + 3, oy + 4, "*");
+    _bdPx(ox + 3, oy + 5, "*");
+    _bdRect(ox + 2, oy + 7, 3, 1, "*");
+  } else if (f === 2) {
+    _bdPx(ox + 3, oy + 2, "*");
+    _bdPx(ox + 3, oy + 4, "*");
+    _bdPx(ox + 3, oy + 5, "*");
+    _bdPx(ox + 3, oy + 6, "*");
+    _bdRect(ox + 2, oy + 7, 3, 1, "*");
+  } else {
+    _bdPx(ox + 3, oy + 3, "*");
+    _bdRect(ox + 2, oy + 6, 3, 2, "*");
+    _bdPx(ox + 7, oy + 3, "*");
+  }
+}
+
+/* Approved v2.3.1 prop: 11x5 White Exam Sheet with Dark Outline & Progressive Ink */
+function _bdExamPaper(ox, oy, f) {
+  _bdStamp([
+    "iiiiiiiiiii",
+    "iwwwwwwwwwi",
+    "iwwwwwwwwwi",
+    "iwwwwwwwwwi",
+    "iiiiiiiiiii"
+  ], ox, oy);
+
+  if (f === 0) {
+    _bdPx(ox + 2, oy + 1, "i");
+  } else {
+    _bdPx(ox + 2, oy + 1, "i");
+    _bdPx(ox + 3, oy + 1, "i");
+    _bdPx(ox + 5, oy + 1, "i");
+    _bdPx(ox + 6, oy + 1, "i");
+    if (f >= 2) {
+      _bdPx(ox + 7, oy + 1, "i");
+      _bdPx(ox + 8, oy + 1, "i");
+    }
+  }
+
+  if (f === 2) {
+    _bdPx(ox + 2, oy + 3, "i");
+    _bdPx(ox + 3, oy + 3, "i");
+    _bdPx(ox + 4, oy + 3, "i");
+  } else if (f === 3) {
+    _bdPx(ox + 2, oy + 3, "i");
+    _bdPx(ox + 3, oy + 3, "i");
+    _bdPx(ox + 4, oy + 3, "i");
+    _bdPx(ox + 6, oy + 3, "i");
+    _bdPx(ox + 7, oy + 3, "i");
+  }
+}
+
+/* Approved v2.3.1 prop: Gradis Blue Pen held at a clean writing angle */
+function _bdExamPenAndHand(tipX, tipY) {
+  _bdStamp(["###", "#=#", "###"], tipX + 2, tipY - 1);
+  _bdPx(tipX,     tipY,     "i");
+  _bdPx(tipX + 1, tipY - 1, "p");
+  _bdPx(tipX + 2, tipY - 1, "p");
+  _bdPx(tipX + 3, tipY - 2, "p");
+  _bdPx(tipX + 4, tipY - 2, "p");
+  _bdPx(tipX + 5, tipY - 3, "*");
+}
+
 /* ---------- v2.2.4 Expandable Full Room (112x40) Props & Evolving Trophy Shelf ---------- */
 
 function _bdWallClock(ox, oy, f) {
@@ -650,7 +734,7 @@ function _bdOpenBook(cx, oy, f) {
   }
 }
 
-/* ---------- 12 Core Table Scene Composers (Compact 64x40 or Expanded 112x40) ---------- */
+/* ---------- 13 Core Table Scene Composers (Compact 64x40 or Expanded 112x40) ---------- */
 
 function _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOverride) {
   const isExp = !!expanded;
@@ -898,6 +982,32 @@ function _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOverride) {
     return;
   }
 
+  /* 13. EXAM MODE (Approved v2.3.1: Outlined white sheet + progressive dark ink + Gradis Blue pen + hourglass) */
+  if (scene === "exammode") {
+    const checkingClock = f === 3;
+    const headDip = f === 2 ? 1 : 0;
+    const gazeX = f === 0 ? -1 : (checkingClock ? 1 : 0);
+    const eyeDip = checkingClock ? 0 : 1;
+    const eyeStyle = checkingClock ? "normal" : "intense";
+    const tuftMode = f === 2 ? "up" : (checkingClock ? "flat" : "normal");
+
+    _bdFloorAndChair(cx, false, false);
+    _bdTorso(cx, 20, f === 2 ? "squash" : "normal");
+    _bdHead(cx, 10 + headDip, "normal", eyeStyle, gazeX, eyeDip, false, null);
+    _bdHairTuft(cx, 10 + headDip, tuftMode);
+
+    _bdDeskTable();
+    _bdDeskLamp(true, f, lampOverride);
+    _bdDeskHourglass(44, 17, f);
+
+    _bdExamPaper(26, 21, f);
+    _bdStamp(["##", "#=", "##"], 24, 23);
+
+    const tipCoords = [[29, 22], [33, 22], [31, 24], [37, 21]][f];
+    _bdExamPenAndHand(tipCoords[0], tipCoords[1]);
+    return;
+  }
+
   /* SLEEPING */
   const inhale = f === 1 || f === 2;
   const exhale = f === 3;
@@ -929,7 +1039,10 @@ function _bdBufferToRects() {
       const cls =
         t === "=" ? "bd-px f" :
         t === "*" ? "bd-px y" :
-        t === "~" ? "bd-px s" : "bd-px";
+        t === "~" ? "bd-px s" :
+        t === "w" ? "bd-px w" :
+        t === "i" ? "bd-px i" :
+        t === "p" ? "bd-px p" : "bd-px";
       out += `<rect class="${cls}" x="${x}" y="${y}" width="${len}" height="1"/>`;
       x += len;
     }
@@ -943,6 +1056,7 @@ function _bdSceneFor(state) {
   if (state === "planning" || state === "planner" || state === "mixed") return "planning";
   if (state === "searching" || state === "search") return "searching";
   if (state === "flashcards" || state === "flash") return "flashcards";
+  if (state === "exammode" || state === "exam" || state === "mock") return "exammode";
   if (state === "sprinting" || state === "sprint") return "sprinting";
   if (state === "declic") return "declic";
   if (state === "celebrating" || state === "celebrate") return "celebrating";
@@ -978,10 +1092,10 @@ function buddySvg(state, opts) {
   if (mini) {
     vb = scene === "declic"
       ? "20 2 32 23"
+      : (scene === "planning" || scene === "exammode")
+        ? "20 4 32 23"
       : scene === "sprinting"
         ? "21 5 32 23"
-        : scene === "planning"
-          ? "20 4 32 23"
           : (scene === "reviewing" || scene === "searching" || scene === "flashcards")
             ? "16 4 32 23"
             : "16 5 32 23";
@@ -1057,6 +1171,10 @@ const BD_QUIZ_LINES = {
     "Reading right beside you. One question at a time.",
     "Desk lamp on - we've got this."
   ],
+  exammode: [
+    "Quiet focus. Take your time and trust your preparation.",
+    "Exam mode on. One question at a time - you’ve got this."
+  ],
   sprinting: [
     "Headband on! 2-minute sprint - let's fly!",
     "Short burst, zero pressure - you've got this!"
@@ -1112,7 +1230,7 @@ const BD_TYPE_TIPS = {
 
 let _bdSessionIdle = null;
 let _bdJustWoke = false;
-let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, mixed: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
+let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, mixed: false, exam: false, mock: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
 let _bdFocus = { mins: 25, left: 25 * 60, running: false, done: false };
 
 function loadBuddy() {
@@ -1754,7 +1872,9 @@ function buddyOnQuizStart(opts) {
   const isSprint = !!(opts && opts.sprint);
   const isMistakes = !!(opts && opts.mistakes);
   const isMixed = !!(opts && opts.mixed);
-  const mood = isMistakes ? "searching" : isMixed ? "planning" : isSprint ? "sprinting" : "studying";
+  const isExam = !!(opts && opts.exam);
+  const isMock = !!(opts && opts.mock);
+  const mood = isMistakes ? "searching" : isExam ? "exammode" : isMixed ? "planning" : isSprint ? "sprinting" : "studying";
   const pool = BD_QUIZ_LINES[mood] || BD_QUIZ_LINES.studying;
   _bdQuiz = {
     mood,
@@ -1763,6 +1883,8 @@ function buddyOnQuizStart(opts) {
     sprint: isSprint,
     mistakes: isMistakes,
     mixed: isMixed,
+    exam: isExam,
+    mock: isMock,
     declicReady: false,
     msg: pool[0],
     seq: (_bdQuiz.seq || 0) + 1
@@ -1824,7 +1946,7 @@ function buddyOnNextQuestion() {
     _bdQuiz.mood = "declic";
     _bdQuiz.declicReady = true;
   } else {
-    _bdQuiz.mood = _bdQuiz.mistakes ? "searching" : _bdQuiz.mixed ? "planning" : (_bdQuiz.sprint ? "sprinting" : "studying");
+    _bdQuiz.mood = _bdQuiz.mistakes ? "searching" : _bdQuiz.exam ? "exammode" : _bdQuiz.mixed ? "planning" : (_bdQuiz.sprint ? "sprinting" : "studying");
     _bdQuiz.declicReady = false;
     const pool = BD_QUIZ_LINES[_bdQuiz.mood] || BD_QUIZ_LINES.studying;
     _bdQuiz.msg = pool[_bdQuiz.seq % pool.length];
@@ -1845,6 +1967,7 @@ function buddyQuizBar() {
     _bdQuiz.mood === "encourage" ? "encourage" :
     _bdQuiz.mood === "reviewing" ? "reviewing" :
     _bdQuiz.mistakes ? "searching" :
+    _bdQuiz.exam ? "exammode" :
     _bdQuiz.mixed ? "planning" :
     _bdQuiz.sprint ? "sprinting" : "studying";
 
@@ -1854,6 +1977,8 @@ function buddyQuizBar() {
     _bdQuiz.mood === "encourage" ? "KEEP GOING" :
     _bdQuiz.mood === "reviewing" ? "MISTAKE FIXED!" :
     _bdQuiz.mistakes ? "SEARCHING" :
+    _bdQuiz.mock ? "MOCK EXAM" :
+    _bdQuiz.exam ? "EXAM MODE" :
     _bdQuiz.mixed ? "MIXED DRILL" :
     _bdQuiz.sprint ? "2-MIN SPRINT" : "STUDY BUDDY";
 

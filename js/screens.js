@@ -191,6 +191,7 @@ SCR.list=()=>{const s=sub(S.subj),subject=getSubject(S.subj),qs=DATA[S.subj]||[]
   ? `<div class="card mvk-bar" data-a="mistakes:${esc(s.n)}"><span class="mvk-ic" aria-hidden="true">✓</span><div class="mvk-txt"><small>MISTAKE VAULT · ${esc(s.n.toUpperCase())}</small><b>Fix ${subDue} due mistake${subDue > 1 ? "s" : ""}</b></div><span class="chip y">FIX ›</span></div>`
   : "";
  const toolsHtml = `<div class="sub-tools">` +
+  `<button type="button" class="card stool mock" data-a="mock:open:${esc(s.n)}"><span class="st-ic" aria-hidden="true">📝</span><span class="st-tx"><small>TIMED PRACTICE</small><b>Build Mock Exam</b></span></button>` +
   (qs.length >= 2
     ? `<button type="button" class="card stool mix" data-a="mixed:${esc(s.n)}"><span class="st-ic" aria-hidden="true">📅</span><span class="st-tx"><small>EXAM MIX</small><b>Mixed Drill (8)</b></span></button>`
     : "") +
@@ -206,6 +207,34 @@ SCR.landing=()=>{const qz=S.quiz;if(examOnlyQuiz(qz)&&S.mode==="study")S.mode="e
 ${S.mode==="study"&&qz.pre&&qz.pre.length?`<div class="card sumn"><b>${qz.pre.length} lesson page${qz.pre.length>1?"s":""} in Study</b><small>${qz.pre.map(p=>esc(p.title)).join(" · ")}</small></div>`:""}<div class="card inst"><div class="lbl">BEFORE YOU START</div><ul>${qz.instructions.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div><div style="height:16px"></div></div>
 <div class="foot"><button class="btn" id="go" data-a="start">START ${S.mode.toUpperCase()}</button></div></div>`};
 /* ---------- result / review / done ---------- */
+function _mockDiagHtml() {
+ const R = S.run;
+ if (!R || !R.mock) return "";
+ const chapters = new Map();
+ R.qz.questions.forEach((q, i) => {
+  const key = q._mChap || q.chapter || "All Topics";
+  const row = chapters.get(key) || { key, got: 0, max: 0, count: 0 };
+  const result = R.res[i];
+  if (result) { row.got += result.got; row.max += result.max; row.count++; }
+  chapters.set(key, row);
+ });
+ const rows = [...chapters.values()].map(row => Object.assign(row, {
+  pct: row.max ? Math.round(row.got / row.max * 100) : 0
+ })).sort((a, b) => a.pct - b.pct || a.key.localeCompare(b.key));
+ if (!rows.length) return "";
+ const weakest = rows[0];
+ const listHtml = rows.map(row => {
+  const tone = row.pct >= 75 ? "ok" : row.pct >= 50 ? "part" : "bad";
+  return `<div class="mock-diag-item">` +
+    `<div class="mock-diag-row"><b>${esc(chLabel(S.subj, row.key))}</b><em class="mkd-p ${tone}">${fmt(row.got)} / ${fmt(row.max)} · ${row.pct}%</em></div>` +
+    `<div class="mkd-bar"><i class="${tone}" style="width:${row.pct}%"></i></div>` +
+  `</div>`;
+ }).join("");
+ const cta = weakest.pct < 100
+  ? `<button type="button" class="mock-fix" data-a="mock:fixchap:${encodeURIComponent(weakest.key)}">PRACTISE WEAKEST: ${esc(chLabel(S.subj, weakest.key))} ›</button>`
+  : "";
+ return `<div class="card mock-diagnostic"><div class="mock-diag-head"><div><span class="lbl">CHAPTER DIAGNOSTIC</span><b>Results by chapter</b></div><span class="chip">${rows.length} CHAPTER${rows.length === 1 ? "" : "S"}</span></div><div class="mock-diag-rows">${listHtml}</div>${cta}</div>`;
+}
 SCR.result=()=>{const R=S.run,g=grade(R.pct);const qs=R.qz.questions;const cal=R.cal,calMax=qs.length*2,pos=cal==null?0:Math.max(0,Math.min(100,(cal+calMax)/(2*calMax)*100));
  const first=!R.rs;R.rs=1;const tone=R.pct>=75?"hi":R.pct>=50?"mid":"lo";
  const missed=R.res.filter(r=>r.got<r.max).length,cw=qs.filter((q,i)=>R.conf[i]===2&&R.res[i].got<R.res[i].max).length;
@@ -215,8 +244,9 @@ SCR.result=()=>{const R=S.run,g=grade(R.pct);const qs=R.qz.questions;const cal=R
  const spots=[[8,0],[22,.25],[36,.1],[64,.35],[78,.05],[90,.3],[15,.5],[84,.55]];
  const cel=tone==="hi"&&first&&!calm()?`<div class="cel">${spots.map(([x,d],i)=>`<span style="left:${x}%;animation-delay:${d+.3}s">${kit(i%2?"star":"spark",{size:i%3?14:20})}</span>`).join("")}</div>`:"";
  const calMsg=cal==null?"":cal>=calMax*.5?"Your confidence matched your answers. Great calibration.":cal>=0?"Mostly well calibrated. Watch the few you were certain about.":"You were often certain and wrong. Those are the ones to review first.";
- return `<div class="scr"><div class="body" style="padding:0"><div class="rt">${cel}<div class="lbl">${esc(R.qz.title.toUpperCase())}</div><div class="stamp${tone==="hi"?" hi":""}">${g[1]}</div><h1>${g[2]}</h1><p>${R.mode.toUpperCase()} · ${fmtT(R.t)} taken</p><p class="rm">${msg}</p>${prg}</div>
+ return `<div class="scr"><div class="body" style="padding:0"><div class="rt">${cel}<div class="lbl">${esc(R.qz.title.toUpperCase())}</div><div class="stamp${tone==="hi"?" hi":""}">${g[1]}</div><h1>${g[2]}</h1><p>${R.mock?"MOCK EXAM":R.mode.toUpperCase()} · ${fmtT(R.t)} taken</p><p class="rm">${msg}</p>${prg}</div>
 ${typeof buddyResultCard==="function"?buddyResultCard({kind:"exam",pct:R.pct}):""}
+${_mockDiagHtml()}
 <div class="sc2"><div class="card"><b><span${first?` data-cu="${R.got}" data-d="${String(R.got).includes(".")?String(R.got).split(".")[1].length:0}"`:""}>${fmt(R.got)}</span><span style="font-size:20px;opacity:.5">/${R.max}</span></b><small>MARKS</small></div><div class="card"><b><span${first?` data-cu="${R.pct}"`:""}>${R.pct}</span>%</b><small>SCORE</small></div></div>
 ${R.cbq>=2?`<div class="card cbres">${FX.bolt("#ffcb3d")}<div style="flex:1"><b>Best run: ${R.cbq} in a row</b><small>Combo now: ${comboInfo().cur}</small></div>${R.cbRec?'<span class="chip y">NEW RECORD</span>':""}</div>`:""}${cal!=null?`<div class="card cal"><h4>Calibration score<em>${cal>0?"+":""}${fmt(cal)}</em></h4><div class="gauge"><i style="left:50%" id="gi"></i></div><p>${calMsg}</p><p style="margin-top:6px;opacity:.8">Marks are never changed by confidence. This is a separate score.</p></div>`:""}
 <div class="lbl" style="margin:0 20px 8px">YOUR ANSWERS</div><div class="strip">${R.res.map((r,i)=>`<button class="${stateOf(r)}" data-a="rev:${i}">${i+1}</button>`).join("")}</div><div style="height:14px"></div><div id="adbox"></div><div style="height:12px"></div></div>
@@ -264,6 +294,9 @@ SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
  if(R.sprint){
   const momNext = R.momAfter || (typeof momentumInfo === "function" ? momentumInfo() : { size: 4, label: "Warm-up" });
   return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--y);color:#141d3d">⚡</div><h1>${esc(R.momLabel || "Fast")} drill done!</h1><p>${r.ok} of ${r.n} right first time · ${fmtT(R.t)} · ${esc(S.subj)}</p><p class="rm">Momentum: <b>${esc(momNext.label)}</b> · next drill is ${momNext.size} questions</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"sprint",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">SAVED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="home" style="flex:.6">HOME</button><button class="btn" data-a="sprint">NEXT ${momNext.size}-Q DRILL ⚡</button></div></div>`;
+ }
+ if (R.chapfix) {
+  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--blud);color:#fff">✓</div><h1>Chapter drill complete!</h1><p>${r.ok} of ${r.n} right first time · ${esc(R.mChap || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mistakes",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">KEEP PRACTISING</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="mock:fixchap:${encodeURIComponent(R.mChap)}">PRACTISE AGAIN ›</button></div></div>`;
  }
  if (R.mistakes) {
   const fixed = Number(R.mFixed) || r.ok;

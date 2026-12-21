@@ -7,7 +7,7 @@ function stemCard(q){const f=q.sfig||{};let h=`<div class="card stem"><div class
 const inst=R=>!!R&&R.mode==="exam"&&!!R.inst;
 function startRun(){const qz=S.quiz,whole=qz.timerType==="wholeQuiz";
  const seed=(Math.random()*2147483646|0)+1,rq=runQuiz(qz,S.mode,seed);S.run={seed,inst:S.mode==="exam"&&S.mark==="instant",qz:rq,mode:S.mode,i:0,ans:rq.questions.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:qz.totalTime,hint:false,ui:{},t:0};
- if(typeof buddyOnQuizStart==="function")buddyOnQuizStart();clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
+ if(typeof buddyOnQuizStart==="function")buddyOnQuizStart({exam:S.mode==="exam"});clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
 
 function _shuffleArr(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -344,6 +344,271 @@ async function startMixedDrill(subjName) {
   }
 }
 
+let _mockDraft = null;
+
+function _mockChaptersOf(qs) {
+  const groups = typeof quizGroups === "function" ? quizGroups(qs) : [];
+  return groups.length >= 2 && groups.every(g => g.k)
+    ? groups
+    : [{ k: "All Topics", items: qs.map((qz, i) => ({ qz, i })) }];
+}
+
+function _mockEligible(q) {
+  return !isPage(q) && !q.studyOnly;
+}
+
+function _mockAvailable(groups, selected) {
+  return groups
+    .filter(g => selected.includes(g.k))
+    .reduce((n, g) => n + g.items.reduce((m, x) => m + (x.qz.questions || []).filter(_mockEligible).length, 0), 0);
+}
+
+function _renderMockModal() {
+  const d = _mockDraft;
+  if (!d) return "";
+  const total = _mockAvailable(d.groups, d.selected);
+  const target = d.length > 0 ? Math.min(d.length, total) : total;
+  const mins = Math.max(1, Math.round((target * (d.pace || 60)) / 60));
+  const allSelected = d.selected.length === d.groups.length;
+  return `<div class="mock-modal">
+    <div class="mock-head"><div><span class="lbl">TIMED EXAM SIMULATOR</span><h3>${esc(d.subj)}</h3></div><button class="iconb" data-a="keep" aria-label="Close">${icoX}</button></div>
+    <div class="bdr-stage" style="margin:10px 0 12px">${typeof buddySvg === "function" ? buddySvg("exammode") : ""}</div>
+    <div class="mock-group"><div class="mock-label">PAPER LENGTH</div></div>
+    <div class="mock-lengths">${[[15, "15 Qs"], [25, "25 Qs"], [40, "40 Qs"], [0, "ALL"]].map(([n, lb]) => `<button type="button" class="mock-chip${d.length === n ? " on" : ""}" aria-pressed="${d.length === n}" data-a="mock:len:${n}">${lb}</button>`).join("")}</div>
+    <div class="mock-group"><div class="mock-label">EXAM PACE</div></div>
+    <div class="mock-lengths">${[[60, "STANDARD · 1m/Q"], [45, "STRICT · 45s/Q"]].map(([p, lb]) => `<button type="button" class="mock-chip${(d.pace || 60) === p ? " on" : ""}" aria-pressed="${(d.pace || 60) === p}" data-a="mock:pace:${p}">${lb}</button>`).join("")}</div>
+    <div class="mock-group"><div class="mock-label">CHAPTERS (${d.selected.length}/${d.groups.length})</div><button type="button" class="mock-chip${allSelected ? " on" : ""}" aria-pressed="${allSelected}" data-a="mock:all">ALL</button></div>
+    <div class="mock-chapters" role="group" aria-label="Mock exam chapters">${d.groups.map((g, i) => `<button type="button" class="mock-chip${d.selected.includes(g.k) ? " on" : ""}" aria-pressed="${d.selected.includes(g.k)}" data-a="mock:ch:${i}">${esc(g.k)}</button>`).join("")}</div>
+    <div class="mock-summary"><b>${target} question${target === 1 ? "" : "s"} · ${mins} min timed</b> (${total} eligible) · No hints</div>
+    <button class="btn" data-a="mock:go"${total ? "" : " disabled"}>START MOCK EXAM ›</button>
+  </div>`;
+}
+
+function _showMockModal() {
+  modal(_renderMockModal());
+  const shell = document.querySelector(".modal .card");
+  if (shell) shell.classList.add("mock-shell");
+}
+
+async function openMockModal(subjName) {
+  const sObj = typeof getSubject === "function" ? getSubject(subjName || S.subj) : null;
+  if (!sObj) { toast("PICK A SUBJECT FIRST"); return; }
+  try {
+    if (!sObj.loaded) { toast("LOADING MOCK EXAM…"); await loadSubject(sObj); }
+    const name = sObj.name || sObj.n;
+    const qs = sObj.quizzes || DATA[name] || [];
+    if (!qs.length) { toast("NO QUIZZES AVAILABLE"); return; }
+    const groups = _mockChaptersOf(qs);
+    _mockDraft = { subj: name, groups, selected: groups.map(g => g.k), length: 15, pace: 60 };
+    S.subj = name;
+    S.from = "list";
+    _showMockModal();
+  } catch (e) {
+    console.warn("Could not open mock exam builder:", e);
+    toast("COULD NOT LOAD MOCK EXAM");
+  }
+}
+
+function mockAction(v) {
+  if (v.startsWith("open:")) { openMockModal(v.slice(5)); return true; }
+  if (v.startsWith("fixchap:")) {
+    startChapterFix(S.subj, decodeURIComponent(v.slice(8)));
+    return true;
+  }
+  if (!_mockDraft) return false;
+  if (v === "all") {
+    _mockDraft.selected = _mockDraft.selected.length === _mockDraft.groups.length
+      ? []
+      : _mockDraft.groups.map(g => g.k);
+  } else if (v.startsWith("len:")) {
+    _mockDraft.length = Number(v.slice(4)) || 0;
+  } else if (v.startsWith("pace:")) {
+    _mockDraft.pace = Number(v.slice(5)) === 45 ? 45 : 60;
+  } else if (v.startsWith("ch:")) {
+    const g = _mockDraft.groups[Number(v.slice(3))];
+    if (!g) return true;
+    _mockDraft.selected = _mockDraft.selected.includes(g.k)
+      ? _mockDraft.selected.filter(k => k !== g.k)
+      : _mockDraft.selected.concat(g.k);
+  } else if (v === "go") {
+    startMockExam();
+    return true;
+  } else {
+    return false;
+  }
+  _showMockModal();
+  return true;
+}
+
+async function startMockExam() {
+  const d = _mockDraft;
+  if (!d) return;
+  const sObj = typeof getSubject === "function" ? getSubject(d.subj) : null;
+  if (!sObj) { closeModal(); toast("SUBJECT NOT FOUND"); return; }
+  try {
+    if (!sObj.loaded) await loadSubject(sObj);
+    const qs = sObj.quizzes || DATA[d.subj] || [];
+    const groups = _mockChaptersOf(qs);
+    const buckets = groups.filter(g => d.selected.includes(g.k)).map(g => {
+      const pool = [];
+      g.items.forEach(({ qz }) => (qz.questions || []).forEach(q => {
+        if (_mockEligible(q)) pool.push(Object.assign({}, q, {
+          _mSub: d.subj,
+          _mQid: qz.qid,
+          _mFile: qz.file || "",
+          _mChap: g.k
+        }));
+      }));
+      return { pool: _shuffleArr(pool) };
+    });
+    const available = buckets.reduce((n, b) => n + b.pool.length, 0);
+    const limit = d.length > 0 ? d.length : available;
+    const target = Math.min(limit, available);
+    const picked = [];
+    while (picked.length < target) {
+      let added = false;
+      for (const bucket of buckets) {
+        if (picked.length >= target) break;
+        if (bucket.pool.length) { picked.push(bucket.pool.pop()); added = true; }
+      }
+      if (!added) break;
+    }
+    if (!picked.length) { toast("SELECT CHAPTERS WITH QUESTIONS"); return; }
+    _shuffleArr(picked);
+    const seed = (Math.random() * 2147483646 | 0) + 1;
+    const qz = {
+      qid: `mock/${d.subj}`,
+      title: `${d.subj} · Mock Exam`,
+      description: "A balanced, timed mock exam",
+      difficulty: "mixed",
+      level: "",
+      topic: d.subj,
+      timerType: "wholeQuiz",
+      totalTime: Math.max(60, picked.length * (d.pace || 60)),
+      confidence: false,
+      instructions: ["Answer each question under timed conditions.", "Hints are unavailable in Mock Exam mode."],
+      pre: [],
+      teach: [],
+      notes: [],
+      questions: picked
+    };
+    const rq = runQuiz(qz, "exam", seed);
+    S.subj = d.subj;
+    S.quiz = rq;
+    S.mode = "exam";
+    S.mark = "overall";
+    S.from = "list";
+    S.run = {
+      seed,
+      inst: false,
+      mock: true,
+      qz: rq,
+      mode: "exam",
+      i: 0,
+      ans: rq.questions.map(q => initA(q)),
+      res: [],
+      conf: [],
+      stu: {},
+      checked: false,
+      left: rq.totalTime,
+      hint: false,
+      ui: {},
+      t: 0
+    };
+    _mockDraft = null;
+    closeModal();
+    if (typeof buddyOnQuizStart === "function") buddyOnQuizStart({ exam: true, mock: true });
+    clearInterval(S.tm);
+    S.tm = setInterval(tick, 1000);
+    scr("q");
+  } catch (e) {
+    console.warn("Could not start mock exam:", e);
+    toast("COULD NOT START MOCK EXAM");
+  }
+}
+
+async function startChapterFix(subjName, chapKey) {
+  const sObj = typeof getSubject === "function" ? getSubject(subjName || S.subj) : null;
+  if (!sObj) { toast("PICK A SUBJECT FIRST"); return; }
+  try {
+    if (!sObj.loaded) { toast("LOADING CHAPTER DRILL…"); await loadSubject(sObj); }
+    const name = sObj.name || sObj.n;
+    const qs = sObj.quizzes || DATA[name] || [];
+    const groups = _mockChaptersOf(qs);
+    const group = groups.find(g => g.k === chapKey) || groups[0];
+    if (!group) { toast("CHAPTER NOT FOUND"); return; }
+    const now = Date.now();
+    const pool = [];
+    group.items.forEach(({ qz }) => (qz.questions || []).forEach(q => {
+      if (!isPage(q) && !q.examOnly) {
+        const entry = typeof masteryGet === "function" ? masteryGet(qz.qid, q.id) : null;
+        const eff = entry && typeof masteryEffective === "function" ? masteryEffective(entry, now) : 0;
+        const misses = entry ? (Number(entry.m) || 0) : 0;
+        pool.push(Object.assign({}, q, {
+          _mSub: name,
+          _mQid: qz.qid,
+          _mFile: qz.file || "",
+          _mChap: group.k,
+          _mMastery: Math.round(eff),
+          _mMisses: misses,
+          _mStubborn: typeof isStubbornMistake === "function" ? isStubbornMistake(entry, now) : false
+        }));
+      }
+    }));
+    if (!pool.length) { toast("NO PRACTICE QUESTIONS READY"); return; }
+    _shuffleArr(pool);
+    pool.sort((a, b) => (a._mMastery - b._mMastery) || (b._mMisses - a._mMisses));
+    const picked = pool.slice(0, 8);
+    const seed = (Math.random() * 2147483646 | 0) + 1;
+    const rq = {
+      qid: `chapterfix/${name}/${encodeURIComponent(group.k)}`,
+      title: `${name} · ${group.k} Fix`,
+      description: "A focused practice drill for your weakest chapter",
+      difficulty: "review",
+      level: "",
+      topic: group.k,
+      timerType: "wholeQuiz",
+      totalTime: 0,
+      confidence: false,
+      instructions: [],
+      pre: [],
+      teach: [],
+      notes: [],
+      questions: picked
+    };
+    S.subj = name;
+    S.quiz = rq;
+    S.mode = "study";
+    S.from = "list";
+    S.run = {
+      seed,
+      inst: false,
+      mistakes: true,
+      chapfix: true,
+      mSub: name,
+      mChap: group.k,
+      qz: rq,
+      mode: "study",
+      i: 0,
+      ans: rq.questions.map(q => initA(q)),
+      res: [],
+      conf: [],
+      stu: {},
+      checked: false,
+      left: 0,
+      hint: false,
+      ui: {},
+      t: 0
+    };
+    if (typeof buddyOnQuizStart === "function") buddyOnQuizStart({ mistakes: true });
+    clearInterval(S.tm);
+    scr("q");
+  } catch (e) {
+    console.warn("Could not start chapter drill:", e);
+    toast("COULD NOT LOAD CHAPTER DRILL");
+  }
+}
+
 /* ---------- Mastery-Driven Offline Flashcards (v2.3.0) ---------- */
 const FC_TYPES = new Set(["single", "multiple", "truefalse", "fill", "short", "numeric", "assertion"]);
 
@@ -636,7 +901,7 @@ function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)
  if(R.mode==="study"){if(!R.sprint&&!R.mistakes&&!R.mixed)clearRun();const miss=[];let n=0,ok=0;R.qz.questions.forEach((q,i)=>{if(isPage(q))return;n++;const t=R.stu[i];if(t&&t.ok)ok++;else miss.push(i)});R.sres={n,ok,miss};if(!R.redo)studyPing(true);if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();if((R.sprint||R.mistakes||R.mixed)&&typeof momentumCompleteDrill==="function")R.momAfter=momentumCompleteDrill(ok,n);scr("done");return}
  const got=R.res.reduce((a,r)=>a+r.got,0),max=R.res.reduce((a,r)=>a+r.max,0);R.got=got;R.max=max;R.pct=Math.round(got/max*100);
  R.cal=R.conf.length?R.qz.questions.reduce((a,q,i)=>{const c=R.conf[i];if(c==null)return a;const right=R.res[i].got>=R.res[i].max;return a+[[.5,1,2],[0,-1,-2]][right?0:1][c]},0):null;
- const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.inst?"practice":R.mode,cal:R.cal,cb:comboOf(R.res)});if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
+ const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.mock?"mock":R.inst?"practice":R.mode,cal:R.cal,cb:comboOf(R.res)});if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();if(!R.mock)clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
 /* ---------- question screen ---------- */
 function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.innerHTML=SCR.q();if(slide)slideIn(A,old,slide!==-1);bind();if(typeof matchLines==="function"){matchLines();ordFlip()}if(typeof flowMount==="function"){const fq=flCur();if(fq&&$("fl"))flowMount(fq,S.run)}if(typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();wkFit()}persistRun();const b=document.querySelector(".body");if(b&&S.run.keepScroll){b.scrollTop=S.run.keepScroll}}
 SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=R.checked,rs=R.res[R.i]||mark(q,a),conf=qz.confidence&&R.mode!=="study";
