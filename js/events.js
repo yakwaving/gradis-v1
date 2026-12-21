@@ -127,7 +127,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"sfx":Sfx.set(!Sfx.isOn());closeModal();return settingsModal();
  case"theme":setThemePref(v);closeModal();return settingsModal();
  case"tw":toggleTypewriter();closeModal();return settingsModal();
- case"export":if(!HIST.length){toast("NO RESULTS YET");return}exportResults();toast("RESULTS EXPORTED");return;
+ case"offline":offlineAction(v);return;
+ case"backup":backupAction(v);return;
+ case"export":backupAction("open");return;
  case"clear":return modal(`<h3>Delete all results?</h3><p>This removes your scores and history from this device. It can't be undone.</p><button class="btn" data-a="clear2" style="background:var(--cor);box-shadow:1px 1px 0 var(--cord),2px 2px 0 var(--cord),3px 3px 0 var(--cord),4px 4px 0 var(--cord)">DELETE</button><button class="btn w" data-a="keep" style="margin-bottom:0">CANCEL</button>`);
  case"clear2":HIST=[];saveHist();clearRun();closeModal();S.tab="home";return scr("home");
  case"install":if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}closeModal();return;
@@ -211,7 +213,217 @@ function matchLines(){const mt=document.querySelector(".mt"),R=S.run;if(!mt||!R|
 function settingsModal(){
  const tp=getThemePref();
  const thm=`<div class="thm-box"><div class="lbl">THEME</div><div class="thm-seg" role="group" aria-label="Theme">${[["auto","AUTO"],["light","LIGHT"],["dark","DARK"]].map(([m,lb])=>`<button type="button" class="${tp===m?"on":""}" data-a="theme:${m}" aria-pressed="${tp===m}">${lb}</button>`).join("")}</div></div>`;
- modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="goal">EXAM COUNTDOWN: ${typeof loadGoal==="function"&&loadGoal()?esc(loadGoal().name.toUpperCase()):"OFF"}</button><button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button><button class="btn w" data-a="export">EXPORT RESULTS</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
+ modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="offline:open">OFFLINE SUBJECTS (${typeof offlineSummary==="function"?offlineSummary().readyCount+"/"+offlineSummary().totalReal:"MANAGE"})</button><button class="btn w" data-a="goal">EXAM COUNTDOWN: ${typeof loadGoal==="function"&&loadGoal()?esc(loadGoal().name.toUpperCase()):"OFF"}</button><button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button><button class="btn w" data-a="backup:open">BACKUP &amp; RESTORE (.JSON)</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
 }
+/* ---------- Offline Subject Manager & Backup / Restore Modals (v2.3.3) ---------- */
+let _pendingBackup = null;
+
+function _offRowParts(s) {
+  const info = offlineSubInfo(s);
+  const enc = encodeURIComponent(s.n);
+  const subTxt = info.busy
+    ? `Downloading… ${info.cached}/${info.total} files (${info.pct}%)`
+    : info.ready
+      ? `Saved offline · ${info.total} files ready`
+      : `${info.total} files · not saved yet`;
+  const btn = info.busy
+    ? `<button type="button" class="off-btn" disabled>${info.pct}%</button>`
+    : info.ready
+      ? `<button type="button" class="off-btn rm" data-a="offline:rm:${enc}" aria-label="Remove ${esc(s.n)} offline files">REMOVE</button>`
+      : `<button type="button" class="off-btn dl" data-a="offline:dl:${enc}" aria-label="Download ${esc(s.n)} for offline">SAVE ↓</button>`;
+  return { info, enc, subTxt, btn };
+}
+
+function openOfflineModal() {
+  const prevList = document.querySelector(".off-list");
+  const keepScroll = prevList ? prevList.scrollTop : 0;
+  const subs = (typeof SUBJ !== "undefined" ? SUBJ : [])
+    .filter(x => !x.hidden && !x.sample && x.files && x.files.length)
+    .sort((a, b) => a.n.localeCompare(b.n));
+  const sum = typeof offlineSummary === "function" ? offlineSummary() : { readyCount: 0, totalReal: subs.length };
+  const anyBusy = subs.some(s => offlineSubInfo(s).busy);
+  const allReady = subs.length > 0 && sum.readyCount === subs.length;
+
+  const rows = subs.map(s => {
+    const { info, enc, subTxt, btn } = _offRowParts(s);
+    return `<div class="off-row${info.ready ? " ready" : ""}" data-sub="${enc}">` +
+      `<div class="off-dot" style="background:${s.c}"></div>` +
+      `<div class="off-tx"><b>${esc(s.n)}</b><small>${esc(subTxt)}</small>${info.busy ? `<div class="off-bar"><i style="width:${info.pct}%"></i></div>` : ""}</div>` +
+      btn +
+    `</div>`;
+  }).join("");
+
+  modal(
+    `<div class="off-mod">` +
+      `<div class="bdr-head">` +
+        `<span class="bd-tag">OFFLINE MANAGER · ${navigator.onLine ? "ONLINE" : "OFFLINE"}</span>` +
+        `<h3>Download Subjects</h3>` +
+      `</div>` +
+      `<p class="bdr-sub">${sum.readyCount} of ${subs.length} subject${subs.length === 1 ? "" : "s"} saved in persistent offline storage (survives app updates).</p>` +
+      `<div class="off-list">${rows || '<div class="empty">No downloadable subjects found.</div>'}</div>` +
+      `${!allReady && subs.length ? `<button class="btn" data-a="offline:all"${anyBusy || !navigator.onLine ? " disabled" : ""}>DOWNLOAD ALL SUBJECTS ↓</button>` : ""}` +
+      `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
+    `</div>`
+  );
+  const shell = document.querySelector(".modal .card");
+  if (shell) shell.classList.add("mock-shell");
+  const list = document.querySelector(".off-list");
+  if (list && keepScroll) list.scrollTop = keepScroll;
+}
+
+/* Live progress: update the one row in place (no flicker, no scroll jump); rebuild only when the state changes */
+function _offProgress(name) {
+  return st => {
+    if (!document.querySelector(".off-mod")) return;
+    const sub = getSubject(name);
+    const row = sub ? document.querySelector(`.off-row[data-sub="${encodeURIComponent(sub.n)}"]`) : null;
+    const bar = row ? row.querySelector(".off-bar i") : null;
+    if (st.busy && row && bar) {
+      const { subTxt } = _offRowParts(sub);
+      row.querySelector("small").textContent = subTxt;
+      bar.style.width = st.pct + "%";
+      const b = row.querySelector(".off-btn");
+      if (b) b.textContent = st.pct + "%";
+    } else {
+      openOfflineModal();
+    }
+  };
+}
+
+async function offlineAction(v) {
+  if (v === "open") {
+    openOfflineModal();
+    if (typeof refreshOfflineStatus === "function") {
+      await refreshOfflineStatus();
+      if (document.querySelector(".off-mod")) openOfflineModal();
+    }
+    return;
+  }
+  if (v.startsWith("dl:")) {
+    const name = decodeURIComponent(v.slice(3));
+    await downloadSubjectOffline(name, _offProgress(name));
+    if (document.querySelector(".off-mod")) openOfflineModal();
+    if (S.scr === "subjects") scr("subjects");
+    return;
+  }
+  if (v.startsWith("rm:")) {
+    const name = decodeURIComponent(v.slice(3));
+    await removeSubjectOffline(name);
+    if (document.querySelector(".off-mod")) openOfflineModal();
+    if (S.scr === "subjects") scr("subjects");
+    return;
+  }
+  if (v === "all") {
+    if (!navigator.onLine) { toast("CONNECT TO INTERNET FIRST"); return; }
+    const subs = SUBJ.filter(x => !x.hidden && !x.sample && x.files && x.files.length && !offlineSubInfo(x).ready);
+    for (const s of subs) {
+      await downloadSubjectOffline(s.n, _offProgress(s.n));
+    }
+    if (document.querySelector(".off-mod")) openOfflineModal();
+    if (S.scr === "subjects") scr("subjects");
+    return;
+  }
+}
+
+function openBackupModal() {
+  const mCount = typeof loadMastery === "function" ? Object.keys(loadMastery()).length : 0;
+  const b = typeof loadBuddy === "function" ? loadBuddy() : { trophies: 0 };
+
+  if (_pendingBackup && _pendingBackup.ok) {
+    const sm = _pendingBackup.summary;
+    const when = sm.exportedAt && !isNaN(new Date(sm.exportedAt)) ? new Date(sm.exportedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "Unknown date";
+    modal(
+      `<div class="bk-mod">` +
+        `<div class="bdr-head">` +
+          `<span class="bd-tag">RESTORE BACKUP · VALIDATED ✓</span>` +
+          `<h3>Ready to Restore</h3>` +
+        `</div>` +
+        `<div class="bk-sum">` +
+          `<div><b>${sm.results}</b><span>Quizzes</span></div>` +
+          `<div><b>${sm.mastery}</b><span>Mastery Qs</span></div>` +
+          `<div><b>${sm.trophies}/6</b><span>Trophies</span></div>` +
+        `</div>` +
+        `<p class="bdr-sub">Backup date: <b>${esc(when)}</b>${sm.sourceVer ? ` · Gradis ${esc(sm.sourceVer)}` : ""}. Choose how to apply it:</p>` +
+        `<button class="btn" data-a="backup:apply:merge">MERGE WITH THIS DEVICE (SAFE)</button>` +
+        `<button class="btn w bk-warn" data-a="backup:apply:replace">REPLACE ALL DATA ON THIS DEVICE</button>` +
+        `<button class="btn w" data-a="backup:cancel" style="margin-bottom:0">CANCEL</button>` +
+      `</div>`
+    );
+    return;
+  }
+
+  modal(
+    `<div class="bk-mod">` +
+      `<div class="bdr-head">` +
+        `<span class="bd-tag">ZERO-ACCOUNT PORTABILITY</span>` +
+        `<h3>Backup &amp; Restore</h3>` +
+      `</div>` +
+      `<p class="bdr-sub">Save your entire Gradis progress to one offline <code>.json</code> file—results, mastery, mistake vault, exam countdown, and Buddy's trophies.</p>` +
+      `<div class="bk-sum">` +
+        `<div><b>${HIST.length}</b><span>Quizzes</span></div>` +
+        `<div><b>${mCount}</b><span>Mastery Qs</span></div>` +
+        `<div><b>${b.trophies || 0}/6</b><span>Trophies</span></div>` +
+      `</div>` +
+      `<button class="btn" data-a="backup:export">DOWNLOAD FULL BACKUP (.JSON)</button>` +
+      `<button class="btn w" data-a="backup:pick">RESTORE FROM BACKUP FILE…</button>` +
+      `<input type="file" id="bk-file-in" accept=".json,application/json" style="display:none">` +
+      `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
+    `</div>`
+  );
+
+  const inp = document.getElementById("bk-file-in");
+  if (inp) {
+    inp.onchange = () => {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const res = validateBackupPayload(parsed);
+          if (!res.ok) {
+            toast(res.error.toUpperCase());
+            return;
+          }
+          _pendingBackup = res;
+          openBackupModal();
+        } catch (_) {
+          toast("INVALID JSON BACKUP FILE");
+        }
+      };
+      reader.onerror = () => toast("COULD NOT READ THE FILE");
+      reader.readAsText(file);
+    };
+  }
+}
+
+function backupAction(v) {
+  if (v === "open") { _pendingBackup = null; openBackupModal(); return; }
+  if (v === "export") { downloadFullBackup(); return; }
+  if (v === "pick") {
+    const inp = document.getElementById("bk-file-in");
+    if (inp) inp.click();
+    return;
+  }
+  if (v === "cancel") { _pendingBackup = null; openBackupModal(); return; }
+  if (v === "apply:merge" || v === "apply:replace") {
+    if (!_pendingBackup || !_pendingBackup.ok) return;
+    const mode = v.endsWith("replace") ? "replace" : "merge";
+    try {
+      applyBackup(_pendingBackup.normalized, mode);
+    } catch (e) {
+      console.error("Backup restore failed:", e);
+      _pendingBackup = null;
+      closeModal();
+      toast("RESTORE FAILED");
+      return;
+    }
+    _pendingBackup = null;
+    closeModal();
+    toast(mode === "replace" ? "BACKUP RESTORED ✓" : "BACKUP MERGED ✓");
+    return;
+  }
+}
+
 /* maths keypad: keep the cursor in the text box while keys are tapped */
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".mk"))e.preventDefault()});

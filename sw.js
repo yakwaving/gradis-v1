@@ -1,5 +1,6 @@
 /* Gradis service worker: fast install + background batched offline warm-up. */
-const VERSION = "gradis-2.3.2";
+const VERSION = "gradis-2.3.3";
+const OFFLINE_CACHE = "gradis-offline-v1";
 const CORE_SHELL=[
   "./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css",
   "vendor/katex/katex.min.css", "vendor/katex/katex.min.js",
@@ -92,7 +93,8 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
 })()));
 
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k!==VERSION)await caches.delete(k);
+  /* Keep current app-shell cache (VERSION) AND persistent downloaded subjects cache (OFFLINE_CACHE) */
+  for(const k of await caches.keys())if(k!==VERSION&&k!==OFFLINE_CACHE)await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -110,9 +112,18 @@ self.addEventListener("fetch",e=>{
   if(url.origin!==location.origin||url.pathname.includes("/.well-known/")||url.pathname.startsWith("/api/"))return;
   e.respondWith((async()=>{
     const c=await caches.open(VERSION);
-    const hit=await c.match(req,{ignoreSearch:true});
+    /* current app cache first, then the persistent offline cache (downloaded subjects) */
+    const hit=(await c.match(req,{ignoreSearch:true}))||(await caches.match(req,{ignoreSearch:true}));
     if(hit&&(isShell(url)||req.mode==="navigate"))return hit;
-    const net=fetch(req).then(r=>{if(r&&r.ok)c.put(req,r.clone());return r}).catch(()=>null);
+    const net=fetch(req).then(r=>{
+      if(r&&r.ok){
+        const copyA=r.clone(),copyB=r.clone();
+        c.put(req,copyA);
+        /* keep a downloaded subject file fresh too, so the persistent copy never goes stale */
+        caches.open(OFFLINE_CACHE).then(oc=>oc.match(req,{ignoreSearch:true}).then(h=>h?oc.put(req,copyB):null)).catch(()=>{});
+      }
+      return r;
+    }).catch(()=>null);
     if(hit){e.waitUntil(net);return hit}
     const r=await net;
     if(r)return r;

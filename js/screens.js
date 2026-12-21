@@ -209,11 +209,19 @@ function subRows(){const q=S.q.trim().toLowerCase();
  let cur="";return L.map(x=>{const smp=!!x.sample,r=!!x.files.length,st=subjectStats(x),avg=stat(x.n).avg,n=st.total,L1=x.n[0].toUpperCase();
   const hd=smp?(cur!=="~"?(cur="~",`<div class="az">SAMPLES</div>`):""):L1!==cur?(cur=L1,`<div class="az">${L1}</div>`):"";
   const pr=n?Math.min(100,Math.round(st.done/n*100)):0;
-  return hd+`<div class="card srow" data-a="${r?"subjgo:"+x.n+":subjects":"toast:Quizzes for this subject are coming soon"}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${n?n+" quiz"+(n>1?"zes":"")+(st.done?" · "+st.done+" done":"")+(lastStudied(x.n)?" · studied "+lastStudied(x.n).toLowerCase():""):"Coming soon"}</small><div class="bar"><i style="width:${pr}%;background:${x.c}"></i></div></div>${avg!=null?`<div class="gr sm">${grade(avg)[1]}</div>`:(r?(smp?'<span class="chip">SAMPLE</span>':'<span class="chip">NEW</span>'):'<span class="chip">SOON</span>')}</div>`}).join("")}
-SCR.subjects=()=>`<div class="scr">${topBar("subjects")}
+  const off=typeof offlineSubInfo==="function"?offlineSubInfo(x):null;
+  const offTag=off&&off.ready?` · <span class="off-ok">Offline ✓</span>`:"";
+  return hd+`<div class="card srow" data-a="${r?"subjgo:"+x.n+":subjects":"toast:Quizzes for this subject are coming soon"}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${n?n+" quiz"+(n>1?"zes":"")+(st.done?" · "+st.done+" done":"")+(lastStudied(x.n)?" · studied "+lastStudied(x.n).toLowerCase():""):"Coming soon"}${offTag}</small><div class="bar"><i style="width:${pr}%;background:${x.c}"></i></div></div>${avg!=null?`<div class="gr sm">${grade(avg)[1]}</div>`:(r?(smp?'<span class="chip">SAMPLE</span>':'<span class="chip">NEW</span>'):'<span class="chip">SOON</span>')}</div>`}).join("")}
+SCR.subjects=()=>{
+ const sum = typeof offlineSummary === "function" ? offlineSummary() : { readyCount: 0, totalReal: 0 };
+ const offBtn = sum.totalReal
+  ? `<button type="button" class="off-hbtn" id="off-hdr-btn" data-a="offline:open" aria-label="Manage offline subjects">OFFLINE · ${sum.readyCount}/${sum.totalReal}</button>`
+  : "";
+ return `<div class="scr">${topBar("subjects", offBtn)}
 <div class="srch">${gicon("search")}<input id="sq" placeholder="Search ${SUBJ.length} subject${SUBJ.length===1?"":"s"}" value="${esc(S.q)}" autocomplete="off"></div>
 <div class="flt">${[["all","ALL"],["started","STARTED"],["new","NOT STARTED"]].map(([k,t])=>`<button class="${S.flt===k?"on":""}" data-a="flt:${k}">${t}</button>`).join("")}</div>
 <div class="body" id="sl">${subRows()}</div>${navHtml()}</div>`;
+};
 function navHtml(){const T=[["home","HOME",icoHome],["subjects","SUBJECTS",icoBook],["results","RESULTS",icoChart]];return `<div class="nav">${T.map(([k,t,i])=>`<button class="${S.tab===k?"on":""}" data-a="tab:${k}">${i}${t}</button>`).join("")}</div>`}
 SCR.hist=()=>`<div class="scr"><div class="top"><div class="logo">${LOGO.badge(44)}<div class="lw">results</div></div><button class="iconb" data-a="export" aria-label="Export">${gicon("ios_share")}</button></div>
 <div class="body"><div id="dash">${dashHtml()}</div><div class="sec" style="margin-top:24px">YOUR SUBJECTS</div>${resSubjects()}</div>${navHtml()}</div>`;

@@ -891,3 +891,451 @@ function todayPlanInfo() {
 
   return { steps, doneCount, total: 3, allDone: doneCount === 3, meta };
 }
+
+/* ---------- Offline Subject Manager (v2.3.3) ---------- */
+const OFFLINE_CACHE_NAME = "gradis-offline-v1";
+const OFFLINE_MAP = {}; // { [subName]: { cached, total, ready, busy, pct } }
+
+function _encAssetUrl(p) {
+  if (!p) return "";
+  return typeof encPath === "function" ? encPath(p) : encodeURI(String(p));
+}
+
+/* Same path rule as loadSubject(): sub.files holds file stems, stored at subjects/<name>/<file>.json */
+function _resolveSubFile(sub, f) {
+  const name = sub.name || sub.n;
+  return "subjects/" + name + "/" + (/\.json$/i.test(f) ? f : f + ".json");
+}
+
+function subjectAssetUrls(sub) {
+  if (!sub) return [];
+  const urls = [];
+  const add = u => {
+    if (!u || typeof u !== "string") return;
+    const clean = _encAssetUrl(u);
+    if (clean && !urls.includes(clean)) urls.push(clean);
+  };
+  (sub.files || []).forEach(f => {
+    if (typeof f === "string") add(_resolveSubFile(sub, f));
+  });
+  /* sub.book is already a full path (see loadAll) and book.js fetches encodeURI(sub.book) */
+  if (typeof sub.book === "string" && sub.book) add(sub.book);
+  return urls;
+}
+
+function offlineSubInfo(subOrName) {
+  const sub = typeof getSubject === "function" ? getSubject(subOrName) : null;
+  if (!sub) return { cached: 0, total: 0, ready: false, busy: false, pct: 0 };
+  const name = sub.name || sub.n;
+  if (OFFLINE_MAP[name]) return OFFLINE_MAP[name];
+  const total = subjectAssetUrls(sub).length;
+  return { cached: 0, total, ready: false, busy: false, pct: 0 };
+}
+
+function offlineSummary() {
+  const realSubs = (typeof SUBJ !== "undefined" ? SUBJ : []).filter(x => !x.hidden && !x.sample && x.files && x.files.length);
+  const readyCount = realSubs.filter(x => offlineSubInfo(x).ready).length;
+  return { readyCount, totalReal: realSubs.length };
+}
+
+/* Scans only the persistent offline cache (not the app-shell cache), so SAVE and REMOVE are truthful. Never run at boot. */
+async function refreshOfflineStatus() {
+  if (typeof caches === "undefined" || !Array.isArray(SUBJ)) return;
+  try {
+    const cache = await caches.open(OFFLINE_CACHE_NAME);
+    let changed = false;
+    const subs = SUBJ.filter(x => !x.hidden && x.files && x.files.length);
+    for (const sub of subs) {
+      const name = sub.name || sub.n;
+      const prev = OFFLINE_MAP[name];
+      if (prev && prev.busy) continue; // a download is updating this one live
+      const urls = subjectAssetUrls(sub);
+      if (!urls.length) continue;
+      let cached = 0;
+      for (const u of urls) {
+        const hit = await cache.match(u);
+        if (hit) cached++;
+      }
+      const next = {
+        cached,
+        total: urls.length,
+        ready: cached >= urls.length,
+        busy: false,
+        pct: Math.round((cached / urls.length) * 100)
+      };
+      if (!prev || prev.cached !== next.cached || prev.total !== next.total || prev.ready !== next.ready) changed = true;
+      OFFLINE_MAP[name] = next;
+    }
+    if (changed && typeof S !== "undefined" && S.scr === "subjects") {
+      const sl = document.getElementById("sl");
+      if (sl && typeof subRows === "function") sl.innerHTML = subRows();
+    }
+    const ob = typeof document !== "undefined" ? document.getElementById("off-hdr-btn") : null;
+    if (ob) {
+      const sum = offlineSummary();
+      ob.textContent = `OFFLINE · ${sum.readyCount}/${sum.totalReal}`;
+    }
+  } catch (e) {
+    console.warn("Could not check offline cache status:", e);
+  }
+}
+
+async function downloadSubjectOffline(subName, onProgress) {
+  const sub = typeof getSubject === "function" ? getSubject(subName) : null;
+  if (!sub) return false;
+  const name = sub.name || sub.n;
+  const urls = subjectAssetUrls(sub);
+  if (!urls.length) { toast("NOTHING TO DOWNLOAD"); return false; }
+  if (!navigator.onLine) { toast("CONNECT TO INTERNET FIRST"); return false; }
+  if (typeof caches === "undefined") { toast("OFFLINE STORAGE UNAVAILABLE"); return false; }
+
+  const st = OFFLINE_MAP[name] || { cached: 0, total: urls.length, ready: false, busy: false, pct: 0 };
+  if (st.busy) return false;
+  st.busy = true;
+  st.total = urls.length;
+  st.cached = 0;
+  st.pct = 0;
+  OFFLINE_MAP[name] = st;
+  if (typeof onProgress === "function") onProgress(st);
+
+  try {
+    const cache = await caches.open(OFFLINE_CACHE_NAME);
+    let done = 0;
+    let failed = 0;
+    const BATCH = 4;
+    const imgs = new Set();
+
+    for (let i = 0; i < urls.length; i += BATCH) {
+      const slice = urls.slice(i, i + BATCH);
+      await Promise.all(slice.map(async u => {
+        try {
+          let hit = await cache.match(u);
+          if (!hit) {
+            const resp = await fetch(u, { cache: "no-cache" });
+            if (resp && resp.ok) {
+              await cache.put(u, resp.clone());
+              hit = resp;
+            } else {
+              failed++;
+            }
+          }
+          /* quizzes may point at images: keep them too (best effort, not counted) */
+          if (hit && /\.json$/i.test(u) && typeof imagePaths === "function") {
+            try { imagePaths(await hit.clone().json(), imgs); } catch (_) {}
+          }
+        } catch (_) {
+          failed++;
+        } finally {
+          done++;
+          st.cached = Math.max(0, done - failed);
+          st.pct = Math.round((done / urls.length) * 100);
+          if (typeof onProgress === "function") onProgress(st);
+        }
+      }));
+    }
+
+    for (const p of imgs) {
+      const iu = _encAssetUrl(p);
+      try {
+        if (!(await cache.match(iu))) {
+          const ir = await fetch(iu);
+          if (ir && ir.ok) await cache.put(iu, ir);
+        }
+      } catch (_) {}
+    }
+
+    st.busy = false;
+    st.ready = failed === 0 && st.cached >= urls.length;
+    st.pct = Math.round((st.cached / urls.length) * 100);
+    OFFLINE_MAP[name] = st;
+    if (typeof onProgress === "function") onProgress(st);
+
+    if (st.ready) {
+      toast(`${name.toUpperCase()} SAVED OFFLINE ✓`);
+    } else {
+      toast(`PARTIAL DOWNLOAD (${st.cached}/${urls.length})`);
+    }
+    return st.ready;
+  } catch (e) {
+    console.warn("Offline download failed:", e);
+    st.busy = false;
+    OFFLINE_MAP[name] = st;
+    if (typeof onProgress === "function") onProgress(st);
+    toast("DOWNLOAD FAILED");
+    return false;
+  }
+}
+
+async function removeSubjectOffline(subName) {
+  const sub = typeof getSubject === "function" ? getSubject(subName) : null;
+  if (!sub || typeof caches === "undefined") return;
+  const name = sub.name || sub.n;
+  const urls = subjectAssetUrls(sub);
+  try {
+    const cache = await caches.open(OFFLINE_CACHE_NAME);
+    await Promise.all(urls.map(u => cache.delete(u)));
+    delete OFFLINE_MAP[name];
+    await refreshOfflineStatus();
+    toast(`${name.toUpperCase()} REMOVED FROM OFFLINE`);
+  } catch (e) {
+    console.warn("Could not remove offline subject:", e);
+    toast("COULD NOT REMOVE");
+  }
+}
+
+/* Lazy non-blocking offline cache scan right after startup */
+function _lazyOfflineScan(tries) {
+  if (!SUBJ.length && tries < 6) { setTimeout(() => _lazyOfflineScan(tries + 1), 1200); return; }
+  refreshOfflineStatus();
+}
+setTimeout(() => _lazyOfflineScan(0), 900);
+
+/* ---------- Full Progress Backup & Restore (v2.3.3) ---------- */
+
+function _safeReadJsonKey(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function buildFullBackupPayload() {
+  return {
+    app: "gradis",
+    schema: 2,
+    appVersion: typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.3.3",
+    exportedAt: new Date().toISOString(),
+    data: {
+      results: _safeReadJsonKey("gradis.v1.results", []),
+      study: _safeReadJsonKey("gradis.v1.study", []),
+      mastery: _safeReadJsonKey("gradis.v1.mastery", {}),
+      mistakes: _safeReadJsonKey("gradis.v1.mistakes", []),
+      momentum: _safeReadJsonKey("gradis.v1.momentum", null),
+      goal: _safeReadJsonKey("gradis.v1.goal", null),
+      buddy: _safeReadJsonKey("gradis.v1.buddy", null),
+      chdone: _safeReadJsonKey("gradis.v1.chdone", []),
+      theme: localStorage.getItem("gradis.v1.theme") || "auto",
+      typewriter: localStorage.getItem("gradis.v1.typewriter") || "0"
+    }
+  };
+}
+
+function downloadFullBackup() {
+  try {
+    const payload = buildFullBackupPayload();
+    const json = JSON.stringify(payload, null, 2);
+    const stamp = new Date().toISOString().slice(0, 10);
+    const filename = `gradis-backup-${stamp}.json`;
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast("FULL BACKUP DOWNLOADED ✓");
+  } catch (e) {
+    console.error("Backup export failed:", e);
+    toast("COULD NOT EXPORT BACKUP");
+  }
+}
+
+/**
+ * Strictly validates a Gradis v2 full backup OR legacy results-only export.
+ * Returns { ok, error?, summary?, normalized? }.
+ */
+function validateBackupPayload(raw) {
+  if (!raw || typeof raw !== "object") {
+    return { ok: false, error: "This file is not valid JSON data." };
+  }
+
+  let data = null;
+  let exportedAt = null;
+  let sourceVer = "";
+
+  if (raw.app === "gradis" && raw.data && typeof raw.data === "object") {
+    data = raw.data;
+    exportedAt = raw.exportedAt || null;
+    sourceVer = raw.appVersion || "";
+  } else if (Array.isArray(raw)) {
+    /* Legacy results-only array export */
+    data = { results: raw };
+  } else if (Array.isArray(raw.results)) {
+    /* Legacy { results: [...] } export (EXPORT RESULTS before v2.3.3) */
+    data = { results: raw.results, study: Array.isArray(raw.study) ? raw.study : [] };
+    exportedAt = raw.exported || null;
+  } else {
+    return { ok: false, error: "Unrecognized file format. Choose a Gradis .json backup file." };
+  }
+
+  const results = Array.isArray(data.results)
+    ? data.results.filter(h => h && typeof h === "object" && typeof h.s === "string" && typeof h.p === "number" && typeof h.ts === "number")
+    : [];
+  const study = Array.isArray(data.study)
+    ? data.study.filter(e => e && typeof e === "object" && typeof e.ts === "number")
+    : [];
+  const mastery = (data.mastery && typeof data.mastery === "object" && !Array.isArray(data.mastery))
+    ? data.mastery
+    : {};
+  const chdone = Array.isArray(data.chdone)
+    ? data.chdone.filter(x => typeof x === "string")
+    : [];
+  const buddy = (data.buddy && typeof data.buddy === "object" && !Array.isArray(data.buddy))
+    ? data.buddy
+    : null;
+  const goal = (data.goal && typeof data.goal === "object" && data.goal.date)
+    ? data.goal
+    : null;
+  const theme = ["auto", "light", "dark"].includes(data.theme) ? data.theme : null;
+  const typewriter = (data.typewriter === "1" || data.typewriter === "0") ? data.typewriter : null;
+
+  const masteryCount = Object.keys(mastery).length;
+  if (!results.length && !study.length && !masteryCount && !buddy && !goal && !chdone.length) {
+    return { ok: false, error: "This backup file appears to be empty." };
+  }
+
+  return {
+    ok: true,
+    summary: {
+      exportedAt,
+      sourceVer,
+      results: results.length,
+      study: study.length,
+      mastery: masteryCount,
+      chapters: chdone.length,
+      trophies: buddy ? Math.max(0, Math.min(6, Number(buddy.trophies) || 0)) : 0,
+      hasGoal: !!goal
+    },
+    normalized: { results, study, mastery, chdone, buddy, goal, theme, typewriter }
+  };
+}
+
+/**
+ * Applies a validated backup in "merge" (safe default) or "replace" mode and refreshes all live state.
+ */
+function applyBackup(normalized, mode) {
+  const isReplace = mode === "replace";
+
+  /* 1. Quiz Results (HIST): same shape as loadHist() (id + hydrate), duplicates skipped by id or ts|quiz|score */
+  const prep = h => {
+    const r = Object.assign({}, h);
+    delete r.ago; delete r.d; delete r.sy;
+    if (!r.id && typeof legacyId === "function") r.id = legacyId(r);
+    return hydrate(r);
+  };
+  if (isReplace) {
+    HIST.length = 0;
+    normalized.results.forEach(h => HIST.push(prep(h)));
+  } else {
+    const seenId = new Set(HIST.map(h => h.id).filter(Boolean));
+    const seen = new Set(HIST.map(h => `${h.ts}|${h.q}|${h.p}`));
+    normalized.results.forEach(h => {
+      const k = `${h.ts}|${h.q}|${h.p}`;
+      if (seen.has(k) || (h.id && seenId.has(h.id))) return;
+      const r = prep(h);
+      seen.add(k);
+      if (r.id) seenId.add(r.id);
+      HIST.push(r);
+    });
+  }
+  HIST.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+  if (HIST.length > 500) HIST.length = 500;
+  saveHist();
+
+  /* 2. Study Activity (STUDY) */
+  if (isReplace) {
+    STUDY.length = 0;
+    normalized.study.forEach(e => STUDY.push(e));
+  } else {
+    const seenS = new Set(STUDY.map(e => `${e.ts}|${e.q}|${e.done ? 1 : 0}`));
+    normalized.study.forEach(e => {
+      const k = `${e.ts}|${e.q}|${e.done ? 1 : 0}`;
+      if (!seenS.has(k)) { seenS.add(k); STUDY.push(e); }
+    });
+  }
+  STUDY.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+  if (STUDY.length > 400) STUDY.splice(0, STUDY.length - 400);
+  try { localStorage.setItem(K_STUDY, JSON.stringify(STUDY)); } catch (e) { console.error("Could not save study activity:", e); }
+
+  /* 3. Per-Question Mastery (gradis.v1.mastery) */
+  const curM = isReplace ? {} : Object.assign({}, loadMastery());
+  Object.keys(normalized.mastery).forEach(k => {
+    const inc = normalized.mastery[k];
+    if (!inc || typeof inc !== "object" || !inc.sub || !inc.qid || !inc.id) return;
+    const ex = curM[k];
+    if (!ex || isReplace) {
+      curM[k] = Object.assign({}, inc);
+    } else {
+      const incNewer = (Number(inc.t) || 0) >= (Number(ex.t) || 0);
+      curM[k] = {
+        sub: ex.sub || inc.sub,
+        qid: ex.qid || inc.qid,
+        f: ex.f || inc.f || "",
+        id: ex.id || inc.id,
+        a: Math.max(Number(ex.a) || 0, Number(inc.a) || 0),
+        p: Math.max(Number(ex.p) || 0, Number(inc.p) || 0),
+        m: Math.max(Number(ex.m) || 0, Number(inc.m) || 0),
+        ms: incNewer ? (Number(inc.ms) || 0) : (Number(ex.ms) || 0),
+        s: incNewer ? (Number(inc.s) || 0) : (Number(ex.s) || 0),
+        t: Math.max(Number(ex.t) || 0, Number(inc.t) || 0)
+      };
+    }
+  });
+  _MASTERY = curM;
+  saveMastery();
+
+  /* 4. Completed Chapters (gradis.v1.chdone). Replace with no chapters in the file: let the app re-seed from results. */
+  try {
+    const curCh = isReplace ? [] : _safeReadJsonKey("gradis.v1.chdone", []);
+    const mergedCh = [...new Set((Array.isArray(curCh) ? curCh : []).concat(normalized.chdone))];
+    if (isReplace && !mergedCh.length) localStorage.removeItem("gradis.v1.chdone");
+    else localStorage.setItem("gradis.v1.chdone", JSON.stringify(mergedCh));
+  } catch (e) { console.error("Could not save chapters:", e); }
+
+  /* 5. Buddy State (trophies, focus, room unlocks): only known fields are taken from the file */
+  if (normalized.buddy && typeof loadBuddy === "function" && typeof saveBuddy === "function") {
+    const incB = normalized.buddy;
+    if (isReplace) {
+      saveBuddy(Object.assign(loadBuddy(), {
+        state: incB.state, lastWake: incB.lastWake, helps: incB.helps, focus: incB.focus,
+        trophies: incB.trophies, lamp: incB.lamp, expanded: incB.expanded,
+        unlocked: Array.isArray(incB.unlocked) ? incB.unlocked : []
+      }));
+    } else {
+      const curB = loadBuddy();
+      saveBuddy({
+        state: curB.state,
+        lastWake: Math.max(Number(curB.lastWake) || 0, Number(incB.lastWake) || 0),
+        helps: Math.max(Number(curB.helps) || 0, Number(incB.helps) || 0),
+        focus: Math.max(Number(curB.focus) || 0, Number(incB.focus) || 0),
+        trophies: Math.max(Number(curB.trophies) || 0, Number(incB.trophies) || 0),
+        lamp: curB.lamp !== null ? curB.lamp : (incB.lamp === true || incB.lamp === false ? incB.lamp : null),
+        expanded: curB.expanded,
+        unlocked: [...new Set((curB.unlocked || []).concat(Array.isArray(incB.unlocked) ? incB.unlocked : []))]
+      });
+    }
+  }
+
+  /* 6. Exam Countdown Goal */
+  if (normalized.goal && typeof saveGoal === "function") {
+    if (isReplace || (typeof loadGoal === "function" && !loadGoal())) {
+      saveGoal(normalized.goal);
+    }
+  } else if (isReplace && typeof clearGoal === "function") {
+    clearGoal();
+  }
+
+  /* 7. Preferences (Replace only, so Merge respects current device settings) */
+  if (isReplace) {
+    if (normalized.theme && typeof setThemePref === "function") setThemePref(normalized.theme);
+    if (normalized.typewriter != null) { try { localStorage.setItem("gradis.v1.typewriter", normalized.typewriter); } catch (_) {} }
+    if (typeof clearRun === "function") clearRun();
+  }
+
+  if (typeof syncBuddyUnlocks === "function") syncBuddyUnlocks();
+  if (typeof render === "function") render();
+}

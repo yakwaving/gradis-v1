@@ -4241,3 +4241,215 @@ textarea::placeholder,
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   v2.3.3 - Offline Subject Manager & Full Backup / Restore
+   ========================================================================== */
+
+/* Header button on SCR.subjects */
+.off-hbtn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #cbd4ee;
+  border-radius: 13px;
+  background: #fff;
+  color: var(--navy);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  flex: none;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh);
+}
+
+.off-hbtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sh);
+}
+
+.off-ok {
+  color: #115e53;
+  font-weight: 800;
+}
+
+/* Offline Manager modal */
+.off-mod,
+.bk-mod {
+  text-align: left;
+}
+
+.off-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+}
+
+.off-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #f4f7ff;
+  border: 1.5px solid #d4def5;
+}
+
+.off-row.ready {
+  background: #eefaf7;
+  border-color: var(--teal);
+}
+
+.off-dot {
+  width: 14px;
+  height: 36px;
+  border-radius: 6px;
+  flex: none;
+}
+
+.off-tx {
+  flex: 1;
+  min-width: 0;
+}
+
+.off-tx b {
+  display: block;
+  font: 800 14px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.off-tx small {
+  display: block;
+  font: 600 12px/1.3 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-top: 2px;
+}
+
+.off-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: #dbe4fa;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.off-bar i {
+  display: block;
+  height: 100%;
+  background: var(--blud);
+  transition: width 180ms var(--e-out);
+}
+
+.off-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  flex: none;
+  background: #e3ebff;
+  color: var(--navy);
+}
+
+.off-btn.dl {
+  background: var(--y);
+  color: #141d3d;
+  box-shadow: 1px 1px 0 var(--yd), 2px 2px 0 var(--yd);
+}
+
+.off-btn.rm {
+  background: #ffdcd2;
+  color: #9c3219;
+}
+
+.off-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.off-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* Backup & Restore summary grid */
+.bk-sum {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.bk-sum > div {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: #eef3ff;
+  text-align: center;
+}
+
+.bk-sum b {
+  display: block;
+  font: 800 20px/1.1 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.bk-sum span {
+  display: block;
+  font: 800 12px/1.2 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-top: 3px;
+}
+
+.btn.bk-warn {
+  color: #9c3219;
+}
+
+/* Dark Mode for v2.3.3 */
+:root[data-theme="dark"] .off-hbtn {
+  background: var(--surf);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .off-ok {
+  color: #8cf0df;
+}
+
+:root[data-theme="dark"] .off-row {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .off-row.ready {
+  background: #143638;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .off-bar {
+  background: var(--surf);
+}
+
+:root[data-theme="dark"] .off-btn.rm {
+  background: #47201c;
+  color: #ffb4a2;
+}
+
+:root[data-theme="dark"] .bk-sum > div {
+  background: var(--surf2);
+}
+
+:root[data-theme="dark"] .btn.bk-warn {
+  color: #ffb4a2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .off-bar i {
+    transition: none !important;
+  }
+}
