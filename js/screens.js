@@ -122,14 +122,81 @@ const gcol=p=>{const i=gi(p);return i<=1?"#2fb5a3":i<=3?"#ffcb3d":"#ff7a59"};
 const pdl=d=>d==null?`<em class="dl n">FIRST</em>`:!d?`<em class="dl n">＝ SAME</em>`:`<em class="dl ${d>0?"up":"dn"}">${d>0?"▲ +":"▼ −"}${Math.abs(d)}</em>`;
 function resSubjects(){return SUBJ.filter(x=>real(x.n)&&HIST.some(h=>h.s===x.n)).map(x=>{const H=HIST.filter(h=>h.s===x.n),st=stat(x.n),l=H[0],pr=H[1];
  return `<div class="card srow" data-a="rsub:${esc(x.n)}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${H.length} result${H.length>1?"s":""} · latest ${l.p}%</small><div class="bar"><i style="width:${st.avg}%;background:${x.c}"></i></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="gr sm">${grade(st.avg)[1]}</div>${pdl(pr?l.p-pr.p:null)}</div></div>`}).join("")}
+function heatmapCardHtml(subName, mode) {
+  if (typeof subjectHeatmapData !== "function") return "";
+  const hm = subjectHeatmapData(subName);
+  if (!hm) return "";
+
+  const tiles = hm.chapters.map(c => {
+    const act = mode === "subres"
+      ? `hm:fix:${encodeURIComponent(subName)}:${encodeURIComponent(c.key)}`
+      : `hm:jump:${c.gi}`;
+    const val = c.status === "unseen" ? "NEW" : (c.score + "%");
+    const alert = c.due > 0 ? `<i class="hm-due" title="${c.due} due mistake${c.due > 1 ? "s" : ""}">${c.due}</i>` : "";
+    const aria = `${c.key}: ${c.status}${c.score != null ? ", " + c.score + "%" : ""}${c.due > 0 ? ", " + c.due + " due" : ""}`;
+    return `<button type="button" class="hm-tile st-${c.status}" data-a="${act}" aria-label="${esc(aria)}">` +
+      `${alert}<b>${esc(c.short)}</b><span>${val}</span>` +
+    `</button>`;
+  }).join("");
+
+  const weakCta = hm.weakest && hm.weakest.score < 75
+    ? `<button type="button" class="hm-cta" data-a="hm:fix:${encodeURIComponent(subName)}:${encodeURIComponent(hm.weakest.key)}">FOCUS WEAKEST: ${esc(chLabel(subName, hm.weakest.key))} (${hm.weakest.score}%) ›</button>`
+    : "";
+
+  return `<div class="card hm-card">` +
+    `<div class="hm-head">` +
+      `<div><span class="lbl">TOPIC MASTERY MAP</span><b>${hm.startedCount}/${hm.chapters.length} chapters started</b></div>` +
+      `<span class="chip ${hm.readiness >= 75 ? "t" : hm.readiness >= 45 ? "y" : "b"}">${hm.readiness}% READY</span>` +
+    `</div>` +
+    `<div class="hm-leg" aria-hidden="true">` +
+      `<span><i class="st-unseen"></i>Unseen</span>` +
+      `<span><i class="st-shaky"></i>Shaky</span>` +
+      `<span><i class="st-solid"></i>Solid</span>` +
+      `<span><i class="st-mastered"></i>Mastered</span>` +
+    `</div>` +
+    `<div class="hm-grid">${tiles}</div>` +
+    weakCta +
+  `</div>`;
+}
+
+function todayPlanCardHtml() {
+  if (typeof todayPlanInfo !== "function") return "";
+  const plan = todayPlanInfo();
+  if (!plan) return "";
+  const pct = Math.round((plan.doneCount / plan.total) * 100);
+  const rows = plan.steps.map((st, idx) =>
+    `<button type="button" class="plan-row${st.done ? " dn" : ""}" data-a="${esc(st.act)}">` +
+      `<span class="plan-ck" aria-hidden="true">${st.done ? "✓" : (idx + 1)}</span>` +
+      `<span class="plan-tx"><b>${esc(st.title)}</b><small>${esc(st.sub)}</small></span>` +
+      `<span class="chip ${st.done ? "t" : "y"}">${esc(st.cta)}</span>` +
+    `</button>`
+  ).join("");
+
+  return `<div class="card plan-card${plan.allDone ? " all-done" : ""}">` +
+    `<div class="plan-head">` +
+      `<div><span class="lbl">TODAY'S PLAN</span><b>${plan.allDone ? "All daily goals complete!" : "3 calm steps for today"}</b></div>` +
+      `<span class="chip ${plan.allDone ? "t" : "b"}">${esc(plan.meta)}</span>` +
+    `</div>` +
+    `<div class="plan-bar"><i style="width:${pct}%"></i></div>` +
+    `<div class="plan-rows">${rows}</div>` +
+  `</div>`;
+}
+
 SCR.subres=()=>{const x=sub(S.rsub),H=HIST.filter(h=>h.s===S.rsub).slice().reverse(),n=H.length,first=H[0],last=H[n-1];
  const ser={cur:H.map((h,i)=>({x:n>1?i/(n-1):.5,y:h.p,t:dlab(h.ts)+" · "+h.t+" · "+h.p+"%"})),prev:[],l:["FIRST","LATEST"],hint:"Tap a dot to see the quiz"};
  const best=Math.max(...H.map(h=>h.p)),avg=stat(S.rsub).avg,dd=n>1?last.p-H[n-2].p:null,steps=gi(first.p)-gi(last.p);
  const path=H.map((h,i)=>`${i?'<span class="ar">›</span>':""}<span class="gc" style="background:${gcol(h.p)}">${grade(h.p)[1]}</span>`).join("");
  const rows=H.map((h,i)=>({h,d:i?h.p-H[i-1].p:null})).reverse().map(({h,d})=>`<div class="card hist" style="border-left:10px solid ${x.c}"><div class="gr">${grade(h.p)[1]}</div><div><b>${esc(h.t)}</b><small>${h.d} · ${esc(h.m==="practice"?"EXAM · INSTANT":h.m.toUpperCase())} · ${fmt(h.got)}/${h.max} marks</small></div><div style="margin-left:auto;text-align:right"><div class="pc" style="margin:0 0 5px">${h.p}%</div>${pdl(d)}</div></div>`).join("");
+ const subObj = typeof getSubject === "function" ? getSubject(S.rsub) : null;
+ const hmMap = subObj && subObj.loaded
+  ? heatmapCardHtml(S.rsub, "subres")
+  : (subObj && subObj.files && subObj.files.length >= 2
+      ? `<button type="button" class="card hm-load" data-a="hm:load:${encodeURIComponent(S.rsub)}"><div class="hm-ltx"><span class="lbl">TOPIC MASTERY MAP</span><b>Load chapter-by-chapter readiness</b></div><span class="chip y">VIEW ›</span></button>`
+      : "");
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="backres" aria-label="Back">${icoB}</button><h2>${esc(x.n)}</h2></div><div class="body">
 <div class="card chw"><div class="lbl">ALL RESULTS · ${n} QUIZ${n>1?"ZES":""}</div>${chartSvg("all",ser)}</div>
 <div class="tiles"><div class="card tl"><small>AVERAGE</small><b>${avg}%</b><em class="dl x"></em></div><div class="card tl"><small>LATEST</small><b>${last.p}%</b>${pdl(dd)}</div><div class="card tl"><small>BEST</small><b>${best}%</b><em class="dl x"></em></div></div>
+${hmMap}
 <div class="sec">GRADE PROGRESSION</div>
 <div class="card gp"><div class="gpath">${path}</div><div class="gsum ${steps>0?"up":steps<0?"dn":"n"}">${n<2?"Take more quizzes to see progress":steps===0?"Same grade as your first result":(steps>0?"▲ Up ":"▼ Down ")+Math.abs(steps)+" grade"+(Math.abs(steps)>1?"s":"")+" since your first result ("+grade(first.p)[1]+" → "+grade(last.p)[1]+")"}</div></div>
 <div class="sec" style="margin-top:20px">EACH RESULT</div>${rows}</div>${navHtml()}</div>`};
@@ -197,8 +264,9 @@ SCR.list=()=>{const s=sub(S.subj),subject=getSubject(S.subj),qs=DATA[S.subj]||[]
     : "") +
   `<button type="button" class="card stool flc" data-a="flash:${esc(s.n)}"><span class="st-ic" aria-hidden="true">🗂️</span><span class="st-tx"><small>60s RECALL</small><b>Flashcards (10)</b></span></button>` +
  `</div>`;
+ const hmCard = grouped ? heatmapCardHtml(s.n, "list") : "";
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div>
-<div class="body" id="list-body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${qs.length} quiz${qs.length>1?"zes":""}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div style="padding:0 20px">${mvkBanner}${toolsHtml}${body}</div></div></div>`};
+<div class="body" id="list-body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${qs.length} quiz${qs.length>1?"zes":""}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div style="padding:0 20px">${mvkBanner}${toolsHtml}${hmCard}${body}</div></div></div>`};
 SCR.landing=()=>{const qz=S.quiz;if(examOnlyQuiz(qz)&&S.mode==="study")S.mode="exam";const nq=qz.questions.filter(q=>S.mode==="exam"?!q.studyOnly:!q.examOnly).length,s=sub(S.subj),tp=[...new Set(qz.questions.map(q=>q.type))],tm=qz.questions.reduce((a,q)=>a+q.marks,0);return `<div class="scr"><div class="ph"><button class="iconb" data-a="back-list" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2></div>
 <div class="body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${esc(qz.title)}</h1><p>${esc(qz.description)}</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="chip n">${esc(qz.level)}</span><span class="chip n">${esc(qz.difficulty.toUpperCase())}</span>${qz.confidence?'<span class="chip y">CONFIDENCE ON</span>':''}</div></div>
 <div class="stats"><div class="card stat"><b>${nq}</b><small>QUESTIONS</small></div>${S.mode==="study"?`<div class="card stat"><b>${(qz.pre||[]).length}</b><small>LESSON PAGES</small></div><div class="card stat"><b>∞</b><small>NO TIMER</small></div>`:`<div class="card stat"><b>${tm}</b><small>MARKS</small></div><div class="card stat"><b>${qz.timerType==="wholeQuiz"?Math.round(qz.totalTime/60)+"m":qz.totalTime+"s"}</b><small>${qz.timerType==="wholeQuiz"?"TOTAL":"PER QUESTION"}</small></div>`}</div>
@@ -353,6 +421,7 @@ SCR.home=()=>{
  const sk=streak(),sv=savedRun(),has=HIST.length>0,cards=[],hm=has?homeMsg():null;
  const bdCard=typeof buddyHomeCard==="function"?buddyHomeCard():"";
  const glCard = typeof buddyGoalCard === "function" ? buddyGoalCard() : "";
+ const planCard = todayPlanCardHtml();
  const ring=(x,bg)=>`<div class="ring" style="background:${bg||"rgba(255,255,255,.25)"}"><i style="background:none;width:auto;height:auto">${x}</i></div>`;
  if(sv){const n=sv.qz?sv.qz.questions.length:0;cards.push(`<div class="card cont sl" data-a="resume"><div class="ring" style="background:${n?`conic-gradient(var(--y) ${Math.round(sv.i/n*100)}%,rgba(255,255,255,.25) 0)`:"rgba(255,255,255,.25)"}"><i>${n?sv.i+"/"+n:"↻"}</i></div><div style="flex:1;min-width:0"><small>RESUME QUIZ</small><b>${esc(sv.qz?sv.qz.title:"Saved quiz")}</b><small>${n?"Question "+(sv.i+1)+" · "+sv.mode.charAt(0).toUpperCase()+sv.mode.slice(1)+" mode":"Load your saved progress"}</small></div><span class="chip y">GO ›</span></div>`)}
  const dueAll = typeof dueMistakes === "function" ? dueMistakes() : [];
@@ -373,7 +442,7 @@ SCR.home=()=>{
   cards.push(`<div class="card cont sl" style="background:var(--blu);box-shadow:${sh("#3a5fc4",4)}" data-a="tab:subjects">${ring(gicon("arrow_forward","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>GET STARTED</small><b>Take your first quiz</b><small>Pick a subject to begin</small></div><span class="chip y">GO ›</span></div>`)}
  if(!AC.ses&&AC.cfg&&HIST.length>=3)cards.push(`<div class="card cont sl" style="background:var(--teal);box-shadow:${sh("#1d8174",4)}" data-a="account">${ring(gicon("person","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>KEEP YOUR RESULTS SAFE</small><b>Create a free account</b><small>Sync across devices, never lose your scores</small></div><span class="chip y">GO ›</span></div>`);
  return `<div class="scr">${topBar("gradis",`<div class="tr">${AC.cfg?`<button class="iconb${AC.ses?" on":""}" data-a="account" aria-label="Account">${gicon("person")}</button>`:""}<button class="iconb" data-a="settings" aria-label="Settings">${gicon("settings")}</button></div>`)}
-<div class="body" style="padding:0"><div class="hi"><h1>${has?"Welcome back":"Welcome"}</h1>${hm?"":`<p>${has?(sk?sk+"-day streak. Every quiz counts, keep going.":"Every quiz counts. Let's go."):"Pick a subject and take your first quiz."}</p>`}</div>${bdCard}${glCard}${hm?hmHtml(hm):""}
+<div class="body" style="padding:0"><div class="hi"><h1>${has?"Welcome back":"Welcome"}</h1>${hm?"":`<p>${has?(sk?sk+"-day streak. Every quiz counts, keep going.":"Every quiz counts. Let's go."):"Pick a subject and take your first quiz."}</p>`}</div>${bdCard}${glCard}${planCard}${hm?hmHtml(hm):""}
 <div class="slider hcards" id="slr">${cards.join("")}</div>${cards.length>1?`<div class="dots" id="dts">${cards.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}
 ${has?`<div class="pad" style="padding-top:8px">${homeDash()}</div>
 <div class="pad"><div class="lbl rowl">RECENT RESULTS<button class="lnk" data-a="tab:results">ALL ›</button></div>${HIST.slice(0,2).map(h=>{const g=grade(h.p);return `<div class="card hist" style="border-left:10px solid ${sub(h.s).c}"><div class="gr">${g[1]}</div><div><b>${esc(h.t)}</b><small>${h.d} · ${esc(h.m==="practice"?"EXAM · INSTANT":h.m.toUpperCase())} · ${fmt(h.got)}/${h.max} marks</small></div><div class="pc">${h.p}%</div></div>`}).join("")}</div>`

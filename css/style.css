@@ -3850,3 +3850,394 @@ textarea::placeholder,
   background: #1b284d;
   color: var(--navy);
 }
+
+
+/* ==========================================================================
+   v2.3.2 - Topic Mastery Heatmap & Smart "Today's Plan"
+   ========================================================================== */
+
+/* Topic Mastery Heatmap Card (SCR.list & SCR.subres) */
+.hm-card {
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 2px solid #d4def5;
+}
+
+.hm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.hm-head > div {
+  min-width: 0;
+}
+
+.hm-head .lbl {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.hm-head b {
+  display: block;
+  font: 800 15px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.hm-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+  font: 700 12px/1.2 'DM Sans', sans-serif;
+  color: var(--ink2);
+}
+
+.hm-leg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hm-leg i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1.5px solid transparent;
+}
+
+.hm-leg i.st-unseen { background: #e3ebff; border-color: #b7c6eb; }
+.hm-leg i.st-shaky { background: #ffdcd2; border-color: var(--cor); }
+.hm-leg i.st-solid { background: #fff0b8; border-color: var(--yd); }
+.hm-leg i.st-mastered { background: #cdf1ec; border-color: var(--teal); }
+
+.hm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.hm-tile {
+  position: relative;
+  min-height: 54px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 2px solid #d4def5;
+  background: #f1f5ff;
+  color: var(--navy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform var(--t-fast) var(--e-out);
+}
+
+.hm-tile:active {
+  transform: translateY(2px);
+}
+
+.hm-tile b {
+  font: 800 12.5px/1.15 'DM Sans', sans-serif;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm-tile span {
+  font: 800 12px/1 'DM Sans', sans-serif;
+}
+
+.hm-tile.st-unseen {
+  background: #f1f5ff;
+  border-color: #cfd9f5;
+  color: var(--ink2);
+}
+
+.hm-tile.st-shaky {
+  background: #ffe6df;
+  border-color: var(--cor);
+  color: #9c3219;
+}
+
+.hm-tile.st-solid {
+  background: #fff5cc;
+  border-color: var(--y);
+  color: #8a5a00;
+}
+
+.hm-tile.st-mastered {
+  background: #d9f5f0;
+  border-color: var(--teal);
+  color: #115e53;
+}
+
+.hm-due {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--cord);
+  color: #fff;
+  font: 800 12px/20px 'DM Sans', sans-serif;
+  font-style: normal;
+  text-align: center;
+  box-shadow: 0 2px 0 rgba(28, 42, 94, 0.2);
+}
+
+.hm-cta {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--y);
+  color: #141d3d;
+  font: 800 12.5px/1.25 'DM Sans', sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 1px 1px 0 var(--yd), 2px 2px 0 var(--yd), 3px 3px 0 var(--yd);
+}
+
+.hm-cta:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--yd);
+}
+
+.hm-load {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 58px;
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  border: 2px dashed #b9c8ee;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hm-ltx b {
+  display: block;
+  font: 800 14.5px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-top: 2px;
+}
+
+/* Smart "Today's Plan" Card (SCR.home) */
+.plan-card {
+  margin: 0 20px 12px;
+  padding: 13px 14px;
+  border: 2px solid #d4def5;
+}
+
+.plan-card.all-done {
+  border-color: var(--teal);
+  background: #eefaf7;
+}
+
+.plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.plan-head .lbl {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.plan-head b {
+  display: block;
+  font: 800 15px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.plan-bar {
+  height: 7px;
+  border-radius: 5px;
+  background: #e3ebff;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.plan-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--blud);
+  transition: width 320ms var(--e-out);
+}
+
+.plan-card.all-done .plan-bar i {
+  background: var(--teald);
+}
+
+.plan-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-row {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #dbe4fa;
+  background: #f6f8ff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--e-out);
+}
+
+.plan-row:active {
+  transform: translateY(1px);
+}
+
+.plan-row.dn {
+  background: #eaf8f5;
+  border-color: #bce8e0;
+}
+
+.plan-ck {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #e3ebff;
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: 800 13px 'DM Sans', sans-serif;
+}
+
+.plan-row.dn .plan-ck {
+  background: var(--teald);
+  color: #fff;
+}
+
+.plan-tx {
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-tx b {
+  display: block;
+  font: 800 14px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-tx small {
+  display: block;
+  font: 600 12px/1.25 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-row.dn .plan-tx b {
+  color: #115e53;
+}
+
+/* Dark Mode for v2.3.2 */
+:root[data-theme="dark"] .hm-card,
+:root[data-theme="dark"] .plan-card {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .hm-load {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .hm-leg i.st-unseen { background: var(--surf2); border-color: var(--bdr); }
+:root[data-theme="dark"] .hm-leg i.st-shaky { background: #47201c; border-color: var(--cor); }
+:root[data-theme="dark"] .hm-leg i.st-solid { background: #3b3114; border-color: var(--y); }
+:root[data-theme="dark"] .hm-leg i.st-mastered { background: #143838; border-color: var(--teal); }
+
+:root[data-theme="dark"] .hm-tile.st-unseen {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--ink2);
+}
+
+:root[data-theme="dark"] .hm-tile.st-shaky {
+  background: #47201c;
+  border-color: var(--cor);
+  color: #ffb4a2;
+}
+
+:root[data-theme="dark"] .hm-tile.st-solid {
+  background: #3b3114;
+  border-color: var(--yd);
+  color: #ffcb3d;
+}
+
+:root[data-theme="dark"] .hm-tile.st-mastered {
+  background: #143838;
+  border-color: var(--teal);
+  color: #8cf0df;
+}
+
+:root[data-theme="dark"] .plan-card.all-done {
+  background: #143638;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .plan-bar {
+  background: var(--surf2);
+}
+
+:root[data-theme="dark"] .plan-row {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .plan-row.dn {
+  background: #143838;
+  border-color: #1f5c57;
+}
+
+:root[data-theme="dark"] .plan-ck {
+  background: var(--surf);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .plan-row.dn .plan-ck {
+  background: var(--teald);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .plan-row.dn .plan-tx b {
+  color: #8cf0df;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-bar i,
+  .hm-tile,
+  .plan-row {
+    transition: none !important;
+  }
+}

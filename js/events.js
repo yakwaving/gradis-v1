@@ -50,6 +50,39 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"mistakes":if(typeof startMistakeDrill==="function")startMistakeDrill(v||null);return;
  case"mixed":if(typeof startMixedDrill==="function")startMixedDrill(v||S.subj);return;
  case"mock":if(typeof mockAction==="function")mockAction(v);return;
+ case"hm":{
+  if(v.startsWith("jump:")){
+   const gi=Number(v.slice(5));
+   S.open=S.open||{};
+   if(window.WIDE){
+    Object.keys(S.open).forEach(ok=>{if(ok.startsWith(S.subj+"|"))S.open[ok]=false});
+   }
+   S.open[S.subj+"|"+gi]=true;
+   scr("list");
+   setTimeout(()=>{
+    const el=document.querySelector(`.qg[data-gi="${gi}"]`);
+    if(el)el.scrollIntoView({behavior:calm()?"auto":"smooth",block:"start"});
+   },40);
+   return;
+  }
+  if(v.startsWith("load:")){
+   const sName=decodeURIComponent(v.slice(5));
+   const sObj=typeof getSubject==="function"?getSubject(sName):null;
+   if(sObj&&!sObj.loaded){
+    toast("LOADING HEATMAP…");
+    loadSubject(sObj).then(()=>{if(S.scr==="subres"&&S.rsub===sName)scr("subres")}).catch(()=>toast("COULD NOT LOAD SUBJECT"));
+   }
+   return;
+  }
+  if(v.startsWith("fix:")){
+   const rest=v.slice(4),sep=rest.indexOf(":");
+   if(sep>0&&typeof startChapterFix==="function"){
+    startChapterFix(decodeURIComponent(rest.slice(0,sep)),decodeURIComponent(rest.slice(sep+1)));
+   }
+   return;
+  }
+  return;
+ }
  case"flash":if(typeof startFlashcards==="function")startFlashcards(v||S.subj);return;
  case"fc":{
   if(v==="flip"&&typeof flashFlip==="function")return flashFlip();

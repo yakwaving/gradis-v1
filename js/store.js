@@ -675,3 +675,219 @@ function todaySessionsCount() {
     : 0;
   return examToday + studyToday;
 }
+
+/* ---------- Topic Mastery Heatmap & Smart "Today's Plan" (v2.3.2) ---------- */
+
+/**
+ * Computes mastery status for one chapter (array of quiz objects) by combining
+ * per-question Mastery Engine entries (gradis.v1.mastery) with legacy HIST scores.
+ * Returns { total, seen, mastered, known, weak, due, stubborn, score, coverage, status }.
+ */
+function chapterMasteryStats(subName, quizzes) {
+  const now = Date.now();
+  const list = Array.isArray(quizzes) ? quizzes : [];
+  let total = 0, seen = 0, mastered = 0, known = 0, weak = 0, due = 0, stubborn = 0, effSum = 0;
+
+  list.forEach(qz => {
+    (qz.questions || []).forEach(q => {
+      if (typeof isPage === "function" && isPage(q)) return;
+      total++;
+      const entry = typeof masteryGet === "function" ? masteryGet(qz.qid, q.id) : null;
+      if (!entry || !(Number(entry.a) > 0)) return;
+      seen++;
+      const eff = typeof masteryEffective === "function" ? masteryEffective(entry, now) : (Number(entry.s) || 0);
+      effSum += eff;
+      const bkt = typeof masteryBucket === "function" ? masteryBucket(entry, now) : "weak";
+      if (bkt === "mastered") mastered++;
+      else if (bkt === "known") known++;
+      else weak++;
+
+      if (typeof isStubbornMistake === "function" && isStubbornMistake(entry, now)) stubborn++;
+
+      if ((Number(entry.m) || 0) > 0 && eff < 65) {
+        const waitHrs = (Number(entry.ms) || 0) > 0 ? 0 : (Number(entry.s) || 0) < 25 ? 0 : (Number(entry.s) || 0) < 45 ? 12 : 24;
+        if ((now - (Number(entry.t) || 0)) >= waitHrs * 36e5) due++;
+      }
+    });
+  });
+
+  /* Fallback to HIST best quiz scores if chapter was studied before v2.3.0 mastery tracking */
+  const histScores = list
+    .map(qz => {
+      const hs = (typeof HIST !== "undefined" ? HIST : []).filter(h => h.q === qz.qid);
+      return hs.length ? Math.max(...hs.map(h => h.p)) : null;
+    })
+    .filter(v => v != null);
+
+  if (seen === 0 && !histScores.length) {
+    return { total, seen: 0, mastered: 0, known: 0, weak: 0, due: 0, stubborn: 0, score: null, coverage: 0, status: "unseen" };
+  }
+
+  const score = seen > 0
+    ? Math.round(effSum / seen)
+    : Math.round(histScores.reduce((a, b) => a + b, 0) / histScores.length);
+  const coverage = total > 0
+    ? (seen > 0 ? seen / total : histScores.length / Math.max(1, list.length))
+    : 0;
+
+  let status = "solid";
+  if (score < 55 || stubborn > 0 || due >= 2) {
+    status = "shaky";
+  } else if (score >= 85 && coverage >= 0.4 && due === 0) {
+    status = "mastered";
+  }
+
+  return { total, seen, mastered, known, weak, due, stubborn, score, coverage, status };
+}
+
+/**
+ * Returns chapter-by-chapter mastery rows for a loaded subject.
+ * Returns null if the subject is not loaded or has fewer than 2 chapters.
+ */
+function subjectHeatmapData(subName) {
+  const qs = (typeof DATA !== "undefined" && DATA[subName]) || [];
+  if (!qs.length || typeof quizGroups !== "function") return null;
+  const gs = quizGroups(qs);
+  if (gs.length < 2 || !gs.every(g => g.k)) return null;
+
+  const chapters = gs.map((g, gi) => {
+    const st = chapterMasteryStats(subName, g.items.map(x => x.qz));
+    const m = /^Chapter\s+(\d+)$/i.exec(g.k);
+    const short = m ? ("Ch " + m[1]) : (g.k.length > 10 ? g.k.slice(0, 9) + "…" : g.k);
+    return Object.assign({ gi, key: g.k, short, quizCount: g.items.length }, st);
+  });
+
+  const started = chapters.filter(c => c.status !== "unseen");
+  const readiness = started.length
+    ? Math.round(started.reduce((a, c) => a + (c.score || 0), 0) / chapters.length)
+    : 0;
+  const weakest = started
+    .slice()
+    .sort((a, b) => (a.score - b.score) || (b.due - a.due) || (b.stubborn - a.stubborn))[0] || null;
+
+  return { sub: subName, chapters, readiness, weakest, startedCount: started.length };
+}
+
+/**
+ * Computes the Smart 3-Step "Today's Plan" directly from live offline state
+ * (HIST, STUDY, dueMistakes, momentumInfo, loadGoal) with zero extra storage keys.
+ */
+function todayPlanInfo() {
+  const hist = (typeof HIST !== "undefined" && Array.isArray(HIST)) ? HIST : [];
+  const study = (typeof STUDY !== "undefined" && Array.isArray(STUDY)) ? STUDY : [];
+  const dueAll = typeof dueMistakes === "function" ? dueMistakes() : [];
+  const goal = typeof loadGoal === "function" ? loadGoal() : null;
+
+  if (!hist.length && !dueAll.length && !goal) return null;
+
+  const today = dayNum(Date.now());
+  const todayExams = hist.filter(h => dayNum(h.ts) === today);
+  const todayStudy = study.filter(e => e && e.done && dayNum(e.ts) === today);
+
+  /* Pick focus subject: due mistake subject -> nextUp subject -> latest HIST -> first real subject */
+  const nu = typeof nextUpLazy === "function" ? nextUpLazy() : null;
+  const focusSub = (dueAll[0] && dueAll[0].sub)
+    || (nu && nu.sub && (nu.sub.name || nu.sub.n))
+    || (hist[0] && hist[0].s)
+    || (Array.isArray(SUBJ) && SUBJ.find(x => !x.hidden && !x.sample && x.files && x.files.length) || {}).n
+    || "";
+
+  /* Step 1: Clear due mistakes OR 60s Flashcard warm-up */
+  const didRecallToday = todayStudy.some(e => {
+    const q = String(e.q || "");
+    return q.startsWith("mistakes/") || q.startsWith("flash/") || q.startsWith("chapterfix/");
+  });
+  let step1;
+  if (dueAll.length > 0) {
+    step1 = {
+      done: false,
+      title: `Clear ${dueAll.length} due mistake${dueAll.length > 1 ? "s" : ""}`,
+      sub: "Spaced review · Mistake Vault",
+      act: "mistakes",
+      cta: "FIX ›"
+    };
+  } else if (didRecallToday || todayExams.length > 0) {
+    step1 = {
+      done: true,
+      title: "Mistake vault clear",
+      sub: "Zero due mistakes today",
+      act: focusSub ? `flash:${focusSub}` : "tab:subjects",
+      cta: "DONE"
+    };
+  } else {
+    step1 = {
+      done: false,
+      title: "60s Flashcards recall",
+      sub: focusSub ? `${focusSub} · 10 smart cards` : "Quick active recall",
+      act: focusSub ? `flash:${focusSub}` : "tab:subjects",
+      cta: "FLIP ›"
+    };
+  }
+
+  /* Step 2: Momentum-scaled Fast Drill / Mixed / Focus session */
+  const didDrillToday = todayStudy.some(e => {
+    const q = String(e.q || "");
+    return q.startsWith("sprint/") || q.startsWith("mixed/") || q.startsWith("focus/");
+  });
+  const mom = typeof momentumInfo === "function" ? momentumInfo() : { size: 4, label: "Warm-up" };
+  const step2 = {
+    done: didDrillToday,
+    title: didDrillToday ? "Daily rhythm drill done" : `${mom.size}-Q ${mom.label} Drill`,
+    sub: didDrillToday ? "Momentum active · keep rolling" : (focusSub ? `Adaptive mix · ${focusSub}` : "Adaptive warm-up"),
+    act: "sprint",
+    cta: didDrillToday ? "AGAIN" : "GO ›"
+  };
+
+  /* Step 3: Strengthen weakest quiz or advance next chapter */
+  const didTargetToday = todayExams.length > 0 || todayStudy.some(e => {
+    const q = String(e.q || "");
+    return q && !q.startsWith("sprint/") && !q.startsWith("mistakes/") && !q.startsWith("flash/") && !q.startsWith("focus/");
+  });
+
+  let weakTarget = null;
+  if (hist.length) {
+    const bySub = {};
+    hist.forEach(h => {
+      const name = h.s;
+      if (name && typeof real === "function" && real(name)) (bySub[name] = bySub[name] || []).push(h);
+    });
+    const weakSub = Object.keys(bySub)
+      .map(name => ({ name, avg: bySub[name].reduce((a, h) => a + h.p, 0) / bySub[name].length }))
+      .sort((a, b) => a.avg - b.avg)[0];
+    if (weakSub) {
+      const w = bySub[weakSub.name].slice().sort((a, b) => a.p - b.p)[0];
+      if (w && w.p < 80) {
+        const file = (w.q && w.q.split("/").pop()) || "";
+        weakTarget = { sub: weakSub.name, title: w.t || "Weakest quiz", p: w.p, file };
+      }
+    }
+  }
+
+  let step3;
+  if (weakTarget) {
+    step3 = {
+      done: didTargetToday,
+      title: didTargetToday ? "Target topic practised" : `Boost ${weakTarget.sub}`,
+      sub: didTargetToday ? "Solid exam prep today" : `${weakTarget.title} · best ${weakTarget.p}%`,
+      act: `weak:${encodeURIComponent(weakTarget.sub)}:${encodeURIComponent(weakTarget.file)}`,
+      cta: didTargetToday ? "DONE" : "RETRY ›"
+    };
+  } else {
+    step3 = {
+      done: didTargetToday,
+      title: didTargetToday ? "Chapter progress logged" : (focusSub ? `Next quiz in ${focusSub}` : "Take a chapter quiz"),
+      sub: didTargetToday ? "Great consistency today" : "Keep advancing your chapters",
+      act: nu ? "continue" : "tab:subjects",
+      cta: didTargetToday ? "DONE" : "GO ›"
+    };
+  }
+
+  const steps = [step1, step2, step3];
+  const doneCount = steps.filter(s => s.done).length;
+  const daysLeft = goal && typeof goalDaysLeft === "function" ? goalDaysLeft(goal) : null;
+  const meta = (goal && daysLeft != null && daysLeft >= 0)
+    ? `${doneCount}/3 DONE · ${daysLeft === 0 ? "EXAM DAY" : daysLeft + "D LEFT"}`
+    : `${doneCount}/3 DONE`;
+
+  return { steps, doneCount, total: 3, allDone: doneCount === 3, meta };
+}
