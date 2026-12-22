@@ -4545,3 +4545,8 @@ textarea::placeholder,
     transition: none !important;
   }
 }
+
+/* Lamp and Collapse buttons always stay above the Full Room hotspots */
+.bd-win-btn {
+  z-index: 3;
+}

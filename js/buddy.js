@@ -1741,7 +1741,7 @@ function buddyFocusComplete() {
   const trGained = (Number(loadBuddy().trophies) || 0) > trBefore;
   if (typeof Sfx !== "undefined" && typeof Sfx.focusDone === "function") setTimeout(() => Sfx.focusDone(), trGained ? 900 : 0);
   if (typeof buzz === "function") buzz(18);
-  if (typeof toast === "function") toast("FOCUS SESSION COMPLETE!");
+  if (!trGained && typeof toast === "function") toast("FOCUS SESSION COMPLETE!");
   if (typeof scr === "function") scr("focus");
 }
 

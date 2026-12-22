@@ -1128,16 +1128,27 @@ function downloadFullBackup() {
     const json = JSON.stringify(payload, null, 2);
     const stamp = new Date().toISOString().slice(0, 10);
     const filename = `gradis-backup-${stamp}.json`;
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    toast("FULL BACKUP DOWNLOADED ✓");
+    const webSave = () => {
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast("FULL BACKUP DOWNLOADED ✓");
+    };
+    const P = window.Capacitor && window.Capacitor.Plugins;
+    if (typeof isNative === "function" && isNative() && P && P.Filesystem && P.Share) {
+      P.Filesystem.writeFile({ path: filename, data: json, directory: "CACHE", encoding: "utf8" })
+        .then(r => P.Share.share({ title: "Gradis backup", files: [r.uri] }))
+        .then(() => toast("BACKUP READY TO SHARE ✓"))
+        .catch(e => { if (!(e && /cancel/i.test(e.message || ""))) webSave(); });
+      return;
+    }
+    webSave();
   } catch (e) {
     console.error("Backup export failed:", e);
     toast("COULD NOT EXPORT BACKUP");

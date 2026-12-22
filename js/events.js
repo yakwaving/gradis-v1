@@ -191,8 +191,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"tick":{const[i,kk]=v.split(":").map(Number);a.t[i][kk]=!a.t[i][kk];break}
  default:return}
  renderQ()});
-function quitModal(){if(S.run&&S.run.lab){S.run=null;scr("labs");return}
-const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card"><h3>Leave this quiz?</h3><p>Your progress in this attempt will be lost.</p><button class="btn" data-a="keep">KEEP GOING</button><button class="btn w" data-a="leave" style="margin-bottom:0">LEAVE QUIZ</button></div>`;$("st").appendChild(m)}
+function quitModal(){
+ if(S.run&&S.run.lab){S.run=null;scr("labs");return}
+ modal(`<h3>Leave this quiz?</h3><p>Your progress in this attempt will be lost.</p><button class="btn" data-a="keep">KEEP GOING</button><button class="btn w" data-a="leave" style="margin-bottom:0">LEAVE QUIZ</button>`);
+}
 /* drag to reorder: rows glide to their new places (FLIP), the lifted row follows the finger and settles with a spring when dropped */
 let drag=null,ORDP=null;
 const stk=()=>{const s=$("st");return s.getBoundingClientRect().width/s.offsetWidth||1};
