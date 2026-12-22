@@ -557,8 +557,8 @@ function _bdEvolvingTrophyShelf(count, f) {
   }
 }
 
-function _bdSleepingCat(ox, oy, f) {
-  const breathe = f === 1 || f === 2;
+function _bdSleepingCat(ox, oy, f, purr) {
+  const breathe = purr || f === 1 || f === 2;
   _bdRect(ox - 1, oy + 4, 10, 1, "~");
   _bdStamp(breathe ? [
     ".#.#....",
@@ -575,10 +575,21 @@ function _bdSleepingCat(ox, oy, f) {
   if (f === 0 || f === 2) _bdPx(ox + 7, oy + 2, "#");
   else if (f === 1) _bdPx(ox + 7, oy + 1, "#");
   else _bdPx(ox + 6, oy + 1, "#");
-  if (f === 2) _bdPx(ox + 2, oy, "*");
+
+  if (purr) {
+    const hy = oy - 4 - (f % 2);
+    _bdStamp([
+      ".*.*.",
+      "*****",
+      ".***.",
+      "..*.."
+    ], ox + 1, hy);
+  } else if (f === 2) {
+    _bdPx(ox + 2, oy, "*");
+  }
 }
 
-function _bdExpandedRoomProps(f, unlocked, trophies) {
+function _bdExpandedRoomProps(f, unlocked, trophies, purr) {
   const set = new Set(unlocked || []);
   _bdOx = 0;
 
@@ -616,7 +627,7 @@ function _bdExpandedRoomProps(f, unlocked, trophies) {
   }
 
   if (set.has("cat")) {
-    _bdSleepingCat(17, 31, f);
+    _bdSleepingCat(17, 31, f, purr);
   }
 
   if (set.has("plant")) {
@@ -736,12 +747,12 @@ function _bdOpenBook(cx, oy, f) {
 
 /* ---------- 13 Core Table Scene Composers (Compact 64x40 or Expanded 112x40) ---------- */
 
-function _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOverride) {
+function _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOverride, purr) {
   const isExp = !!expanded;
   _bdClear(isExp ? BD_FULL_W : BD_COMPACT_W);
 
   if (isExp) {
-    _bdExpandedRoomProps(f, unlocked, trophies);
+    _bdExpandedRoomProps(f, unlocked, trophies, purr);
     _bdOx = 24;
   } else {
     _bdOx = 0;
@@ -1074,17 +1085,18 @@ function buddySvg(state, opts) {
   const unlocked = expanded && opts && Array.isArray(opts.props) ? opts.props : [];
   const trophies = expanded ? Math.max(0, Math.min(6, Number(opts && opts.trophies) || 0)) : 0;
   const lampOv = (opts && "lamp" in opts) ? opts.lamp : loadBuddy().lamp;
+  const purr = expanded && !!(opts && opts.purr);
   const hourBucket = (expanded && unlocked.includes("window"))
     ? (new Date().getHours() >= 19 || new Date().getHours() < 6 ? "n" : "d")
     : "";
   const lampKey = lampOv === true ? "1" : lampOv === false ? "0" : "a";
-  const cacheKey = `${scene}|${mini ? "m" : (expanded ? "r" : "w")}|${trophies}|${lampKey}|${unlocked.slice().sort().join(",")}|${hourBucket}`;
+  const cacheKey = `${scene}|${mini ? "m" : (expanded ? "r" : "w")}|${trophies}|${lampKey}|${unlocked.slice().sort().join(",")}|${hourBucket}${purr ? "|p" : ""}`;
 
   if (_bdSvgCache.has(cacheKey)) return _bdSvgCache.get(cacheKey);
 
   let groups = "";
   for (let f = 0; f < 4; f++) {
-    _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOv);
+    _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOv, purr);
     groups += `<g class="bd-fr bd-f${f + 1}">${_bdBufferToRects()}</g>`;
   }
 
@@ -1230,6 +1242,8 @@ const BD_TYPE_TIPS = {
 
 let _bdSessionIdle = null;
 let _bdJustWoke = false;
+let _bdCatPurr = false;
+let _bdCatTimer = null;
 let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, mixed: false, exam: false, mock: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
 let _bdFocus = { mins: 25, left: 25 * 60, running: false, done: false };
 
@@ -1291,8 +1305,9 @@ function buddyComputeTrophies(b) {
   return Math.max(Number(b && b.trophies) || 0, Math.min(6, earned));
 }
 
-function syncBuddyUnlocks() {
+function syncBuddyUnlocks(opts) {
   const b = loadBuddy();
+  const prevTrophies = Number(b.trophies) || 0;
   const set = new Set(b.unlocked || []);
   const sk = typeof streakInfo === "function" ? streakInfo() : { cur: 0, best: 0, today: false };
   const quizzes = (typeof HIST !== "undefined" && Array.isArray(HIST)) ? HIST.length : 0;
@@ -1309,10 +1324,14 @@ function syncBuddyUnlocks() {
   if (b.focus >= 3 || trophies >= 3 || sk.best >= 7) set.add("cat");
 
   const next = [...set];
-  if (next.length !== (b.unlocked || []).length || trophies !== b.trophies) {
+  if (next.length !== (b.unlocked || []).length || trophies !== prevTrophies) {
     b.unlocked = next;
     b.trophies = trophies;
     saveBuddy(b);
+    if (opts && opts.notify && trophies > prevTrophies) {
+      if (typeof Sfx !== "undefined" && typeof Sfx.trophy === "function") Sfx.trophy();
+      if (typeof toast === "function") toast(`NEW TROPHY UNLOCKED! (${trophies}/6) 🏆`);
+    }
   }
   return b;
 }
@@ -1331,6 +1350,21 @@ function buddyState() {
     _bdSessionIdle = (h < 10 || h >= 21) ? "sleeping" : (Math.random() < 0.55 ? "distracted" : "sleeping");
   }
   return _bdSessionIdle;
+}
+
+function _bdRoomHotspots(b) {
+  const set = new Set((b && b.unlocked) || []);
+  let h = "";
+  if (set.has("clock")) {
+    h += `<button type="button" class="bd-hs hs-clock" data-a="buddy:focus" aria-label="Wall clock: open Focus Timer" title="Open Focus Timer"></button>`;
+  }
+  if (set.has("cat")) {
+    h += `<button type="button" class="bd-hs hs-cat" data-a="buddy:petcat" aria-label="Pet Buddy's sleeping cat" title="Pet Cozy Cat"></button>`;
+  }
+  if ((Number(b && b.trophies) || 0) > 0) {
+    h += `<button type="button" class="bd-hs hs-shelf" data-a="buddy:trophies" aria-label="Inspect Buddy's Trophy Shelf (${b.trophies} of 6)" title="Inspect Trophy Shelf"></button>`;
+  }
+  return h;
 }
 
 function buddyHomeCard() {
@@ -1383,10 +1417,14 @@ function buddyHomeCard() {
   const expCls = b.expanded ? " is-exp" : "";
   const roomCount = (b.unlocked || []).length;
   const lampLbl = b.lamp === true ? "💡" : b.lamp === false ? "○" : "☀";
+  const svgHtml = buddySvg(st, { expanded: b.expanded, props: b.unlocked, trophies: b.trophies, lamp: b.lamp, purr: _bdCatPurr });
+  const stageHtml = b.expanded
+    ? `<div class="bd-stage-rel">${svgHtml}${_bdRoomHotspots(b)}</div>`
+    : svgHtml;
 
   return `<div class="card bd-card st-${st}${hop}${expCls}" id="buddy-home">` +
     `<div class="bd-win${expCls}" data-a="${winAct}">` +
-      `${buddySvg(st, { expanded: b.expanded, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}` +
+      `${stageHtml}` +
       `<button type="button" class="bd-win-btn bd-l" data-a="buddy:lamp" aria-label="Toggle desk lamp">${lampLbl}</button>` +
       `<button type="button" class="bd-win-btn bd-r" data-a="buddy:expand" aria-label="${b.expanded ? "Collapse to desk" : "Expand full room"}">${b.expanded ? "⤡" : "⤢"}</button>` +
     `</div>` +
@@ -1539,12 +1577,58 @@ function buddyOpenRoom() {
         `<h3>Buddy's Little Space</h3>` +
       `</div>` +
       `<div class="bdr-stage room">${buddySvg(previewScene, { expanded: true, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}</div>` +
-      `<div class="bdr-tbox"><b>🏆 Evolving Trophy Shelf (${b.trophies}/6)</b><small>${esc(nextTrophyGoal)}</small></div>` +
+      `<div class="bdr-tbox" data-a="buddy:trophies" role="button" tabindex="0"><b>🏆 Evolving Trophy Shelf (${b.trophies}/6)</b><small>${esc(nextTrophyGoal)}</small></div>` +
       `<div class="bdr-acts">` +
         `<button type="button" class="btn w bdr-sm" data-a="buddy:lampmodal">${lampText}</button>` +
         `<button type="button" class="btn bdr-sm" data-a="buddy:focus">⏱ FOCUS TIMER</button>` +
       `</div>` +
       `<div class="bdr-list">${rows}</div>` +
+      `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
+    `</div>`
+  );
+}
+
+function _bdTrophyEarnedFlags(b) {
+  const hist = (typeof HIST !== "undefined" && Array.isArray(HIST)) ? HIST : [];
+  const sk = typeof streakInfo === "function" ? streakInfo() : { cur: 0, best: 0, today: false };
+  const chDone = buddyCompletedChapters();
+  const hiCount = hist.filter(h => h && Number(h.p) >= 75).length;
+  const perfect = hist.some(h => h && Number(h.p) === 100);
+  const focusCount = Number(b && b.focus) || 0;
+  return [
+    hiCount >= 1,
+    perfect || hiCount >= 3,
+    chDone >= 1,
+    sk.best >= 3,
+    hist.length >= 10 || focusCount >= 1,
+    chDone >= 2 || sk.best >= 5
+  ];
+}
+
+function buddyOpenTrophies() {
+  const b = syncBuddyUnlocks();
+  const flags = _bdTrophyEarnedFlags(b);
+  /* a trophy already kept in Buddy's save (e.g. after results were cleared) still counts: fill the first open slots */
+  let spare = Math.max(0, (Number(b.trophies) || 0) - flags.filter(Boolean).length);
+  const earnedAt = flags.map(f => f ? true : (spare > 0 ? (spare--, true) : false));
+  const rows = BD_TROPHY_MILESTONES.map((goal, idx) => {
+    const earned = earnedAt[idx];
+    return `<div class="bdr-item${earned ? " on" : ""}">` +
+      `<span class="bdr-ck" aria-hidden="true">${earned ? "🏆" : (idx + 1)}</span>` +
+      `<div class="bdr-txt"><b>Trophy #${idx + 1}${earned ? " · Earned" : ""}</b><small>${esc(goal)}</small></div>` +
+    `</div>`;
+  }).join("");
+
+  modal(
+    `<div class="bdr-mod">` +
+      `<div class="bdr-head">` +
+        `<span class="bd-tag">EVOLVING TROPHY SHELF · ${b.trophies}/6 EARNED</span>` +
+        `<h3>Buddy's Trophy Case</h3>` +
+      `</div>` +
+      `<div class="bdr-stage">${buddySvg(b.trophies > 0 ? "celebrating" : "studying", { expanded: false, lamp: b.lamp })}</div>` +
+      `<p class="bdr-sub">Every trophy you earn adds a real golden cup to Buddy's wall shelf in Full Room view (up to a 2-tier 6-trophy display).</p>` +
+      `<div class="bdr-list">${rows}</div>` +
+      `<button class="btn w" data-a="buddy:room">VIEW FULL ROOM ›</button>` +
       `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
     `</div>`
   );
@@ -1650,8 +1734,12 @@ function buddyFocusComplete() {
   b.state = "studying";
   b.lastWake = Date.now();
   saveBuddy(b);
+  const trBefore = Number(loadBuddy().trophies) || 0;
   if (typeof logFocusStudy === "function") logFocusStudy(_bdFocus.mins);
-  syncBuddyUnlocks();
+  syncBuddyUnlocks({ notify: true });
+  /* if a trophy just chimed, let the focus chord follow it instead of stacking on top */
+  const trGained = (Number(loadBuddy().trophies) || 0) > trBefore;
+  if (typeof Sfx !== "undefined" && typeof Sfx.focusDone === "function") setTimeout(() => Sfx.focusDone(), trGained ? 900 : 0);
   if (typeof buzz === "function") buzz(18);
   if (typeof toast === "function") toast("FOCUS SESSION COMPLETE!");
   if (typeof scr === "function") scr("focus");
@@ -1714,6 +1802,25 @@ function _bdCycleLamp() {
 }
 
 function buddyAction(v) {
+  if (v === "petcat") {
+    _bdCatPurr = true;
+    clearTimeout(_bdCatTimer);
+    if (typeof Sfx !== "undefined" && typeof Sfx.purr === "function") Sfx.purr();
+    if (typeof buzz === "function") buzz(8);
+    if (typeof toast === "function") toast("PURR~ COZY CAT LOVES YOUR FOCUS 💛");
+    const el = document.getElementById("buddy-home");
+    if (el) el.outerHTML = buddyHomeCard();
+    _bdCatTimer = setTimeout(() => {
+      _bdCatPurr = false;
+      const cur = document.getElementById("buddy-home");
+      if (cur) cur.outerHTML = buddyHomeCard();
+    }, 1800);
+    return true;
+  }
+  if (v === "trophies") {
+    buddyOpenTrophies();
+    return true;
+  }
   if (v === "expand") {
     const b = loadBuddy();
     b.expanded = !b.expanded;
@@ -1954,7 +2061,7 @@ function buddyOnNextQuestion() {
 }
 
 function buddyOnQuizFinish() {
-  const b = syncBuddyUnlocks();
+  const b = syncBuddyUnlocks({ notify: true });
   b.state = "studying";
   b.lastWake = Date.now();
   saveBuddy(b);

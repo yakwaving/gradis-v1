@@ -4453,3 +4453,95 @@ textarea::placeholder,
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   v2.3.4 - Interactive Full Room Hotspots & Trophy Case Polish
+   ========================================================================== */
+
+.bd-stage-rel {
+  position: relative;
+  width: 224px;
+  height: 80px;
+  flex: none;
+}
+
+#st.wide .bd-stage-rel {
+  width: 336px;
+  height: 120px;
+}
+
+/* Accessible transparent hotspots mapped 1:1 onto the 112x40 Full Room */
+.bd-hs {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  z-index: 2;
+  transition: background-color 140ms ease;
+}
+
+.bd-hs::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.bd-hs:hover {
+  background: rgba(255, 203, 61, 0.22);
+}
+
+.bd-hs:focus-visible {
+  outline: 3px solid var(--blu);
+  outline-offset: 1px;
+  background: rgba(91, 140, 255, 0.2);
+}
+
+/* Prop coordinates on the 112x40 art (clock x23-29 y4-10, cat x16-25 y31-36, shelf x79-110 y3-30);
+   clear of the top-left Lamp and top-right Collapse buttons */
+.bd-hs.hs-clock {
+  left: 19%;
+  top: 6%;
+  width: 11%;
+  height: 28%;
+}
+
+.bd-hs.hs-cat {
+  left: 14%;
+  top: 72%;
+  width: 13%;
+  height: 26%;
+}
+
+.bd-hs.hs-shelf {
+  left: 69%;
+  top: 4%;
+  width: 30%;
+  height: 66%;
+}
+
+/* Make Trophy Shelf summary box in Buddy's Room modal clearly interactive */
+.bdr-tbox[data-a] {
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--e-out);
+}
+
+.bdr-tbox[data-a]:active {
+  transform: translateY(1px);
+}
+
+.bdr-tbox[data-a]:focus-visible {
+  outline: 3px solid var(--blu);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-hs,
+  .bdr-tbox[data-a] {
+    transition: none !important;
+  }
+}

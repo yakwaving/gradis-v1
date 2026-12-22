@@ -1,4 +1,4 @@
-const APP_VERSION = "2.3.3";
+const APP_VERSION = "2.3.4";
 /* true inside the Android app (Capacitor); false in a normal browser */
 const isNative=()=>{const C=window.Capacitor;return !!(C&&(C.isNativePlatform?C.isNativePlatform():(C.getPlatform&&C.getPlatform()!=="web")))};
 const loaderHtml=()=>'<div class="ldr" role="status" aria-label="Loading"><i class="ldp"></i><i class="ldq"></i></div>';
@@ -52,5 +52,5 @@ const encPath=p=>encodeURI(p);
 function optText(o){return typeof o==="string"?o:(o&&o.text)||(o&&o.graph?"(graph)":o&&o.chart?"(chart)":o&&(o.circuit||o.ec)?"(circuit)":o&&o.sim?"(graph)":"(image)")}
 function oHtml(o){if(typeof o==="string")return md(o);return (o.sim&&typeof psOpt==="function"?psOpt(o.sim):"")+(o.ec&&typeof ecSvg==="function"?`<div class="lco">${ecSvg(o.ec,{flow:false})}</div>`:"")+(o.circuit&&typeof lcSvg==="function"?`<div class="lco">${lcSvg(o.circuit,{vals:{}})}</div>`:"")+(o.chart&&typeof stOpt==="function"?stOpt(o.chart):"")+(o.graph&&typeof plSvg==="function"?`<div class="ograph">${plSvg(o.graph,plPv(o.graph),{small:true})}</div>`:"")+(o.image?`<img class="oimg" src="${esc(encPath(o.image))}" alt="${esc(o.text||"")}">`:"")+(o.text?md(o.text):"")}
 function imgHtml(p){return IMGS[p]?IMGS[p]:`<img src="${esc(encPath(p))}" alt="">`}
-function modal(html){closeModal();const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card">${html}</div>`;$("st").appendChild(m)}
+function modal(html){closeModal();const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}</div>`;$("st").appendChild(m)}
 function closeModal(){document.querySelectorAll(".modal").forEach(m=>m.remove())}

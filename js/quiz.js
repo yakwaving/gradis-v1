@@ -793,6 +793,7 @@ function flashFlip() {
   if (!R || !R.flash) return;
   R.flipped = !R.flipped;
   if (typeof buzz === "function") buzz(6);
+  if (typeof Sfx !== "undefined" && typeof Sfx.flip === "function") Sfx.flip();
   scr("flash");
 }
 

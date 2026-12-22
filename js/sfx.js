@@ -24,6 +24,13 @@ const Sfx=(()=>{
  function play(k){if(!on)return;
   const go=()=>{const b=buf[k];if(!b||!ctx)return fallback(k);const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start()};
   if(buf[k]&&ctx){ensure();go()}else if(ensure())load().then(go);else fallback(k)}
+ /* ---------- v2.3.4 Gentle Companion & Study Chimes (synthesised, no files) ---------- */
+ function _tone(c,freq,startOffset,dur,gainPeak,type){
+  const t=c.currentTime+startOffset,osc=c.createOscillator(),g=c.createGain();
+  osc.type=type||"triangle";osc.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(gainPeak,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  osc.connect(g);g.connect(c.destination);osc.start(t);osc.stop(t+dur+0.02)}
+ function _playChime(fn){try{if(!on)return;const c=ensure();if(!c)return;fn(c)}catch(e){}}
  document.addEventListener("pointerdown",()=>{ensure();load()},{once:true,passive:true});
  return{
   isOn:()=>on,
@@ -32,5 +39,10 @@ const Sfx=(()=>{
   answer(q,res){if(!res||q.type==="structured")return;play(res.got>=res.max?"ok":"bad")},
   bands,
   /* prev = earlier percentages in this subject, newest first (this attempt not included) */
-  result(pct,prev){const b=bands(prev);play(pct>=b.top?"top":pct>=b.pass?"pass":pct>=b.low?"fail":"low")}
+  result(pct,prev){const b=bands(prev);play(pct>=b.top?"top":pct>=b.pass?"pass":pct>=b.low?"fail":"low")},
+  /* v2.3.4 chimes: all respect the SOUND EFFECTS switch */
+  flip:()=>_playChime(c=>{_tone(c,520,0,0.045,0.05,"triangle");_tone(c,680,0.02,0.04,0.035,"sine")}),
+  focusDone:()=>_playChime(c=>{_tone(c,523.25,0,0.28,0.08,"sine");_tone(c,659.25,0.14,0.30,0.08,"sine");_tone(c,783.99,0.28,0.48,0.09,"sine")}),
+  trophy:()=>_playChime(c=>{_tone(c,523.25,0,0.18,0.07,"triangle");_tone(c,659.25,0.09,0.18,0.07,"triangle");_tone(c,783.99,0.18,0.22,0.08,"triangle");_tone(c,1046.5,0.28,0.42,0.09,"sine")}),
+  purr:()=>_playChime(c=>{_tone(c,392.0,0,0.09,0.05,"sine");_tone(c,523.25,0.07,0.14,0.06,"sine")})
  }})();
