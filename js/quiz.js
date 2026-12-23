@@ -960,6 +960,7 @@ async function startCramMode(subjName) {
     });
 
     const formulaCards = _fcCardsFromSummaries(name, sObj.summaries).map(c => {
+      c.tag = c.baseTag;
       c.kindCls = "b";
       return c;
     });
@@ -1010,6 +1011,92 @@ async function startCramMode(subjName) {
     console.warn("Could not start cram mode:", e);
     toast("COULD NOT LOAD CRAM DECK");
   }
+}
+
+
+/* ---------- Custom Offline Deck Runner (v2.4.2) ---------- */
+function startCustomDeck(deckId) {
+  const deck = typeof getDeck === "function" ? getDeck(deckId) : null;
+  if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) {
+    toast("ADD AT LEAST ONE CARD FIRST");
+    return;
+  }
+  const now = Date.now();
+  const qid = "deck/" + deck.id;
+  const subTag = deck.subject || "Custom";
+
+  const weakPool = [];
+  const newPool = [];
+  const knownPool = [];
+
+  deck.cards.forEach(c => {
+    const entry = typeof masteryGet === "function" ? masteryGet(qid, c.id) : null;
+    const bkt = typeof masteryBucket === "function" ? masteryBucket(entry, now) : "new";
+    const eff = entry && typeof masteryEffective === "function" ? masteryEffective(entry, now) : 0;
+    const misses = entry ? (Number(entry.m) || 0) : 0;
+    const card = {
+      sub: subTag,
+      qid,
+      file: deck.id,
+      id: c.id,
+      front: c.front,
+      back: c.back,
+      explain: c.hint || "",
+      rawQ: { id: c.id },
+      mastery: Math.round(eff),
+      misses,
+      bucket: bkt
+    };
+    if (bkt === "weak") {
+      card.tag = misses >= 3 ? `STUBBORN · ${misses}×` : (misses > 0 ? "WEAK SPOT" : "LEARNING");
+      card.kindCls = "c";
+      card.isDue = true;
+      weakPool.push(card);
+    } else if (bkt === "new") {
+      card.tag = deck.subject ? deck.subject.toUpperCase() : "NEW CARD";
+      card.kindCls = "b";
+      newPool.push(card);
+    } else {
+      card.tag = "MEMORY CHECK";
+      card.kindCls = "t";
+      card.isRefresh = true;
+      knownPool.push(card);
+    }
+  });
+
+  weakPool.sort((a, b) => (a.mastery - b.mastery) || (b.misses - a.misses));
+  knownPool.sort((a, b) => a.mastery - b.mastery);
+
+  /* Order: start with 1 refresher if available, then weak + new + remaining refreshers */
+  const ordered = [];
+  if (knownPool.length) ordered.push(knownPool.shift());
+  while (weakPool.length || newPool.length || knownPool.length) {
+    if (weakPool.length) ordered.push(weakPool.shift());
+    if (newPool.length) ordered.push(newPool.shift());
+    if (knownPool.length) ordered.push(knownPool.shift());
+  }
+
+  S.subj = subTag;
+  S.from = "decks";
+  S.run = {
+    flash: true,
+    customDeck: true,
+    deckId: deck.id,
+    mSub: deck.title,
+    qz: { qid, title: deck.title, questions: [] },
+    mode: "study",
+    cards: ordered,
+    i: 0,
+    flipped: false,
+    ratings: [],
+    mood: "flashcards",
+    msg: ordered[0].isRefresh
+      ? "Quick memory check first—let's keep your custom cards sharp!"
+      : "Say the answer in your head first, then tap to flip!",
+    t: 0
+  };
+  clearInterval(S.tm);
+  scr("flash");
 }
 
 function buddySkipQuestion(){

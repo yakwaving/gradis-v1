@@ -37,7 +37,7 @@ function syncRail(){document.querySelectorAll(".cpl").forEach(p=>p.classList.tog
 function bind(){const g=$("gi");if(g)requestAnimationFrame(()=>{const R=S.run,m=R.qz.questions.length*2;g.style.left=Math.max(0,Math.min(100,(R.cal+m)/(2*m)*100))+"%"});
  document.querySelectorAll("[data-cu]").forEach(el=>{const to=+el.dataset.cu,d=+el.dataset.d||0;if(calm()||!isFinite(to))return;const t0=performance.now()+300,D=900;el.textContent=(0).toFixed(d);const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),v=1-Math.pow(1-k,3);el.textContent=(to*v).toFixed(d);if(k<1&&document.contains(el))requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function save(){const b=document.querySelector(".body");if(b)S.run.keepScroll=b.scrollTop}
-document.addEventListener("input",e=>{if(e.target.id==="sq"){S.q=e.target.value;$("sl").innerHTML=subRows();return}const R=S.run;if(!R||S.scr!=="q")return;const q=curQ(),t=e.target;
+document.addEventListener("input",e=>{if(e.target.id==="sq"){S.q=e.target.value;$("sl").innerHTML=subRows();return}if(typeof deckOnInput==="function"&&deckOnInput(e.target))return;const R=S.run;if(!R||S.scr!=="q")return;const q=curQ(),t=e.target;
  if(t.dataset.gap!=null){R.ans[R.i][+t.dataset.gap]=t.value;t.classList.toggle("has",!!t.value);t.style.width=gapW(t.value)+"px"}else if(t.id==="sh"||t.id==="sqe"||t.id==="exe")R.ans[R.i]=t.value;else if(t.id==="nv")R.ans[R.i].v=t.value;else if(t.id==="nu")R.ans[R.i].u=t.value;else if(t.dataset.g!=null)R.ans[R.i][t.dataset.g]=t.value;else if(t.dataset.st!=null)R.ans[R.i].x[+t.dataset.st]=t.value;else if(t.dataset.fc!=null)R.ans[R.i].text[t.dataset.fc]=t.value;else if(t.dataset.bf!=null)R.ans[R.i].f=t.value;else if(t.dataset.mt!=null){mathInput(t,R.ans[R.i]);return}
  refreshBtn()});
 /* tapping the text box of a node that also asks for its shape selects that node's slot, so the next shape tapped lands there */
@@ -91,6 +91,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   return;
  }
  case"cram":if(typeof startCramMode==="function")startCramMode(v||S.subj);return;
+ case"decks":if(typeof deckAction==="function")deckAction(v);return;
  case"qjump":if(typeof jumpToQuestion==="function")jumpToQuestion(v);return;
  case"flag":{
   if(v==="tog"&&typeof toggleFlag==="function")return toggleFlag();
@@ -124,7 +125,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   if(v==="flip"&&typeof flashFlip==="function")return flashFlip();
   if(v==="rate:1"&&typeof flashRate==="function")return flashRate(true);
   if(v==="rate:0"&&typeof flashRate==="function")return flashRate(false);
-  if(v==="quit"){S.run=null;return scr("list")}
+  if(v==="quit"){const wasCustom=!!(S.run&&S.run.customDeck);S.run=null;return scr(wasCustom?"decks":"list")}
   return;
  }
  case"goal":if(typeof buddyOpenGoal==="function")buddyOpenGoal();return;
@@ -467,3 +468,285 @@ function backupAction(v) {
 
 /* maths keypad: keep the cursor in the text box while keys are tapped */
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".mk"))e.preventDefault()});
+
+/* ---------- Custom Offline Decks Editor & Peer .json Import (v2.4.2) ---------- */
+let _deckDraft = null;
+let _pendingDeckImport = null;
+
+function deckOnInput(t) {
+  if (!_deckDraft || !t) return false;
+  if (t.id === "dk-title") { _deckDraft.title = t.value; return true; }
+  if (t.id === "dk-sub") { _deckDraft.subject = t.value; return true; }
+  if (t.id === "dk-bulk-ta") { _deckDraft.bulkText = t.value; return true; }
+  if (t.dataset && t.dataset.dkf != null) {
+    const i = +t.dataset.dkf;
+    if (_deckDraft.cards[i]) _deckDraft.cards[i].front = t.value;
+    return true;
+  }
+  if (t.dataset && t.dataset.dkb != null) {
+    const i = +t.dataset.dkb;
+    if (_deckDraft.cards[i]) _deckDraft.cards[i].back = t.value;
+    return true;
+  }
+  if (t.dataset && t.dataset.dkh != null) {
+    const i = +t.dataset.dkh;
+    if (_deckDraft.cards[i]) _deckDraft.cards[i].hint = t.value;
+    return true;
+  }
+  return false;
+}
+
+function openDeckEditor(deckId) {
+  const existing = deckId && typeof getDeck === "function" ? getDeck(deckId) : null;
+  if (!_deckDraft || (deckId !== undefined && _deckDraft._key !== (deckId || "__new__"))) {
+    _deckDraft = existing
+      ? {
+          _key: existing.id,
+          id: existing.id,
+          title: existing.title,
+          subject: existing.subject || "",
+          bulkOpen: false,
+          bulkText: "",
+          cards: existing.cards.map(c => ({ id: c.id, front: c.front, back: c.back, hint: c.hint || "" }))
+        }
+      : {
+          _key: "__new__",
+          id: null,
+          title: "",
+          subject: "",
+          bulkOpen: false,
+          bulkText: "",
+          cards: [
+            { id: "", front: "", back: "", hint: "" },
+            { id: "", front: "", back: "", hint: "" }
+          ]
+        };
+  }
+  _renderDeckEditorModal();
+}
+
+function _renderDeckEditorModal() {
+  const d = _deckDraft;
+  if (!d) return;
+  const prevList = document.querySelector(".dk-ed-cards");
+  const keepScroll = prevList ? prevList.scrollTop : 0;
+
+  const rows = d.cards.map((c, idx) =>
+    `<div class="dk-crow">` +
+      `<div class="dk-chd"><span>CARD ${idx + 1}</span>` +
+        `${d.cards.length > 1 ? `<button type="button" class="dk-rm" data-a="decks:rmcard:${idx}" aria-label="Remove card ${idx + 1}">×</button>` : ""}` +
+      `</div>` +
+      `<textarea class="dk-ta" data-dkf="${idx}" rows="2" placeholder="Front (question, term, or $formula$)">${esc(c.front)}</textarea>` +
+      `<textarea class="dk-ta" data-dkb="${idx}" rows="2" placeholder="Back (answer or definition)">${esc(c.back)}</textarea>` +
+      `<input class="dk-in" data-dkh="${idx}" placeholder="Optional hint or note" value="${esc(c.hint)}">` +
+    `</div>`
+  ).join("");
+
+  const bulkBox = d.bulkOpen
+    ? `<div class="dk-bulk">` +
+        `<small>Paste one card per line as <code>Question | Answer</code> (optional <code>| Hint</code>).</small>` +
+        `<textarea class="dk-ta" id="dk-bulk-ta" rows="4" placeholder="Ohm's Law | V = IR | Voltage = Current x Resistance">${esc(d.bulkText || "")}</textarea>` +
+        `<button type="button" class="btn w dk-sm-btn" data-a="decks:bulkgo">APPEND PASTED CARDS</button>` +
+      `</div>`
+    : "";
+
+  modal(
+    `<div class="dk-mod">` +
+      `<div class="mock-head">` +
+        `<div><span class="lbl">${d.id ? "EDIT CUSTOM DECK" : "NEW CUSTOM DECK"}</span><h3>${d.id ? esc(d.title || "Edit Deck") : "Build Offline Deck"}</h3></div>` +
+        `<button class="iconb" data-a="decks:close" aria-label="Close">${icoX}</button>` +
+      `</div>` +
+      `<label class="fl" for="dk-title">DECK TITLE</label>` +
+      `<input class="fld" id="dk-title" maxlength="80" placeholder="e.g. Circuit Analysis Ch 2 Formulas" value="${esc(d.title)}">` +
+      `<label class="fl" for="dk-sub">SUBJECT / COURSE TAG (OPTIONAL)</label>` +
+      `<input class="fld" id="dk-sub" maxlength="48" placeholder="e.g. Physics, Linear Algebra, Biology" value="${esc(d.subject)}">` +
+      `<div class="dk-bar">` +
+        `<span class="lbl">CARDS (${d.cards.length})</span>` +
+        `<button type="button" class="dk-link" data-a="decks:bulk">${d.bulkOpen ? "HIDE BULK PASTE" : "BULK PASTE (Q | A)"}</button>` +
+      `</div>` +
+      bulkBox +
+      `<div class="dk-ed-cards">${rows}</div>` +
+      `<button type="button" class="btn w dk-sm-btn" data-a="decks:addcard">${icoPlus} ADD CARD</button>` +
+      `<button type="button" class="btn" data-a="decks:save">SAVE DECK</button>` +
+      `${d.id ? `<button type="button" class="btn w bk-warn" data-a="decks:del:${encodeURIComponent(d.id)}">${icoTrash} DELETE DECK</button>` : ""}` +
+      `<button type="button" class="btn w" data-a="decks:close" style="margin-bottom:0">CANCEL</button>` +
+    `</div>`
+  );
+  const shell = document.querySelector(".modal .card");
+  if (shell) shell.classList.add("mock-shell");
+  const list = document.querySelector(".dk-ed-cards");
+  if (list && keepScroll) list.scrollTop = keepScroll;
+}
+
+function _openDeckImportConfirm() {
+  const p = _pendingDeckImport;
+  if (!p || !p.ok) return;
+  const dk = p.deck;
+  modal(
+    `<div class="dk-mod">` +
+      `<div class="bdr-head">` +
+        `<span class="bd-tag">PEER DECK · VALIDATED</span>` +
+        `<h3>Import "${esc(dk.title)}"?</h3>` +
+      `</div>` +
+      `<div class="bk-sum">` +
+        `<div><b>${dk.cards.length}</b><span>Cards</span></div>` +
+        `<div><b>${esc(dk.subject || "Custom")}</b><span>Subject</span></div>` +
+        `<div><b>100%</b><span>Offline</span></div>` +
+      `</div>` +
+      `<p class="bdr-sub">This adds a copy to your offline decks without overwriting any existing decks or quiz history.</p>` +
+      `<button type="button" class="btn" data-a="decks:impgo">IMPORT DECK</button>` +
+      `<button type="button" class="btn w" data-a="decks:impcancel" style="margin-bottom:0">CANCEL</button>` +
+    `</div>`
+  );
+}
+
+function deckAction(v) {
+  if (v === "open") {
+    S.tab = "subjects";
+    return scr("decks");
+  }
+  if (v === "new") {
+    _deckDraft = null;
+    openDeckEditor(null);
+    return;
+  }
+  if (v === "close") {
+    _deckDraft = null;
+    closeModal();
+    return;
+  }
+  if (v.startsWith("edit:")) {
+    _deckDraft = null;
+    openDeckEditor(decodeURIComponent(v.slice(5)));
+    return;
+  }
+  if (v.startsWith("play:")) {
+    if (typeof startCustomDeck === "function") startCustomDeck(decodeURIComponent(v.slice(5)));
+    return;
+  }
+  if (v.startsWith("share:")) {
+    if (typeof exportDeckJson === "function") exportDeckJson(decodeURIComponent(v.slice(6)));
+    return;
+  }
+  if (v === "addcard" && _deckDraft) {
+    _deckDraft.cards.push({ id: "", front: "", back: "", hint: "" });
+    _renderDeckEditorModal();
+    const list = document.querySelector(".dk-ed-cards");
+    if (list) list.scrollTop = list.scrollHeight;
+    return;
+  }
+  if (v.startsWith("rmcard:") && _deckDraft) {
+    const idx = Number(v.slice(7));
+    if (_deckDraft.cards.length > 1 && idx >= 0 && idx < _deckDraft.cards.length) {
+      _deckDraft.cards.splice(idx, 1);
+      _renderDeckEditorModal();
+    }
+    return;
+  }
+  if (v === "bulk" && _deckDraft) {
+    _deckDraft.bulkOpen = !_deckDraft.bulkOpen;
+    _renderDeckEditorModal();
+    return;
+  }
+  if (v === "bulkgo" && _deckDraft) {
+    const lines = String(_deckDraft.bulkText || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const parsed = [];
+    lines.forEach(line => {
+      const parts = line.split("|").map(s => s.trim());
+      if (parts.length >= 2 && parts[0] && parts[1]) {
+        parsed.push({ id: "", front: parts[0], back: parts[1], hint: parts[2] || "" });
+      }
+    });
+    if (!parsed.length) {
+      toast("USE FORMAT: QUESTION | ANSWER");
+      return;
+    }
+    _deckDraft.cards = _deckDraft.cards.filter(c => c.front.trim() || c.back.trim()).concat(parsed);
+    _deckDraft.bulkText = "";
+    _deckDraft.bulkOpen = false;
+    _renderDeckEditorModal();
+    toast(`ADDED ${parsed.length} CARD${parsed.length > 1 ? "S" : ""}`);
+    return;
+  }
+  if (v === "save" && _deckDraft) {
+    if (!_deckDraft.title.trim()) { toast("ENTER A DECK TITLE"); return; }
+    const saved = saveDeck(_deckDraft);
+    if (!saved) { toast("ADD AT LEAST ONE COMPLETE CARD"); return; }
+    _deckDraft = null;
+    closeModal();
+    toast("DECK SAVED OFFLINE");
+    if (S.scr === "decks") scr("decks");
+    return;
+  }
+  if (v.startsWith("del:")) {
+    const id = decodeURIComponent(v.slice(4));
+    const dk = getDeck(id);
+    if (!dk) return;
+    modal(
+      `<h3>Delete "${esc(dk.title)}"?</h3>` +
+      `<p>This permanently removes this custom deck from this device.</p>` +
+      `<button class="btn" data-a="decks:del2:${encodeURIComponent(id)}" style="background:var(--cor);box-shadow:1px 1px 0 var(--cord),2px 2px 0 var(--cord),3px 3px 0 var(--cord),4px 4px 0 var(--cord)">DELETE</button>` +
+      `<button class="btn w" data-a="decks:edit:${encodeURIComponent(id)}" style="margin-bottom:0">CANCEL</button>`
+    );
+    return;
+  }
+  if (v.startsWith("del2:")) {
+    const id = decodeURIComponent(v.slice(5));
+    deleteDeck(id);
+    _deckDraft = null;
+    closeModal();
+    toast("DECK DELETED");
+    if (S.scr === "decks") scr("decks");
+    return;
+  }
+  if (v === "import") {
+    let inp = document.getElementById("dk-file-in");
+    if (!inp) {
+      inp = document.createElement("input");
+      inp.type = "file";
+      inp.id = "dk-file-in";
+      inp.accept = ".json,application/json";
+      inp.style.display = "none";
+      document.body.appendChild(inp);
+    }
+    inp.value = "";
+    inp.onchange = () => {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const res = validateDeckPayload(parsed);
+          if (!res.ok) { toast(res.error.toUpperCase()); return; }
+          _pendingDeckImport = res;
+          _openDeckImportConfirm();
+        } catch (_) {
+          toast("INVALID JSON DECK FILE");
+        }
+      };
+      reader.onerror = () => toast("COULD NOT READ FILE");
+      reader.readAsText(file);
+    };
+    inp.click();
+    return;
+  }
+  if (v === "impgo") {
+    if (!_pendingDeckImport || !_pendingDeckImport.ok) return;
+    const created = importDeckPayload(_pendingDeckImport.deck);
+    _pendingDeckImport = null;
+    closeModal();
+    if (created) {
+      toast("DECK IMPORTED");
+      scr("decks");
+    } else {
+      toast("COULD NOT IMPORT DECK");
+    }
+    return;
+  }
+  if (v === "impcancel") {
+    _pendingDeckImport = null;
+    closeModal();
+    return;
+  }
+}

@@ -795,7 +795,7 @@ function todayPlanInfo() {
   /* Step 1: Clear due mistakes OR 60s Flashcard warm-up */
   const didRecallToday = todayStudy.some(e => {
     const q = String(e.q || "");
-    return q.startsWith("mistakes/") || q.startsWith("flash/") || q.startsWith("cram/") || q.startsWith("chapterfix/");
+    return q.startsWith("mistakes/") || q.startsWith("flash/") || q.startsWith("cram/") || q.startsWith("deck/") || q.startsWith("chapterfix/");
   });
   let step1;
   if (dueAll.length > 0) {
@@ -841,7 +841,7 @@ function todayPlanInfo() {
   /* Step 3: Strengthen weakest quiz or advance next chapter */
   const didTargetToday = todayExams.length > 0 || todayStudy.some(e => {
     const q = String(e.q || "");
-    return q && !q.startsWith("sprint/") && !q.startsWith("mistakes/") && !q.startsWith("flash/") && !q.startsWith("cram/") && !q.startsWith("focus/");
+    return q && !q.startsWith("sprint/") && !q.startsWith("mistakes/") && !q.startsWith("flash/") && !q.startsWith("cram/") && !q.startsWith("deck/") && !q.startsWith("focus/");
   });
 
   let weakTarget = null;
@@ -949,6 +949,200 @@ function allBookmarks(subjName) {
     .map(key => Object.assign({ key }, map[key]))
     .filter(x => x && x.sub && x.qid && x.id && (!subjName || x.sub === subjName))
     .sort((a, b) => (Number(b.t) || 0) - (Number(a.t) || 0));
+}
+
+
+/* ---------- Custom Offline Decks & Peer .json Sharing (v2.4.2) ---------- */
+const K_DECKS = "gradis.v1.decks";
+let _DECKS = null;
+
+function _cleanDeckCard(c, idx) {
+  if (!c || typeof c !== "object") return null;
+  const front = String(c.front || "").trim().slice(0, 600);
+  const back = String(c.back || "").trim().slice(0, 1200);
+  const hint = String(c.hint || "").trim().slice(0, 400);
+  if (!front || !back) return null;
+  const id = (typeof c.id === "string" && c.id.trim()) ? c.id.trim().slice(0, 40) : ("c" + (idx + 1) + "_" + Math.random().toString(36).slice(2, 6));
+  return { id, front, back, hint };
+}
+
+function loadDecks() {
+  if (_DECKS !== null) return _DECKS;
+  let list = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(K_DECKS) || "[]");
+    if (Array.isArray(raw)) {
+      list = raw.filter(d => d && typeof d === "object" && typeof d.id === "string" && typeof d.title === "string" && Array.isArray(d.cards));
+    }
+  } catch (e) {
+    console.warn("Could not read Gradis Custom Decks:", e);
+    list = [];
+  }
+  _DECKS = list.sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0));
+  return _DECKS;
+}
+
+function saveDecks() {
+  try {
+    localStorage.setItem(K_DECKS, JSON.stringify(_DECKS || []));
+  } catch (e) {
+    console.error("Could not save Gradis Custom Decks:", e);
+  }
+}
+
+function getDeck(id) {
+  if (!id) return null;
+  return loadDecks().find(d => d.id === id) || null;
+}
+
+function saveDeck(draft) {
+  if (!draft || typeof draft !== "object") return null;
+  const title = String(draft.title || "").trim().slice(0, 80);
+  if (!title) return null;
+  const subject = String(draft.subject || "").trim().slice(0, 48);
+  const cards = (Array.isArray(draft.cards) ? draft.cards : [])
+    .map((c, i) => _cleanDeckCard(c, i))
+    .filter(Boolean)
+    .slice(0, 200);
+  if (!cards.length) return null;
+
+  const list = loadDecks();
+  const now = Date.now();
+  const existing = draft.id ? list.find(d => d.id === draft.id) : null;
+
+  if (existing) {
+    existing.title = title;
+    existing.subject = subject;
+    existing.cards = cards;
+    existing.updated = now;
+    list.sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0));
+    saveDecks();
+    return existing;
+  }
+
+  const created = {
+    id: "dk_" + now.toString(36) + Math.random().toString(36).slice(2, 6),
+    title,
+    subject,
+    created: now,
+    updated: now,
+    cards
+  };
+  list.unshift(created);
+  saveDecks();
+  return created;
+}
+
+function deleteDeck(id) {
+  const list = loadDecks();
+  const idx = list.findIndex(d => d.id === id);
+  if (idx < 0) return false;
+  list.splice(idx, 1);
+  saveDecks();
+  return true;
+}
+
+function deckMasterySummary(deck) {
+  if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) {
+    return { total: 0, seen: 0, mastered: 0, weak: 0, pct: 0 };
+  }
+  const qid = "deck/" + deck.id;
+  const now = Date.now();
+  let seen = 0, mastered = 0, weak = 0, sum = 0;
+  deck.cards.forEach(c => {
+    const entry = typeof masteryGet === "function" ? masteryGet(qid, c.id) : null;
+    if (!entry || !(Number(entry.a) > 0)) return;
+    seen++;
+    const eff = typeof masteryEffective === "function" ? masteryEffective(entry, now) : (Number(entry.s) || 0);
+    sum += eff;
+    const bkt = typeof masteryBucket === "function" ? masteryBucket(entry, now) : "weak";
+    if (bkt === "mastered" || bkt === "known") mastered++;
+    else weak++;
+  });
+  return {
+    total: deck.cards.length,
+    seen,
+    mastered,
+    weak,
+    pct: seen ? Math.round(sum / deck.cards.length) : 0
+  };
+}
+
+function exportDeckJson(id) {
+  const deck = getDeck(id);
+  if (!deck) { toast("DECK NOT FOUND"); return; }
+  try {
+    const payload = {
+      app: "gradis-deck",
+      schema: 1,
+      appVersion: typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.4.2",
+      exportedAt: new Date().toISOString(),
+      deck: {
+        title: deck.title,
+        subject: deck.subject || "",
+        cards: deck.cards.map(c => ({ id: c.id, front: c.front, back: c.back, hint: c.hint || "" }))
+      }
+    };
+    const json = JSON.stringify(payload, null, 2);
+    const slug = deck.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36) || "deck";
+    const filename = `gradis-deck-${slug}.json`;
+    const webSave = () => {
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast("DECK EXPORTED (.JSON)");
+    };
+    const P = window.Capacitor && window.Capacitor.Plugins;
+    if (typeof isNative === "function" && isNative() && P && P.Filesystem && P.Share) {
+      P.Filesystem.writeFile({ path: filename, data: json, directory: "CACHE", encoding: "utf8" })
+        .then(r => P.Share.share({ title: deck.title + " · Gradis Deck", files: [r.uri] }))
+        .then(() => toast("DECK READY TO SHARE"))
+        .catch(e => { if (!(e && /cancel/i.test(e.message || ""))) webSave(); });
+      return;
+    }
+    webSave();
+  } catch (e) {
+    console.error("Deck export failed:", e);
+    toast("COULD NOT EXPORT DECK");
+  }
+}
+
+function validateDeckPayload(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, error: "This file is not a valid Gradis deck." };
+  }
+  const src = (raw.app === "gradis-deck" && raw.deck && typeof raw.deck === "object")
+    ? raw.deck
+    : (typeof raw.title === "string" && Array.isArray(raw.cards) ? raw : null);
+  if (!src) {
+    return { ok: false, error: "Unrecognized deck format. Pick a Gradis .json deck file." };
+  }
+  const title = String(src.title || "").trim().slice(0, 80);
+  if (!title) return { ok: false, error: "Deck is missing a title." };
+  const subject = String(src.subject || "").trim().slice(0, 48);
+  const cards = (Array.isArray(src.cards) ? src.cards : [])
+    .map((c, i) => _cleanDeckCard(c, i))
+    .filter(Boolean)
+    .slice(0, 200);
+  if (!cards.length) {
+    return { ok: false, error: "Deck has no valid flashcards." };
+  }
+  return { ok: true, deck: { title, subject, cards } };
+}
+
+function importDeckPayload(validDeck) {
+  if (!validDeck || !validDeck.title || !Array.isArray(validDeck.cards) || !validDeck.cards.length) return null;
+  return saveDeck({
+    title: validDeck.title,
+    subject: validDeck.subject || "",
+    cards: validDeck.cards
+  });
 }
 
 /* ---------- Offline Subject Manager (v2.3.3) ---------- */
@@ -1176,6 +1370,7 @@ function buildFullBackupPayload() {
       buddy: _safeReadJsonKey("gradis.v1.buddy", null),
       chdone: _safeReadJsonKey("gradis.v1.chdone", []),
       bookmarks: _safeReadJsonKey("gradis.v1.bookmarks", {}),
+      decks: _safeReadJsonKey("gradis.v1.decks", []),
       theme: localStorage.getItem("gradis.v1.theme") || "auto",
       typewriter: localStorage.getItem("gradis.v1.typewriter") || "0"
     }
@@ -1258,8 +1453,9 @@ function validateBackupPayload(raw) {
   const buddy = (data.buddy && typeof data.buddy === "object" && !Array.isArray(data.buddy))
     ? data.buddy
     : null;
-  /* null = an older backup that never had bookmarks (leave this device's bookmarks alone, even on Replace) */
+  /* null = an older backup that never had bookmarks/decks (leave this device's data alone, even on Replace) */
   const bookmarks = (data.bookmarks && typeof data.bookmarks === "object" && !Array.isArray(data.bookmarks)) ? data.bookmarks : null;
+  const decks = Array.isArray(data.decks) ? data.decks.filter(d => d && typeof d === "object" && typeof d.id === "string" && typeof d.title === "string" && Array.isArray(d.cards) && d.cards.length) : null;
   const goal = (data.goal && typeof data.goal === "object" && data.goal.date)
     ? data.goal
     : null;
@@ -1268,7 +1464,8 @@ function validateBackupPayload(raw) {
 
   const masteryCount = Object.keys(mastery).length;
   const bookmarkCount = bookmarks ? Object.keys(bookmarks).length : 0;
-  if (!results.length && !study.length && !masteryCount && !buddy && !goal && !chdone.length && !bookmarkCount) {
+  const deckCount = decks ? decks.length : 0;
+  if (!results.length && !study.length && !masteryCount && !buddy && !goal && !chdone.length && !bookmarkCount && !deckCount) {
     return { ok: false, error: "This backup file appears to be empty." };
   }
 
@@ -1284,7 +1481,7 @@ function validateBackupPayload(raw) {
       trophies: buddy ? Math.max(0, Math.min(6, Number(buddy.trophies) || 0)) : 0,
       hasGoal: !!goal
     },
-    normalized: { results, study, mastery, chdone, bookmarks, buddy, goal, theme, typewriter }
+    normalized: { results, study, mastery, chdone, bookmarks, decks, buddy, goal, theme, typewriter }
   };
 }
 
@@ -1372,6 +1569,20 @@ function applyBackup(normalized, mode) {
     });
     _BOOKMARKS = curBk;
     saveBookmarks();
+  }
+
+  /* 3c. Custom Offline Decks (gradis.v1.decks) */
+  if (Array.isArray(normalized.decks)) {
+    const byId = new Map();
+    if (!isReplace) loadDecks().forEach(d => byId.set(d.id, d));
+    normalized.decks.forEach(d => {
+      const ex = byId.get(d.id);
+      if (!ex || isReplace || (Number(d.updated) || 0) > (Number(ex.updated) || 0)) {
+        byId.set(d.id, Object.assign({}, d));
+      }
+    });
+    _DECKS = [...byId.values()].sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0));
+    saveDecks();
   }
 
   /* 4. Completed Chapters (gradis.v1.chdone). Replace with no chapters in the file: let the app re-seed from results. */

@@ -1,5 +1,5 @@
 function scr(n){S.scr=n;render()}
-const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
+const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,decks:2,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* page transition: the old screen is copied, slides out and fades; the new one slides in. fwd=true goes deeper, false goes back. */
 function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())return;
@@ -214,10 +214,13 @@ function subRows(){const q=S.q.trim().toLowerCase();
   return hd+`<div class="card srow" data-a="${r?"subjgo:"+x.n+":subjects":"toast:Quizzes for this subject are coming soon"}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${n?n+" quiz"+(n>1?"zes":"")+(st.done?" · "+st.done+" done":"")+(lastStudied(x.n)?" · studied "+lastStudied(x.n).toLowerCase():""):"Coming soon"}${offTag}</small><div class="bar"><i style="width:${pr}%;background:${x.c}"></i></div></div>${avg!=null?`<div class="gr sm">${grade(avg)[1]}</div>`:(r?(smp?'<span class="chip">SAMPLE</span>':'<span class="chip">NEW</span>'):'<span class="chip">SOON</span>')}</div>`}).join("")}
 SCR.subjects=()=>{
  const sum = typeof offlineSummary === "function" ? offlineSummary() : { readyCount: 0, totalReal: 0 };
+ const dkCount = typeof loadDecks === "function" ? loadDecks().length : 0;
+ const dkBtn = `<button type="button" class="off-hbtn dk-hbtn" data-a="decks:open" aria-label="Open My Custom Decks">${icoDeck}<span>DECKS${dkCount ? " · " + dkCount : ""}</span></button>`;
  const offBtn = sum.totalReal
   ? `<button type="button" class="off-hbtn" id="off-hdr-btn" data-a="offline:open" aria-label="Manage offline subjects">OFFLINE · ${sum.readyCount}/${sum.totalReal}</button>`
   : "";
- return `<div class="scr">${topBar("subjects", offBtn)}
+ const hdrActs = `<div class="sub-hdr-acts">${dkBtn}${offBtn}</div>`;
+ return `<div class="scr">${topBar("subjects", hdrActs)}
 <div class="srch">${gicon("search")}<input id="sq" placeholder="Search ${SUBJ.length} subject${SUBJ.length===1?"":"s"}" value="${esc(S.q)}" autocomplete="off"></div>
 <div class="flt">${[["all","ALL"],["started","STARTED"],["new","NOT STARTED"]].map(([k,t])=>`<button class="${S.flt===k?"on":""}" data-a="flt:${k}">${t}</button>`).join("")}</div>
 <div class="body" id="sl">${subRows()}</div>${navHtml()}</div>`;
@@ -334,6 +337,54 @@ SCR.review=()=>{const R=S.run,qs=R.qz.questions;const items=qs.map((q,i)=>({q,i,
   const rvBmk=qid&&x.q.id?`<button type="button" class="q-act-btn sm${bk?" on":""}" data-a="bmk:rv:${encodeURIComponent(subN)}:${encodeURIComponent(qid)}:${encodeURIComponent(fileN)}:${encodeURIComponent(x.q.id)}" aria-pressed="${bk}" aria-label="${bk?"Remove bookmark":"Bookmark question"}">${icoStar(bk)}</button>`:"";
   const st=stateOf(x.r),col={ok:"var(--ok)",part:"var(--part)",bad:"var(--bad)"}[st];return `<div class="card rv" id="rv${x.i}" style="border-left:10px solid ${col}">${flag?`<div class="flag">⚠ CERTAIN BUT WRONG</div>`:""}<div class="h"><span class="n" style="background:${col};${st==="part"?"color:#1c2a5e":""}">${x.i+1}</span><span class="chip">${TYPES[x.q.type]}</span>${x.c!=null?`<span class="chip">${["GUESS","FAIRLY SURE","CERTAIN"][x.c]}</span>`:""}<em>${fmt(x.r.got)}/${x.r.max}</em>${rvBmk}</div><div class="q">${md(x.q.type==="assertion"?x.q.assertion:x.q.question.split("\n")[0])}</div><div class="a ${st==="ok"?"c":"y"}"><b>YOURS</b><span>${md(showA(x.q,x.a))}</span></div><div class="a c"><b>CORRECT</b><span>${md(showC(x.q))}</span></div><div class="ex">${md(x.q.explanation)}</div></div>`};
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="result" aria-label="Back">${icoB}</button><h2>Review</h2></div><div class="body">${cbw.length?`<div class="sec">REVIEW THESE FIRST</div>${cbw.map(x=>card(x,1)).join("")}<div class="sec">ALL OTHER QUESTIONS</div>`:""}${rest.map(x=>card(x)).join("")}</div></div>`};
+SCR.decks = () => {
+  const decks = typeof loadDecks === "function" ? loadDecks() : [];
+  const cardsHtml = decks.length
+    ? decks.map(d => {
+        const ms = typeof deckMasterySummary === "function"
+          ? deckMasterySummary(d)
+          : { total: d.cards.length, seen: 0, mastered: 0, weak: 0, pct: 0 };
+        const encId = encodeURIComponent(d.id);
+        return `<div class="card dk-card">` +
+          `<div class="dk-top">` +
+            `<div class="dk-meta">` +
+              `${d.subject ? `<span class="chip b">${esc(d.subject.toUpperCase())}</span>` : `<span class="chip">CUSTOM DECK</span>`}` +
+              `<span class="dk-cnt">${ms.total} card${ms.total === 1 ? "" : "s"}${ms.seen ? ` · ${ms.pct}% mastery` : ""}</span>` +
+            `</div>` +
+            `<b class="dk-title">${esc(d.title)}</b>` +
+            `<div class="bar"><i style="width:${ms.pct}%;background:var(--teal)"></i></div>` +
+          `</div>` +
+          `<div class="dk-acts">` +
+            `<button type="button" class="dk-act pri" data-a="decks:play:${encId}">STUDY ›</button>` +
+            `<button type="button" class="dk-act" data-a="decks:edit:${encId}" aria-label="Edit ${esc(d.title)}">${icoEdit}<span>EDIT</span></button>` +
+            `<button type="button" class="dk-act" data-a="decks:share:${encId}" aria-label="Export and share ${esc(d.title)}">${icoShare}<span>SHARE</span></button>` +
+          `</div>` +
+        `</div>`;
+      }).join("")
+    : `<div class="card dk-empty">` +
+        `<div class="dk-eic" aria-hidden="true">${icoDeck}</div>` +
+        `<b>No custom decks yet</b>` +
+        `<small>Build your own offline flashcard decks or import a classmate's <code>.json</code> deck. Supports <code>$LaTeX$</code> and <b>**bold**</b>.</small>` +
+        `<div class="dk-ebtns">` +
+          `<button type="button" class="btn" data-a="decks:new">${icoPlus} CREATE FIRST DECK</button>` +
+          `<button type="button" class="btn w" data-a="decks:import">${icoImport} IMPORT .JSON DECK</button>` +
+        `</div>` +
+      `</div>`;
+
+  return `<div class="scr">` +
+    `<div class="ph">` +
+      `<button class="iconb" data-a="tab:subjects" aria-label="Back to Subjects">${icoB}</button>` +
+      `<h2>My Decks</h2>` +
+      `<button type="button" class="off-hbtn dk-hbtn" data-a="decks:import" aria-label="Import deck from JSON">${icoImport}<span>IMPORT</span></button>` +
+    `</div>` +
+    `<div class="body">` +
+      `${decks.length ? `<button type="button" class="btn dk-new-btn" data-a="decks:new">${icoPlus} NEW CUSTOM DECK</button>` : ""}` +
+      `${cardsHtml}` +
+      `<input type="file" id="dk-file-in" accept=".json,application/json" style="display:none">` +
+    `</div>` +
+    `${navHtml()}` +
+  `</div>`;
+};
 SCR.flash = () => {
   const R = S.run;
   if (!R || !R.flash || !R.cards || !R.cards.length) return SCR.home();
@@ -346,14 +397,14 @@ SCR.flash = () => {
   }).join("");
 
   const bBar = typeof buddyFlashBar === "function" ? buddyFlashBar(R.msg, R.mood) : "";
-  const canBmk = !!(c.qid && c.id && !String(c.qid).startsWith("sum/"));
+  const canBmk = !!(c.qid && c.id && !R.customDeck && !String(c.qid).startsWith("sum/"));
   const isBmk = canBmk && typeof isBookmarked === "function" && isBookmarked(c.qid, c.id);
   const fcBmkBtn = canBmk
     ? `<button type="button" class="q-act-btn${isBmk ? " on" : ""}" id="fc-bmk-btn" data-a="bmk:fc" aria-pressed="${isBmk}" aria-label="${isBmk ? "Remove bookmark" : "Bookmark card"}">${icoStar(isBmk)}</button>`
     : "";
 
   return `<div class="scr">` +
-    `<div class="qtop"><button class="iconb" data-a="fc:quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div><div class="tmr flc">${R.cram ? "CRAM · " : ""}${R.i + 1}/${N}</div></div>` +
+    `<div class="qtop"><button class="iconb" data-a="fc:quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div><div class="tmr flc">${R.cram ? "CRAM · " : R.customDeck ? "DECK · " : ""}${R.i + 1}/${N}</div></div>` +
     bBar +
     `<div class="body">` +
       `<div class="fc-wrap">` +
@@ -397,7 +448,13 @@ SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
   return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--blud);color:#fff;box-shadow:1px 1px 0 #1c2a5e,2px 2px 0 #1c2a5e,3px 3px 0 #1c2a5e,4px 4px 0 #1c2a5e">★</div><h1>Mixed drill done!</h1><p>${r.ok} of ${r.n} right first time · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mixed",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">ADDED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="mixed:${esc(R.mSub || S.subj)}">ANOTHER MIX ›</button></div></div>`;
  }
  if (R.flash) {
-  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--navy);color:var(--y);box-shadow:1px 1px 0 #0d1636,2px 2px 0 #0d1636,3px 3px 0 #0d1636,4px 4px 0 #0d1636">↻</div><h1>${R.cram ? "Cram session done!" : "Deck complete!"}</h1><p>${r.ok} of ${r.n} recalled cleanly · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"flashcards",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">SAVED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.cards[i].front.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="${R.cram ? "cram:" + esc(R.mSub || S.subj) : "flash:" + esc(R.mSub || S.subj)}">${R.cram ? "CRAM AGAIN ↻" : "ANOTHER DECK ↻"}</button></div></div>`;
+  const dkBackAct = R.customDeck ? "decks:open" : "back-list";
+  const dkBackLbl = R.customDeck ? "MY DECKS" : "SUBJECT";
+  const dkNextAct = R.customDeck
+    ? `decks:play:${encodeURIComponent(R.deckId || "")}`
+    : (R.cram ? "cram:" + esc(R.mSub || S.subj) : "flash:" + esc(R.mSub || S.subj));
+  const dkNextLbl = R.customDeck ? "STUDY AGAIN ↻" : (R.cram ? "CRAM AGAIN ↻" : "ANOTHER DECK ↻");
+  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--navy);color:var(--y);box-shadow:1px 1px 0 #0d1636,2px 2px 0 #0d1636,3px 3px 0 #0d1636,4px 4px 0 #0d1636">↻</div><h1>${R.cram ? "Cram session done!" : "Deck complete!"}</h1><p>${r.ok} of ${r.n} recalled cleanly · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"flashcards",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVIEW AGAIN</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.cards[i].front.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="${dkBackAct}" style="flex:.6">${dkBackLbl}</button><button class="btn" data-a="${dkNextAct}">${dkNextLbl}</button></div></div>`;
  }
  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:52px"><div class="stamp" style="background:var(--blu);color:#fff;box-shadow:1px 1px 0 var(--blud),2px 2px 0 var(--blud),3px 3px 0 var(--blud),4px 4px 0 var(--blud),5px 5px 0 var(--blud)">✓</div><h1>${R.redo?"Round done":"Lesson done"}</h1><p>${r.ok} of ${r.n} right first time · not a result</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"study",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="finback" style="flex:.6">BACK</button>${m.length?`<button class="btn" data-a="redo">REDO THE MISSED ONES</button>`:`<button class="btn" data-a="landing">TEST YOURSELF</button>`}</div></div>`};
 const iconSm=x=>x.icon&&/\.svg(?:$|\?)/i.test(x.icon)?`<img src="${esc(encPath(x.icon))}" loading="lazy" alt="">`:x.ic?x.ic.replace(/<svg /,'<svg style="width:30px;height:30px;display:block" '):`<span style="font:800 24px 'DM Sans';color:#fff">${esc(x.g)}</span>`;

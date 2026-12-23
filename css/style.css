@@ -4650,3 +4650,302 @@ button.segs-btn {
   .q-act-btn, .qn-cell { transition: none; }
   .q-act-btn:active { transform: none; }
 }
+
+/* ==========================================================================
+   v2.4.2 - Custom Offline Decks & Peer .json Sharing
+   ========================================================================== */
+
+.sub-hdr-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.dk-hbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dk-hbtn .gi {
+  width: 17px;
+  height: 17px;
+}
+
+.dk-new-btn {
+  width: 100%;
+  margin-bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dk-new-btn .gi,
+.dk-ebtns .btn .gi,
+.dk-sm-btn .gi {
+  width: 20px;
+  height: 20px;
+}
+
+.dk-card {
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 2px solid #d4def5;
+}
+
+.dk-top {
+  margin-bottom: 12px;
+}
+
+.dk-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dk-cnt {
+  font: 800 12px/1.2 'DM Sans', sans-serif;
+  color: var(--ink2);
+}
+
+.dk-title {
+  display: block;
+  font: 800 17px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.dk-acts {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 8px;
+}
+
+.dk-act {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1.5px solid #cbd4ee;
+  border-radius: 12px;
+  background: #f4f7ff;
+  color: var(--navy);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.dk-act .gi {
+  width: 16px;
+  height: 16px;
+}
+
+.dk-act.pri {
+  border: 0;
+  background: var(--y);
+  color: #141d3d;
+  box-shadow: 1px 1px 0 var(--yd), 2px 2px 0 var(--yd);
+}
+
+.dk-act:active {
+  transform: translateY(1px);
+}
+
+.dk-empty {
+  padding: 26px 18px;
+  text-align: center;
+  border: 2px dashed #b9c8ee;
+}
+
+.dk-eic {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: #eef3ff;
+  color: var(--blud);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+}
+
+.dk-eic .gi {
+  width: 28px;
+  height: 28px;
+}
+
+.dk-empty b {
+  display: block;
+  font: 800 19px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.dk-empty small {
+  display: block;
+  font: 600 14px/1.5 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-bottom: 16px;
+}
+
+.dk-ebtns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dk-ebtns .btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Deck Editor Modal */
+.dk-mod {
+  text-align: left;
+}
+
+.dk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+
+.dk-link {
+  border: 0;
+  background: none;
+  padding: 6px 4px;
+  min-height: 44px;
+  font: 800 12px 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--blud);
+  cursor: pointer;
+}
+
+.dk-bulk {
+  padding: 10px;
+  border-radius: 12px;
+  background: #eef3ff;
+  border: 1.5px solid #cbd4ee;
+  margin-bottom: 10px;
+}
+
+.dk-bulk small {
+  display: block;
+  font: 600 12.5px/1.4 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-bottom: 6px;
+}
+
+.dk-ed-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.dk-crow {
+  padding: 10px;
+  border-radius: 12px;
+  background: #f4f7ff;
+  border: 1.5px solid #d4def5;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dk-chd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--ink2);
+}
+
+.dk-rm {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px -10px -10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--cord);
+  font: 800 20px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.dk-ta,
+.dk-in {
+  width: 100%;
+  border-radius: 10px;
+  border: 2px solid #c3cde8;
+  background: #fff;
+  padding: 8px 10px;
+  font: 600 14px/1.4 'DM Sans', sans-serif;
+  color: var(--navy);
+  outline: none;
+  resize: vertical;
+}
+
+.dk-ta:focus,
+.dk-in:focus {
+  border-color: var(--blu);
+}
+
+.btn.dk-sm-btn {
+  height: 48px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Dark Mode for v2.4.2 */
+:root[data-theme="dark"] .dk-card,
+:root[data-theme="dark"] .dk-crow,
+:root[data-theme="dark"] .dk-bulk {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .dk-crow,
+:root[data-theme="dark"] .dk-bulk {
+  background: var(--surf2);
+}
+
+:root[data-theme="dark"] .dk-act:not(.pri) {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .dk-empty {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .dk-eic {
+  background: var(--surf2);
+  color: var(--blu);
+}
+
+:root[data-theme="dark"] .dk-link {
+  color: #92b4ff;
+}
+
+:root[data-theme="dark"] .dk-ta,
+:root[data-theme="dark"] .dk-in {
+  background: var(--surf);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
