@@ -6,7 +6,7 @@ function stemCard(q){const f=q.sfig||{};let h=`<div class="card stem"><div class
  return h+"</div>"}
 const inst=R=>!!R&&R.mode==="exam"&&!!R.inst;
 function startRun(){const qz=S.quiz,whole=qz.timerType==="wholeQuiz";
- const seed=(Math.random()*2147483646|0)+1,rq=runQuiz(qz,S.mode,seed);S.run={seed,inst:S.mode==="exam"&&S.mark==="instant",qz:rq,mode:S.mode,i:0,ans:rq.questions.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:qz.totalTime,hint:false,ui:{},t:0};
+ const seed=(Math.random()*2147483646|0)+1,rq=runQuiz(qz,S.mode,seed);S.run={seed,inst:S.mode==="exam"&&S.mark==="instant",qz:rq,mode:S.mode,i:0,ans:rq.questions.map(q=>initA(q)),res:[],conf:[],stu:{},checked:false,left:qz.totalTime,hint:false,ui:{},t:0,flags:{}};
  if(typeof buddyOnQuizStart==="function")buddyOnQuizStart({exam:S.mode==="exam"});clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
 
 function _shuffleArr(arr) {
@@ -513,7 +513,8 @@ async function startMockExam() {
       left: rq.totalTime,
       hint: false,
       ui: {},
-      t: 0
+      t: 0,
+      flags: {}
     };
     _mockDraft = null;
     closeModal();
@@ -834,6 +835,183 @@ function flashRate(gotIt) {
   scr("flash");
 }
 
+/* ---------- Timed Exam Flag-for-Review & Navigator (v2.4.1) ---------- */
+/* Flags and the navigator belong to timed exams where you may move around: not "As I go" marking, not per-question timers. */
+const flagsOn = R => !!R && !R.lab && R.mode === "exam" && !R.inst && R.qz.timerType !== "perQuestion";
+
+function flaggedIndices(R) {
+  if (!R || !R.flags) return [];
+  return Object.keys(R.flags).filter(k => R.flags[k]).map(Number).sort((a, b) => a - b);
+}
+
+function toggleFlag() {
+  const R = S.run;
+  if (!flagsOn(R) || S.scr !== "q" || isPage(curQ())) return;
+  R.flags = R.flags || {};
+  const on = !R.flags[R.i];
+  if (on) R.flags[R.i] = true;
+  else delete R.flags[R.i];
+
+  const btn = document.getElementById("q-flag-btn");
+  if (btn) {
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? "Remove review flag" : "Flag question for review");
+    btn.innerHTML = `${icoFlag(on)}<span>${on ? "FLAGGED" : "FLAG"}</span>`;
+  }
+  const segs = document.querySelectorAll(".qtop .segs i");
+  if (segs[R.i]) segs[R.i].classList.toggle("flg", on);
+  if (typeof buzz === "function") buzz(6);
+  persistRun();
+}
+
+function openFlagNav() {
+  const R = S.run;
+  if (!flagsOn(R) || S.scr !== "q") return;
+  const flgs = flaggedIndices(R);
+  const cells = R.qz.questions.map((q, idx) => {
+    if (isPage(q)) return "";
+    const isCur = idx === R.i;
+    const isFlg = !!(R.flags && R.flags[idx]);
+    const isAns = answered(q, R.ans[idx]);
+    const cls = `qn-cell${isCur ? " cur" : ""}${isFlg ? " flg" : ""}${isAns ? " ans" : ""}`;
+    return `<button type="button" class="${cls}" data-a="qjump:${idx}" aria-label="Question ${idx + 1}${isFlg ? ", flagged" : ""}${isAns ? ", answered" : ", unanswered"}">${idx + 1}${isFlg ? '<i class="qn-dot"></i>' : ""}</button>`;
+  }).join("");
+
+  modal(
+    `<div class="qn-mod">` +
+      `<div class="bdr-head">` +
+        `<span class="bd-tag">EXAM NAVIGATOR · ${flgs.length} FLAGGED</span>` +
+        `<h3>Jump to Question</h3>` +
+      `</div>` +
+      `<div class="qn-leg"><span><i class="c-ans"></i>Answered</span><span><i class="c-flg"></i>Flagged</span><span><i class="c-cur"></i>Current</span></div>` +
+      `<div class="qn-grid">${cells}</div>` +
+      `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
+    `</div>`
+  );
+}
+
+function jumpToQuestion(idx) {
+  const R = S.run;
+  if (!R || S.scr !== "q") return;
+  const n = Number(idx);
+  if (!isFinite(n) || n < 0 || n >= R.qz.questions.length) return;
+  if (R.mode === "exam" && (R.inst || R.qz.timerType === "perQuestion")) {
+    toast("NO GOING BACK IN THIS MODE");
+    return;
+  }
+  closeModal();
+  R.sx = null;
+  R.i = n;
+  R.hint = false;
+  R.ui = {};
+  R.checked = (R.mode === "study" && studyDone(R, R.i));
+  persistRun();
+  renderQ();
+}
+
+/* ---------- Exam-Day Cram Mode (Bookmarks + Stubborn Mistakes + Formulas) ---------- */
+async function startCramMode(subjName) {
+  const sObj = typeof getSubject === "function" ? getSubject(subjName || S.subj) : null;
+  if (!sObj) { toast("PICK A SUBJECT FIRST"); return scr("subjects"); }
+  try {
+    if (!sObj.loaded) { toast("BUILDING CRAM DECK…"); await loadSubject(sObj); }
+    const name = sObj.name || sObj.n;
+    const qs = sObj.quizzes || DATA[name] || [];
+    const now = Date.now();
+    const bmkList = typeof allBookmarks === "function" ? allBookmarks(name) : [];
+    const bmkSet = new Set(bmkList.map(b => b.key));
+
+    const savedCards = [];
+    const stubbornCards = [];
+    const weakCards = [];
+
+    qs.forEach(qz => {
+      (qz.questions || []).forEach(q => {
+        const c = _fcCardFromQuestion(name, qz, q);
+        if (!c) return;
+        const key = masteryKey(qz.qid, q.id);
+        const entry = typeof masteryGet === "function" ? masteryGet(qz.qid, q.id) : null;
+        const eff = entry && typeof masteryEffective === "function" ? masteryEffective(entry, now) : 0;
+        const misses = entry ? (Number(entry.m) || 0) : 0;
+        const stubborn = typeof isStubbornMistake === "function" ? isStubbornMistake(entry, now) : false;
+
+        c.mastery = Math.round(eff);
+        c.misses = misses;
+        c.stubborn = stubborn;
+
+        if (bmkSet.has(key)) {
+          c.tag = "SAVED";
+          c.kindCls = "y";
+          c.isSaved = true;
+          savedCards.push(c);
+        } else if (stubborn) {
+          c.tag = `STUBBORN · ${misses}×`;
+          c.kindCls = "c";
+          c.isDue = true;
+          stubbornCards.push(c);
+        } else if (misses > 0 && eff < 65) {
+          c.tag = "WEAK SPOT";
+          c.kindCls = "c";
+          c.isDue = true;
+          weakCards.push(c);
+        }
+      });
+    });
+
+    const formulaCards = _fcCardsFromSummaries(name, sObj.summaries).map(c => {
+      c.kindCls = "b";
+      return c;
+    });
+
+    stubbornCards.sort((a, b) => (b.misses - a.misses) || (a.mastery - b.mastery));
+    weakCards.sort((a, b) => (a.mastery - b.mastery) || (b.misses - a.misses));
+
+    const deck = [];
+    const pushUnique = (list, limit) => {
+      const seen = new Set(deck.map(x => masteryKey(x.qid, x.id)));
+      let added = 0;
+      for (const item of list) {
+        if (deck.length >= 16 || added >= limit) break;
+        const k = masteryKey(item.qid, item.id);
+        if (!seen.has(k)) { seen.add(k); deck.push(item); added++; }
+      }
+    };
+
+    pushUnique(savedCards, 8);
+    pushUnique(stubbornCards, 6);
+    pushUnique(formulaCards, 6);
+    pushUnique(weakCards, 6);
+
+    if (!deck.length) {
+      toast("STAR QUESTIONS OR STUDY FIRST TO BUILD CRAM DECK");
+      return;
+    }
+
+    S.subj = name;
+    S.from = "list";
+    S.run = {
+      flash: true,
+      cram: true,
+      mSub: name,
+      qz: { qid: "cram/" + name, title: `${name} · Exam-Day Cram`, questions: [] },
+      mode: "study",
+      cards: deck,
+      i: 0,
+      flipped: false,
+      ratings: [],
+      mood: "flashcards",
+      msg: `Exam-day cram: ${savedCards.length} saved · ${stubbornCards.length} stubborn · ${Math.min(6, formulaCards.length)} formulas`,
+      t: 0
+    };
+    clearInterval(S.tm);
+    scr("flash");
+  } catch (e) {
+    console.warn("Could not start cram mode:", e);
+    toast("COULD NOT LOAD CRAM DECK");
+  }
+}
+
 function buddySkipQuestion(){
  const R=S.run;
  if(!R||R.mode!=="study"||R.checked)return;
@@ -843,10 +1021,10 @@ function buddySkipQuestion(){
  next();
 }
 function initA(q){switch(q.type){case"circuit":return lcInit(q);case"kmap":return kmInit(q);case"journal":case"taccount":case"tb":case"statement":return axInit(q);case"bits":case"subnet":case"packet":return nwInit(q);case"acirc":return ecInit(q);case"case":case"classify":return lwInit(q);case"sim":return psInit(q);case"timing":return tmInit(q);case"chartfill":return cfInit(q);case"tree":return treeInit(q);case"venn":return vennInit(q);case"plot":return plotInit(q);case"multiple":return[];case"fill":return q.blanks.map(()=>"");case"numeric":return{v:"",u:q.unit||""};case"matching":return{};case"ordering":return q.items.map((_,i)=>q.items.length-1-i);case"labelling":return{};case"grid":return{};case"code":return{};case"bugline":case"stepline":return[];case"bugfix":case"stepfix":return{l:null,f:null};case"math":return{v:""};case"flowchart":return{shapes:{},text:{}};case"er":case"uml":case"net":case"graph":return diaInit(q);case"draw":return{nodes:[],edges:[],n:0};case"table":return q.slots&&q.slots.length?{}:[];case"sql":return q.starter||"";case"growth":return q.slots?{}:q.find?[]:null;case"exec":return q.starter||"";case"structured":return{x:q.parts.map(()=>""),t:q.parts.map(p=>p.markScheme.map(()=>false)),show:false};default:return null}}
-function tick(){const R=S.run;if(!R||S.scr!=="q")return;if(document.querySelector(".modal"))return;
+function tick(){const R=S.run;if(!R||S.scr!=="q")return;{const md=document.querySelector(".modal");if(md&&!md.querySelector(".qn-mod"))return}
  if(R.sprint){R.t++;if(R.left>0)R.left--;const e=$("tm");if(e){e.lastChild.textContent=R.left>0?fmtT(R.left):"NO RUSH";e.classList.toggle("calm-end",R.left<=0)}return}
  if(R.mode==="study"||(inst(R)&&R.checked))return;R.t++;R.left--;if(R.t%5===0)persistRun();const e=$("tm");if(e){e.lastChild.textContent=fmtT(Math.max(0,R.left));e.classList.toggle("u",R.left<=10)}
- if(R.left<=0){if(R.qz.timerType==="perQuestion"){toast("TIME UP");next(true)}else{toast("TIME UP");finish()}}}
+ if(R.left<=0){if(R.qz.timerType==="perQuestion"){toast("TIME UP");next(true)}else{toast("TIME UP");closeModal();finish()}}}
 /* Live combo (Practice only): the combo carried in from earlier quizzes, then this quiz's answers so far. Exam hides right/wrong, so it never shows there. */
 const fbIcon=(st,f)=>st==="ok"?kit("check",{size:22,c:"#157060",still:!f}):st==="bad"?kit("cross",{size:19,c:"#b53a1e",still:!f}):ST[st][1];
 function liveCombo(R){let run=comboInfo().cur;R.res.forEach(r=>{if(r)run=r.got>=r.max?run+1:0});return run}
@@ -873,6 +1051,21 @@ function mainAct(){const R=S.run,q=curQ();const needC=R.qz.confidence&&R.mode!==
  if(q.type==="exec"&&!R.checked&&!execReady(q,R.ans[R.i])){toast("RUNNING TESTS");execRun(q,R.ans[R.i]||"").then(()=>{if(S.run===R)mainAct()});return}
 
  if(inst(R)&&!R.checked){const before=liveCombo(R);R.sx=null;R.fbx={i:R.i,s:0};R.checked=true;const m=mark(q,R.ans[R.i]);R.res[R.i]=m;_logMistakeFor(R,q,m.got>=m.max);if(!R.lab&&typeof buddyOnAnswer==="function")buddyOnAnswer(m.got>=m.max);Sfx.answer(q,m);const after=liveCombo(R);R.cbx=after>before?{k:after>=5&&after%5===0?"ms":"up",n:after,i:R.i}:before>=3?{k:"end",n:before,i:R.i}:null;renderQ();return}
+ if(R.mode==="exam"&&!inst(R)&&R.i===R.qz.questions.length-1&&!R.flagWarned){
+  const flgs=flaggedIndices(R);
+  if(flgs.length){
+   modal(
+    `<div class="qn-mod">`+
+     `<div class="bdr-head"><span class="bd-tag">FLAGGED FOR REVIEW</span><h3>Check ${flgs.length} flagged question${flgs.length>1?"s":""}?</h3></div>`+
+     `<p class="bdr-sub">You flagged Q${flgs.map(i=>i+1).join(", Q")} during this exam. Want to jump back before submitting?</p>`+
+     `<button class="btn" data-a="qjump:${flgs[0]}">REVIEW Q${flgs[0]+1} ›</button>`+
+     `<button class="btn w" data-a="flag:finish" style="margin-bottom:0">FINISH EXAM NOW</button>`+
+    `</div>`
+   );
+   R.flagWarned=true;
+   return;
+  }
+ }
  next()}
 /* ---------- Study: answer, Check, feedback without marks. A first miss gives a hint and a second try; a second miss (or SHOW) gives the answer. ---------- */
 const studyDone=(R,i)=>!!(R.stu&&R.stu[i]&&R.stu[i].done);
@@ -907,7 +1100,9 @@ function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)
 function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.innerHTML=SCR.q();if(slide)slideIn(A,old,slide!==-1);bind();if(typeof matchLines==="function"){matchLines();ordFlip()}if(typeof flowMount==="function"){const fq=flCur();if(fq&&$("fl"))flowMount(fq,S.run)}if(typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();wkFit()}persistRun();const b=document.querySelector(".body");if(b&&S.run.keepScroll){b.scrollTop=S.run.keepScroll}}
 SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=R.checked,rs=R.res[R.i]||mark(q,a),conf=qz.confidence&&R.mode!=="study";
  const fresh=!!(R.checked&&R.fbx&&R.fbx.i===R.i&&!R.fbx.s);if(fresh)R.fbx.s=1;
- const segs=qz.questions.map((_,i)=>{let c=i<R.i?"d":i===R.i?"cur":"";if(isPage(qz.questions[i]))c+=" sm";else if(R.mode==="study"&&studyDone(R,i)&&(i<R.i||ch&&i===R.i)){const t=R.stu[i];c=t.ok?"ok":t.late?"part":"bad"}else if(inst(R)&&R.res[i]&&(i<R.i||ch&&i===R.i))c=stateOf(R.res[i]);return `<i class="${c}"></i>`}).join("");
+ const segs=qz.questions.map((_,i)=>{let c=i<R.i?"d":i===R.i?"cur":"";if(isPage(qz.questions[i]))c+=" sm";else if(R.mode==="study"&&studyDone(R,i)&&(i<R.i||ch&&i===R.i)){const t=R.stu[i];c=t.ok?"ok":t.late?"part":"bad"}else if(inst(R)&&R.res[i]&&(i<R.i||ch&&i===R.i))c=stateOf(R.res[i]);if(R.flags&&R.flags[i])c+=" flg";return `<i class="${c}"></i>`}).join("");
+ const nav=flagsOn(R);
+ const navWrap=nav?`<button type="button" class="segs segs-btn" data-a="flag:nav" aria-label="Open question navigator">${segs}</button>`:`<div class="segs">${segs}</div>`;
  const tmr=R.sprint?`<div class="tmr spr${R.left<=0?" calm-end":""}" id="tm">${icoClock}<span>${R.left>0?fmtT(R.left):"NO RUSH"}</span></div>`:R.mistakes?`<div class="tmr mvk">FIX</div>`:R.mixed?`<div class="tmr mix">MIXED</div>`:R.mode==="study"?`<div class="tmr" style="background:var(--blu)">STUDY</div>`:`<div class="tmr${R.left<=10?" u":""}" id="tm">${icoClock}<span>${fmtT(Math.max(0,R.left))}</span></div>`;
  const img=q.image&&q.type!=="labelling"?`<div class="qimg">${imgHtml(q.image)}</div>`:"";
  let fb="";
@@ -922,8 +1117,13 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
  if(isPage(q)){const tc=q.type==="teach";return `<div class="scr"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div>${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
 <div class="body"><div class="qmeta"><span class="chip b">${tc?"LESSON":"SUMMARY"}</span><span class="chip">${qp.n} QUESTIONS AHEAD</span></div>${tc?teachBody(q,R):sumBody(q)}<div style="height:14px"></div></div>
 <div class="qfoot"><div class="frow">${pvB}<button class="btn" id="main" data-a="main">${tc?(teachMore(q,R)?"NEXT STEP ›":"CONTINUE ›"):"GOT IT ›"}</button></div></div></div>`}
+ const bmkQid=q._mQid||(qz&&qz.qid);
+ const isBmk=!R.lab&&bmkQid&&q.id&&typeof isBookmarked==="function"&&isBookmarked(bmkQid,q.id);
+ const bmkBtn=!R.lab&&bmkQid&&q.id?`<button type="button" class="q-act-btn${isBmk?" on":""}" id="q-bmk-btn" data-a="bmk:q" aria-pressed="${!!isBmk}" aria-label="${isBmk?"Remove bookmark":"Bookmark question"}">${icoStar(isBmk)}</button>`:"";
+ const isFlg=!!(R.flags&&R.flags[R.i]);
+ const flgBtn=nav?`<button type="button" class="q-act-btn flg${isFlg?" on":""}" id="q-flag-btn" data-a="flag:tog" aria-pressed="${isFlg}" aria-label="${isFlg?"Remove review flag":"Flag question for review"}">${icoFlag(isFlg)}<span>${isFlg?"FLAGGED":"FLAG"}</span></button>`:"";
  const lbl=R.mode==="study"?(R.checked?(R.i===N-1?"DONE":"NEXT ›"):(R.stu[R.i]&&R.stu[R.i].wrong?"CHECK AGAIN":"CHECK")):inst(R)&&!R.checked?"CHECK":R.i===N-1?"FINISH":"NEXT ›";
- return `<div class="scr${fresh?" fxn":""}"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div>${cbBar(R)}${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
+ return `<div class="scr${fresh?" fxn":""}"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button>${navWrap}${tmr}</div>${cbBar(R)}${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
 <div class="body"><div class="qpg${R.lab?" labq":""}"><div class="qpl">${R.lab?labPanel(R):""}<div class="qmeta"><span class="chip n">${qp.i} / ${qp.n}</span><span class="chip">${esc(q.label||TYPES[q.type])}</span>${(() => {
   const me = !R.lab && typeof masteryGet === "function" ? masteryGet(q._mQid || (qz && qz.qid), q.id) : null;
   const stubborn = !!q._mStubborn || (typeof isStubbornMistake === "function" && isStubbornMistake(me));
@@ -934,7 +1134,7 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
     return `<span class="chip mastery-tag ${q._mBucket === "weak" ? "c" : q._mBucket === "known" ? "t" : "b"}">${lbl}</span>`;
   }
   return "";
-})()}${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}</div>
+})()}${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}${bmkBtn}${flgBtn}</div>
 ${q.stem?stemCard(q):""}${q.type==="assertion"?"":`<div class="card qcard">${q.type==="fill"?fillQ(q,a,ch,rs):md(q.question)}${img}</div>`}
 ${R.hint&&q.hint?`<div class="hbox">${gicon("lightbulb","width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:4px")} ${md(q.hint)}</div>`:""}
 ${q.flow||!replayable(q)?flowCard(q,R):""}${typeof lgFigure==="function"?lgFigure(q,R):""}${typeof axFigure==="function"?axFigure(q,R):""}${typeof nwFigure==="function"?nwFigure(q,R):""}${typeof ecFigure==="function"?ecFigure(q,R):""}${typeof psFigure==="function"?psFigure(q,R):""}${q.chart&&q.chart.kind&&q.type!=="growth"&&q.type!=="chartfill"?stCard(q.chart,stId(q,R),{}):""}${q.graph&&q.type!=="plot"?plCard(q.graph,plId(q,R),{hint:q.graph.interactive===false?"":undefined,mode:"trace"}):""}</div><div class="qpr">${wkWrap(q,R,q.labview?"":typeUI(q,a,ch,R))}${q.flow||!replayable(q)?"":flowCard(q,R)}${R.mode==="study"&&!ch&&!(R.lab&&q.labview)?`<button class="shwl" data-a="show">Show the answer</button>`:""}${fb}</div></div></div>

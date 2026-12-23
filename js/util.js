@@ -1,4 +1,4 @@
-const APP_VERSION = "2.3.4";
+const APP_VERSION = "2.4.1";
 /* true inside the Android app (Capacitor); false in a normal browser */
 const isNative=()=>{const C=window.Capacitor;return !!(C&&(C.isNativePlatform?C.isNativePlatform():(C.getPlatform&&C.getPlatform()!=="web")))};
 const loaderHtml=()=>'<div class="ldr" role="status" aria-label="Loading"><i class="ldp"></i><i class="ldq"></i></div>';
@@ -17,6 +17,9 @@ const icoClock=gicon("schedule","width:16px;height:16px");
 const icoBook=gicon("menu_book");
 const icoHome=gicon("home");
 const icoChart=gicon("bar_chart");
+const icoStar = filled => `<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9z" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>`;
+const icoFlag = filled => `<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 4.5h12.5l-2.6 4.5 2.6 4.5H5z" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>`;
+const icoCram = `<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5L5.5 13h6l-1 8.5 8-10.5h-6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("st").appendChild(e);setTimeout(()=>e.remove(),1800)}
 /* ---------- text helpers ---------- */
 function mx(s){return s}

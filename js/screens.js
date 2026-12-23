@@ -265,12 +265,14 @@ SCR.list=()=>{const s=sub(S.subj),subject=getSubject(S.subj),qs=DATA[S.subj]||[]
  const mvkBanner = subDue > 0
   ? `<div class="card mvk-bar" data-a="mistakes:${esc(s.n)}"><span class="mvk-ic" aria-hidden="true">✓</span><div class="mvk-txt"><small>MISTAKE VAULT · ${esc(s.n.toUpperCase())}</small><b>Fix ${subDue} due mistake${subDue > 1 ? "s" : ""}</b></div><span class="chip y">FIX ›</span></div>`
   : "";
+ const bmkCount = typeof allBookmarks === "function" ? allBookmarks(s.n).length : 0;
  const toolsHtml = `<div class="sub-tools">` +
   `<button type="button" class="card stool mock" data-a="mock:open:${esc(s.n)}"><span class="st-ic" aria-hidden="true">📝</span><span class="st-tx"><small>TIMED PRACTICE</small><b>Build Mock Exam</b></span></button>` +
   (qs.length >= 2
     ? `<button type="button" class="card stool mix" data-a="mixed:${esc(s.n)}"><span class="st-ic" aria-hidden="true">📅</span><span class="st-tx"><small>EXAM MIX</small><b>Mixed Drill (8)</b></span></button>`
     : "") +
   `<button type="button" class="card stool flc" data-a="flash:${esc(s.n)}"><span class="st-ic" aria-hidden="true">🗂️</span><span class="st-tx"><small>60s RECALL</small><b>Flashcards (10)</b></span></button>` +
+  `<button type="button" class="card stool cram${qs.length >= 2 ? "" : " wide"}" data-a="cram:${esc(s.n)}"><span class="st-ic" aria-hidden="true">${icoCram}</span><span class="st-tx"><small>${bmkCount ? bmkCount + " SAVED · " : ""}FAST REVIEW</small><b>Exam-Day Cram</b></span></button>` +
  `</div>`;
  const hmCard = grouped ? heatmapCardHtml(s.n, "list") : "";
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div>
@@ -328,7 +330,9 @@ ${R.cbq>=2?`<div class="card cbres">${FX.bolt("#ffcb3d")}<div style="flex:1"><b>
 <div class="lbl" style="margin:0 20px 8px">YOUR ANSWERS</div><div class="strip">${R.res.map((r,i)=>`<button class="${stateOf(r)}" data-a="rev:${i}">${i+1}</button>`).join("")}</div><div style="height:14px"></div><div id="adbox"></div><div style="height:12px"></div></div>
 <div class="foot"><button class="btn w" data-a="finback" style="flex:.6">BACK</button><button class="btn${tone==="lo"?" calm":""}" data-a="review">${tone==="lo"?"REVIEW WHAT YOU MISSED":"REVIEW"}</button></div></div>`};
 SCR.review=()=>{const R=S.run,qs=R.qz.questions;const items=qs.map((q,i)=>({q,i,r:R.res[i],a:R.ans[i],c:R.conf[i]}));const cbw=items.filter(x=>x.c===2&&x.r.got<x.r.max);const rest=items.filter(x=>!cbw.includes(x));
- const card=(x,flag)=>{const st=stateOf(x.r),col={ok:"var(--ok)",part:"var(--part)",bad:"var(--bad)"}[st];return `<div class="card rv" id="rv${x.i}" style="border-left:10px solid ${col}">${flag?`<div class="flag">⚠ CERTAIN BUT WRONG</div>`:""}<div class="h"><span class="n" style="background:${col};${st==="part"?"color:#1c2a5e":""}">${x.i+1}</span><span class="chip">${TYPES[x.q.type]}</span>${x.c!=null?`<span class="chip">${["GUESS","FAIRLY SURE","CERTAIN"][x.c]}</span>`:""}<em>${fmt(x.r.got)}/${x.r.max}</em></div><div class="q">${md(x.q.type==="assertion"?x.q.assertion:x.q.question.split("\n")[0])}</div><div class="a ${st==="ok"?"c":"y"}"><b>YOURS</b><span>${md(showA(x.q,x.a))}</span></div><div class="a c"><b>CORRECT</b><span>${md(showC(x.q))}</span></div><div class="ex">${md(x.q.explanation)}</div></div>`};
+ const card=(x,flag)=>{const qid=x.q._mQid||(R.qz&&R.qz.qid),subN=x.q._mSub||S.subj,fileN=x.q._mFile||(R.qz&&R.qz.file)||"",bk=!!(qid&&x.q.id&&typeof isBookmarked==="function"&&isBookmarked(qid,x.q.id));
+  const rvBmk=qid&&x.q.id?`<button type="button" class="q-act-btn sm${bk?" on":""}" data-a="bmk:rv:${encodeURIComponent(subN)}:${encodeURIComponent(qid)}:${encodeURIComponent(fileN)}:${encodeURIComponent(x.q.id)}" aria-pressed="${bk}" aria-label="${bk?"Remove bookmark":"Bookmark question"}">${icoStar(bk)}</button>`:"";
+  const st=stateOf(x.r),col={ok:"var(--ok)",part:"var(--part)",bad:"var(--bad)"}[st];return `<div class="card rv" id="rv${x.i}" style="border-left:10px solid ${col}">${flag?`<div class="flag">⚠ CERTAIN BUT WRONG</div>`:""}<div class="h"><span class="n" style="background:${col};${st==="part"?"color:#1c2a5e":""}">${x.i+1}</span><span class="chip">${TYPES[x.q.type]}</span>${x.c!=null?`<span class="chip">${["GUESS","FAIRLY SURE","CERTAIN"][x.c]}</span>`:""}<em>${fmt(x.r.got)}/${x.r.max}</em>${rvBmk}</div><div class="q">${md(x.q.type==="assertion"?x.q.assertion:x.q.question.split("\n")[0])}</div><div class="a ${st==="ok"?"c":"y"}"><b>YOURS</b><span>${md(showA(x.q,x.a))}</span></div><div class="a c"><b>CORRECT</b><span>${md(showC(x.q))}</span></div><div class="ex">${md(x.q.explanation)}</div></div>`};
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="result" aria-label="Back">${icoB}</button><h2>Review</h2></div><div class="body">${cbw.length?`<div class="sec">REVIEW THESE FIRST</div>${cbw.map(x=>card(x,1)).join("")}<div class="sec">ALL OTHER QUESTIONS</div>`:""}${rest.map(x=>card(x)).join("")}</div></div>`};
 SCR.flash = () => {
   const R = S.run;
@@ -342,16 +346,21 @@ SCR.flash = () => {
   }).join("");
 
   const bBar = typeof buddyFlashBar === "function" ? buddyFlashBar(R.msg, R.mood) : "";
+  const canBmk = !!(c.qid && c.id && !String(c.qid).startsWith("sum/"));
+  const isBmk = canBmk && typeof isBookmarked === "function" && isBookmarked(c.qid, c.id);
+  const fcBmkBtn = canBmk
+    ? `<button type="button" class="q-act-btn${isBmk ? " on" : ""}" id="fc-bmk-btn" data-a="bmk:fc" aria-pressed="${isBmk}" aria-label="${isBmk ? "Remove bookmark" : "Bookmark card"}">${icoStar(isBmk)}</button>`
+    : "";
 
   return `<div class="scr">` +
-    `<div class="qtop"><button class="iconb" data-a="fc:quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div><div class="tmr flc">${R.i + 1}/${N}</div></div>` +
+    `<div class="qtop"><button class="iconb" data-a="fc:quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div><div class="tmr flc">${R.cram ? "CRAM · " : ""}${R.i + 1}/${N}</div></div>` +
     bBar +
     `<div class="body">` +
       `<div class="fc-wrap">` +
         `<div class="card fc-card${R.flipped ? " flipped" : ""}" data-a="fc:flip" role="button" tabindex="0" aria-label="${R.flipped ? "Showing answer, tap to show question" : "Showing question, tap to reveal answer"}">` +
           `<div class="fc-top">` +
             `<span class="chip fc-tag ${c.kindCls || (c.isDue ? "c" : "b")}">${esc(String(c.tag || "RECALL").toUpperCase())}</span>` +
-            `<span class="fc-side">${R.flipped ? "ANSWER" : "QUESTION"}</span>` +
+            `<span class="fc-side">${R.flipped ? "ANSWER" : "QUESTION"}</span>` + fcBmkBtn +
           `</div>` +
           `<div class="fc-body">${R.flipped ? `<div class="fc-ans">${md(c.back)}</div>${c.explain ? `<div class="fc-exp">${md(c.explain)}</div>` : ""}${c.mastery > 0 ? `<div class="fc-mast">Current mastery: ${c.mastery}%${c.misses > 0 ? ` · missed ${c.misses}×` : ""}</div>` : ""}` : `<div class="fc-q">${md(c.front)}</div>`}</div>` +
           `<div class="fc-hint">${R.flipped ? "Tap card to see question ↻" : "Tap card to flip & check ↻"}</div>` +
@@ -388,7 +397,7 @@ SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
   return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--blud);color:#fff;box-shadow:1px 1px 0 #1c2a5e,2px 2px 0 #1c2a5e,3px 3px 0 #1c2a5e,4px 4px 0 #1c2a5e">★</div><h1>Mixed drill done!</h1><p>${r.ok} of ${r.n} right first time · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mixed",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">ADDED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="mixed:${esc(R.mSub || S.subj)}">ANOTHER MIX ›</button></div></div>`;
  }
  if (R.flash) {
-  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--navy);color:var(--y);box-shadow:1px 1px 0 #0d1636,2px 2px 0 #0d1636,3px 3px 0 #0d1636,4px 4px 0 #0d1636">↻</div><h1>Deck complete!</h1><p>${r.ok} of ${r.n} recalled cleanly · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"flashcards",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">SAVED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.cards[i].front.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="flash:${esc(R.mSub || S.subj)}">ANOTHER DECK ↻</button></div></div>`;
+  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--navy);color:var(--y);box-shadow:1px 1px 0 #0d1636,2px 2px 0 #0d1636,3px 3px 0 #0d1636,4px 4px 0 #0d1636">↻</div><h1>${R.cram ? "Cram session done!" : "Deck complete!"}</h1><p>${r.ok} of ${r.n} recalled cleanly · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"flashcards",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">SAVED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.cards[i].front.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="${R.cram ? "cram:" + esc(R.mSub || S.subj) : "flash:" + esc(R.mSub || S.subj)}">${R.cram ? "CRAM AGAIN ↻" : "ANOTHER DECK ↻"}</button></div></div>`;
  }
  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:52px"><div class="stamp" style="background:var(--blu);color:#fff;box-shadow:1px 1px 0 var(--blud),2px 2px 0 var(--blud),3px 3px 0 var(--blud),4px 4px 0 var(--blud),5px 5px 0 var(--blud)">✓</div><h1>${R.redo?"Round done":"Lesson done"}</h1><p>${r.ok} of ${r.n} right first time · not a result</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"study",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="finback" style="flex:.6">BACK</button>${m.length?`<button class="btn" data-a="redo">REDO THE MISSED ONES</button>`:`<button class="btn" data-a="landing">TEST YOURSELF</button>`}</div></div>`};
 const iconSm=x=>x.icon&&/\.svg(?:$|\?)/i.test(x.icon)?`<img src="${esc(encPath(x.icon))}" loading="lazy" alt="">`:x.ic?x.ic.replace(/<svg /,'<svg style="width:30px;height:30px;display:block" '):`<span style="font:800 24px 'DM Sans';color:#fff">${esc(x.g)}</span>`;

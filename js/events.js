@@ -90,6 +90,35 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   }
   return;
  }
+ case"cram":if(typeof startCramMode==="function")startCramMode(v||S.subj);return;
+ case"qjump":if(typeof jumpToQuestion==="function")jumpToQuestion(v);return;
+ case"flag":{
+  if(v==="tog"&&typeof toggleFlag==="function")return toggleFlag();
+  if(v==="nav"&&typeof openFlagNav==="function")return openFlagNav();
+  if(v==="finish"&&S.run){S.run.flagWarned=true;closeModal();return finish()}
+  return;
+ }
+ case"bmk":{
+  const bmkDone=on=>{b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Remove bookmark":"Bookmark");b.innerHTML=icoStar(on);if(typeof buzz==="function")buzz(6);toast(on?"SAVED TO BOOKMARKS":"REMOVED FROM BOOKMARKS")};
+  if(v==="q"&&S.run&&S.scr==="q"){
+   const q=curQ(),qz=S.run.qz,qid=q&&((q._mQid)||(qz&&qz.qid)),subN=(q&&q._mSub)||S.subj,fileN=(q&&q._mFile)||(qz&&qz.file)||"";
+   if(!q||!qid||!q.id)return;
+   bmkDone(toggleBookmark(subN,qid,fileN,q.id));
+   return;
+  }
+  if(v==="fc"&&S.run&&S.run.flash){
+   const c=S.run.cards[S.run.i];
+   if(!c||!c.qid||!c.id)return;
+   bmkDone(toggleBookmark(c.sub,c.qid,c.file,c.id));
+   return;
+  }
+  if(v.startsWith("rv:")){
+   const parts=v.slice(3).split(":").map(decodeURIComponent);
+   if(parts.length>=4)bmkDone(toggleBookmark(parts[0],parts[1],parts[2],parts[3]));
+   return;
+  }
+  return;
+ }
  case"flash":if(typeof startFlashcards==="function")startFlashcards(v||S.subj);return;
  case"fc":{
   if(v==="flip"&&typeof flashFlip==="function")return flashFlip();

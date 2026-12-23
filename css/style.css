@@ -4550,3 +4550,103 @@ textarea::placeholder,
 .bd-win-btn {
   z-index: 3;
 }
+
+/* ===== v2.4.1: Bookmarks, Flag-for-Review + Navigator, Exam-Day Cram ===== */
+.stool.mock { grid-column: auto; }
+.stool.cram {
+  border-left: 7px solid var(--cord);
+  background: #fff5f1;
+}
+.stool.cram.wide { grid-column: 1 / -1; }
+.stool.cram .st-ic { background: var(--cord); color: #fff; }
+.stool .st-ic svg { width: 20px; height: 20px; display: block; }
+
+.q-act-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--navy);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--e-out), background var(--t-fast) var(--e-out);
+}
+.q-act-btn svg { width: 20px; height: 20px; display: block; flex: none; }
+.q-act-btn.on { background: var(--y); color: #1c2a5e; }
+.q-act-btn.flg.on { background: var(--cor); color: #1c2a5e; }
+.q-act-btn.sm { min-width: 44px; min-height: 44px; padding: 0 8px; margin-left: 6px; border-width: 0; background: transparent; }
+.q-act-btn.sm.on { background: var(--y); }
+.q-act-btn:active { transform: scale(.94); }
+.q-act-btn:focus-visible, button.segs-btn:focus-visible, .qn-cell:focus-visible {
+  outline: 3px solid var(--blud);
+  outline-offset: 2px;
+}
+.qmeta .q-act-btn:first-of-type { margin-left: auto; }
+.qmeta .q-act-btn + .q-act-btn { margin-left: 0; }
+
+button.segs-btn {
+  border: 0;
+  background: transparent;
+  padding: 17px 0;
+  margin: -17px 0;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  font: inherit;
+}
+.segs i.flg { background: var(--cor); }
+.segs i.flg.cur { background: var(--y); box-shadow: 0 0 0 2px var(--navy), 0 -4px 0 -1px var(--cor); }
+
+.qn-leg { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 12px; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.qn-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.qn-leg i { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--navy); display: inline-block; }
+.qn-leg .c-ans { background: var(--teal); }
+.qn-leg .c-flg { background: var(--cor); }
+.qn-leg .c-cur { background: var(--y); }
+.qn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; margin-bottom: 12px; max-height: 50vh; overflow-y: auto; }
+.qn-cell {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--navy);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.qn-cell.ans { background: #c9f1ea; }
+.qn-cell.flg { background: #ffd9cd; }
+.qn-cell.cur { background: var(--y); color: #1c2a5e; }
+.qn-dot { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--cord); }
+
+:root[data-theme="dark"] .stool.cram { border-left-color: var(--cor); background: var(--surf); color: var(--navy); }
+:root[data-theme="dark"] .stool.cram .st-ic { background: var(--cord); color: #fff; }
+:root[data-theme="dark"] .q-act-btn { background: var(--surf2); color: var(--navy); border-color: var(--bdr); }
+:root[data-theme="dark"] .q-act-btn.on { background: var(--y); color: #1c2a5e; border-color: var(--y); }
+:root[data-theme="dark"] .q-act-btn.flg.on { background: var(--cor); border-color: var(--cor); }
+:root[data-theme="dark"] .q-act-btn.sm { background: transparent; }
+:root[data-theme="dark"] .q-act-btn.sm.on { background: var(--y); }
+:root[data-theme="dark"] .qn-cell { background: var(--surf2); color: var(--navy); border-color: var(--bdr); }
+:root[data-theme="dark"] .qn-cell.ans { background: #1d5a52; color: #fff; }
+:root[data-theme="dark"] .qn-cell.flg { background: #7a3320; color: #fff; }
+:root[data-theme="dark"] .qn-cell.cur { background: var(--y); color: #1c2a5e; border-color: var(--y); }
+:root[data-theme="dark"] .qn-dot { background: #fff; }
+:root[data-theme="dark"] .qn-leg i { border-color: var(--bdr); }
+:root[data-theme="dark"] .qn-leg { color: var(--ink2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .q-act-btn, .qn-cell { transition: none; }
+  .q-act-btn:active { transform: none; }
+}

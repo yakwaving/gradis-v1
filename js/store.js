@@ -291,12 +291,12 @@ function exportResults(){const text=JSON.stringify({app:"gradis",version:1,expor
  download()}
 
 /* Quiz in progress: saved so it can be resumed */
-function persistRun(){const R=S.run;if(!R||S.scr!=="q"||R.redo||R.lab||R.sprint||R.mistakes||R.mixed||R.mock||R.chapfix)return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,inst:!!R.inst,seed:R.seed,i:R.i,ans:R.ans,res:R.res,conf:R.conf,stu:R.stu,checked:R.checked,left:R.left,t:R.t,ts:Date.now()}))}catch(e){console.error("Could not save quiz progress:",e)}}
+function persistRun(){const R=S.run;if(!R||S.scr!=="q"||R.redo||R.lab||R.sprint||R.mistakes||R.mixed||R.mock||R.chapfix)return;try{localStorage.setItem(K_RUN,JSON.stringify({subj:S.subj,qid:R.qz.qid,mode:R.mode,inst:!!R.inst,seed:R.seed,i:R.i,ans:R.ans,res:R.res,conf:R.conf,stu:R.stu,checked:R.checked,left:R.left,t:R.t,flags:R.flags||{},ts:Date.now()}))}catch(e){console.error("Could not save quiz progress:",e)}}
 function clearRun(){try{localStorage.removeItem(K_RUN)}catch(e){}}
 function savedRun(){try{const s=JSON.parse(localStorage.getItem(K_RUN)||"null");if(!s)return null;if(s.mode==="practice")s.mode="study";s.sub=s.subj;s.file=(s.qid||"").split("/").pop();const qz=(DATA[s.subj]||[]).find(z=>z.qid===s.qid);if(!qz)return s;s.qz=runQuiz(qz,s.mode,s.seed);if(s.i>=s.qz.questions.length)return null;return s}catch(e){return null}}
 function resumeRun(){const s=savedRun();if(!s||!s.qz){toast("NOTHING TO RESUME");return scr("home")}
   S.subj=s.subj;S.from="home";S.quiz=s.qz;S.mode=s.mode;
-  S.run={seed:s.seed,inst:!!s.inst,qz:s.qz,mode:s.mode,i:s.i,ans:s.ans,res:s.res||[],conf:s.conf||[],stu:s.stu||{},checked:!!s.checked,left:s.left,hint:false,ui:{},t:s.t||0};
+  S.run={seed:s.seed,inst:!!s.inst,qz:s.qz,mode:s.mode,i:s.i,ans:s.ans,res:s.res||[],conf:s.conf||[],stu:s.stu||{},checked:!!s.checked,left:s.left,hint:false,ui:{},t:s.t||0,flags:(s.flags&&typeof s.flags==="object")?s.flags:{}};
   if(typeof buddyOnQuizStart==="function")buddyOnQuizStart({exam:s.mode==="exam"});clearInterval(S.tm);S.tm=setInterval(tick,1000);scr("q")}
 
 /* ---------- Unified Mastery Engine & Mistake Frequency Tracker (v2.3.0) ---------- */
@@ -795,7 +795,7 @@ function todayPlanInfo() {
   /* Step 1: Clear due mistakes OR 60s Flashcard warm-up */
   const didRecallToday = todayStudy.some(e => {
     const q = String(e.q || "");
-    return q.startsWith("mistakes/") || q.startsWith("flash/") || q.startsWith("chapterfix/");
+    return q.startsWith("mistakes/") || q.startsWith("flash/") || q.startsWith("cram/") || q.startsWith("chapterfix/");
   });
   let step1;
   if (dueAll.length > 0) {
@@ -841,7 +841,7 @@ function todayPlanInfo() {
   /* Step 3: Strengthen weakest quiz or advance next chapter */
   const didTargetToday = todayExams.length > 0 || todayStudy.some(e => {
     const q = String(e.q || "");
-    return q && !q.startsWith("sprint/") && !q.startsWith("mistakes/") && !q.startsWith("flash/") && !q.startsWith("focus/");
+    return q && !q.startsWith("sprint/") && !q.startsWith("mistakes/") && !q.startsWith("flash/") && !q.startsWith("cram/") && !q.startsWith("focus/");
   });
 
   let weakTarget = null;
@@ -890,6 +890,65 @@ function todayPlanInfo() {
     : `${doneCount}/3 DONE`;
 
   return { steps, doneCount, total: 3, allDone: doneCount === 3, meta };
+}
+
+/* ---------- Question Bookmarks (v2.4.1) ---------- */
+const K_BOOKMARKS = "gradis.v1.bookmarks";
+let _BOOKMARKS = null;
+
+function loadBookmarks() {
+  if (_BOOKMARKS !== null) return _BOOKMARKS;
+  let map = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(K_BOOKMARKS) || "{}");
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) map = raw;
+  } catch (e) {
+    console.warn("Could not read Gradis Bookmarks:", e);
+    map = {};
+  }
+  _BOOKMARKS = map;
+  return _BOOKMARKS;
+}
+
+function saveBookmarks() {
+  try {
+    localStorage.setItem(K_BOOKMARKS, JSON.stringify(_BOOKMARKS || {}));
+  } catch (e) {
+    console.error("Could not save Gradis Bookmarks:", e);
+  }
+}
+
+function isBookmarked(qid, id) {
+  if (!qid || !id) return false;
+  return !!loadBookmarks()[masteryKey(qid, id)];
+}
+
+function toggleBookmark(subName, qid, file, id) {
+  if (!subName || !qid || !id) return false;
+  const map = loadBookmarks();
+  const key = masteryKey(qid, id);
+  if (map[key]) {
+    delete map[key];
+    saveBookmarks();
+    return false;
+  }
+  map[key] = {
+    sub: subName,
+    qid,
+    f: file || (String(qid).split("/").pop() || ""),
+    id,
+    t: Date.now()
+  };
+  saveBookmarks();
+  return true;
+}
+
+function allBookmarks(subjName) {
+  const map = loadBookmarks();
+  return Object.keys(map)
+    .map(key => Object.assign({ key }, map[key]))
+    .filter(x => x && x.sub && x.qid && x.id && (!subjName || x.sub === subjName))
+    .sort((a, b) => (Number(b.t) || 0) - (Number(a.t) || 0));
 }
 
 /* ---------- Offline Subject Manager (v2.3.3) ---------- */
@@ -1116,6 +1175,7 @@ function buildFullBackupPayload() {
       goal: _safeReadJsonKey("gradis.v1.goal", null),
       buddy: _safeReadJsonKey("gradis.v1.buddy", null),
       chdone: _safeReadJsonKey("gradis.v1.chdone", []),
+      bookmarks: _safeReadJsonKey("gradis.v1.bookmarks", {}),
       theme: localStorage.getItem("gradis.v1.theme") || "auto",
       typewriter: localStorage.getItem("gradis.v1.typewriter") || "0"
     }
@@ -1198,6 +1258,8 @@ function validateBackupPayload(raw) {
   const buddy = (data.buddy && typeof data.buddy === "object" && !Array.isArray(data.buddy))
     ? data.buddy
     : null;
+  /* null = an older backup that never had bookmarks (leave this device's bookmarks alone, even on Replace) */
+  const bookmarks = (data.bookmarks && typeof data.bookmarks === "object" && !Array.isArray(data.bookmarks)) ? data.bookmarks : null;
   const goal = (data.goal && typeof data.goal === "object" && data.goal.date)
     ? data.goal
     : null;
@@ -1205,7 +1267,8 @@ function validateBackupPayload(raw) {
   const typewriter = (data.typewriter === "1" || data.typewriter === "0") ? data.typewriter : null;
 
   const masteryCount = Object.keys(mastery).length;
-  if (!results.length && !study.length && !masteryCount && !buddy && !goal && !chdone.length) {
+  const bookmarkCount = bookmarks ? Object.keys(bookmarks).length : 0;
+  if (!results.length && !study.length && !masteryCount && !buddy && !goal && !chdone.length && !bookmarkCount) {
     return { ok: false, error: "This backup file appears to be empty." };
   }
 
@@ -1221,7 +1284,7 @@ function validateBackupPayload(raw) {
       trophies: buddy ? Math.max(0, Math.min(6, Number(buddy.trophies) || 0)) : 0,
       hasGoal: !!goal
     },
-    normalized: { results, study, mastery, chdone, buddy, goal, theme, typewriter }
+    normalized: { results, study, mastery, chdone, bookmarks, buddy, goal, theme, typewriter }
   };
 }
 
@@ -1298,6 +1361,18 @@ function applyBackup(normalized, mode) {
   });
   _MASTERY = curM;
   saveMastery();
+
+  /* 3b. Question Bookmarks (gradis.v1.bookmarks) */
+  if (normalized.bookmarks && typeof normalized.bookmarks === "object") {
+    const curBk = isReplace ? {} : Object.assign({}, loadBookmarks());
+    Object.keys(normalized.bookmarks).forEach(k => {
+      const inc = normalized.bookmarks[k];
+      if (!inc || typeof inc !== "object" || !inc.sub || !inc.qid || !inc.id) return;
+      if (isReplace || !curBk[k]) curBk[k] = Object.assign({}, inc);
+    });
+    _BOOKMARKS = curBk;
+    saveBookmarks();
+  }
 
   /* 4. Completed Chapters (gradis.v1.chdone). Replace with no chapters in the file: let the app re-seed from results. */
   try {
