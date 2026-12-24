@@ -7,7 +7,7 @@ function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())re
  c.style.setProperty("--ox",fwd?"-26px":"26px");nu.style.setProperty("--dx",fwd?"38px":"-38px");nu.classList.add("an");A.insertBefore(c,nu);setTimeout(()=>c.remove(),340)}
 function render(){document.querySelectorAll(".modal").forEach(m=>m.remove());const A=$("app"),old=A.firstElementChild,prev=S.shown;A.innerHTML=SCR[S.scr]();
  if(prev&&prev!==S.scr){const a=DEPTH[prev]==null?0:DEPTH[prev],b=DEPTH[S.scr]==null?0:DEPTH[S.scr];slideIn(A,old,b!==a?b>a:TABS.indexOf(S.scr)>=TABS.indexOf(prev))}
- S.shown=S.scr;bind();if(S.scr!=="q"&&typeof CALC!=="undefined"&&CALC.open){CALC.open=false;calcRender()}if(S.scr!=="focus"&&typeof buddyFocusPause==="function")buddyFocusPause();if(S.scr==="acct")acPost();if(S.scr==="q"&&typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();if(S.scr==="q")wkFit()}}
+ S.shown=S.scr;bind();if(S.scr!=="q"&&typeof CALC!=="undefined"&&CALC.open){CALC.open=false;calcRender()}if(S.scr!=="q"&&S.scr!=="flash"&&typeof scratchClose==="function")scratchClose(true);if(S.scr!=="focus"&&typeof buddyFocusPause==="function")buddyFocusPause();if(S.scr==="acct")acPost();if(S.scr==="q"&&typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();if(S.scr==="q")wkFit()}}
 const SCR={};
 const stat=n=>{const h=HIST.filter(x=>x.s===n);return{done:new Set(h.map(x=>x.q)).size,avg:h.length?Math.round(h.reduce((a,x)=>a+x.p,0)/h.length):null}};
 const sh=(d,k)=>Array.from({length:k},(_,i)=>`${i+1}px ${i+1}px 0 ${d}`).join(",");
@@ -399,6 +399,8 @@ SCR.flash = () => {
   const bBar = typeof buddyFlashBar === "function" ? buddyFlashBar(R.msg, R.mood) : "";
   const canBmk = !!(c.qid && c.id && !R.customDeck && !String(c.qid).startsWith("sum/"));
   const isBmk = canBmk && typeof isBookmarked === "function" && isBookmarked(c.qid, c.id);
+  const fcHasPad = typeof scratchHasInk === "function" && scratchHasInk();
+  const fcPadBtn = `<button type="button" class="q-act-btn pad${fcHasPad ? " has" : ""}" id="fc-pad-btn" data-a="pad:open" aria-label="Open rough-work scratchpad" title="Rough-work scratchpad">${icoPen}</button>`;
   const fcBmkBtn = canBmk
     ? `<button type="button" class="q-act-btn${isBmk ? " on" : ""}" id="fc-bmk-btn" data-a="bmk:fc" aria-pressed="${isBmk}" aria-label="${isBmk ? "Remove bookmark" : "Bookmark card"}">${icoStar(isBmk)}</button>`
     : "";
@@ -411,7 +413,7 @@ SCR.flash = () => {
         `<div class="card fc-card${R.flipped ? " flipped" : ""}" data-a="fc:flip" role="button" tabindex="0" aria-label="${R.flipped ? "Showing answer, tap to show question" : "Showing question, tap to reveal answer"}">` +
           `<div class="fc-top">` +
             `<span class="chip fc-tag ${c.kindCls || (c.isDue ? "c" : "b")}">${esc(String(c.tag || "RECALL").toUpperCase())}</span>` +
-            `<span class="fc-side">${R.flipped ? "ANSWER" : "QUESTION"}</span>` + fcBmkBtn +
+            `<span class="fc-side">${R.flipped ? "ANSWER" : "QUESTION"}</span>` + fcPadBtn + fcBmkBtn +
           `</div>` +
           `<div class="fc-body">${R.flipped ? `<div class="fc-ans">${md(c.back)}</div>${c.explain ? `<div class="fc-exp">${md(c.explain)}</div>` : ""}${c.mastery > 0 ? `<div class="fc-mast">Current mastery: ${c.mastery}%${c.misses > 0 ? ` · missed ${c.misses}×` : ""}</div>` : ""}` : `<div class="fc-q">${md(c.front)}</div>`}</div>` +
           `<div class="fc-hint">${R.flipped ? "Tap card to see question ↻" : "Tap card to flip & check ↻"}</div>` +

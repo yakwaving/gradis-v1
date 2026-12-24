@@ -4949,3 +4949,278 @@ button.segs-btn {
   border-color: var(--bdr);
   color: var(--navy);
 }
+
+/* ==========================================================================
+   v2.4.3 - Built-In Rough-Work Scratchpad (SCR.q & SCR.flash)
+   ========================================================================== */
+
+.q-act-btn.pad {
+  position: relative;
+}
+
+.q-act-btn.pad.has::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blu);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+:root[data-theme="dark"] .q-act-btn.pad.has::before {
+  box-shadow: 0 0 0 2px var(--surf);
+}
+
+.sc-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 31, 72, 0.36);
+  z-index: 88;
+}
+
+.sc-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 89;
+  max-width: 560px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 22px 22px 0 0;
+  padding: 12px 14px calc(16px + var(--sab, 0px));
+  box-shadow: 0 -8px 30px rgba(20, 31, 72, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#scratch.new .sc-sheet {
+  animation: kcup 0.24s var(--e-out);
+}
+
+.sc-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 800 13px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--navy);
+}
+
+.sc-title .gi {
+  width: 18px;
+  height: 18px;
+  color: var(--blud);
+}
+
+.sc-hacts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-tbtn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #d4def5;
+  background: #f4f7ff;
+  color: var(--navy);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.sc-tbtn .gi {
+  width: 19px;
+  height: 19px;
+}
+
+.sc-tbtn.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.sc-tbtn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.sc-x {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.sc-peek {
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #f1f5ff;
+  border-left: 4px solid var(--blu);
+  font: 700 12.5px/1.35 'DM Sans', sans-serif;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-cv-wrap {
+  position: relative;
+  width: 100%;
+  height: min(44dvh, 320px);
+  min-height: 200px;
+  border-radius: 16px;
+  border: 2px solid #cbd4ee;
+  background: #fbfcff;
+  overflow: hidden;
+}
+
+.sc-cv-wrap.grid {
+  background-image: radial-gradient(rgba(91, 140, 255, 0.28) 1.3px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+
+.sc-cv {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-grp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-pill {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd4ee;
+  background: #f4f7ff;
+  color: var(--navy);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.sc-pill .gi {
+  width: 16px;
+  height: 16px;
+}
+
+.sc-pill.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.sc-sz {
+  min-width: 64px;
+  justify-content: center;
+}
+
+.sc-dot {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.sc-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.sc-dot.c-ink { background: #1c2a5e; }
+.sc-dot.c-blu { background: #4f7cff; }
+.sc-dot.c-cor { background: #ff7a59; }
+
+.sc-dot.on {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--y);
+}
+
+/* Dark Mode for v2.4.3 */
+:root[data-theme="dark"] .sc-sheet {
+  background: var(--surf);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="dark"] .sc-title .gi {
+  color: var(--blu);
+}
+
+:root[data-theme="dark"] .sc-tbtn,
+:root[data-theme="dark"] .sc-pill {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .sc-tbtn.on,
+:root[data-theme="dark"] .sc-pill.on {
+  background: var(--blud);
+  border-color: var(--blud);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .sc-peek {
+  background: var(--surf2);
+  border-left-color: var(--blu);
+  color: var(--ink2);
+}
+
+:root[data-theme="dark"] .sc-cv-wrap {
+  background: #141c33;
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .sc-cv-wrap.grid {
+  background-image: radial-gradient(rgba(143, 176, 255, 0.22) 1.3px, transparent 1.5px);
+}
+
+:root[data-theme="dark"] .sc-dot.c-ink {
+  background: #eef3ff;
+}
+
+:root[data-theme="dark"] .sc-dot.on {
+  box-shadow: 0 0 0 2px var(--surf), 0 0 0 4.5px var(--y);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #scratch.new .sc-sheet {
+    animation: none !important;
+  }
+}

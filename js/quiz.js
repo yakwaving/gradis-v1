@@ -1204,6 +1204,8 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
  if(isPage(q)){const tc=q.type==="teach";return `<div class="scr"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div>${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
 <div class="body"><div class="qmeta"><span class="chip b">${tc?"LESSON":"SUMMARY"}</span><span class="chip">${qp.n} QUESTIONS AHEAD</span></div>${tc?teachBody(q,R):sumBody(q)}<div style="height:14px"></div></div>
 <div class="qfoot"><div class="frow">${pvB}<button class="btn" id="main" data-a="main">${tc?(teachMore(q,R)?"NEXT STEP ›":"CONTINUE ›"):"GOT IT ›"}</button></div></div></div>`}
+ const hasPad=!R.lab&&typeof scratchHasInk==="function"&&scratchHasInk();
+ const padBtn=!R.lab?`<button type="button" class="q-act-btn pad${hasPad?" has":""}" id="q-pad-btn" data-a="pad:open" aria-label="Open rough-work scratchpad" title="Rough-work scratchpad">${icoPen}</button>`:"";
  const bmkQid=q._mQid||(qz&&qz.qid);
  const isBmk=!R.lab&&bmkQid&&q.id&&typeof isBookmarked==="function"&&isBookmarked(bmkQid,q.id);
  const bmkBtn=!R.lab&&bmkQid&&q.id?`<button type="button" class="q-act-btn${isBmk?" on":""}" id="q-bmk-btn" data-a="bmk:q" aria-pressed="${!!isBmk}" aria-label="${isBmk?"Remove bookmark":"Bookmark question"}">${icoStar(isBmk)}</button>`:"";
@@ -1221,7 +1223,7 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
     return `<span class="chip mastery-tag ${q._mBucket === "weak" ? "c" : q._mBucket === "known" ? "t" : "b"}">${lbl}</span>`;
   }
   return "";
-})()}${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}${bmkBtn}${flgBtn}</div>
+})()}${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}${padBtn}${bmkBtn}${flgBtn}</div>
 ${q.stem?stemCard(q):""}${q.type==="assertion"?"":`<div class="card qcard">${q.type==="fill"?fillQ(q,a,ch,rs):md(q.question)}${img}</div>`}
 ${R.hint&&q.hint?`<div class="hbox">${gicon("lightbulb","width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:4px")} ${md(q.hint)}</div>`:""}
 ${q.flow||!replayable(q)?flowCard(q,R):""}${typeof lgFigure==="function"?lgFigure(q,R):""}${typeof axFigure==="function"?axFigure(q,R):""}${typeof nwFigure==="function"?nwFigure(q,R):""}${typeof ecFigure==="function"?ecFigure(q,R):""}${typeof psFigure==="function"?psFigure(q,R):""}${q.chart&&q.chart.kind&&q.type!=="growth"&&q.type!=="chartfill"?stCard(q.chart,stId(q,R),{}):""}${q.graph&&q.type!=="plot"?plCard(q.graph,plId(q,R),{hint:q.graph.interactive===false?"":undefined,mode:"trace"}):""}</div><div class="qpr">${wkWrap(q,R,q.labview?"":typeUI(q,a,ch,R))}${q.flow||!replayable(q)?"":flowCard(q,R)}${R.mode==="study"&&!ch&&!(R.lab&&q.labview)?`<button class="shwl" data-a="show">Show the answer</button>`:""}${fb}</div></div></div>

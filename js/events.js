@@ -25,14 +25,15 @@ function toggleTypewriter(){try{localStorage.setItem(K_TW,isTypewriterOn()?"0":"
 document.addEventListener("scroll",e=>{const t=e.target;if(t.id==="slr"){const first=t.firstElementChild,gap=parseFloat(getComputedStyle(t).columnGap)||0,i=first?Math.round(t.scrollLeft/(first.offsetWidth+gap)):0;document.querySelectorAll("#dts i").forEach((d,k)=>d.classList.toggle("on",k===i))}},true);
 document.addEventListener("scroll",e=>{const t=e.target;if(t.classList&&t.classList.contains("tk")){const i=Math.round(t.scrollLeft/t.clientWidth);t.parentNode.querySelectorAll(".tkd i").forEach((d,k)=>d.classList.toggle("on",k===i))}},true);
 function ddShut(d){d.classList.remove("open");const b=d.querySelector(".ddb");if(b)b.setAttribute("aria-expanded","false")}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".modal")){e.preventDefault();closeModal();return}
- if(S.scr==="flash"&&!document.querySelector(".modal")&&S.run&&S.run.flipped){
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&typeof SCRATCH!=="undefined"&&SCRATCH.open){e.preventDefault();scratchClose();return}if(e.key==="Escape"&&document.querySelector(".modal")){e.preventDefault();closeModal();return}
+ const padOpen=typeof SCRATCH!=="undefined"&&SCRATCH.open;
+ if(S.scr==="flash"&&!padOpen&&!document.querySelector(".modal")&&S.run&&S.run.flipped){
   if(e.key==="1"||e.key==="ArrowLeft"){e.preventDefault();if(typeof flashRate==="function")flashRate(false);return}
   if(e.key==="2"||e.key==="ArrowRight"){e.preventDefault();if(typeof flashRate==="function")flashRate(true);return}
  }
  /* div role="button" with data-a (e.g. the Trophy Shelf box): Enter or Space taps it */
  if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.getAttribute&&e.target.getAttribute("role")==="button"&&e.target.dataset&&e.target.dataset.a&&e.target.tagName!=="BUTTON"){e.preventDefault();e.target.click();return}
- if(S.scr==="flash"&&(e.key===" "||e.key==="Enter")&&!document.querySelector(".modal")&&!e.target.closest("button")){e.preventDefault();if(typeof flashFlip==="function")flashFlip();return}if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("gap")){e.preventDefault();const g=[...document.querySelectorAll(".gap")],i=g.indexOf(e.target);if(g[i+1])g[i+1].focus();else e.target.blur()}if(e.key==="Escape")document.querySelectorAll(".dd.open").forEach(ddShut)});
+ if(S.scr==="flash"&&!padOpen&&(e.key===" "||e.key==="Enter")&&!document.querySelector(".modal")&&!e.target.closest("button")){e.preventDefault();if(typeof flashFlip==="function")flashFlip();return}if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("gap")){e.preventDefault();const g=[...document.querySelectorAll(".gap")],i=g.indexOf(e.target);if(g[i+1])g[i+1].focus();else e.target.blur()}if(e.key==="Escape")document.querySelectorAll(".dd.open").forEach(ddShut)});
 function syncRail(){document.querySelectorAll(".cpl").forEach(p=>p.classList.toggle("on",!!document.querySelector('.qg[data-gi="'+p.dataset.gi+'"].open')))}
 function bind(){const g=$("gi");if(g)requestAnimationFrame(()=>{const R=S.run,m=R.qz.questions.length*2;g.style.left=Math.max(0,Math.min(100,(R.cal+m)/(2*m)*100))+"%"});
  document.querySelectorAll("[data-cu]").forEach(el=>{const to=+el.dataset.cu,d=+el.dataset.d||0;if(calm()||!isFinite(to))return;const t0=performance.now()+300,D=900;el.textContent=(0).toFixed(d);const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),v=1-Math.pow(1-k,3);el.textContent=(to*v).toFixed(d);if(k<1&&document.contains(el))requestAnimationFrame(f)};requestAnimationFrame(f)})}
@@ -129,6 +130,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   return;
  }
  case"goal":if(typeof buddyOpenGoal==="function")buddyOpenGoal();return;
+ case"pad":if(typeof scratchAction==="function")scratchAction(v);return;
  case"calco":return calcOpen();
  case"calcx":return calcClose();
  case"calc":return calcKey(v);
@@ -750,3 +752,291 @@ function deckAction(v) {
     return;
   }
 }
+
+/* ---------- Built-In Rough-Work Scratchpad (v2.4.3) ---------- */
+const SCRATCH = { open: false, tool: "pen", color: "ink", size: 0, grid: true, _drawing: false, _cur: null };
+const _SC_COLORS = {
+  ink: () => (document.documentElement.dataset.theme === "dark" ? "#eef3ff" : "#1c2a5e"),
+  blu: () => "#4f7cff",
+  cor: () => "#ff7a59"
+};
+
+function _scSlot(create) {
+  const R = typeof S !== "undefined" ? S.run : null;
+  if (!R) return null;
+  if (!R._pad) {
+    if (!create) return null;
+    R._pad = {};
+  }
+  const k = String(R.i || 0);
+  if (!R._pad[k]) {
+    if (!create) return null;
+    R._pad[k] = { strokes: [], cleared: null };
+  }
+  return R._pad[k];
+}
+
+function scratchHasInk() {
+  const slot = _scSlot(false);
+  return !!(slot && slot.strokes && slot.strokes.length > 0);
+}
+
+function _scSyncBadge() {
+  const has = scratchHasInk();
+  ["q-pad-btn", "fc-pad-btn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("has", has);
+  });
+}
+
+function _scPeekText() {
+  const R = typeof S !== "undefined" ? S.run : null;
+  if (!R) return "";
+  let raw = "";
+  if (R.flash && R.cards && R.cards[R.i]) {
+    raw = R.cards[R.i].front || "";
+  } else if (typeof curQ === "function" && curQ()) {
+    const q = curQ();
+    raw = q.type === "assertion" ? (q.assertion || "") : (q.question || "");
+  }
+  const plain = String(raw).replace(/\$\$?|\*\*|`/g, "").replace(/\s+/g, " ").trim();
+  return plain.length > 96 ? plain.slice(0, 95) + "…" : plain;
+}
+
+function _scPaintStroke(ctx, st, w, h) {
+  if (!st || !st.pts || !st.pts.length) return;
+  const isErase = st.tool === "eraser";
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.globalCompositeOperation = isErase ? "destination-out" : "source-over";
+  ctx.strokeStyle = isErase ? "#000" : ((_SC_COLORS[st.color] || _SC_COLORS.ink)());
+  ctx.lineWidth = isErase ? (st.size ? 22 : 14) : (st.size ? 5.2 : 2.6);
+
+  const pts = st.pts;
+  ctx.beginPath();
+  if (pts.length === 1) {
+    const x = pts[0][0] * w, y = pts[0][1] * h;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 0.01, y + 0.01);
+  } else {
+    ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const x1 = pts[i][0] * w, y1 = pts[i][1] * h;
+      const x2 = pts[i + 1][0] * w, y2 = pts[i + 1][1] * h;
+      ctx.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2);
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last[0] * w, last[1] * h);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function _scRedraw() {
+  const cv = document.getElementById("sc-cv");
+  if (!cv) return;
+  const rect = cv.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const bw = Math.round(rect.width * dpr);
+  const bh = Math.round(rect.height * dpr);
+  if (cv.width !== bw || cv.height !== bh) {
+    cv.width = bw;
+    cv.height = bh;
+  }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  const slot = _scSlot(false);
+  if (slot && slot.strokes) {
+    for (let i = 0; i < slot.strokes.length; i++) {
+      _scPaintStroke(ctx, slot.strokes[i], rect.width, rect.height);
+    }
+  }
+  const undoBtn = document.getElementById("sc-undo");
+  if (undoBtn) undoBtn.disabled = !(slot && (slot.strokes.length || (slot.cleared && slot.cleared.length)));
+  const clrBtn = document.getElementById("sc-clr");
+  if (clrBtn) clrBtn.disabled = !(slot && slot.strokes.length);
+}
+
+function _scBindCanvas() {
+  const cv = document.getElementById("sc-cv");
+  if (!cv) return;
+
+  const ptOf = e => {
+    const r = cv.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))),
+      Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height)))
+    ];
+  };
+
+  cv.onpointerdown = e => {
+    if (e.button && e.button !== 0) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    const slot = _scSlot(true);
+    if (!slot) return;
+    slot.cleared = null;
+    const st = {
+      tool: SCRATCH.tool,
+      color: SCRATCH.color,
+      size: SCRATCH.size,
+      pts: [ptOf(e)]
+    };
+    slot.strokes.push(st);
+    if (slot.strokes.length > 60) slot.strokes.shift();
+    SCRATCH._drawing = true;
+    SCRATCH._cur = st;
+    _scRedraw();
+    _scSyncBadge();
+  };
+
+  cv.onpointermove = e => {
+    if (!SCRATCH._drawing || !SCRATCH._cur) return;
+    e.preventDefault();
+    const p = ptOf(e);
+    const pts = SCRATCH._cur.pts;
+    const prev = pts[pts.length - 1];
+    if (!prev || Math.hypot(p[0] - prev[0], p[1] - prev[1]) > 0.0025) {
+      pts.push(p);
+      _scRedraw();
+    }
+  };
+
+  const finishStroke = e => {
+    if (!SCRATCH._drawing) return;
+    SCRATCH._drawing = false;
+    SCRATCH._cur = null;
+    try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+    _scSyncBadge();
+  };
+  cv.onpointerup = finishStroke;
+  cv.onpointercancel = finishStroke;
+}
+
+function _scRenderSheet(animate) {
+  let host = document.getElementById("scratch");
+  if (!SCRATCH.open) {
+    if (host) host.remove();
+    _scSyncBadge();
+    return;
+  }
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "scratch";
+    ($("st") || document.body).appendChild(host);
+  }
+  host.className = animate ? "new" : "";
+  const peek = _scPeekText();
+  const isPen = SCRATCH.tool === "pen";
+
+  host.innerHTML =
+    `<div class="sc-back" data-a="pad:close"></div>` +
+    `<div class="sc-sheet" role="dialog" aria-label="Rough-work scratchpad">` +
+      `<div class="sc-hd">` +
+        `<div class="sc-title">${icoPen}<span>ROUGH WORK</span></div>` +
+        `<div class="sc-hacts">` +
+          `<button type="button" class="sc-tbtn${SCRATCH.grid ? " on" : ""}" data-a="pad:grid" aria-pressed="${SCRATCH.grid}" aria-label="Toggle dot grid" title="Toggle grid">${icoGrid}</button>` +
+          `<button type="button" class="sc-tbtn" id="sc-undo" data-a="pad:undo" aria-label="Undo last stroke" title="Undo">${icoUndo}</button>` +
+          `<button type="button" class="sc-tbtn" id="sc-clr" data-a="pad:clear" aria-label="Clear scratchpad" title="Clear">${icoTrash}</button>` +
+          `<button type="button" class="iconb sc-x" data-a="pad:close" aria-label="Close scratchpad">${icoX}</button>` +
+        `</div>` +
+      `</div>` +
+      `${peek ? `<div class="sc-peek">${esc(peek)}</div>` : ""}` +
+      `<div class="sc-cv-wrap${SCRATCH.grid ? " grid" : ""}">` +
+        `<canvas id="sc-cv" class="sc-cv"></canvas>` +
+      `</div>` +
+      `<div class="sc-bar">` +
+        `<div class="sc-grp" role="group" aria-label="Tool">` +
+          `<button type="button" class="sc-pill${isPen ? " on" : ""}" data-a="pad:tool:pen" aria-pressed="${isPen}">${icoPen}<span>PEN</span></button>` +
+          `<button type="button" class="sc-pill${!isPen ? " on" : ""}" data-a="pad:tool:eraser" aria-pressed="${!isPen}">${icoEraser}<span>ERASE</span></button>` +
+        `</div>` +
+        `<div class="sc-grp" role="group" aria-label="Ink color">` +
+          `<button type="button" class="sc-dot c-ink${isPen && SCRATCH.color === "ink" ? " on" : ""}" data-a="pad:col:ink" aria-label="Ink color"></button>` +
+          `<button type="button" class="sc-dot c-blu${isPen && SCRATCH.color === "blu" ? " on" : ""}" data-a="pad:col:blu" aria-label="Blue ink"></button>` +
+          `<button type="button" class="sc-dot c-cor${isPen && SCRATCH.color === "cor" ? " on" : ""}" data-a="pad:col:cor" aria-label="Coral ink"></button>` +
+        `</div>` +
+        `<button type="button" class="sc-pill sc-sz" data-a="pad:size" aria-label="Toggle pen thickness">${SCRATCH.size ? "BOLD" : "FINE"}</button>` +
+      `</div>` +
+    `</div>`;
+
+  _scBindCanvas();
+  requestAnimationFrame(_scRedraw);
+}
+
+function scratchOpen() {
+  if (!S.run || (S.scr !== "q" && S.scr !== "flash")) return;
+  if (typeof CALC !== "undefined" && CALC.open) { CALC.open = false; if (typeof calcRender === "function") calcRender(); }
+  SCRATCH.open = true;
+  if (typeof buzz === "function") buzz(6);
+  _scRenderSheet(true);
+}
+
+function scratchClose(silent) {
+  if (!SCRATCH.open) return;
+  SCRATCH.open = false;
+  SCRATCH._drawing = false;
+  SCRATCH._cur = null;
+  _scRenderSheet(false);
+  if (!silent && typeof buzz === "function") buzz(4);
+}
+
+function scratchAction(v) {
+  if (v === "open") return scratchOpen();
+  if (v === "close") return scratchClose();
+  if (v === "grid") {
+    SCRATCH.grid = !SCRATCH.grid;
+    const wrap = document.querySelector(".sc-cv-wrap");
+    if (wrap) wrap.classList.toggle("grid", SCRATCH.grid);
+    const btn = document.querySelector('[data-a="pad:grid"]');
+    if (btn) { btn.classList.toggle("on", SCRATCH.grid); btn.setAttribute("aria-pressed", String(SCRATCH.grid)); }
+    return;
+  }
+  if (v === "size") {
+    SCRATCH.size = SCRATCH.size ? 0 : 1;
+    const btn = document.querySelector('[data-a="pad:size"]');
+    if (btn) btn.textContent = SCRATCH.size ? "BOLD" : "FINE";
+    return;
+  }
+  if (v.startsWith("tool:")) {
+    SCRATCH.tool = v.slice(5) === "eraser" ? "eraser" : "pen";
+    _scRenderSheet(false);
+    return;
+  }
+  if (v.startsWith("col:")) {
+    const c = v.slice(4);
+    if (c === "ink" || c === "blu" || c === "cor") {
+      SCRATCH.color = c;
+      SCRATCH.tool = "pen";
+      _scRenderSheet(false);
+    }
+    return;
+  }
+  if (v === "undo") {
+    const slot = _scSlot(false);
+    if (!slot) return;
+    if (slot.strokes.length) {
+      slot.strokes.pop();
+    } else if (slot.cleared && slot.cleared.length) {
+      slot.strokes = slot.cleared;
+      slot.cleared = null;
+    }
+    _scRedraw();
+    _scSyncBadge();
+    return;
+  }
+  if (v === "clear") {
+    const slot = _scSlot(false);
+    if (!slot || !slot.strokes.length) return;
+    slot.cleared = slot.strokes.slice();
+    slot.strokes = [];
+    _scRedraw();
+    _scSyncBadge();
+    toast("SCRATCHPAD CLEARED");
+    return;
+  }
+}
+
+window.addEventListener("resize", () => { if (SCRATCH.open) requestAnimationFrame(_scRedraw); });
