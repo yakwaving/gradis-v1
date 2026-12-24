@@ -5853,3 +5853,1126 @@ button.segs-btn {
   border-color: var(--cor);
   color: #ffb4a2;
 }
+
+/* ==========================================================================
+   v2.5.3 - Interactive Formula & Key-Facts Cheat Sheet + Self-Test Blur
+   ========================================================================== */
+
+.stool.sht {
+  grid-column: 1 / -1;
+  border-left: 7px solid var(--teald);
+  background: #eefaf7;
+}
+
+.stool.sht .st-ic {
+  background: var(--teald);
+  color: #fff;
+}
+
+.stool.sht .st-ic .gi {
+  width: 19px;
+  height: 19px;
+}
+
+.sh-blur-btn.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.cs-ch {
+  margin: 14px 2px 8px;
+}
+
+.cs-card {
+  padding: 13px 14px;
+  margin-bottom: 11px;
+  border-left: 8px solid var(--blu);
+}
+
+.cs-card.k-formula { border-left-color: var(--blu); }
+.cs-card.k-remember { border-left-color: var(--y); }
+.cs-card.k-dont { border-left-color: var(--cor); }
+.cs-card.k-hint { border-left-color: var(--teal); }
+.cs-card.k-note { border-left-color: var(--navy); }
+
+.cs-hd {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
+.cs-k {
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.09em;
+  color: var(--blud);
+}
+
+.cs-card.k-remember .cs-k { color: #8a5a00; }
+.cs-card.k-dont .cs-k { color: #9c3219; }
+.cs-card.k-hint .cs-k { color: #115e53; }
+.cs-card.k-note .cs-k { color: var(--ink2); }
+
+.cs-hd b {
+  font: 800 16px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.cs-body {
+  font: 600 15px/1.55 'DM Sans', sans-serif;
+  color: var(--navy);
+  transition: filter 180ms ease, opacity 180ms ease;
+}
+
+.cs-card.is-blur {
+  cursor: pointer;
+}
+
+.cs-card.is-blur:not(.rev) .cs-body {
+  filter: blur(8px);
+  opacity: 0.5;
+  user-select: none;
+  pointer-events: none;
+}
+
+.cs-cue {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 2px dashed #dbe4fa;
+  text-align: center;
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--blud);
+}
+
+/* Dark Mode for v2.5.3 */
+:root[data-theme="dark"] .stool.sht {
+  background: #143638;
+  border-left-color: var(--teal);
+}
+
+:root[data-theme="dark"] .sh-blur-btn.on {
+  background: var(--blud);
+  border-color: var(--blud);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .cs-card.k-note {
+  border-left-color: #a9b8e6;
+}
+
+:root[data-theme="dark"] .cs-k { color: #92b4ff; }
+:root[data-theme="dark"] .cs-card.k-remember .cs-k { color: #ffcb3d; }
+:root[data-theme="dark"] .cs-card.k-dont .cs-k { color: #ffb4a2; }
+:root[data-theme="dark"] .cs-card.k-hint .cs-k { color: #8cf0df; }
+
+:root[data-theme="dark"] .cs-cue {
+  border-top-color: var(--bdr);
+  color: #92b4ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-body {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   v2.5.4 - Pomodoro Study-Break Cycles & Subject-Tagged Focus Logs
+   ========================================================================== */
+
+.fcs-card.is-break .fcs-prog i {
+  background: var(--teal);
+}
+
+.fcs-card.is-break .bd-tag {
+  background: #cdf1ec;
+  color: #115e53;
+}
+
+.fcs-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 2px 8px;
+}
+
+.fcs-cyc {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 2px solid #cbd4ee;
+  background: #f4f7ff;
+  color: var(--navy);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.fcs-cyc .gi {
+  width: 16px;
+  height: 16px;
+}
+
+.fcs-cyc.on {
+  background: var(--teald);
+  border-color: var(--teald);
+  color: #fff;
+}
+
+.fcs-subs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.fcs-subs::-webkit-scrollbar {
+  display: none;
+}
+
+.fcs-sub-pill {
+  flex: none;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 2px solid #d4def5;
+  background: #fff;
+  color: var(--ink2);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.fcs-sub-pill.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.fcs-sub-pill:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Dark Mode for v2.5.4 */
+:root[data-theme="dark"] .fcs-card.is-break .bd-tag {
+  background: #15403d;
+  color: #8cf0df;
+}
+
+:root[data-theme="dark"] .fcs-cyc,
+:root[data-theme="dark"] .fcs-sub-pill {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .fcs-cyc.on {
+  background: var(--teald);
+  border-color: var(--teald);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .fcs-sub-pill.on {
+  background: var(--blud);
+  border-color: var(--blud);
+  color: #fff;
+}
+
+/* ==========================================================================
+   v2.6.0 - Mobile + PC UI/UX Overhaul (4-Tab IA, Adaptive Dual-Pane Quiz,
+            Fixed Subject Master-Detail & Full-Width Dark-Mode Labs)
+   ========================================================================== */
+
+/* ---------- 1. 4-Tab Mobile Bottom Navigation ---------- */
+.nav.nav4 {
+  gap: 6px;
+  padding: 8px 12px calc(12px + var(--sab, 0px));
+  background: rgba(238, 243, 255, 0.94);
+  border-top: 2px solid #d4def5;
+  backdrop-filter: blur(8px);
+}
+
+.nav.nav4 button {
+  height: auto;
+  min-height: 54px;
+  padding: 7px 4px 6px;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--ink2);
+  font: 800 11.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.05em;
+  transition: background var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
+}
+
+.nav.nav4 button.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 3px 0 #0d1636;
+}
+
+.nav-ic {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.nav.nav4 .nav-ic svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-dot {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.nav.nav4 button.on .nav-dot {
+  box-shadow: 0 0 0 2px var(--navy);
+}
+
+/* ---------- 2. Legibility & Bleed Container Fixes ---------- */
+.tl small,
+.rc small {
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
+}
+
+.body.bleed {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.list-pad {
+  padding: 0 20px;
+}
+
+/* ---------- 3. Streamlined TODAY (SCR.home) ---------- */
+.td-sk {
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 13px;
+  border: 2px solid var(--yd);
+  background: #fff3c4;
+  color: #7a4b00;
+  font: 800 13px/1 'DM Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.td-sk .gi {
+  width: 16px;
+  height: 16px;
+  color: var(--cor);
+}
+
+.td-wrap {
+  padding: 0 0 18px;
+}
+
+.td-hi {
+  padding-bottom: 10px;
+}
+
+.td-card {
+  margin: 0 20px 14px;
+}
+
+.today-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.today-col {
+  min-width: 0;
+}
+
+.td-onboard {
+  margin: 0 20px 14px;
+  padding: 18px 16px;
+  border: 2px solid #d4def5;
+}
+
+.td-onboard b {
+  display: block;
+  font: 800 17px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.td-onboard small {
+  display: block;
+  font: 600 14px/1.45 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-bottom: 14px;
+}
+
+.td-ob-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Unified Exam Countdown strip inside Today's Plan */
+.plan-goal {
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1.5px solid #d4def5;
+  background: #f4f7ff;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  font: 700 13px/1.2 'DM Sans', sans-serif;
+}
+
+.plan-goal.add {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--blud);
+  font-weight: 800;
+}
+
+.pg-b {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--navy);
+  color: var(--y);
+  font: 800 11.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.pg-n {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pg-r {
+  flex: none;
+  font: 800 12px/1 'DM Sans', sans-serif;
+  color: var(--ink2);
+}
+
+.pg-r.ok {
+  color: var(--teald);
+}
+
+/* 2-button Buddy bar */
+.bd-bar.bd-bar-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- 4. STUDY Hub (SCR.study) ---------- */
+.st-hero,
+.st-wide-card,
+.st-goal-row {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 16px;
+  margin-bottom: 14px;
+}
+
+.st-hero {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 4px 0 #0d1636;
+}
+
+.st-h-ic,
+.st-w-ic {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--y);
+}
+
+.st-h-ic .gi,
+.st-w-ic .gi {
+  width: 22px;
+  height: 22px;
+}
+
+.st-h-tx,
+.st-w-tx,
+.st-g-tx {
+  flex: 1;
+  min-width: 0;
+}
+
+.st-h-tx small,
+.st-w-tx small,
+.st-g-tx small {
+  display: block;
+  font: 800 11.5px/1.25 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.st-h-tx b,
+.st-w-tx b,
+.st-g-tx b {
+  display: block;
+  font: 800 18px/1.2 'DM Sans', sans-serif;
+  margin: 2px 0;
+}
+
+.study-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.st-tile {
+  border: 2px solid #d4def5;
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 128px;
+  transition: transform var(--t-fast) var(--e-out);
+}
+
+.st-tile:active {
+  transform: translateY(2px);
+}
+
+.st-tile.vault.has-due {
+  border-color: var(--cor);
+}
+
+.st-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.st-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #e6eeff;
+  color: var(--blud);
+  flex: none;
+}
+
+.st-tile.vault .st-ico { background: #ffe4dc; color: #c4492b; }
+.st-tile.focus .st-ico { background: #dff6f1; color: #1d8174; }
+.st-tile.decks .st-ico { background: #e3ebff; color: #3a5fc4; }
+.st-tile.logbook .st-ico { background: #fff3c4; color: #8a5a00; }
+
+.st-ico .gi {
+  width: 21px;
+  height: 21px;
+}
+
+.st-tile b {
+  font: 800 16px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.st-tile small {
+  font: 600 13px/1.35 'DM Sans', sans-serif;
+  color: var(--ink2);
+}
+
+.st-wide-card.labs {
+  background: linear-gradient(120deg, #273c85, #3a5fc4);
+  color: #fff;
+  box-shadow: 0 4px 0 #152459;
+}
+
+.st-goal-row {
+  border: 2px solid #d4def5;
+  padding: 13px 15px;
+}
+
+.st-g-tx small {
+  color: var(--ink2);
+}
+
+.st-g-tx b {
+  font-size: 16px;
+  color: var(--navy);
+}
+
+/* ---------- 5. Subject Tools Horizontal Rail & Collapsible Heatmap ---------- */
+.stool-rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 12px;
+  margin: 0 0 4px;
+  scrollbar-width: none;
+}
+
+.stool-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.stool-chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 13px;
+  border: 2px solid #d4def5;
+  background: #fff;
+  color: var(--navy);
+  font: 800 13px/1 'DM Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #c9d6f6;
+  transition: transform var(--t-fast) var(--e-out);
+}
+
+.stool-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #c9d6f6;
+}
+
+.stool-chip .gi {
+  width: 17px;
+  height: 17px;
+  color: var(--blud);
+}
+
+.stool-chip.cram .gi { color: var(--cord); }
+.stool-chip.sht .gi { color: var(--teald); }
+.stool-chip.flc .gi { color: var(--navy); }
+
+.hm-head.hm-tog {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.hm-card.is-col:not(.open) .hm-head.hm-tog {
+  margin-bottom: 0;
+}
+
+/* ---------- 6. Desktop Sidebar (#sbar) & Centering Polish ---------- */
+#st.wide #sbar {
+  width: 244px;
+  padding: 20px 14px;
+}
+
+#st.wide.hasbar .scr {
+  left: 244px;
+}
+
+#st.wide .sbn {
+  min-height: 46px;
+}
+
+.sbn-b {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--cor);
+  color: #fff;
+  font: 800 11.5px/1 'DM Sans', sans-serif;
+  font-style: normal;
+}
+
+#st.wide.hasbar .scr > .lb-flts {
+  padding-left: max(30px, calc((100% - 940px) / 2));
+  padding-right: max(30px, calc((100% - 940px) / 2));
+}
+
+/* Clean desktop centering for .body.bleed screens */
+#st.wide.hasbar .scr > .body.bleed {
+  padding-left: max(30px, calc((100% - 960px) / 2));
+  padding-right: max(30px, calc((100% - 960px) / 2));
+}
+
+#st.wide .body.bleed .hero,
+#st.wide .body.bleed .hi,
+#st.wide .body.bleed .td-card,
+#st.wide .body.bleed .plan-card,
+#st.wide .body.bleed .bd-card,
+#st.wide .body.bleed .td-onboard,
+#st.wide .body.bleed .stats,
+#st.wide .body.bleed .seg3,
+#st.wide .body.bleed .inst,
+#st.wide .body.bleed .sumn,
+#st.wide .body.bleed .pc-card,
+#st.wide .body.bleed .mock-diagnostic,
+#st.wide .body.bleed .sc2 {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+#st.wide .body.bleed .list-pad {
+  padding: 0;
+}
+
+/* Desktop 2-column TODAY layout */
+#st.wide .today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+#st.wide .td-body .bd-card {
+  margin: 0 0 14px;
+}
+
+#st.wide .td-body .plan-card {
+  margin: 0;
+}
+
+/* ---------- 7. Fixed PC Subject Master-Detail (.mdl) ---------- */
+#st.wide .mdl {
+  grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+#st.wide .mdl-l,
+#st.wide .mdl-r {
+  min-width: 0;
+}
+
+#st.wide .mdl-r {
+  position: sticky;
+  top: 10px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 4px;
+}
+
+#st.wide .mdl-p {
+  display: none;
+}
+
+#st.wide .mdl-p.open {
+  display: block;
+}
+
+#st.wide .mdl-phd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0 12px 18px;
+  border-left: 4px solid var(--sc);
+}
+
+#st.wide .mdl-phd .lbl {
+  display: block;
+  margin-bottom: 2px;
+}
+
+#st.wide .mdl-phd b {
+  font: 800 18px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+#st.wide .mdl-arr {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  transform: none !important;
+  opacity: 0.45;
+}
+
+#st.wide .mdl .qg.open .mdl-arr {
+  opacity: 1;
+  color: var(--blud);
+}
+
+@media (max-width: 1060px) {
+  #st.wide .mdl {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  #st.wide .mdl-r {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* ---------- 8. Fixed Desktop In-Quiz (SCR.q) Adaptive Dual-Pane ---------- */
+.qtop-in,
+.qfoot-in,
+.qws {
+  width: 100%;
+}
+
+.qtop-in {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.qpr-lbl {
+  display: none;
+}
+
+#st.wide .qtop-in,
+#st.wide .qfoot-in,
+#st.wide .qws {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+#st.wide .scr > .body.qbody {
+  padding-left: 34px;
+  padding-right: 34px;
+}
+
+#st.wide .qws > .qmeta {
+  margin: 4px 0 14px;
+}
+
+/* True independent dual-pane scroll for split questions (MCQ, True/False, Assertion, Short, Numeric, Math, Code) */
+#st.wide .scr > .body.qbody.qm-split {
+  overflow: hidden;
+  padding-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+#st.wide .qm-split .qws {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+#st.wide .qpg.qpg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 28px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+#st.wide .qpg.qpg-split .qpl,
+#st.wide .qpg.qpg-split .qpr {
+  display: block;
+  position: static;
+  min-width: 0;
+  max-height: none;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 2px 6px 14px 2px;
+}
+
+#st.wide .qpg.qpg-split .qpr {
+  border-left: 2px solid #d4def5;
+  padding-left: 26px;
+}
+
+#st.wide .qpg.qpg-split .qpr-lbl {
+  display: block;
+  font: 800 11.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--ink2);
+  margin: 2px 0 10px;
+}
+
+#st.wide .qpg.qpg-split .qcard,
+#st.wide .qpg.qpg-split .assert {
+  margin-top: 0;
+}
+
+/* Single-column centered layout for Fill-in-the-Gaps */
+#st.wide .qm-single .qws {
+  max-width: 820px;
+}
+
+#st.wide .qpg.qpg-single {
+  display: block;
+}
+
+#st.wide .qpg.qpg-single .qpl,
+#st.wide .qpg.qpg-single .qpr {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+}
+
+/* Full-width workspace below prompt for wide interactive questions (matching, grid, diagrams, circuits, SQL, etc.) */
+#st.wide .qm-wide .qws {
+  max-width: 1120px;
+}
+
+#st.wide .qpg.qpg-wide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#st.wide .qpg.qpg-wide .qpl,
+#st.wide .qpg.qpg-wide .qpr {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- 9. PC Interactive Labs Width Reclaim (All 14 Labs) ---------- */
+#st.wide.hasbar .scr > .body.lab2b {
+  padding: 0 24px 18px;
+  max-width: none;
+}
+
+#st.wide.hasbar .scr > .body.labland {
+  padding-left: max(28px, calc((100% - 1120px) / 2));
+  padding-right: max(28px, calc((100% - 1120px) / 2));
+  max-width: none;
+}
+
+#st.wide.hasbar .scr:has(.lab2b) > .ph {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+#st.wide .lab2 {
+  max-width: 1440px;
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+}
+
+/* ---------- 10. Dark Mode for v2.6.0 & All 14 Labs ---------- */
+:root[data-theme="dark"] .nav.nav4 {
+  background: rgba(17, 23, 42, 0.94);
+  border-top-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .nav.nav4 button.on {
+  background: var(--blud);
+  box-shadow: 0 3px 0 #1e3785;
+}
+
+:root[data-theme="dark"] .nav-dot {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+:root[data-theme="dark"] .td-sk {
+  background: #3b3114;
+  border-color: #b37a00;
+  color: #ffcb3d;
+}
+
+:root[data-theme="dark"] .td-onboard,
+:root[data-theme="dark"] .plan-goal,
+:root[data-theme="dark"] .st-tile,
+:root[data-theme="dark"] .st-goal-row,
+:root[data-theme="dark"] .stool-chip {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .plan-goal,
+:root[data-theme="dark"] .stool-chip {
+  background: var(--surf2);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .plan-goal.add {
+  color: #92b4ff;
+}
+
+:root[data-theme="dark"] .pg-b {
+  background: var(--blud);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .pg-r.ok {
+  color: #8cf0df;
+}
+
+:root[data-theme="dark"] .stool-chip {
+  box-shadow: 0 3px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .stool-chip .gi { color: #92b4ff; }
+:root[data-theme="dark"] .stool-chip.cram .gi { color: #ffb4a2; }
+:root[data-theme="dark"] .stool-chip.sht .gi { color: #8cf0df; }
+
+:root[data-theme="dark"] .st-tile.vault .st-ico { background: #47201c; color: #ffb4a2; }
+:root[data-theme="dark"] .st-tile.focus .st-ico { background: #15403d; color: #8cf0df; }
+:root[data-theme="dark"] .st-tile.decks .st-ico { background: #203161; color: #b4cbff; }
+:root[data-theme="dark"] .st-tile.logbook .st-ico { background: #3b3114; color: #ffcb3d; }
+
+:root[data-theme="dark"] #st.wide .qpg.qpg-split .qpr {
+  border-left-color: var(--bdr);
+}
+
+/* Dark mode chrome for Labs landing + 14 Builder/Physics Labs */
+:root[data-theme="dark"] .lbl-h {
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .lbl-h em {
+  background: var(--surf2);
+  color: var(--ink2);
+}
+
+:root[data-theme="dark"] .labland .labc {
+  background: var(--surf);
+  box-shadow: 0 5px 0 var(--sh);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .labland .labc:hover {
+  box-shadow: 0 9px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .lbl-go {
+  background: var(--surf2);
+}
+
+:root[data-theme="dark"] .lab2b .gpp {
+  background: var(--surf);
+  border: 2px solid var(--bdr);
+}
+
+:root[data-theme="dark"] .lab2b .gpt {
+  border-bottom-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .lab2b .lb-pt,
+:root[data-theme="dark"] .lab2b .gsh {
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .lab2b .gsv {
+  border-color: var(--ink2);
+}
+
+:root[data-theme="dark"] .lab2b .gsec {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .lab2b .lb-pad {
+  background: var(--surf2);
+  border-top-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .lab2b .lb-dk,
+:root[data-theme="dark"] .lab2b .lb-sg,
+:root[data-theme="dark"] .lab2b .lb-tile,
+:root[data-theme="dark"] .lab2b .lb-chip,
+:root[data-theme="dark"] .lab2b .lb-ri,
+:root[data-theme="dark"] .lab2b .lb-fw,
+:root[data-theme="dark"] .lab2b .lb-in,
+:root[data-theme="dark"] .lab2b .lb-rb {
+  background: var(--surf);
+  border-color: var(--bdr);
+  color: var(--navy);
+  box-shadow: 0 3px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .lab2b .lb-dk.on,
+:root[data-theme="dark"] .lab2b .lb-sg.on,
+:root[data-theme="dark"] .lab2b .lb-tile.on {
+  background: var(--blud);
+  border-color: var(--blud);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .lab2b .lb-hint,
+:root[data-theme="dark"] .lab2b .dg-lb {
+  color: var(--ink2);
+}
+
+:root[data-theme="dark"] .lab2b .vbcv {
+  border-color: var(--bdr);
+  box-shadow: 0 7px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .lab2b .lk-paper {
+  background: var(--surf);
+  border-color: var(--bdr);
+  box-shadow: 0 7px 0 var(--sh);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .lab2b .cd-code,
+:root[data-theme="dark"] .lab2b .cd-edit,
+:root[data-theme="dark"] .lab2b .qy-t,
+:root[data-theme="dark"] .lab2b .qy-help,
+:root[data-theme="dark"] .lab2b .qy-cl,
+:root[data-theme="dark"] .lab2b .qy-ed textarea {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .lab2b .qy-help code,
+:root[data-theme="dark"] .lab2b .qy-card code,
+:root[data-theme="dark"] .lab2b .qy-t code {
+  background: var(--surf);
+  color: #b4cbff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav.nav4 button,
+  .st-tile,
+  .stool-chip {
+    transition: none !important;
+  }
+}

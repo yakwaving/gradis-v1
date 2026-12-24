@@ -38,7 +38,7 @@ function syncRail(){document.querySelectorAll(".cpl").forEach(p=>p.classList.tog
 function bind(){const g=$("gi");if(g)requestAnimationFrame(()=>{const R=S.run,m=R.qz.questions.length*2;g.style.left=Math.max(0,Math.min(100,(R.cal+m)/(2*m)*100))+"%"});
  document.querySelectorAll("[data-cu]").forEach(el=>{const to=+el.dataset.cu,d=+el.dataset.d||0;if(calm()||!isFinite(to))return;const t0=performance.now()+300,D=900;el.textContent=(0).toFixed(d);const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),v=1-Math.pow(1-k,3);el.textContent=(to*v).toFixed(d);if(k<1&&document.contains(el))requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function save(){const b=document.querySelector(".body");if(b)S.run.keepScroll=b.scrollTop}
-document.addEventListener("input",e=>{if(e.target.id==="sq"){S.q=e.target.value;$("sl").innerHTML=subRows();return}if(typeof deckOnInput==="function"&&deckOnInput(e.target))return;const R=S.run;if(!R||S.scr!=="q")return;const q=curQ(),t=e.target;
+document.addEventListener("input",e=>{if(e.target.id==="sq"){S.q=e.target.value;$("sl").innerHTML=subRows();return}if(e.target.id==="sh-q"){S.shQ=e.target.value;const sb=$("sh-body");if(sb&&typeof sheetBodyHtml==="function")sb.innerHTML=sheetBodyHtml(S.subj);return}if(typeof deckOnInput==="function"&&deckOnInput(e.target))return;const R=S.run;if(!R||S.scr!=="q")return;const q=curQ(),t=e.target;
  if(t.dataset.gap!=null){R.ans[R.i][+t.dataset.gap]=t.value;t.classList.toggle("has",!!t.value);t.style.width=gapW(t.value)+"px"}else if(t.id==="sh"||t.id==="sqe"||t.id==="exe")R.ans[R.i]=t.value;else if(t.id==="nv")R.ans[R.i].v=t.value;else if(t.id==="nu")R.ans[R.i].u=t.value;else if(t.dataset.g!=null)R.ans[R.i][t.dataset.g]=t.value;else if(t.dataset.st!=null)R.ans[R.i].x[+t.dataset.st]=t.value;else if(t.dataset.fc!=null)R.ans[R.i].text[t.dataset.fc]=t.value;else if(t.dataset.bf!=null)R.ans[R.i].f=t.value;else if(t.dataset.mt!=null){mathInput(t,R.ans[R.i]);return}
  refreshBtn()});
 /* tapping the text box of a node that also asks for its shape selects that node's slot, so the next shape tapped lands there */
@@ -59,6 +59,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"mixed":if(typeof startMixedDrill==="function")startMixedDrill(v||S.subj);return;
  case"mock":if(typeof mockAction==="function")mockAction(v);return;
  case"hm":{
+  if(v.startsWith("tog:")){
+   const sName=decodeURIComponent(v.slice(4));
+   S.hmOpen=S.hmOpen||{};
+   S.hmOpen[sName]=!S.hmOpen[sName];
+   if(S.scr==="list")scr("list");
+   return;
+  }
   if(v.startsWith("jump:")){
    const gi=Number(v.slice(5));
    S.open=S.open||{};
@@ -94,6 +101,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"cram":if(typeof startCramMode==="function")startCramMode(v||S.subj);return;
  case"decks":if(typeof deckAction==="function")deckAction(v);return;
  case"note":if(typeof noteAction==="function")noteAction(v);return;
+ case"sheet":if(typeof sheetAction==="function")sheetAction(v);return;
  case"qjump":if(typeof jumpToQuestion==="function")jumpToQuestion(v);return;
  case"flag":{
   if(v==="tog"&&typeof toggleFlag==="function")return toggleFlag();
@@ -136,7 +144,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"calcx":return calcClose();
  case"calc":return calcKey(v);
  case"finback":{const i=DATA[S.subj]?DATA[S.subj].indexOf(S.quiz):-1;scr("list");const el=i>=0&&document.querySelector('[data-a="quiz:'+i+'"]');if(el){const g=el.closest(".qg");if(g&&!g.classList.contains("open")){const h=g.querySelector("[data-a^=grp]");if(h)h.click()}const bd=document.querySelector(".body");el.scrollIntoView({block:"center"})}return}
- case"tab":S.tab=v;return scr(v==="results"?"hist":v);
+ case"tab":if(v==="labs"&&typeof SCR.labs!=="function")return;S.tab=v;return scr(v==="results"?"hist":v);
  case"subjgo":{const j=v.lastIndexOf(":"),n=v.slice(0,j),f=v.slice(j+1);S.from=f;return openSubject(n)}
  case"quizgo":{const j=v.lastIndexOf(":"),n=v.slice(0,j),i=v.slice(j+1);S.from="home";return openQuizLazy(n,+i,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;S.mode="study";scr("landing")})}
  case"continue":{const nu=nextUpLazy();if(nu)return openQuizLazy(nu.sub,nu.quiz?nu.quiz.file:null,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;S.mode="study";scr("landing")});return scr("subjects")}
@@ -158,10 +166,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"rsub":S.rsub=v;return scr("subres");
  case"backres":S.tab="results";return scr("hist");
  case"flt":S.flt=v;return scr("subjects");
- case"grp":{if(window.WIDE&&document.querySelector(".mdl")){S.open=S.open||{};const hs=[...document.querySelectorAll(".mdl-l .qg")],ps=[...document.querySelectorAll(".mdl-p")],cur=hs.find(x=>x.classList.contains("open")),tg=hs.find(x=>x.dataset.gi===v),was=cur===tg;
-   hs.forEach(x=>{const on=!was&&x===tg;x.classList.toggle("open",on);const h=x.querySelector(".qg-h");if(h)h.setAttribute("aria-expanded",on);S.open[S.subj+"|"+x.dataset.gi]=on});
-   const shut=ps.filter(x=>x.classList.contains("open"));shut.forEach(x=>x.classList.remove("open"));
-   if(!was){const go=()=>{const pn=ps.find(x=>x.dataset.gi===v);if(pn)pn.classList.add("open")};if(shut.length&&!calm())setTimeout(go,300);else go()}
+ case"grp":{if(window.WIDE&&document.querySelector(".mdl")){S.open=S.open||{};const hs=[...document.querySelectorAll(".mdl-l .qg")],ps=[...document.querySelectorAll(".mdl-p")],cur=hs.find(x=>x.classList.contains("open")),tg=hs.find(x=>x.dataset.gi===v);
+   if(!tg||cur===tg)return;
+   hs.forEach(x=>{const on=x===tg;x.classList.toggle("open",on);const h=x.querySelector(".qg-h");if(h)h.setAttribute("aria-expanded",on);S.open[S.subj+"|"+x.dataset.gi]=on});
+   ps.forEach(p=>p.classList.toggle("open",p.dataset.gi===v));
+   const mr=$("mdl-r");if(mr)mr.scrollTop=0;
    return}
   const key=S.subj+"|"+v,el=b.closest(".qg"),o=!el.classList.contains("open");S.open=S.open||{};S.open[key]=o;el.classList.toggle("open",o);b.setAttribute("aria-expanded",o);syncRail();return}
  case"chj":{const key=S.subj+"|";S.open=S.open||{};document.querySelectorAll(".qg").forEach(el=>{const on=el.dataset.gi===v;el.classList.toggle("open",on);S.open[key+el.dataset.gi]=on;const h=el.querySelector(".qg-h");if(h)h.setAttribute("aria-expanded",on)});syncRail();const tg=document.querySelector('.qg[data-gi="'+v+'"]');setTimeout(()=>{if(tg)tg.scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"})},calm()?0:340);return}
@@ -181,6 +190,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"tw":toggleTypewriter();closeModal();return settingsModal();
  case"offline":offlineAction(v);return;
  case"backup":backupAction(v);return;
+ case"sharecard":if(typeof exportProgressCard==="function")exportProgressCard();return;
  case"export":backupAction("open");return;
  case"clear":return modal(`<h3>Delete all results?</h3><p>This removes your scores and history from this device. It can't be undone.</p><button class="btn" data-a="clear2" style="background:var(--cor);box-shadow:1px 1px 0 var(--cord),2px 2px 0 var(--cord),3px 3px 0 var(--cord),4px 4px 0 var(--cord)">DELETE</button><button class="btn w" data-a="keep" style="margin-bottom:0">CANCEL</button>`);
  case"clear2":HIST=[];saveHist();clearRun();closeModal();S.tab="home";return scr("home");
@@ -617,7 +627,7 @@ function _openDeckImportConfirm() {
 
 function deckAction(v) {
   if (v === "open") {
-    S.tab = "subjects";
+    S.tab = "study";
     return scr("decks");
   }
   if (v === "new") {
@@ -1101,7 +1111,7 @@ function _refreshAfterNote() {
 
 function noteAction(v) {
   if (v === "logbook") {
-    S.tab = "results";
+    S.tab = "study";
     S.logFlt = "all";
     return scr("logbook");
   }
@@ -1190,3 +1200,325 @@ function noteAction(v) {
     return;
   }
 }
+
+/* ---------- Formula & Key-Facts Cheat Sheet Controller (v2.5.3) ---------- */
+function sheetAction(v) {
+  if (v.startsWith("open:")) {
+    const name = v.slice(5) || S.subj;
+    S.subj = name;
+    S.shQ = "";
+    S.shFlt = "all";
+    S.shBlur = false;
+    S.shRev = {};
+    return scr("sheet");
+  }
+  if (v.startsWith("flt:")) {
+    S.shFlt = v.slice(4) || "all";
+    const sb = $("sh-body");
+    if (sb && typeof sheetBodyHtml === "function") {
+      sb.innerHTML = sheetBodyHtml(S.subj);
+      document.querySelectorAll(".lb-flts .lb-flt").forEach(btn => {
+        btn.classList.toggle("on", btn.dataset.a === "sheet:flt:" + S.shFlt);
+      });
+    } else {
+      scr("sheet");
+    }
+    return;
+  }
+  if (v === "blur") {
+    S.shBlur = !S.shBlur;
+    S.shRev = {};
+    if (typeof buzz === "function") buzz(6);
+    if (S.shBlur) toast("SELF-TEST ON · TAP CARDS TO REVEAL");
+    return scr("sheet");
+  }
+  if (v.startsWith("rev:") && S.shBlur) {
+    const id = v.slice(4);
+    S.shRev = S.shRev || {};
+    const on = !S.shRev[id];
+    S.shRev[id] = on;
+    const card = document.getElementById("cs-" + id);
+    if (card) {
+      card.classList.toggle("rev", on);
+      const cue = card.querySelector(".cs-cue");
+      if (cue) cue.textContent = on ? "TAP TO HIDE" : "TAP TO REVEAL";
+    }
+    if (typeof buzz === "function") buzz(4);
+    return;
+  }
+}
+
+/* ---------- Shareable Offline Progress Card PNG (v2.5.4) ---------- */
+function _pcRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function exportProgressCard() {
+  try {
+    const W = 900, H = 1120;
+    const cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext("2d");
+
+    /* Background */
+    ctx.fillStyle = "#1c2a5e";
+    ctx.fillRect(0, 0, W, H);
+
+    /* Subtle top accent bar */
+    ctx.fillStyle = "#ffcb3d";
+    ctx.fillRect(0, 0, W, 14);
+
+    /* Header */
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 44px 'DM Sans', system-ui, sans-serif";
+    ctx.fillText("gradis", 60, 92);
+
+    const dateStr = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    ctx.fillStyle = "#b9c8f4";
+    ctx.font = "700 22px 'DM Sans', system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText("STUDY PROGRESS · " + dateStr.toUpperCase(), W - 60, 88);
+    ctx.textAlign = "left";
+
+    /* Stats */
+    const sk = typeof streakInfo === "function" ? streakInfo() : { cur: 0, best: 0 };
+    const totalQ = Array.isArray(HIST) ? HIST.length : 0;
+    const overallAvg = totalQ ? Math.round(HIST.reduce((a, h) => a + h.p, 0) / totalQ) : 0;
+    const cm = typeof consistencyMapData === "function" ? consistencyMapData() : { days: [], activeDays: 0, totalSessions: 0 };
+
+    const tiles = [
+      { lbl: "DAY STREAK", val: String(sk.cur), sub: "Best: " + sk.best, col: "#ffcb3d" },
+      { lbl: "QUIZZES", val: String(totalQ), sub: overallAvg ? "Avg " + overallAvg + "%" : "Getting started", col: "#5b8cff" },
+      { lbl: "28-DAY ACTIVE", val: cm.activeDays + "/28", sub: cm.totalSessions + " sessions", col: "#2fb5a3" }
+    ];
+
+    const tw = 246, gap = 21;
+    tiles.forEach((t, idx) => {
+      const tx = 60 + idx * (tw + gap), ty = 136;
+      _pcRoundRect(ctx, tx, ty, tw, 170, 22);
+      ctx.fillStyle = "#263775";
+      ctx.fill();
+      ctx.fillStyle = t.col;
+      _pcRoundRect(ctx, tx, ty, tw, 10, 5);
+      ctx.fill();
+
+      ctx.fillStyle = "#b9c8f4";
+      ctx.font = "800 18px 'DM Sans', system-ui, sans-serif";
+      ctx.fillText(t.lbl, tx + 22, ty + 46);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 54px 'DM Sans', system-ui, sans-serif";
+      ctx.fillText(t.val, tx + 22, ty + 114);
+
+      ctx.fillStyle = "#d5e0ff";
+      ctx.font = "700 20px 'DM Sans', system-ui, sans-serif";
+      ctx.fillText(t.sub, tx + 22, ty + 148);
+    });
+
+    /* 28-Day Consistency Mini-Grid Card */
+    _pcRoundRect(ctx, 60, 336, W - 120, 300, 24);
+    ctx.fillStyle = "#263775";
+    ctx.fill();
+
+    ctx.fillStyle = "#b9c8f4";
+    ctx.font = "800 19px 'DM Sans', system-ui, sans-serif";
+    ctx.fillText("28-DAY CONSISTENCY MAP", 90, 382);
+
+    const wds = ["M", "T", "W", "T", "F", "S", "S"];
+    const cellW = 86, cellH = 42, cGap = 16, gx0 = 90, gy0 = 424;
+    ctx.font = "800 16px 'DM Sans', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    wds.forEach((w, i) => {
+      ctx.fillStyle = "#95a8df";
+      ctx.fillText(w, gx0 + i * (cellW + cGap) + cellW / 2, gy0 - 12);
+    });
+    ctx.textAlign = "left";
+
+    const lvlCols = { "-1": "rgba(255,255,255,0.06)", 0: "#1a2757", 1: "#1f6f68", 2: "#2fb5a3", 3: "#5eead4" };
+    (cm.days || []).forEach((d, idx) => {
+      const col = idx % 7, row = Math.floor(idx / 7);
+      const cx = gx0 + col * (cellW + cGap), cy = gy0 + row * (cellH + 10);
+      _pcRoundRect(ctx, cx, cy, cellW, cellH, 10);
+      ctx.fillStyle = lvlCols[d.lvl] || "#1a2757";
+      ctx.fill();
+      if (d.isToday) {
+        ctx.strokeStyle = "#ffcb3d";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+    });
+
+    /* Top Subjects Card */
+    _pcRoundRect(ctx, 60, 666, W - 120, 340, 24);
+    ctx.fillStyle = "#263775";
+    ctx.fill();
+
+    ctx.fillStyle = "#b9c8f4";
+    ctx.font = "800 19px 'DM Sans', system-ui, sans-serif";
+    ctx.fillText("TOP SUBJECTS", 90, 714);
+
+    const bySub = {};
+    (Array.isArray(HIST) ? HIST : []).forEach(h => {
+      if (!h || !h.s) return;
+      (bySub[h.s] = bySub[h.s] || []).push(h.p);
+    });
+    const topSubs = Object.entries(bySub)
+      .map(([name, arr]) => ({ name, avg: Math.round(arr.reduce((a, b) => a + b, 0) / arr.length), n: arr.length }))
+      .sort((a, b) => b.avg - a.avg || b.n - a.n)
+      .slice(0, 3);
+
+    if (topSubs.length) {
+      topSubs.forEach((s, idx) => {
+        const sy = 746 + idx * 82;
+        const sObj = typeof sub === "function" ? sub(s.name) : { c: "#5b8cff" };
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 26px 'DM Sans', system-ui, sans-serif";
+        const nm = s.name.length > 26 ? s.name.slice(0, 25) + "…" : s.name;
+        ctx.fillText(nm, 90, sy + 24);
+
+        const gr = typeof grade === "function" ? grade(s.avg)[1] : "";
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffcb3d";
+        ctx.fillText(`${gr} · ${s.avg}%`, W - 90, sy + 24);
+        ctx.textAlign = "left";
+
+        _pcRoundRect(ctx, 90, sy + 38, W - 180, 18, 9);
+        ctx.fillStyle = "#182452";
+        ctx.fill();
+
+        const bw = Math.max(18, Math.round(((W - 180) * s.avg) / 100));
+        _pcRoundRect(ctx, 90, sy + 38, bw, 18, 9);
+        ctx.fillStyle = sObj.c || "#5b8cff";
+        ctx.fill();
+      });
+    } else {
+      ctx.fillStyle = "#b9c8f4";
+      ctx.font = "700 24px 'DM Sans', system-ui, sans-serif";
+      ctx.fillText("Complete your first quiz to display subject grades here.", 90, 810);
+    }
+
+    /* Footer */
+    ctx.fillStyle = "#8fa4df";
+    ctx.font = "700 20px 'DM Sans', system-ui, sans-serif";
+    ctx.fillText("Offline Exam Prep · Gradis " + (typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.5.4"), 60, H - 46);
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    const filename = `gradis-progress-${stamp}.png`;
+    const dataUrl = cv.toDataURL("image/png");
+
+    const webSave = () => {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast("PROGRESS CARD SAVED (.PNG)");
+    };
+
+    const P = window.Capacitor && window.Capacitor.Plugins;
+    if (typeof isNative === "function" && isNative() && P && P.Filesystem && P.Share) {
+      const base64 = dataUrl.split(",")[1];
+      P.Filesystem.writeFile({ path: filename, data: base64, directory: "CACHE" })
+        .then(r => P.Share.share({ title: "My Gradis Progress", files: [r.uri] }))
+        .then(() => toast("PROGRESS CARD READY TO SHARE"))
+        .catch(e => { if (!(e && /cancel/i.test(e.message || ""))) webSave(); });
+      return;
+    }
+    webSave();
+  } catch (e) {
+    console.error("Progress card export failed:", e);
+    toast("COULD NOT CREATE CARD");
+  }
+}
+
+/* ---------- PC Sidebar (#sbar) 5-Destination Upgrade & Lab Sync (v2.6.0) ---------- */
+function v26SbarUpgrade() {
+  const sb = document.getElementById("sbar");
+  if (!sb) return;
+  const dueN = typeof dueMistakes === "function" ? dueMistakes().length : 0;
+  const hasLabs = typeof SCR !== "undefined" && typeof SCR.labs === "function";
+
+  /* Determine active desktop tab from current screen */
+  const sc = (typeof S !== "undefined" && S.scr) || "home";
+  const activeTab =
+    sc === "home" ? "home" :
+    (sc === "subjects" || sc === "list" || sc === "sheet" || sc === "landing") ? "subjects" :
+    (sc === "study" || sc === "decks" || sc === "logbook" || sc === "focus") ? "study" :
+    (sc === "labs" || /^lab[a-z]+$/.test(sc)) ? "labs" :
+    (sc === "hist" || sc === "subres") ? "results" :
+    (typeof S !== "undefined" && S.tab) || "home";
+
+  /* Ensure Study button exists right after Subjects in #sbar */
+  let studyBtn = sb.querySelector('[data-a="tab:study"]');
+  const subjBtn = sb.querySelector('[data-a="tab:subjects"]');
+  if (!studyBtn && subjBtn) {
+    studyBtn = document.createElement("button");
+    studyBtn.type = "button";
+    studyBtn.className = "sbn";
+    studyBtn.dataset.a = "tab:study";
+    subjBtn.insertAdjacentElement("afterend", studyBtn);
+  }
+  if (studyBtn) {
+    studyBtn.innerHTML = `${typeof icoStudy !== "undefined" ? icoStudy : ""}<span>STUDY</span>${dueN > 0 ? `<em class="sbn-b">${dueN}</em>` : ""}`;
+  }
+
+  /* Ensure Home label reads TODAY and Results reads STATS for mobile/PC parity */
+  const homeBtn = sb.querySelector('[data-a="tab:home"]');
+  if (homeBtn && !homeBtn.dataset.v26) {
+    homeBtn.dataset.v26 = "1";
+    homeBtn.innerHTML = `${typeof icoHome !== "undefined" ? icoHome : ""}<span>TODAY</span>`;
+  }
+  const resBtn = sb.querySelector('[data-a="tab:results"]');
+  if (resBtn && !resBtn.dataset.v26) {
+    resBtn.dataset.v26 = "1";
+    resBtn.innerHTML = `${typeof icoChart !== "undefined" ? icoChart : ""}<span>STATS</span>`;
+  }
+
+  /* Ensure Labs button exists on PC when SCR.labs is loaded */
+  let labsBtn = sb.querySelector('[data-a="tab:labs"], [data-a="labs"]');
+  if (hasLabs && !labsBtn && studyBtn) {
+    labsBtn = document.createElement("button");
+    labsBtn.type = "button";
+    labsBtn.className = "sbn";
+    labsBtn.dataset.a = "tab:labs";
+    labsBtn.innerHTML = `${typeof icoLab !== "undefined" ? icoLab : ""}<span>LABS</span>`;
+    studyBtn.insertAdjacentElement("afterend", labsBtn);
+  }
+
+  /* Sync .on highlight cleanly across all 5 desktop destinations */
+  sb.querySelectorAll(".sbn").forEach(btn => {
+    const a = btn.dataset.a || "";
+    if (!a.startsWith("tab:") && a !== "labs") return;
+    const key = a === "labs" ? "labs" : a.slice(4);
+    const isOn = key === activeTab;
+    btn.classList.toggle("on", isOn);
+    btn.setAttribute("aria-current", isOn ? "page" : "false");
+  });
+}
+
+(function _wrapSbarSync() {
+  const hook = () => {
+    if (typeof window.sbarSync === "function" && !window.sbarSync._v26) {
+      const orig = window.sbarSync;
+      const wrapped = function () {
+        const res = orig.apply(this, arguments);
+        v26SbarUpgrade();
+        return res;
+      };
+      wrapped._v26 = true;
+      window.sbarSync = wrapped;
+      v26SbarUpgrade();
+    }
+  };
+  hook();
+  window.addEventListener("load", hook);
+  setTimeout(hook, 400);
+})();

@@ -270,9 +270,10 @@ function comboInfo(){let run=0,best=0,bestTs=null,last=null;
 let STUDY=[];
 function loadStudy(){try{STUDY=JSON.parse(localStorage.getItem(K_STUDY)||"[]").filter(e=>e&&e.ts)}catch(e){STUDY=[]}}
 function studyPing(done){const R=S.run;if(!R||R.redo)return;const day=dayNum(Date.now());let e=STUDY.find(x=>x.q===R.qz.qid&&dayNum(x.ts)===day);if(!e){e={ts:Date.now(),s:S.subj,q:R.qz.qid,done:false};STUDY.push(e)}if(done)e.done=true;try{localStorage.setItem(K_STUDY,JSON.stringify(STUDY.slice(-400)))}catch(x){console.error("Could not save study activity:",x)}if(typeof syncBuddyUnlocks==="function")syncBuddyUnlocks({notify:true})}
-function logFocusStudy(mins) {
+function logFocusStudy(mins, subjName) {
   const m = Math.max(1, Number(mins) || 15);
-  STUDY.push({ ts: Date.now(), s: "Focus", q: "focus/" + m + "m", done: true });
+  const tag = String(subjName || "").trim() || "Focus";
+  STUDY.push({ ts: Date.now(), s: tag, q: "focus/" + m + "m", done: true });
   try {
     localStorage.setItem(K_STUDY, JSON.stringify(STUDY.slice(-400)));
   } catch (x) {
@@ -1296,6 +1297,73 @@ function noteTagCounts() {
     if (n.tag && n.tag in counts) counts[n.tag]++;
   });
   return counts;
+}
+
+
+/* ---------- Subject Formula & Key-Facts Cheat Sheet (v2.5.3) ---------- */
+const SHEET_KINDS = [
+  ["formula", "FORMULAS"],
+  ["remember", "REMEMBER"],
+  ["dont", "TRAPS"],
+  ["hint", "TIPS"],
+  ["note", "MY NOTES"]
+];
+
+function subjectCheatSheetData(subName) {
+  const sObj = typeof getSubject === "function" ? getSubject(subName) : null;
+  const items = [];
+  const counts = { all: 0, formula: 0, remember: 0, dont: 0, hint: 0, note: 0 };
+
+  if (sObj && Array.isArray(sObj.summaries)) {
+    sObj.summaries.forEach((sm, si) => {
+      const chap = sm.chapter ? String(sm.chapter) : "General";
+      const smTitle = sm.title || "";
+      (sm.blocks || []).forEach((b, bi) => {
+        if (!b || !b.kind) return;
+        let kind = b.kind;
+        if (kind === "format" || kind === "example" || kind === "text") kind = "remember";
+        if (!(kind in counts)) return;
+        const title = String(b.title || smTitle || "").trim();
+        const body = Array.isArray(b.items)
+          ? b.items.map(x => "• " + String(x)).join("\n")
+          : String(b.text || b.body || "").trim();
+        if (!title && !body) return;
+        const id = `s_${si}_${bi}`;
+        items.push({
+          id,
+          chap,
+          kind,
+          title: title || (kind === "formula" ? "Formula" : "Key Point"),
+          body,
+          search: (chap + " " + title + " " + body).toLowerCase()
+        });
+        counts.all++;
+        counts[kind]++;
+      });
+    });
+  }
+
+  /* Include personal Error Logbook notes for this subject */
+  if (typeof allNotes === "function") {
+    allNotes({ sub: subName }).forEach((n, ni) => {
+      const tagLbl = n.tag ? n.tag.toUpperCase() : "NOTE";
+      const title = n.qs || ("Personal Note · " + tagLbl);
+      const body = n.text || ("Tagged as " + tagLbl);
+      items.push({
+        id: "n_" + ni,
+        chap: "My Error Logbook",
+        kind: "note",
+        tag: n.tag || "",
+        title,
+        body,
+        search: ("my error logbook " + tagLbl + " " + title + " " + body).toLowerCase()
+      });
+      counts.all++;
+      counts.note++;
+    });
+  }
+
+  return { items, counts };
 }
 
 /* ---------- Offline Subject Manager (v2.3.3) ---------- */

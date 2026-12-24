@@ -1189,6 +1189,30 @@ function finish(){const R=S.run;clearInterval(S.tm);R.qz.questions.forEach((q,i)
  const pb=comboInfo().best,prevP=HIST.filter(h=>h.s===S.subj).map(h=>h.p);addResult({s:S.subj,q:R.qz.qid,t:R.qz.title,p:R.pct,got:R.got,max:R.max,m:R.mock?"mock":R.inst?"practice":R.mode,cal:R.cal,cb:comboOf(R.res)});if(typeof buddyOnQuizFinish==="function")buddyOnQuizFinish();R.cbq=comboOf(R.res)[1];R.cbRec=comboInfo().best>pb&&comboInfo().best>=5;syncNow();if(!R.mock)clearRun();Sfx.result(R.pct,prevP);scr("result");Ads.afterQuiz(R.mode)}
 /* ---------- question screen ---------- */
 function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.innerHTML=SCR.q();if(slide)slideIn(A,old,slide!==-1);bind();if(typeof matchLines==="function"){matchLines();ordFlip()}if(typeof flowMount==="function"){const fq=flCur();if(fq&&$("fl"))flowMount(fq,S.run)}if(typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();wkFit()}persistRun();const b=document.querySelector(".body");if(b&&S.run.keepScroll){b.scrollTop=S.run.keepScroll}}
+/* ---------- Desktop Adaptive Question Layout Router (v2.6.0) ---------- */
+const Q_WIDE_TYPES = new Set([
+  "matching", "grid", "labelling", "flowchart", "er", "uml", "net", "graph",
+  "draw", "table", "sql", "growth", "exec", "plot", "chartfill", "circuit",
+  "kmap", "journal", "taccount", "tb", "statement", "bits", "subnet", "packet",
+  "acirc", "sim", "timing", "tree", "venn"
+]);
+function qLayoutMode(q, R) {
+  if (R && R.lab) return "lab";
+  if (!q) return "split";
+  if (q.type === "fill") return "single";
+  if (Q_WIDE_TYPES.has(q.type)) return "wide";
+  return "split";
+}
+function qRightLabel(q) {
+  if (!q) return "YOUR ANSWER";
+  if (q.type === "single" || q.type === "assertion") return "CHOOSE ONE OPTION";
+  if (q.type === "multiple") return "CHOOSE ALL THAT APPLY";
+  if (q.type === "truefalse") return "TRUE OR FALSE";
+  if (q.type === "ordering") return "ARRANGE IN ORDER";
+  if (q.type === "code") return "BUILD THE CODE";
+  if (q.type === "bugline" || q.type === "bugfix" || q.type === "stepline" || q.type === "stepfix") return "SPOT & FIX";
+  return "YOUR ANSWER";
+}
 function _qNoteHtml(qid, id, act) {
   if (!qid || !id || typeof getNote !== "function") return "";
   const n = getNote(qid, id);
@@ -1218,9 +1242,9 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
  const confH=conf?`<div class="conf${R.checked?" lock":""}"><span class="lbl">HOW SURE ARE YOU?</span><div class="row">${[["GUESS","+0.5 / 0",1],["FAIRLY SURE","+1 / −1",2],["CERTAIN","+2 / −2",3]].map((c,i)=>`<button class="${R.conf[R.i]===i?"on":""}${R.checked&&R.conf[R.i]===i&&i===2?(stateOf(rs)==="ok"?" cok":" cbad"):""}" data-a="conf:${i}"><span class="bars">${[0,1,2].map(k=>`<i style="height:${5+k*4}px;${k<=i?"":"opacity:.4"}"></i>`).join("")}</span>${c[0]}<small>${c[1]}</small></button>`).join("")}</div></div>`:"";
  const ready=R.checked||(answered(q,a)&&(!conf||R.conf[R.i]!=null));
  const qp=qpos(R),pvB=R.i>0&&!inst(R)&&!(R.mode==="exam"&&qz.timerType==="perQuestion")?`<button class="btn w pv" data-a="prev" aria-label="Previous">‹</button>`:"";
- if(isPage(q)){const tc=q.type==="teach";return `<div class="scr"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div>${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
+ if(isPage(q)){const tc=q.type==="teach";return `<div class="scr"><div class="qtop"><div class="qtop-in"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div></div>${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
 <div class="body"><div class="qmeta"><span class="chip b">${tc?"LESSON":"SUMMARY"}</span><span class="chip">${qp.n} QUESTIONS AHEAD</span></div>${tc?teachBody(q,R):sumBody(q)}<div style="height:14px"></div></div>
-<div class="qfoot"><div class="frow">${pvB}<button class="btn" id="main" data-a="main">${tc?(teachMore(q,R)?"NEXT STEP ›":"CONTINUE ›"):"GOT IT ›"}</button></div></div></div>`}
+<div class="qfoot"><div class="qfoot-in"><div class="frow">${pvB}<button class="btn" id="main" data-a="main">${tc?(teachMore(q,R)?"NEXT STEP ›":"CONTINUE ›"):"GOT IT ›"}</button></div></div></div></div>`}
  const hasPad=!R.lab&&typeof scratchHasInk==="function"&&scratchHasInk();
  const padBtn=!R.lab?`<button type="button" class="q-act-btn pad${hasPad?" has":""}" id="q-pad-btn" data-a="pad:open" aria-label="Open rough-work scratchpad" title="Rough-work scratchpad">${icoPen}</button>`:"";
  const bmkQid=q._mQid||(qz&&qz.qid);
@@ -1229,8 +1253,8 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
  const isFlg=!!(R.flags&&R.flags[R.i]);
  const flgBtn=nav?`<button type="button" class="q-act-btn flg${isFlg?" on":""}" id="q-flag-btn" data-a="flag:tog" aria-pressed="${isFlg}" aria-label="${isFlg?"Remove review flag":"Flag question for review"}">${icoFlag(isFlg)}<span>${isFlg?"FLAGGED":"FLAG"}</span></button>`:"";
  const lbl=R.mode==="study"?(R.checked?(R.i===N-1?"DONE":"NEXT ›"):(R.stu[R.i]&&R.stu[R.i].wrong?"CHECK AGAIN":"CHECK")):inst(R)&&!R.checked?"CHECK":R.i===N-1?"FINISH":"NEXT ›";
- return `<div class="scr${fresh?" fxn":""}"><div class="qtop"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button>${navWrap}${tmr}</div>${cbBar(R)}${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
-<div class="body"><div class="qpg${R.lab?" labq":""}"><div class="qpl">${R.lab?labPanel(R):""}<div class="qmeta"><span class="chip n">${qp.i} / ${qp.n}</span><span class="chip">${esc(q.label||TYPES[q.type])}</span>${(() => {
+ const qMode=qLayoutMode(q,R);
+ const qMetaHtml=`<div class="qmeta"><span class="chip n">${qp.i} / ${qp.n}</span><span class="chip">${esc(q.label||TYPES[q.type])}</span>${(() => {
   const me = !R.lab && typeof masteryGet === "function" ? masteryGet(q._mQid || (qz && qz.qid), q.id) : null;
   const stubborn = !!q._mStubborn || (typeof isStubbornMistake === "function" && isStubbornMistake(me));
   const mCnt = (me && me.m) || q._mMisses || 0;
@@ -1240,11 +1264,13 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
     return `<span class="chip mastery-tag ${q._mBucket === "weak" ? "c" : q._mBucket === "known" ? "t" : "b"}">${lbl}</span>`;
   }
   return "";
-})()}${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}${padBtn}${bmkBtn}${flgBtn}</div>
-${q.stem?stemCard(q):""}${q.type==="assertion"?"":`<div class="card qcard">${q.type==="fill"?fillQ(q,a,ch,rs):md(q.question)}${img}</div>`}
+})()}${calcOn(q,qz)?`<button class="chip nt" data-a="calco">CALC</button>`:""}${stOn(q)?`<button class="chip nt" data-a="statso">STATS</button>`:""}${R.mode==="study"?"":`<span class="chip y">${q.marks} MARK${q.marks>1?"S":""}</span>`}${R.mode==="study"&&qz.notes&&qz.notes.length?`<button class="chip nt" data-a="notes">${gicon("menu_book","width:14px;height:14px")} NOTES</button>`:""}${padBtn}${bmkBtn}${flgBtn}</div>`;
+ const qPromptHtml=q.type==="assertion"?`<div class="assert"><div class="qq"><b>ASSERTION</b>${md(q.assertion)}</div><div class="qq r"><b>REASON</b>${md(q.reason)}</div></div>`:`<div class="card qcard">${q.type==="fill"?fillQ(q,a,ch,rs):md(q.question)}${img}</div>`;
+ return `<div class="scr${fresh?" fxn":""}"><div class="qtop"><div class="qtop-in"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button>${navWrap}${tmr}</div></div>${cbBar(R)}${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
+<div class="body qbody qm-${qMode}"><div class="qws">${R.lab?"":qMetaHtml}<div class="qpg${R.lab?" labq":""} qpg-${qMode}"><div class="qpl">${R.lab?labPanel(R)+qMetaHtml:""}${q.stem?stemCard(q):""}${qPromptHtml}
 ${R.hint&&q.hint?`<div class="hbox">${gicon("lightbulb","width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:4px")} ${md(q.hint)}</div>`:""}
-${q.flow||!replayable(q)?flowCard(q,R):""}${typeof lgFigure==="function"?lgFigure(q,R):""}${typeof axFigure==="function"?axFigure(q,R):""}${typeof nwFigure==="function"?nwFigure(q,R):""}${typeof ecFigure==="function"?ecFigure(q,R):""}${typeof psFigure==="function"?psFigure(q,R):""}${q.chart&&q.chart.kind&&q.type!=="growth"&&q.type!=="chartfill"?stCard(q.chart,stId(q,R),{}):""}${q.graph&&q.type!=="plot"?plCard(q.graph,plId(q,R),{hint:q.graph.interactive===false?"":undefined,mode:"trace"}):""}</div><div class="qpr">${wkWrap(q,R,q.labview?"":typeUI(q,a,ch,R))}${q.flow||!replayable(q)?"":flowCard(q,R)}${R.mode==="study"&&!ch&&!(R.lab&&q.labview)?`<button class="shwl" data-a="show">Show the answer</button>`:""}${fb}</div></div></div>
-<div class="qfoot"${R.lab&&q.labview?' style="display:none"':""}>${confH}<div class="frow">${pvB}${hint}${calcBtn(q,qz)}<button class="btn${!ready?" off":""}" id="main" data-a="main">${lbl}</button></div></div></div>`};
+${q.flow||!replayable(q)?flowCard(q,R):""}${typeof lgFigure==="function"?lgFigure(q,R):""}${typeof axFigure==="function"?axFigure(q,R):""}${typeof nwFigure==="function"?nwFigure(q,R):""}${typeof ecFigure==="function"?ecFigure(q,R):""}${typeof psFigure==="function"?psFigure(q,R):""}${q.chart&&q.chart.kind&&q.type!=="growth"&&q.type!=="chartfill"?stCard(q.chart,stId(q,R),{}):""}${q.graph&&q.type!=="plot"?plCard(q.graph,plId(q,R),{hint:q.graph.interactive===false?"":undefined,mode:"trace"}):""}</div><div class="qpr">${qMode==="split"?`<div class="qpr-lbl">${qRightLabel(q)}</div>`:""}${wkWrap(q,R,q.labview?"":typeUI(q,a,ch,R))}${q.flow||!replayable(q)?"":flowCard(q,R)}${R.mode==="study"&&!ch&&!(R.lab&&q.labview)?`<button class="shwl" data-a="show">Show the answer</button>`:""}${fb}</div></div></div></div>
+<div class="qfoot"${R.lab&&q.labview?' style="display:none"':""}><div class="qfoot-in">${confH}<div class="frow">${pvB}${hint}${calcBtn(q,qz)}<button class="btn${!ready?" off":""}" id="main" data-a="main">${lbl}</button></div></div></div></div>`};
 const gapW=v=>Math.max(92,Math.min(240,String(v||"").length*13+40));
 function fillQ(q,a,ch,rs){const nb=q.blanks.length;return md(q.question).replace(/\{\{(\d)\}\}([.,;:!?)]*)/g,(_,k,p)=>{const i=k-1,v=a[i]||"",ok=ch&&q.blanks[i].answers.map(norm).includes(norm(v));const inp=`<input class="gap${v?" has":""}${ch?(ok?" ok":" bad"):""}" data-gap="${i}" placeholder="${k}" enterkeyhint="${i===nb-1?"done":"next"}" style="width:${gapW(v)}px" value="${esc(v)}" ${ch?"readonly":""} autocomplete="off" autocapitalize="off">`;const fix=ch&&!ok?`<span class="gfix">${esc(q.blanks[i].answers[0])}</span>`:"";return `<span class="gw">${inp}${fix}${p}</span>`})}
 function typeUI(q,a,ch,R){const lock=ch?" lock":"";
@@ -1282,7 +1308,7 @@ function typeUI(q,a,ch,R){const lock=ch?" lock":"";
  case"tree":return treeUI(q,a,ch,R);
  case"venn":return vennUI(q,a,ch,R);
  case"exec":return execUI(q,a,ch,R);
- case"assertion":return `<div class="assert"><div class="qq"><b>ASSERTION</b>${md(q.assertion)}</div><div class="qq r"><b>REASON</b>${md(q.reason)}</div></div>`+Object.keys(ASR).map(k=>{let c=a===k?" sel":"";if(ch)c=k===q.correct?" ok":a===k?" bad":"";return `<button class="opt${c}${lock}${sxc(R,k)}" data-a="as:${k}"><span class="k">${k}</span>${ASR[k]}</button>`}).join("");
+ case"assertion":return Object.keys(ASR).map(k=>{let c=a===k?" sel":"";if(ch)c=k===q.correct?" ok":a===k?" bad":"";return `<button class="opt${c}${lock}${sxc(R,k)}" data-a="as:${k}"><span class="k">${k}</span>${ASR[k]}</button>`}).join("");
  case"structured":return structUI(q,a,R)}return""}
 const MC=["#5b8cff","#ff7a59","#2fb5a3","#c58bff","#ffb400","#ff6fb5"];
 function matchUI(q,a,ch,R){const ui=R.ui,rev={};Object.entries(a).forEach(([l,r])=>rev[r]=+l);

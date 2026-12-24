@@ -1,5 +1,5 @@
 function scr(n){S.scr=n;render()}
-const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,decks:2,logbook:2,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
+const DEPTH={boot:-1,home:0,error:0,subjects:1,study:1,labs:1,hist:1,subres:2,list:2,decks:2,logbook:2,labv:2,labp:2,labc:2,labm:2,labo:2,labw:2,labdg:2,lablg:2,labpb:2,labac:2,labnw:2,labcht:2,labqy:2,labcd:2,sheet:3,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","study","hist"];
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* page transition: the old screen is copied, slides out and fades; the new one slides in. fwd=true goes deeper, false goes back. */
 function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())return;
@@ -7,7 +7,7 @@ function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())re
  c.style.setProperty("--ox",fwd?"-26px":"26px");nu.style.setProperty("--dx",fwd?"38px":"-38px");nu.classList.add("an");A.insertBefore(c,nu);setTimeout(()=>c.remove(),340)}
 function render(){document.querySelectorAll(".modal").forEach(m=>m.remove());const A=$("app"),old=A.firstElementChild,prev=S.shown;A.innerHTML=SCR[S.scr]();
  if(prev&&prev!==S.scr){const a=DEPTH[prev]==null?0:DEPTH[prev],b=DEPTH[S.scr]==null?0:DEPTH[S.scr];slideIn(A,old,b!==a?b>a:TABS.indexOf(S.scr)>=TABS.indexOf(prev))}
- S.shown=S.scr;bind();if(S.scr!=="q"&&typeof CALC!=="undefined"&&CALC.open){CALC.open=false;calcRender()}if(S.scr!=="q"&&S.scr!=="flash"&&typeof scratchClose==="function")scratchClose(true);if(S.scr!=="focus"&&typeof buddyFocusPause==="function")buddyFocusPause();if(S.scr==="acct")acPost();if(S.scr==="q"&&typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();if(S.scr==="q")wkFit()}}
+ S.shown=S.scr;bind();if(S.scr!=="q"&&typeof CALC!=="undefined"&&CALC.open){CALC.open=false;calcRender()}if(S.scr!=="q"&&S.scr!=="flash"&&typeof scratchClose==="function")scratchClose(true);if(S.scr!=="focus"&&typeof buddyFocusPause==="function")buddyFocusPause();if(S.scr==="acct")acPost();if(S.scr==="q"&&typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();if(S.scr==="q")wkFit()}if(typeof v26SbarUpgrade==="function")v26SbarUpgrade();}
 const SCR={};
 const stat=n=>{const h=HIST.filter(x=>x.s===n);return{done:new Set(h.map(x=>x.q)).size,avg:h.length?Math.round(h.reduce((a,x)=>a+x.p,0)/h.length):null}};
 const sh=(d,k)=>Array.from({length:k},(_,i)=>`${i+1}px ${i+1}px 0 ${d}`).join(",");
@@ -143,19 +143,31 @@ function heatmapCardHtml(subName, mode) {
     ? `<button type="button" class="hm-cta" data-a="hm:fix:${encodeURIComponent(subName)}:${encodeURIComponent(hm.weakest.key)}">FOCUS WEAKEST: ${esc(chLabel(subName, hm.weakest.key))} (${hm.weakest.score}%) ›</button>`
     : "";
 
-  return `<div class="card hm-card">` +
-    `<div class="hm-head">` +
-      `<div><span class="lbl">TOPIC MASTERY MAP</span><b>${hm.startedCount}/${hm.chapters.length} chapters started</b></div>` +
-      `<span class="chip ${hm.readiness >= 75 ? "t" : hm.readiness >= 45 ? "y" : "b"}">${hm.readiness}% READY</span>` +
-    `</div>` +
-    `<div class="hm-leg" aria-hidden="true">` +
-      `<span><i class="st-unseen"></i>Unseen</span>` +
-      `<span><i class="st-shaky"></i>Shaky</span>` +
-      `<span><i class="st-solid"></i>Solid</span>` +
-      `<span><i class="st-mastered"></i>Mastered</span>` +
-    `</div>` +
-    `<div class="hm-grid">${tiles}</div>` +
-    weakCta +
+  const collapsible = mode === "list";
+  const isOpen = !collapsible || !!(S.hmOpen && S.hmOpen[subName]);
+  const encSub = encodeURIComponent(subName);
+  const headHtml = collapsible
+    ? `<button type="button" class="hm-head hm-tog" data-a="hm:tog:${encSub}" aria-expanded="${isOpen}">` +
+        `<div><span class="lbl">TOPIC MASTERY MAP</span><b>${hm.startedCount}/${hm.chapters.length} chapters · ${hm.readiness}% ready</b></div>` +
+        `<span class="chip ${hm.readiness >= 75 ? "t" : hm.readiness >= 45 ? "y" : "b"}">${isOpen ? "HIDE ▴" : "MAP ▾"}</span>` +
+      `</button>`
+    : `<div class="hm-head">` +
+        `<div><span class="lbl">TOPIC MASTERY MAP</span><b>${hm.startedCount}/${hm.chapters.length} chapters started</b></div>` +
+        `<span class="chip ${hm.readiness >= 75 ? "t" : hm.readiness >= 45 ? "y" : "b"}">${hm.readiness}% READY</span>` +
+      `</div>`;
+
+  return `<div class="card hm-card${collapsible ? " is-col" : ""}${isOpen ? " open" : ""}">` +
+    headHtml +
+    (isOpen
+      ? `<div class="hm-leg" aria-hidden="true">` +
+          `<span><i class="st-unseen"></i>Unseen</span>` +
+          `<span><i class="st-shaky"></i>Shaky</span>` +
+          `<span><i class="st-solid"></i>Solid</span>` +
+          `<span><i class="st-mastered"></i>Mastered</span>` +
+        `</div>` +
+        `<div class="hm-grid">${tiles}</div>` +
+        weakCta
+      : "") +
   `</div>`;
 }
 
@@ -164,6 +176,20 @@ function todayPlanCardHtml() {
   const plan = todayPlanInfo();
   if (!plan) return "";
   const pct = Math.round((plan.doneCount / plan.total) * 100);
+  const g = typeof loadGoal === "function" ? loadGoal() : null;
+  const gDays = g && typeof goalDaysLeft === "function" ? goalDaysLeft(g) : null;
+  const gDone = typeof todaySessionsCount === "function" ? todaySessionsCount() : 0;
+  const gBadge = g && gDays != null
+    ? (gDays > 1 ? `${gDays}d left` : gDays === 1 ? "Tomorrow" : gDays === 0 ? "Exam day!" : "Done")
+    : "";
+  const goalStrip = g
+    ? `<button type="button" class="plan-goal" data-a="goal" aria-label="Edit exam countdown">` +
+        `<span class="pg-b">${esc(gBadge)}</span>` +
+        `<span class="pg-n">${esc(g.name)}</span>` +
+        `<span class="pg-r${gDone >= g.daily ? " ok" : ""}">${gDone >= g.daily ? "✓ " : ""}${gDone}/${g.daily} today</span>` +
+      `</button>`
+    : `<button type="button" class="plan-goal add" data-a="goal">+ Set exam countdown date ›</button>`;
+
   const rows = plan.steps.map((st, idx) =>
     `<button type="button" class="plan-row${st.done ? " dn" : ""}" data-a="${esc(st.act)}">` +
       `<span class="plan-ck" aria-hidden="true">${st.done ? "✓" : (idx + 1)}</span>` +
@@ -175,9 +201,10 @@ function todayPlanCardHtml() {
   return `<div class="card plan-card${plan.allDone ? " all-done" : ""}">` +
     `<div class="plan-head">` +
       `<div><span class="lbl">TODAY'S PLAN</span><b>${plan.allDone ? "All daily goals complete!" : "3 calm steps for today"}</b></div>` +
-      `<span class="chip ${plan.allDone ? "t" : "b"}">${esc(plan.meta)}</span>` +
+      `<span class="chip ${plan.allDone ? "t" : "b"}">${plan.doneCount}/${plan.total} DONE</span>` +
     `</div>` +
     `<div class="plan-bar"><i style="width:${pct}%"></i></div>` +
+    goalStrip +
     `<div class="plan-rows">${rows}</div>` +
   `</div>`;
 }
@@ -214,18 +241,23 @@ function subRows(){const q=S.q.trim().toLowerCase();
   return hd+`<div class="card srow" data-a="${r?"subjgo:"+x.n+":subjects":"toast:Quizzes for this subject are coming soon"}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${n?n+" quiz"+(n>1?"zes":"")+(st.done?" · "+st.done+" done":"")+(lastStudied(x.n)?" · studied "+lastStudied(x.n).toLowerCase():""):"Coming soon"}${offTag}</small><div class="bar"><i style="width:${pr}%;background:${x.c}"></i></div></div>${avg!=null?`<div class="gr sm">${grade(avg)[1]}</div>`:(r?(smp?'<span class="chip">SAMPLE</span>':'<span class="chip">NEW</span>'):'<span class="chip">SOON</span>')}</div>`}).join("")}
 SCR.subjects=()=>{
  const sum = typeof offlineSummary === "function" ? offlineSummary() : { readyCount: 0, totalReal: 0 };
- const dkCount = typeof loadDecks === "function" ? loadDecks().length : 0;
- const dkBtn = `<button type="button" class="off-hbtn dk-hbtn" data-a="decks:open" aria-label="Open My Custom Decks">${icoDeck}<span>DECKS${dkCount ? " · " + dkCount : ""}</span></button>`;
  const offBtn = sum.totalReal
   ? `<button type="button" class="off-hbtn" id="off-hdr-btn" data-a="offline:open" aria-label="Manage offline subjects">OFFLINE · ${sum.readyCount}/${sum.totalReal}</button>`
   : "";
- const hdrActs = `<div class="sub-hdr-acts">${dkBtn}${offBtn}</div>`;
+ const hdrActs = offBtn ? `<div class="sub-hdr-acts">${offBtn}</div>` : "";
  return `<div class="scr">${topBar("subjects", hdrActs)}
 <div class="srch">${gicon("search")}<input id="sq" placeholder="Search ${SUBJ.length} subject${SUBJ.length===1?"":"s"}" value="${esc(S.q)}" autocomplete="off"></div>
 <div class="flt">${[["all","ALL"],["started","STARTED"],["new","NOT STARTED"]].map(([k,t])=>`<button class="${S.flt===k?"on":""}" data-a="flt:${k}">${t}</button>`).join("")}</div>
 <div class="body" id="sl">${subRows()}</div>${navHtml()}</div>`;
 };
-function navHtml(){const T=[["home","HOME",icoHome],["subjects","SUBJECTS",icoBook],["results","RESULTS",icoChart]];return `<div class="nav">${T.map(([k,t,i])=>`<button class="${S.tab===k?"on":""}" data-a="tab:${k}">${i}${t}</button>`).join("")}</div>`}
+function navHtml(){
+ const dueN = typeof dueMistakes === "function" ? dueMistakes().length : 0;
+ const T = [["home","TODAY",icoHome],["subjects","SUBJECTS",icoBook],["study","STUDY",icoStudy],["results","STATS",icoChart]];
+ return `<div class="nav nav4">${T.map(([k,t,i])=>{
+  const dot = k==="study" && dueN>0 ? `<i class="nav-dot" aria-hidden="true"></i>` : "";
+  return `<button type="button" class="${S.tab===k?"on":""}" data-a="tab:${k}" aria-current="${S.tab===k?"page":"false"}"><span class="nav-ic">${i}${dot}</span><span class="nav-lb">${t}</span></button>`;
+ }).join("")}</div>`;
+}
 function consistencyCardHtml() {
   if (typeof consistencyMapData !== "function") return "";
   const cm = consistencyMapData();
@@ -253,11 +285,79 @@ function consistencyCardHtml() {
   `</div>`;
 }
 SCR.hist=()=>{
- const nCnt = typeof allNotes === "function" ? allNotes().length : 0;
- const lbBtn = `<button type="button" class="off-hbtn dk-hbtn" data-a="note:logbook" aria-label="Open Error Logbook">${icoNote}<span>LOGBOOK${nCnt ? " · " + nCnt : ""}</span></button>`;
- return `<div class="scr"><div class="top"><div class="logo">${LOGO.badge(44)}<div class="lw">results</div></div><div class="sub-hdr-acts">${lbBtn}<button class="iconb" data-a="export" aria-label="Export">${gicon("ios_share")}</button></div></div>
-<div class="body"><div id="dash">${dashHtml()}</div>${consistencyCardHtml()}<div class="sec" style="margin-top:24px">YOUR SUBJECTS</div>${resSubjects()}</div>${navHtml()}</div>`;
+ const cardBtn = `<button type="button" class="iconb" data-a="sharecard" aria-label="Share progress card PNG" title="Share progress card">${icoCard}</button>`;
+ const recent = HIST.length
+  ? `<div class="sec" style="margin-top:22px">RECENT RESULTS</div>` + HIST.slice(0, 4).map(h => {
+      const g = grade(h.p);
+      return `<div class="card hist" style="border-left:10px solid ${sub(h.s).c}"><div class="gr">${g[1]}</div><div><b>${esc(h.t)}</b><small>${h.d} · ${esc(h.m==="practice"?"EXAM · INSTANT":h.m.toUpperCase())} · ${fmt(h.got)}/${h.max} marks</small></div><div class="pc">${h.p}%</div></div>`;
+    }).join("")
+  : "";
+ return `<div class="scr"><div class="top"><div class="logo">${LOGO.badge(44)}<div class="lw">stats</div></div><div class="sub-hdr-acts">${cardBtn}<button class="iconb" data-a="export" aria-label="Backup">${gicon("ios_share")}</button></div></div>
+<div class="body"><div id="dash">${dashHtml()}</div>${consistencyCardHtml()}${recent}<div class="sec" style="margin-top:22px">YOUR SUBJECTS</div>${resSubjects()||`<div class="empty"><b>No subject results yet</b><small>Complete a graded quiz or mock exam to track subject scores.</small></div>`}</div>${navHtml()}</div>`;
 };
+
+SCR.study = () => {
+  const dueAll = typeof dueMistakes === "function" ? dueMistakes() : [];
+  const decks = typeof loadDecks === "function" ? loadDecks() : [];
+  const notes = typeof allNotes === "function" ? allNotes() : [];
+  const b = typeof loadBuddy === "function" ? loadBuddy() : { focus: 0 };
+  const mom = typeof momentumInfo === "function" ? momentumInfo() : { size: 4, label: "Warm-up" };
+  const goal = typeof loadGoal === "function" ? loadGoal() : null;
+  const gDays = goal && typeof goalDaysLeft === "function" ? goalDaysLeft(goal) : null;
+  const hasLabs = typeof SCR.labs === "function" && window.WIDE;
+
+  const dueSubTxt = dueAll.length
+    ? `${dueAll.length} due across ${new Set(dueAll.map(m => m.sub)).size} subject${new Set(dueAll.map(m => m.sub)).size === 1 ? "" : "s"}`
+    : "All caught up · zero due";
+
+  const labsCard = hasLabs
+    ? `<button type="button" class="card st-wide-card labs" data-a="tab:labs">` +
+        `<span class="st-w-ic" aria-hidden="true">${icoLab}</span>` +
+        `<span class="st-w-tx"><small>INTERACTIVE PC BENCHES</small><b>Explore ${typeof LABS !== "undefined" ? LABS.length : 14} Interactive Labs</b><small>Graphing, circuits, mechanics, optics, waves, SQL, JavaScript &amp; more</small></span>` +
+        `<span class="chip y">OPEN ›</span>` +
+      `</button>`
+    : "";
+
+  return `<div class="scr">` +
+    `${topBar("study", `<button type="button" class="off-hbtn dk-hbtn" data-a="decks:import" aria-label="Import deck JSON">${icoImport}<span>IMPORT</span></button>`)}` +
+    `<div class="body">` +
+      `<button type="button" class="card st-hero" data-a="sprint">` +
+        `<span class="st-h-ic" aria-hidden="true">${icoCram}</span>` +
+        `<span class="st-h-tx"><small>ADAPTIVE FAST DRILL · ${esc(mom.label.toUpperCase())}</small><b>Start ${mom.size}-Question Drill</b><small>Smart mix of weak spots, new questions &amp; memory refreshers</small></span>` +
+        `<span class="chip y">START ›</span>` +
+      `</button>` +
+      `<div class="study-grid">` +
+        `<button type="button" class="card st-tile vault${dueAll.length ? " has-due" : ""}" data-a="mistakes">` +
+          `<div class="st-top"><span class="st-ico" aria-hidden="true">${icoVault}</span>${dueAll.length ? `<span class="chip c">${dueAll.length} DUE</span>` : `<span class="chip t">CLEAR</span>`}</div>` +
+          `<b>Mistake Vault</b>` +
+          `<small>${esc(dueSubTxt)}</small>` +
+        `</button>` +
+        `<button type="button" class="card st-tile focus" data-a="buddy:focus">` +
+          `<div class="st-top"><span class="st-ico" aria-hidden="true">${icoTimer}</span><span class="chip b">${b.focus ? b.focus + " DONE" : "POMODORO"}</span></div>` +
+          `<b>Focus Timer</b>` +
+          `<small>Study cycles, auto tea breaks &amp; cozy rain</small>` +
+        `</button>` +
+        `<button type="button" class="card st-tile decks" data-a="decks:open">` +
+          `<div class="st-top"><span class="st-ico" aria-hidden="true">${icoDeck}</span><span class="chip">${decks.length} DECK${decks.length === 1 ? "" : "S"}</span></div>` +
+          `<b>My Decks</b>` +
+          `<small>Custom flashcards &amp; offline peer .json sharing</small>` +
+        `</button>` +
+        `<button type="button" class="card st-tile logbook" data-a="note:logbook">` +
+          `<div class="st-top"><span class="st-ico" aria-hidden="true">${icoNote}</span><span class="chip">${notes.length} NOTE${notes.length === 1 ? "" : "S"}</span></div>` +
+          `<b>Error Logbook</b>` +
+          `<small>Review why you missed questions by cause</small>` +
+        `</button>` +
+      `</div>` +
+      labsCard +
+      `<button type="button" class="card st-goal-row" data-a="goal">` +
+        `<span class="st-g-tx"><small>EXAM COUNTDOWN</small><b>${goal ? esc(goal.name) : "Set your target exam date"}</b></span>` +
+        `<span class="chip ${goal ? "b" : "y"}">${goal && gDays != null ? (gDays >= 0 ? gDays + "D LEFT" : "EDIT") : "SET ›"}</span>` +
+      `</button>` +
+    `</div>` +
+    `${navHtml()}` +
+  `</div>`;
+};
+
 /* ---------- quiz list, grouped by chapter ---------- */
 /* A quiz belongs to a chapter by its "chapter" field, or by its title ("Chapter 3 Quiz 5" -> "Chapter 3", "Tenses Quiz 2" -> "Tenses"). Short or unnamed lists stay flat. */
 const chapOf=qz=>qz.chapter||(/\s+Quiz\s+\d+$/i.test(qz.title)?qz.title.replace(/\s+Quiz\s+\d+$/i,""):"");
@@ -290,28 +390,32 @@ SCR.list=()=>{const s=sub(S.subj),subject=getSubject(S.subj),qs=DATA[S.subj]||[]
   const rail=gs.length>=3?`<div class="crail">${gs.map((g,gi)=>{const f=info[gi];return `<button class="cpl${isOpen(gi)?" on":""}" data-gi="${gi}" data-a="chj:${gi}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,32,f.all,false)}<span>${esc(f.m?"Ch "+f.m[1]:g.k.length>16?g.k.slice(0,15)+"…":g.k)}</span></button>`}).join("")}</div>`:"";
   body=cont+rail+gs.map((g,gi)=>{const f=info[gi],open=isOpen(gi),topics=f.m?`<em class="qg-tp">${esc(g.items.map(x=>x.qz.topic).filter(Boolean).join(" · "))}</em>`:"";
    return `<div class="qg${open?" open":""}" data-gi="${gi}" style="--sc:${s.c}"><button class="qg-h" data-a="grp:${gi}" aria-expanded="${open}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,54,f.all,f.nw)}<div class="qg-t"><b>${esc(g.k)}</b>${chName(S.subj,g.k)?`<em class="qg-nm">${esc(chName(S.subj,g.k))}</em>`:""}<small>${f.all?"Chapter complete":f.done+" of "+g.items.length+" done"}</small>${topics}</div>${f.avg!=null?`<div class="gr">${grade(f.avg)[1]}</div>`:""}<span class="qg-v">${gicon("keyboard_arrow_down")}</span></button><div class="qg-b"><div class="qg-c"><div class="qg-i">${g.items.map((x,n)=>qr2(x.qz,x.i,n+1,s,tagFor(x.i),n)).join("")}</div></div></div></div>`}).join("")
-  if(window.WIDE){const oi=gs.findIndex((g,gi)=>isOpen(gi));
+  if(window.WIDE){const _oi=gs.findIndex((g,gi)=>isOpen(gi)),oi=_oi>=0?_oi:0;
    body=cont+`<div class="mdl"><div class="mdl-l">${gs.map((g,gi)=>{const f=info[gi],open=gi===oi,topics=f.m?`<em class="qg-tp">${esc(g.items.map(x=>x.qz.topic).filter(Boolean).join(" · "))}</em>`:"";
-    return `<div class="qg${open?" open":""}" data-gi="${gi}" style="--sc:${s.c}"><button class="qg-h" data-a="grp:${gi}" aria-expanded="${open}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,54,f.all,f.nw)}<div class="qg-t"><b>${esc(g.k)}</b>${chName(S.subj,g.k)?`<em class="qg-nm">${esc(chName(S.subj,g.k))}</em>`:""}<small>${f.all?"Chapter complete":f.done+" of "+g.items.length+" done"}</small>${topics}</div>${f.avg!=null?`<div class="gr">${grade(f.avg)[1]}</div>`:""}<span class="qg-v">${gicon("keyboard_arrow_down")}</span></button></div>`}).join("")}</div><div class="mdl-r" style="--sc:${s.c}">${gs.map((g,gi)=>`<div class="mdl-p${gi===oi?" open":""}" data-gi="${gi}"><div class="qg-b"><div class="qg-c"><div class="qg-i">${g.items.map((x,n)=>qr2(x.qz,x.i,n+1,s,tagFor(x.i),n)).join("")}</div></div></div></div>`).join("")}</div></div>`}
+    return `<div class="qg${open?" open":""}" data-gi="${gi}" style="--sc:${s.c}"><button class="qg-h" data-a="grp:${gi}" aria-expanded="${open}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,50,f.all,f.nw)}<div class="qg-t"><b>${esc(g.k)}</b>${chName(S.subj,g.k)?`<em class="qg-nm">${esc(chName(S.subj,g.k))}</em>`:""}<small>${f.all?"Chapter complete":f.done+" of "+g.items.length+" done"}</small>${topics}</div>${f.avg!=null?`<div class="gr">${grade(f.avg)[1]}</div>`:""}<span class="qg-v mdl-arr">›</span></button></div>`}).join("")}</div><div class="mdl-r" id="mdl-r" style="--sc:${s.c}">${gs.map((g,gi)=>{const f=info[gi];return `<div class="mdl-p${gi===oi?" open":""}" data-gi="${gi}"><div class="mdl-phd"><div><span class="lbl">${esc(g.k.toUpperCase())}</span><b>${esc(chName(S.subj,g.k)||g.k)}</b></div><span class="chip">${f.done}/${g.items.length} DONE</span></div><div class="qg-i">${g.items.map((x,n)=>qr2(x.qz,x.i,n+1,s,tagFor(x.i),n)).join("")}</div></div>`}).join("")}</div></div>`}
 }
  const subDue = typeof dueMistakes === "function" ? dueMistakes(s.n).length : 0;
  const mvkBanner = subDue > 0
   ? `<div class="card mvk-bar" data-a="mistakes:${esc(s.n)}"><span class="mvk-ic" aria-hidden="true">✓</span><div class="mvk-txt"><small>MISTAKE VAULT · ${esc(s.n.toUpperCase())}</small><b>Fix ${subDue} due mistake${subDue > 1 ? "s" : ""}</b></div><span class="chip y">FIX ›</span></div>`
   : "";
  const bmkCount = typeof allBookmarks === "function" ? allBookmarks(s.n).length : 0;
- const toolsHtml = `<div class="sub-tools">` +
-  `<button type="button" class="card stool mock" data-a="mock:open:${esc(s.n)}"><span class="st-ic" aria-hidden="true">📝</span><span class="st-tx"><small>TIMED PRACTICE</small><b>Build Mock Exam</b></span></button>` +
-  (qs.length >= 2
-    ? `<button type="button" class="card stool mix" data-a="mixed:${esc(s.n)}"><span class="st-ic" aria-hidden="true">📅</span><span class="st-tx"><small>EXAM MIX</small><b>Mixed Drill (8)</b></span></button>`
+ const shInfo = typeof subjectCheatSheetData === "function" ? subjectCheatSheetData(s.n) : { counts: { all: 0 } };
+ const toolsHtml = `<div class="stool-rail" role="region" aria-label="Subject study tools">` +
+  `<button type="button" class="stool-chip mock" data-a="mock:open:${esc(s.n)}">${icoMock}<span>Mock Exam</span></button>` +
+  `<button type="button" class="stool-chip flc" data-a="flash:${esc(s.n)}">${icoDeck}<span>Flashcards</span></button>` +
+  `<button type="button" class="stool-chip cram" data-a="cram:${esc(s.n)}">${icoCram}<span>Cram${bmkCount ? " · " + bmkCount : ""}</span></button>` +
+  (shInfo.counts.all > 0
+    ? `<button type="button" class="stool-chip sht" data-a="sheet:open:${esc(s.n)}">${icoSheet}<span>Key Sheet</span></button>`
     : "") +
-  `<button type="button" class="card stool flc" data-a="flash:${esc(s.n)}"><span class="st-ic" aria-hidden="true">🗂️</span><span class="st-tx"><small>60s RECALL</small><b>Flashcards (10)</b></span></button>` +
-  `<button type="button" class="card stool cram${qs.length >= 2 ? "" : " wide"}" data-a="cram:${esc(s.n)}"><span class="st-ic" aria-hidden="true">${icoCram}</span><span class="st-tx"><small>${bmkCount ? bmkCount + " SAVED · " : ""}FAST REVIEW</small><b>Exam-Day Cram</b></span></button>` +
+  (qs.length >= 2
+    ? `<button type="button" class="stool-chip mix" data-a="mixed:${esc(s.n)}">${icoShuffle}<span>Mixed (8)</span></button>`
+    : "") +
  `</div>`;
  const hmCard = grouped ? heatmapCardHtml(s.n, "list") : "";
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div>
-<div class="body" id="list-body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${qs.length} quiz${qs.length>1?"zes":""}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div style="padding:0 20px">${mvkBanner}${toolsHtml}${hmCard}${body}</div></div></div>`};
+<div class="body bleed" id="list-body"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${qs.length} quiz${qs.length>1?"zes":""}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div class="list-pad">${mvkBanner}${toolsHtml}${hmCard}${body}</div></div></div>`};
 SCR.landing=()=>{const qz=S.quiz;if(examOnlyQuiz(qz)&&S.mode==="study")S.mode="exam";const nq=qz.questions.filter(q=>S.mode==="exam"?!q.studyOnly:!q.examOnly).length,s=sub(S.subj),tp=[...new Set(qz.questions.map(q=>q.type))],tm=qz.questions.reduce((a,q)=>a+q.marks,0);return `<div class="scr"><div class="ph"><button class="iconb" data-a="back-list" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2></div>
-<div class="body" style="padding:0"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${esc(qz.title)}</h1><p>${esc(qz.description)}</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="chip n">${esc(qz.level)}</span><span class="chip n">${esc(qz.difficulty.toUpperCase())}</span>${qz.confidence?'<span class="chip y">CONFIDENCE ON</span>':''}</div></div>
+<div class="body bleed"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${esc(qz.title)}</h1><p>${esc(qz.description)}</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="chip n">${esc(qz.level)}</span><span class="chip n">${esc(qz.difficulty.toUpperCase())}</span>${qz.confidence?'<span class="chip y">CONFIDENCE ON</span>':''}</div></div>
 <div class="stats"><div class="card stat"><b>${nq}</b><small>QUESTIONS</small></div>${S.mode==="study"?`<div class="card stat"><b>${(qz.pre||[]).length}</b><small>LESSON PAGES</small></div><div class="card stat"><b>∞</b><small>NO TIMER</small></div>`:`<div class="card stat"><b>${tm}</b><small>MARKS</small></div><div class="card stat"><b>${qz.timerType==="wholeQuiz"?Math.round(qz.totalTime/60)+"m":qz.totalTime+"s"}</b><small>${qz.timerType==="wholeQuiz"?"TOTAL":"PER QUESTION"}</small></div>`}</div>
 <div style="padding:0 20px"><div class="lbl" style="margin-bottom:8px">QUESTION TYPES</div><div style="display:flex;gap:7px;flex-wrap:wrap">${tp.map(t=>`<span class="chip">${TYPES[t]}</span>`).join("")}</div></div>
 <div class="lbl" style="margin:20px 20px 0">MODE</div><div class="seg3">${MODES.map(m=>{const off=m[0]==="study"&&examOnlyQuiz(qz);return `<button class="${S.mode===m[0]?"on":""}${off?" dis":""}" ${off?"disabled":`data-a="mode:${m[0]}"`}>${m[1]}<small>${off?"This quiz is exam only":m[2]}</small></button>`}).join("")}</div>${S.mode==="exam"?`<div class="lbl" style="margin:16px 20px 0">MARKING</div><div class="seg3 mk"><button class="${S.mark!=="instant"?"on":""}" data-a="mark:overall">AT THE END<small>Answers and marks after the last question</small></button><button class="${S.mark==="instant"?"on":""}" data-a="mark:instant">AS I GO<small>Right or wrong after each question, no going back</small></button></div>`:""}
@@ -409,7 +513,7 @@ SCR.result=()=>{const R=S.run,g=grade(R.pct);const qs=R.qz.questions;const cal=R
  const spots=[[8,0],[22,.25],[36,.1],[64,.35],[78,.05],[90,.3],[15,.5],[84,.55]];
  const cel=tone==="hi"&&first&&!calm()?`<div class="cel">${spots.map(([x,d],i)=>`<span style="left:${x}%;animation-delay:${d+.3}s">${kit(i%2?"star":"spark",{size:i%3?14:20})}</span>`).join("")}</div>`:"";
  const calMsg=cal==null?"":cal>=calMax*.5?"Your confidence matched your answers. Great calibration.":cal>=0?"Mostly well calibrated. Watch the few you were certain about.":"You were often certain and wrong. Those are the ones to review first.";
- return `<div class="scr"><div class="body" style="padding:0"><div class="rt">${cel}<div class="lbl">${esc(R.qz.title.toUpperCase())}</div><div class="stamp${tone==="hi"?" hi":""}">${g[1]}</div><h1>${g[2]}</h1><p>${R.mock?"MOCK EXAM":R.mode.toUpperCase()} · ${fmtT(R.t)} taken</p><p class="rm">${msg}</p>${prg}</div>
+ return `<div class="scr"><div class="body bleed"><div class="rt">${cel}<div class="lbl">${esc(R.qz.title.toUpperCase())}</div><div class="stamp${tone==="hi"?" hi":""}">${g[1]}</div><h1>${g[2]}</h1><p>${R.mock?"MOCK EXAM":R.mode.toUpperCase()} · ${fmtT(R.t)} taken</p><p class="rm">${msg}</p>${prg}</div>
 ${typeof buddyResultCard==="function"?buddyResultCard({kind:"exam",pct:R.pct}):""}
 ${_mockDiagHtml()}
 ${_examPacingHtml()}
@@ -422,6 +526,72 @@ SCR.review=()=>{const R=S.run,qs=R.qz.questions;const items=qs.map((q,i)=>({q,i,
   const rvBmk=qid&&x.q.id?`<button type="button" class="q-act-btn sm${bk?" on":""}" data-a="bmk:rv:${encodeURIComponent(subN)}:${encodeURIComponent(qid)}:${encodeURIComponent(fileN)}:${encodeURIComponent(x.q.id)}" aria-pressed="${bk}" aria-label="${bk?"Remove bookmark":"Bookmark question"}">${icoStar(bk)}</button>`:"";
   const st=stateOf(x.r),col={ok:"var(--ok)",part:"var(--part)",bad:"var(--bad)"}[st];return `<div class="card rv" id="rv${x.i}" style="border-left:10px solid ${col}">${flag?`<div class="flag">⚠ CERTAIN BUT WRONG</div>`:""}<div class="h"><span class="n" style="background:${col};${st==="part"?"color:#1c2a5e":""}">${x.i+1}</span><span class="chip">${TYPES[x.q.type]}</span>${x.c!=null?`<span class="chip">${["GUESS","FAIRLY SURE","CERTAIN"][x.c]}</span>`:""}${x.qt?`<span class="chip rv-time${x.r.got<x.r.max&&x.qt>=Math.max(20,Math.round(_qtAvg*1.4))?" c":""}">${fmtSec(x.qt).trim()}</span>`:""}<em>${fmt(x.r.got)}/${x.r.max}</em>${rvBmk}</div><div class="q">${md(x.q.type==="assertion"?x.q.assertion:x.q.question.split("\n")[0])}</div><div class="a ${st==="ok"?"c":"y"}"><b>YOURS</b><span>${md(showA(x.q,x.a))}</span></div><div class="a c"><b>CORRECT</b><span>${md(showC(x.q))}</span></div><div class="ex">${md(x.q.explanation)}</div>${qid&&x.q.id&&typeof _qNoteHtml==="function"?_qNoteHtml(qid,x.q.id,"note:rv:"+x.i):""}</div>`};
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="result" aria-label="Back">${icoB}</button><h2>Review</h2></div><div class="body">${cbw.length?`<div class="sec">REVIEW THESE FIRST</div>${cbw.map(x=>card(x,1)).join("")}<div class="sec">ALL OTHER QUESTIONS</div>`:""}${rest.map(x=>card(x)).join("")}</div></div>`};
+function sheetBodyHtml(subName) {
+  const data = typeof subjectCheatSheetData === "function" ? subjectCheatSheetData(subName) : { items: [], counts: { all: 0 } };
+  const flt = S.shFlt || "all";
+  const q = String(S.shQ || "").trim().toLowerCase();
+  const blur = !!S.shBlur;
+  const rev = S.shRev || {};
+
+  const filtered = data.items.filter(it => {
+    if (flt !== "all" && it.kind !== flt) return false;
+    if (q && !it.search.includes(q)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    return `<div class="card dk-empty">` +
+      `<div class="dk-eic" aria-hidden="true">${icoSheet}</div>` +
+      `<b>No matching key points</b>` +
+      `<small>Try a different keyword or switch the filter back to ALL.</small>` +
+    `</div>`;
+  }
+
+  const kindLbl = { formula: "FORMULA", remember: "REMEMBER", dont: "COMMON TRAP", hint: "EXAM TIP", note: "MY NOTE" };
+  let curChap = null;
+  return filtered.map(it => {
+    const hd = it.chap !== curChap
+      ? (curChap = it.chap, `<div class="az cs-ch">${esc(chLabel(subName, it.chap))}</div>`)
+      : "";
+    const isRev = !blur || !!rev[it.id];
+    const blurCls = blur ? (isRev ? " is-blur rev" : " is-blur") : "";
+    const tapAttr = blur ? ` data-a="sheet:rev:${it.id}" role="button" tabindex="0"` : "";
+    return hd +
+      `<div class="card cs-card k-${it.kind}${blurCls}" id="cs-${it.id}"${tapAttr}>` +
+        `<div class="cs-hd">` +
+          `<span class="cs-k">${kindLbl[it.kind] || "KEY POINT"}</span>` +
+          `<b>${esc(it.title)}</b>` +
+        `</div>` +
+        `<div class="cs-body">${md(it.body)}</div>` +
+        `${blur ? `<div class="cs-cue">${isRev ? "TAP TO HIDE" : "TAP TO REVEAL"}</div>` : ""}` +
+      `</div>`;
+  }).join("");
+}
+
+SCR.sheet = () => {
+  const s = sub(S.subj);
+  const data = typeof subjectCheatSheetData === "function" ? subjectCheatSheetData(s.n) : { items: [], counts: { all: 0 } };
+  const flt = S.shFlt || "all";
+  const blur = !!S.shBlur;
+
+  const pills = [["all", "ALL"]].concat(typeof SHEET_KINDS !== "undefined" ? SHEET_KINDS : [])
+    .filter(([k]) => k === "all" || (data.counts[k] || 0) > 0)
+    .map(([k, lbl]) => {
+      const c = data.counts[k] || 0;
+      return `<button type="button" class="lb-flt${flt === k ? " on" : ""}" data-a="sheet:flt:${k}">${lbl}${c ? " · " + c : ""}</button>`;
+    }).join("");
+
+  return `<div class="scr">` +
+    `<div class="ph">` +
+      `<button class="iconb" data-a="back-list" aria-label="Back to ${esc(s.n)}">${icoB}</button>` +
+      `<h2>${esc(s.n)} Sheet</h2>` +
+      `<button type="button" class="off-hbtn dk-hbtn sh-blur-btn${blur ? " on" : ""}" data-a="sheet:blur" aria-pressed="${blur}" aria-label="Toggle active recall blur">${icoEye(blur)}<span>${blur ? "TESTING" : "SELF-TEST"}</span></button>` +
+    `</div>` +
+    `<div class="srch">${gicon("search")}<input id="sh-q" placeholder="Search formulas, rules, traps…" value="${esc(S.shQ || "")}" autocomplete="off"></div>` +
+    `<div class="lb-flts" role="group" aria-label="Filter cheat sheet">${pills}</div>` +
+    `<div class="body" id="sh-body">${sheetBodyHtml(s.n)}</div>` +
+  `</div>`;
+};
 SCR.logbook = () => {
   const flt = S.logFlt || "all";
   const counts = typeof noteTagCounts === "function" ? noteTagCounts() : { all: 0, concept: 0, formula: 0, misread: 0, careless: 0 };
@@ -461,7 +631,7 @@ SCR.logbook = () => {
 
   return `<div class="scr">` +
     `<div class="ph">` +
-      `<button class="iconb" data-a="backres" aria-label="Back to Results">${icoB}</button>` +
+      `<button class="iconb" data-a="tab:study" aria-label="Back to Study">${icoB}</button>` +
       `<h2>Error Logbook</h2>` +
     `</div>` +
     `<div class="lb-flts" role="group" aria-label="Filter by mistake cause">${tagBtns}</div>` +
@@ -505,7 +675,7 @@ SCR.decks = () => {
 
   return `<div class="scr">` +
     `<div class="ph">` +
-      `<button class="iconb" data-a="tab:subjects" aria-label="Back to Subjects">${icoB}</button>` +
+      `<button class="iconb" data-a="tab:study" aria-label="Back to Study">${icoB}</button>` +
       `<h2>My Decks</h2>` +
       `<button type="button" class="off-hbtn dk-hbtn" data-a="decks:import" aria-label="Import deck from JSON">${icoImport}<span>IMPORT</span></button>` +
     `</div>` +
@@ -563,10 +733,10 @@ SCR.focus = () => typeof buddyFocusScreen === "function" ? buddyFocusScreen() : 
 SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
  if(R.sprint){
   const momNext = R.momAfter || (typeof momentumInfo === "function" ? momentumInfo() : { size: 4, label: "Warm-up" });
-  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--y);color:#141d3d">⚡</div><h1>${esc(R.momLabel || "Fast")} drill done!</h1><p>${r.ok} of ${r.n} right first time · ${fmtT(R.t)} · ${esc(S.subj)}</p><p class="rm">Momentum: <b>${esc(momNext.label)}</b> · next drill is ${momNext.size} questions</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"sprint",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">SAVED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="home" style="flex:.6">HOME</button><button class="btn" data-a="sprint">NEXT ${momNext.size}-Q DRILL ⚡</button></div></div>`;
+  return `<div class="scr"><div class="body bleed"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--y);color:#141d3d">⚡</div><h1>${esc(R.momLabel || "Fast")} drill done!</h1><p>${r.ok} of ${r.n} right first time · ${fmtT(R.t)} · ${esc(S.subj)}</p><p class="rm">Momentum: <b>${esc(momNext.label)}</b> · next drill is ${momNext.size} questions</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"sprint",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">SAVED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="home" style="flex:.6">HOME</button><button class="btn" data-a="sprint">NEXT ${momNext.size}-Q DRILL ⚡</button></div></div>`;
  }
  if (R.chapfix) {
-  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--blud);color:#fff">✓</div><h1>Chapter drill complete!</h1><p>${r.ok} of ${r.n} right first time · ${esc(R.mChap || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mistakes",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">KEEP PRACTISING</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="mock:fixchap:${encodeURIComponent(R.mChap)}">PRACTISE AGAIN ›</button></div></div>`;
+  return `<div class="scr"><div class="body bleed"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--blud);color:#fff">✓</div><h1>Chapter drill complete!</h1><p>${r.ok} of ${r.n} right first time · ${esc(R.mChap || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mistakes",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">KEEP PRACTISING</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="mock:fixchap:${encodeURIComponent(R.mChap)}">PRACTISE AGAIN ›</button></div></div>`;
  }
  if (R.mistakes) {
   const fixed = Number(R.mFixed) || r.ok;
@@ -576,10 +746,10 @@ SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
   const backLbl = R.mSub ? "SUBJECT" : "HOME";
   const nextAct = moreDue > 0 ? (R.mSub ? `mistakes:${esc(R.mSub)}` : "mistakes") : backAct;
   const nextLbl = moreDue > 0 ? `FIX ${Math.min(6, moreDue)} MORE ›` : "ALL CAUGHT UP ✓";
-  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--teald);color:#fff;box-shadow:1px 1px 0 #115e53,2px 2px 0 #115e53,3px 3px 0 #115e53,4px 4px 0 #115e53">✓</div><h1>Mistakes tackled!</h1><p>${fixed} of ${r.n} upgraded${mastered ? ` · ${mastered} mastered` : ""}${R.mSub ? ` · ${esc(R.mSub)}` : ""}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mistakes",ok:fixed,n:r.n,mastered}):""}${m.length?`<div class="pad"><div class="lbl">STILL IN VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="${backAct}" style="flex:.6">${backLbl}</button><button class="btn" data-a="${nextAct}">${nextLbl}</button></div></div>`;
+  return `<div class="scr"><div class="body bleed"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--teald);color:#fff;box-shadow:1px 1px 0 #115e53,2px 2px 0 #115e53,3px 3px 0 #115e53,4px 4px 0 #115e53">✓</div><h1>Mistakes tackled!</h1><p>${fixed} of ${r.n} upgraded${mastered ? ` · ${mastered} mastered` : ""}${R.mSub ? ` · ${esc(R.mSub)}` : ""}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mistakes",ok:fixed,n:r.n,mastered}):""}${m.length?`<div class="pad"><div class="lbl">STILL IN VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="${backAct}" style="flex:.6">${backLbl}</button><button class="btn" data-a="${nextAct}">${nextLbl}</button></div></div>`;
  }
  if (R.mixed) {
-  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--blud);color:#fff;box-shadow:1px 1px 0 #1c2a5e,2px 2px 0 #1c2a5e,3px 3px 0 #1c2a5e,4px 4px 0 #1c2a5e">★</div><h1>Mixed drill done!</h1><p>${r.ok} of ${r.n} right first time · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mixed",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">ADDED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="mixed:${esc(R.mSub || S.subj)}">ANOTHER MIX ›</button></div></div>`;
+  return `<div class="scr"><div class="body bleed"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--blud);color:#fff;box-shadow:1px 1px 0 #1c2a5e,2px 2px 0 #1c2a5e,3px 3px 0 #1c2a5e,4px 4px 0 #1c2a5e">★</div><h1>Mixed drill done!</h1><p>${r.ok} of ${r.n} right first time · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"mixed",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">ADDED TO MISTAKE VAULT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="back-list" style="flex:.6">SUBJECT</button><button class="btn" data-a="mixed:${esc(R.mSub || S.subj)}">ANOTHER MIX ›</button></div></div>`;
  }
  if (R.flash) {
   const dkBackAct = R.customDeck ? "decks:open" : "back-list";
@@ -588,9 +758,9 @@ SCR.done=()=>{const R=S.run,r=R.sres||{n:0,ok:0,miss:[]},m=r.miss;
     ? `decks:play:${encodeURIComponent(R.deckId || "")}`
     : (R.cram ? "cram:" + esc(R.mSub || S.subj) : "flash:" + esc(R.mSub || S.subj));
   const dkNextLbl = R.customDeck ? "STUDY AGAIN ↻" : (R.cram ? "CRAM AGAIN ↻" : "ANOTHER DECK ↻");
-  return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--navy);color:var(--y);box-shadow:1px 1px 0 #0d1636,2px 2px 0 #0d1636,3px 3px 0 #0d1636,4px 4px 0 #0d1636">↻</div><h1>${R.cram ? "Cram session done!" : "Deck complete!"}</h1><p>${r.ok} of ${r.n} recalled cleanly · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"flashcards",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVIEW AGAIN</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.cards[i].front.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="${dkBackAct}" style="flex:.6">${dkBackLbl}</button><button class="btn" data-a="${dkNextAct}">${dkNextLbl}</button></div></div>`;
+  return `<div class="scr"><div class="body bleed"><div class="rt" style="padding-top:44px"><div class="stamp" style="background:var(--navy);color:var(--y);box-shadow:1px 1px 0 #0d1636,2px 2px 0 #0d1636,3px 3px 0 #0d1636,4px 4px 0 #0d1636">↻</div><h1>${R.cram ? "Cram session done!" : "Deck complete!"}</h1><p>${r.ok} of ${r.n} recalled cleanly · ${esc(R.mSub || S.subj)}</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"flashcards",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVIEW AGAIN</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.cards[i].front.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="${dkBackAct}" style="flex:.6">${dkBackLbl}</button><button class="btn" data-a="${dkNextAct}">${dkNextLbl}</button></div></div>`;
  }
- return `<div class="scr"><div class="body" style="padding:0"><div class="rt" style="padding-top:52px"><div class="stamp" style="background:var(--blu);color:#fff;box-shadow:1px 1px 0 var(--blud),2px 2px 0 var(--blud),3px 3px 0 var(--blud),4px 4px 0 var(--blud),5px 5px 0 var(--blud)">✓</div><h1>${R.redo?"Round done":"Lesson done"}</h1><p>${r.ok} of ${r.n} right first time · not a result</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"study",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="finback" style="flex:.6">BACK</button>${m.length?`<button class="btn" data-a="redo">REDO THE MISSED ONES</button>`:`<button class="btn" data-a="landing">TEST YOURSELF</button>`}</div></div>`};
+ return `<div class="scr"><div class="body bleed"><div class="rt" style="padding-top:52px"><div class="stamp" style="background:var(--blu);color:#fff;box-shadow:1px 1px 0 var(--blud),2px 2px 0 var(--blud),3px 3px 0 var(--blud),4px 4px 0 var(--blud),5px 5px 0 var(--blud)">✓</div><h1>${R.redo?"Round done":"Lesson done"}</h1><p>${r.ok} of ${r.n} right first time · not a result</p></div>${typeof buddyResultCard==="function"?buddyResultCard({kind:"study",ok:r.ok,n:r.n}):""}${m.length?`<div class="pad"><div class="lbl">TO REVISIT</div>${m.map(i=>`<div class="card miss"><span class="mx">!</span><div>${md(R.qz.questions[i].question.replace(/\s+/g," "))}</div></div>`).join("")}</div>`:""}</div><div class="foot"><button class="btn w" data-a="finback" style="flex:.6">BACK</button>${m.length?`<button class="btn" data-a="redo">REDO THE MISSED ONES</button>`:`<button class="btn" data-a="landing">TEST YOURSELF</button>`}</div></div>`};
 const iconSm=x=>x.icon&&/\.svg(?:$|\?)/i.test(x.icon)?`<img src="${esc(encPath(x.icon))}" loading="lazy" alt="">`:x.ic?x.ic.replace(/<svg /,'<svg style="width:30px;height:30px;display:block" '):`<span style="font:800 24px 'DM Sans';color:#fff">${esc(x.g)}</span>`;
 /* Where to continue: the next quiz you have not done in the chapter you were last working in; when that chapter is finished, the next chapter with one left. */
 function nextUp(){
@@ -626,33 +796,41 @@ function hmHtml(m){const nx=nextUpLazy(),go=nx?"continue":"tab:subjects",s=m.s,c
   else{cls="hc";ic=FX.bolt("#ffcb3d","bz");head=`${c.cur} in a row`;sub=c.cur>=c.best?"That's your record. Don't break it.":`Don't break it. Your best is ${c.best}.`;cta="KEEP GOING"}}
  return `<div class="card hm ${cls}"><div class="hmi">${ic}</div><div class="hmt"><b>${head}</b><small>${sub}</small></div><span class="chip y" data-a="${go}">${cta} ›</span></div>`}
 SCR.home=()=>{
- const sk=streak(),sv=savedRun(),has=HIST.length>0,cards=[],hm=has?homeMsg():null;
+ const sk=streak(),sv=savedRun(),has=HIST.length>0;
  const bdCard=typeof buddyHomeCard==="function"?buddyHomeCard():"";
- const glCard = typeof buddyGoalCard === "function" ? buddyGoalCard() : "";
- const planCard = todayPlanCardHtml();
+ const planCard=todayPlanCardHtml();
  const ring=(x,bg)=>`<div class="ring" style="background:${bg||"rgba(255,255,255,.25)"}"><i style="background:none;width:auto;height:auto">${x}</i></div>`;
- if(sv){const n=sv.qz?sv.qz.questions.length:0;cards.push(`<div class="card cont sl" data-a="resume"><div class="ring" style="background:${n?`conic-gradient(var(--y) ${Math.round(sv.i/n*100)}%,rgba(255,255,255,.25) 0)`:"rgba(255,255,255,.25)"}"><i>${n?sv.i+"/"+n:"↻"}</i></div><div style="flex:1;min-width:0"><small>RESUME QUIZ</small><b>${esc(sv.qz?sv.qz.title:"Saved quiz")}</b><small>${n?"Question "+(sv.i+1)+" · "+sv.mode.charAt(0).toUpperCase()+sv.mode.slice(1)+" mode":"Load your saved progress"}</small></div><span class="chip y">GO ›</span></div>`)}
- const dueAll = typeof dueMistakes === "function" ? dueMistakes() : [];
- if (dueAll.length) {
-  const subsCount = new Set(dueAll.map(m => m.sub)).size;
-  cards.push(`<div class="card cont sl mvk-home" data-a="mistakes">${ring("✓", "rgba(255,255,255,.22)")}<div style="flex:1;min-width:0"><small>MISTAKE VAULT · ${dueAll.length} DUE</small><b>Fix your due mistake${dueAll.length > 1 ? "s" : ""}</b><small>Across ${subsCount} subject${subsCount > 1 ? "s" : ""} · spaced review</small></div><span class="chip y">FIX ›</span></div>`);
+
+ let resumeCard="";
+ if(sv){
+  const n=sv.qz?sv.qz.questions.length:0;
+  resumeCard=`<div class="card cont td-card" data-a="resume"><div class="ring" style="background:${n?`conic-gradient(var(--y) ${Math.round(sv.i/n*100)}%,rgba(255,255,255,.25) 0)`:"rgba(255,255,255,.25)"}"><i>${n?sv.i+"/"+n:"↻"}</i></div><div style="flex:1;min-width:0"><small>RESUME QUIZ</small><b>${esc(sv.qz?sv.qz.title:"Saved quiz")}</b><small>${n?"Question "+(sv.i+1)+" · "+sv.mode.charAt(0).toUpperCase()+sv.mode.slice(1)+" mode":"Load your saved progress"}</small></div><span class="chip y">GO ›</span></div>`;
  }
+
+ let nextCard="";
  if(has){
   const nx=nextUpLazy();
-  if(nx){const ls=nx.sub;
-   cards.push(`<div class="card cont sl" style="background:${ls.c};box-shadow:${sh(ls.d,4)}" data-a="continue">${ring(iconSm(ls))}<div style="flex:1;min-width:0"><small>CONTINUE · ${esc(ls.n)}</small><b>${esc(nx.quiz?nx.quiz.title:"Continue learning")}</b><small>${nx.quiz?"Next up":"Next quiz"}${lastStudied(ls.n)?" · studied "+lastStudied(ls.n).toLowerCase():""}</small></div><span class="chip y">GO ›</span></div>`)}
-  const bySubject={};
-  HIST.forEach(h=>{const name=h.sub||h.s||h.subject;if(name&&real(name))(bySubject[name]=bySubject[name]||[]).push(h)});
-  const weak=Object.keys(bySubject).map(name=>({name,avg:bySubject[name].reduce((sum,h)=>sum+h.p,0)/bySubject[name].length})).sort((a,b)=>a.avg-b.avg)[0];
-  if(weak){const ws=getSubject(weak.name),w=bySubject[weak.name].slice().sort((a,b)=>a.p-b.p)[0],file=w.file||w.quiz||(w.qid&&w.qid.split("/").pop())||(w.q&&w.q.split("/").pop())||"";
-   cards.push(`<div class="card cont sl" style="background:var(--cor);box-shadow:${sh("#c4492b",4)}" data-a="weak:${encodeURIComponent(ws.name||ws.n)}:${encodeURIComponent(file)}">${ring(gicon("trending_up","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>IMPROVE YOUR WEAKNESS</small><b>${esc(w.t||w.title||"Review your weakest quiz")}</b><small>${esc(ws.name||ws.n)} · best so far ${w.p}% · retry it</small></div><span class="chip y">GO ›</span></div>`)}
- }else{
-  cards.push(`<div class="card cont sl" style="background:var(--blu);box-shadow:${sh("#3a5fc4",4)}" data-a="tab:subjects">${ring(gicon("arrow_forward","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>GET STARTED</small><b>Take your first quiz</b><small>Pick a subject to begin</small></div><span class="chip y">GO ›</span></div>`)}
- if(!AC.ses&&AC.cfg&&HIST.length>=3)cards.push(`<div class="card cont sl" style="background:var(--teal);box-shadow:${sh("#1d8174",4)}" data-a="account">${ring(gicon("person","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>KEEP YOUR RESULTS SAFE</small><b>Create a free account</b><small>Sync across devices, never lose your scores</small></div><span class="chip y">GO ›</span></div>`);
- return `<div class="scr">${topBar("gradis",`<div class="tr">${AC.cfg?`<button class="iconb${AC.ses?" on":""}" data-a="account" aria-label="Account">${gicon("person")}</button>`:""}<button class="iconb" data-a="settings" aria-label="Settings">${gicon("settings")}</button></div>`)}
-<div class="body" style="padding:0"><div class="hi"><h1>${has?"Welcome back":"Welcome"}</h1>${hm?"":`<p>${has?(sk?sk+"-day streak. Every quiz counts, keep going.":"Every quiz counts. Let's go."):"Pick a subject and take your first quiz."}</p>`}</div>${bdCard}${glCard}${planCard}${hm?hmHtml(hm):""}
-<div class="slider hcards" id="slr">${cards.join("")}</div>${cards.length>1?`<div class="dots" id="dts">${cards.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}
-${has?`<div class="pad" style="padding-top:8px">${homeDash()}</div>
-<div class="pad"><div class="lbl rowl">RECENT RESULTS<button class="lnk" data-a="tab:results">ALL ›</button></div>${HIST.slice(0,2).map(h=>{const g=grade(h.p);return `<div class="card hist" style="border-left:10px solid ${sub(h.s).c}"><div class="gr">${g[1]}</div><div><b>${esc(h.t)}</b><small>${h.d} · ${esc(h.m==="practice"?"EXAM · INSTANT":h.m.toUpperCase())} · ${fmt(h.got)}/${h.max} marks</small></div><div class="pc">${h.p}%</div></div>`}).join("")}</div>`
- :`<div class="card empty-home"><div class="eh"><span class="ehs a">${kit("spark",{size:18})}</span><span class="ehs b">${kit("star",{size:16})}</span><span class="ehs c">${kit("spark",{size:12})}</span><div class="ehb">${kit("book",{size:46})}</div></div><b>Your stats will appear here</b><small>Scores, streaks and your best subjects show up after your first quiz.</small></div>`}<div style="height:10px"></div></div>${navHtml()}</div>`};
+  if(nx){
+   const ls=nx.sub;
+   nextCard=`<div class="card cont td-card" style="background:${ls.c};box-shadow:${sh(ls.d,4)}" data-a="continue">${ring(iconSm(ls))}<div style="flex:1;min-width:0"><small>CONTINUE · ${esc(ls.n)}</small><b>${esc(nx.quiz?nx.quiz.title:"Continue learning")}</b><small>${nx.quiz?"Next up":"Next quiz"}${lastStudied(ls.n)?" · studied "+lastStudied(ls.n).toLowerCase():""}</small></div><span class="chip y">GO ›</span></div>`;
+  }
+ } else {
+  nextCard=`<div class="card cont td-card" style="background:var(--blu);box-shadow:${sh("#3a5fc4",4)}" data-a="tab:subjects">${ring(gicon("arrow_forward","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>GET STARTED</small><b>Take your first quiz</b><small>Pick a subject to begin</small></div><span class="chip y">GO ›</span></div>`;
+ }
+
+ const skPill = sk > 0
+  ? `<button type="button" class="td-sk" data-a="tab:results" aria-label="${sk}-day study streak">${icoFlame}<span>${sk}d</span></button>`
+  : "";
+
+ const rightCol = planCard
+  ? planCard
+  : `<div class="card td-onboard"><b>Ready for a calm session?</b><small>Pick a subject, or jump straight into Study tools for flashcards, custom decks, and Focus Timer.</small><div class="td-ob-acts"><button type="button" class="btn" data-a="tab:subjects">BROWSE SUBJECTS</button><button type="button" class="btn w" data-a="tab:study" style="margin-bottom:0">OPEN STUDY TOOLS</button></div></div>`;
+
+ const acctCard = !AC.ses && AC.cfg && HIST.length >= 3
+  ? `<div class="card cont td-card" style="background:var(--teal);box-shadow:${sh("#1d8174",4)}" data-a="account">${ring(gicon("person","width:30px;height:30px;color:#fff"))}<div style="flex:1;min-width:0"><small>KEEP YOUR RESULTS SAFE</small><b>Create a free account</b><small>Sync across devices, never lose your scores</small></div><span class="chip y">GO ›</span></div>`
+  : "";
+
+ return `<div class="scr">${topBar("gradis",`<div class="tr">${skPill}${AC.cfg?`<button class="iconb${AC.ses?" on":""}" data-a="account" aria-label="Account">${gicon("person")}</button>`:""}<button class="iconb" data-a="settings" aria-label="Settings">${gicon("settings")}</button></div>`)}
+<div class="body bleed td-body"><div class="td-wrap"><div class="hi td-hi"><h1>${has?"Welcome back":"Welcome"}</h1><p>${has?(sk?sk+"-day streak. One calm step at a time.":"Pick up right where you left off."):"Pick a subject and take your first quiz."}</p></div>${resumeCard}<div class="today-grid"><div class="today-col">${bdCard}${nextCard}${acctCard}</div><div class="today-col">${rightCol}</div></div></div></div>${navHtml()}</div>`;
+};
 SCR.error=()=>`<div class="scr"><div class="boot">${LOGO.badge(84)}<div>Couldn't load the quizzes</div><div style="font:600 14px 'DM Sans';letter-spacing:0;padding:0 30px">${(S.err&&S.err.message)||"Check your connection and try again."}</div><button class="btn" data-a="retry">TRY AGAIN</button></div></div>`;

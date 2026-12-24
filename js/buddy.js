@@ -1256,7 +1256,7 @@ let _bdJustWoke = false;
 let _bdCatPurr = false;
 let _bdCatTimer = null;
 let _bdQuiz = { mood: "studying", streak: 0, missRun: 0, sprint: false, mistakes: false, mixed: false, exam: false, mock: false, declicReady: false, msg: BD_QUIZ_LINES.studying[0], seq: 0 };
-let _bdFocus = { mins: 25, left: 25 * 60, running: false, done: false };
+let _bdFocus = { mins: 25, breakMins: 5, left: 25 * 60, running: false, done: false, phase: "study", autoBreak: true, round: 1, subj: "" };
 
 function loadBuddy() {
   try {
@@ -1451,8 +1451,7 @@ function buddyHomeCard() {
         `</div>` +
         `<div class="bd-act">${cta}</div>` +
       `</div>` +
-      `<div class="bd-bar">` +
-        `<button type="button" class="bd-pill" data-a="buddy:focus">⏱ Focus</button>` +
+      `<div class="bd-bar bd-bar-2">` +
         `<button type="button" class="bd-pill${b.expanded ? " on" : ""}" data-a="buddy:expand">${b.expanded ? "⤡ Desk" : "⤢ Full Room"}</button>` +
         `<button type="button" class="bd-pill" data-a="buddy:room">🏆 ${b.trophies}/6 · ${roomCount}/${BD_ROOM_ITEMS.length}</button>` +
       `</div>` +
@@ -1722,14 +1721,14 @@ function buddyFocusTick() {
   }
   if (_bdFocus.left > 0) _bdFocus.left--;
 
-  const total = _bdFocus.mins * 60;
+  const total = (_bdFocus.phase === "break" ? _bdFocus.breakMins : _bdFocus.mins) * 60;
   const pct = total > 0 ? Math.min(100, Math.round(((total - _bdFocus.left) / total) * 100)) : 0;
   const tEl = document.getElementById("fcs-time");
   const bEl = document.getElementById("fcs-bar");
   if (tEl) tEl.textContent = fmtT(_bdFocus.left);
   if (bEl) bEl.style.width = pct + "%";
 
-  if (_bdFocus.left === 120 && _bdFocus.mins >= 5) {
+  if (_bdFocus.phase === "study" && _bdFocus.left === 120 && _bdFocus.mins >= 5) {
     scr("focus");
     return;
   }
@@ -1740,73 +1739,120 @@ function buddyFocusTick() {
 }
 
 function buddyFocusComplete() {
+  if (_bdFocus.phase === "break") {
+    buddyFocusPause();
+    _bdFocus.phase = "study";
+    _bdFocus.round = (_bdFocus.round || 1) + 1;
+    _bdFocus.left = _bdFocus.mins * 60;
+    _bdFocus.done = false;
+    if (typeof Sfx !== "undefined" && typeof Sfx.focusDone === "function") Sfx.focusDone();
+    if (typeof buzz === "function") buzz(14);
+    if (typeof toast === "function") toast(`BREAK OVER · READY FOR ROUND ${_bdFocus.round}`);
+    if (typeof scr === "function") scr("focus");
+    return;
+  }
+
   buddyFocusPause();
-  _bdFocus.done = true;
   const b = loadBuddy();
   b.focus = (Number(b.focus) || 0) + 1;
   b.state = "studying";
   b.lastWake = Date.now();
   saveBuddy(b);
   const trBefore = Number(loadBuddy().trophies) || 0;
-  if (typeof logFocusStudy === "function") logFocusStudy(_bdFocus.mins);
+  if (typeof logFocusStudy === "function") logFocusStudy(_bdFocus.mins, _bdFocus.subj);
   syncBuddyUnlocks({ notify: true });
   /* if a trophy just chimed, let the focus chord follow it instead of stacking on top */
   const trGained = (Number(loadBuddy().trophies) || 0) > trBefore;
   if (typeof Sfx !== "undefined" && typeof Sfx.focusDone === "function") setTimeout(() => Sfx.focusDone(), trGained ? 900 : 0);
   if (typeof buzz === "function") buzz(18);
-  if (!trGained && typeof toast === "function") toast("FOCUS SESSION COMPLETE!");
+
+  if (_bdFocus.autoBreak) {
+    _bdFocus.phase = "break";
+    _bdFocus.left = (_bdFocus.breakMins || 5) * 60;
+    _bdFocus.done = false;
+    _bdFocus.running = true;
+    clearInterval(S.ftm);
+    S.ftm = setInterval(buddyFocusTick, 1000);
+    if (!trGained && typeof toast === "function") toast(`BLOCK LOGGED · ${_bdFocus.breakMins || 5}M TEA BREAK!`);
+  } else {
+    _bdFocus.done = true;
+    if (!trGained && typeof toast === "function") toast("FOCUS SESSION COMPLETE!");
+  }
   if (typeof scr === "function") scr("focus");
 }
 
 function buddyFocusScreen() {
   const b = syncBuddyUnlocks();
-  const total = _bdFocus.mins * 60;
+  const isBreak = _bdFocus.phase === "break";
+  const total = (isBreak ? (_bdFocus.breakMins || 5) : _bdFocus.mins) * 60;
   const pct = total > 0 ? Math.min(100, Math.round(((total - _bdFocus.left) / total) * 100)) : 0;
   const elapsed = total - _bdFocus.left;
-  const scene = _bdFocus.done
+  const scene = (_bdFocus.done || isBreak)
     ? "teabreak"
     : (_bdFocus.running && _bdFocus.left <= 120 && _bdFocus.mins >= 5)
       ? "sprinting"
       : "reading";
   const statusTag = _bdFocus.done
     ? "TEA BREAK · SESSION DONE!"
-    : _bdFocus.running
-      ? (scene === "sprinting" ? "FINAL 2 MINUTES!" : "STUDYING TOGETHER")
-      : "READY TO FOCUS";
+    : isBreak
+      ? `TEA BREAK · ROUND ${_bdFocus.round || 1} DONE`
+      : _bdFocus.running
+        ? (scene === "sprinting" ? "FINAL 2 MINUTES!" : (_bdFocus.subj ? `STUDYING · ${_bdFocus.subj.toUpperCase()}` : "STUDYING TOGETHER"))
+        : (_bdFocus.round > 1 ? `ROUND ${_bdFocus.round} · READY` : "READY TO FOCUS");
   const subMsg = _bdFocus.done
-    ? `Awesome! ${_bdFocus.mins} min logged toward your streak & room unlocks.`
-    : _bdFocus.running
-      ? "Open your textbook or notebook—Buddy is studying right beside you."
-      : "Pick a calm focus block for paper notes, homework, or reading.";
+    ? `Awesome! ${_bdFocus.mins} min${_bdFocus.subj ? " (" + _bdFocus.subj + ")" : ""} logged toward your streak & room unlocks.`
+    : isBreak
+      ? "Step back, stretch, and sip some tea—Buddy will chime when the next round is ready."
+      : _bdFocus.running
+        ? "Open your textbook or notebook—Buddy is studying right beside you."
+        : "Pick a calm focus block for paper notes, homework, or reading.";
   const lampLbl = b.lamp === true ? "LAMP ON" : b.lamp === false ? "LAMP OFF" : "LAMP AUTO";
   const rainOn = !!b.rain;
   const hasWin = Array.isArray(b.unlocked) && b.unlocked.includes("window");
   const showRoom = hasWin || rainOn;
   const fcsProps = rainOn && !hasWin ? (b.unlocked || []).concat(["window"]) : (b.unlocked || []);
 
+  const realSubs = (typeof SUBJ !== "undefined" ? SUBJ : [])
+    .filter(x => !x.hidden && !x.sample && x.files && x.files.length)
+    .map(x => x.n)
+    .sort((a, c) => a.localeCompare(c));
+  const subTagsHtml = realSubs.length
+    ? `<div class="lbl" style="margin:14px 2px 8px">SUBJECT TAG (OPTIONAL)</div>` +
+      `<div class="fcs-subs" role="group" aria-label="Focus subject tag">` +
+        `<button type="button" class="fcs-sub-pill${!_bdFocus.subj ? " on" : ""}" data-a="buddy:fsub:"${_bdFocus.running ? " disabled" : ""}>GENERAL</button>` +
+        realSubs.map(n => `<button type="button" class="fcs-sub-pill${_bdFocus.subj === n ? " on" : ""}" data-a="buddy:fsub:${encodeURIComponent(n)}"${_bdFocus.running ? " disabled" : ""}>${esc(n)}</button>`).join("") +
+      `</div>`
+    : "";
+
   return `<div class="scr">` +
     `<div class="ph"><button class="iconb" data-a="buddy:fquit" aria-label="Back">${icoB}</button><h2>Study With Buddy</h2></div>` +
     `<div class="body">` +
-      `<div class="card fcs-card">` +
+      `<div class="card fcs-card${isBreak ? " is-break" : ""}">` +
         `<div class="bd-win fcs-win${showRoom ? " is-exp" : ""}">` +
           `${buddySvg(scene, { expanded: showRoom, props: fcsProps, trophies: b.trophies, lamp: b.lamp, rain: rainOn })}` +
           `<button type="button" class="bd-win-btn bd-l" data-a="buddy:lampfocus" aria-label="Toggle desk lamp">${lampLbl}</button>` +
           `<button type="button" class="bd-win-btn bd-r bd-rain${rainOn ? " on" : ""}" data-a="buddy:rain" aria-pressed="${rainOn}" aria-label="${rainOn ? "Turn off cozy rain" : "Turn on cozy rain"}">${typeof icoRain !== "undefined" ? icoRain : ""}<span>${rainOn ? "RAIN ON" : "RAIN"}</span></button>` +
         `</div>` +
-        `<div class="fcs-meta"><span class="bd-tag">${statusTag}</span>${b.focus > 0 ? `<span class="bd-cnt">★ ${b.focus} DONE</span>` : ""}</div>` +
+        `<div class="fcs-meta"><span class="bd-tag">${esc(statusTag)}</span>${b.focus > 0 ? `<span class="bd-cnt">★ ${b.focus} DONE</span>` : ""}</div>` +
         `<div class="fcs-time" id="fcs-time">${fmtT(_bdFocus.left)}</div>` +
         `<div class="fcs-prog"><i id="fcs-bar" style="width:${pct}%"></i></div>` +
         `<p class="fcs-sub">${esc(subMsg)}</p>` +
       `</div>` +
-      `<div class="lbl" style="margin:14px 2px 8px">DURATION</div>` +
-      `<div class="fcs-mins" role="group" aria-label="Focus duration">` +
-        `${[5, 15, 25, 45].map(m => `<button type="button" class="${_bdFocus.mins === m ? "on" : ""}" data-a="buddy:fmin:${m}"${_bdFocus.running ? " disabled" : ""}>${m} MIN</button>`).join("")}` +
+      `<div class="fcs-opt-row">` +
+        `<span class="lbl">DURATION</span>` +
+        `<button type="button" class="fcs-cyc${_bdFocus.autoBreak ? " on" : ""}" data-a="buddy:fbreak" aria-pressed="${!!_bdFocus.autoBreak}">${typeof icoCycle !== "undefined" ? icoCycle : ""}<span>${_bdFocus.autoBreak ? "AUTO 5M BREAK: ON" : "SINGLE BLOCK"}</span></button>` +
       `</div>` +
+      `<div class="fcs-mins" role="group" aria-label="Focus duration">` +
+        `${[5, 15, 25, 45].map(m => `<button type="button" class="${_bdFocus.mins === m ? "on" : ""}" data-a="buddy:fmin:${m}"${(_bdFocus.running || isBreak) ? " disabled" : ""}>${m} MIN</button>`).join("")}` +
+      `</div>` +
+      subTagsHtml +
     `</div>` +
     `<div class="foot">` +
       (_bdFocus.done
         ? `<button class="btn w" data-a="buddy:fquit" style="flex:.6">HOME</button><button class="btn" data-a="buddy:freset">NEW SESSION ↻</button>`
-        : `<button class="btn w" data-a="buddy:${elapsed >= 60 && !_bdFocus.running ? "fdone" : "freset"}" style="flex:.65">${elapsed >= 60 && !_bdFocus.running ? "LOG & FINISH" : "RESET"}</button><button class="btn" data-a="buddy:ftog">${_bdFocus.running ? "PAUSE ⏸" : (elapsed > 0 ? "RESUME ▶" : "START FOCUS ▶")}</button>`) +
+        : isBreak
+          ? `<button class="btn w" data-a="buddy:fskip" style="flex:.65">SKIP BREAK ›</button><button class="btn" data-a="buddy:ftog">${_bdFocus.running ? "PAUSE BREAK" : "RESUME BREAK"}</button>`
+          : `<button class="btn w" data-a="buddy:${elapsed >= 60 && !_bdFocus.running ? "fdone" : "freset"}" style="flex:.65">${elapsed >= 60 && !_bdFocus.running ? "LOG & FINISH" : "RESET"}</button><button class="btn" data-a="buddy:ftog">${_bdFocus.running ? "PAUSE ⏸" : (elapsed > 0 ? "RESUME ▶" : "START FOCUS ▶")}</button>`) +
     `</div>` +
   `</div>`;
 }
@@ -1881,6 +1927,7 @@ function buddyAction(v) {
   }
   if (v === "focus") {
     closeModal();
+    if (typeof S !== "undefined") S.focusFrom = S.scr === "study" ? "study" : "home";
     if (!_bdFocus.running && _bdFocus.done) {
       _bdFocus.left = _bdFocus.mins * 60;
       _bdFocus.done = false;
@@ -1914,8 +1961,32 @@ function buddyAction(v) {
     if (typeof scr === "function") scr("focus");
     return true;
   }
+  if (v === "fbreak") {
+    _bdFocus.autoBreak = !_bdFocus.autoBreak;
+    if (typeof buzz === "function") buzz(6);
+    if (typeof scr === "function") scr("focus");
+    return true;
+  }
+  if (v === "fskip") {
+    buddyFocusPause();
+    _bdFocus.phase = "study";
+    _bdFocus.round = (_bdFocus.round || 1) + 1;
+    _bdFocus.left = _bdFocus.mins * 60;
+    _bdFocus.done = false;
+    if (typeof buzz === "function") buzz(6);
+    if (typeof scr === "function") scr("focus");
+    return true;
+  }
+  if (v && v.startsWith("fsub:")) {
+    if (_bdFocus.running) return true;
+    _bdFocus.subj = decodeURIComponent(v.slice(5));
+    if (typeof buzz === "function") buzz(4);
+    if (typeof scr === "function") scr("focus");
+    return true;
+  }
   if (v === "freset") {
     buddyFocusPause();
+    _bdFocus.phase = "study";
     _bdFocus.left = _bdFocus.mins * 60;
     _bdFocus.done = false;
     if (typeof scr === "function") scr("focus");
@@ -1927,8 +1998,9 @@ function buddyAction(v) {
   }
   if (v === "fquit") {
     buddyFocusPause();
-    if (typeof S !== "undefined") S.tab = "home";
-    if (typeof scr === "function") scr("home");
+    const back = (typeof S !== "undefined" && S.focusFrom === "study") ? "study" : "home";
+    if (typeof S !== "undefined") S.tab = back;
+    if (typeof scr === "function") scr(back);
     return true;
   }
   if (v && v.startsWith("goald:")) {
