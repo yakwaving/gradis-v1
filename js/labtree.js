@@ -99,7 +99,7 @@ function pbEvHtml(){const bt=(k,c)=>`<button class="lb-sg${pb.tool==="ev"+k?" on
  return h+`<div class="pb-wkh">Working</div>`+wk("Event A",e.A,e.PA)+wk("Event B",e.B,e.PB)+(pb.A.length&&pb.B.length?wk("A and B together",e.AB,e.PAB)+(e.cond1?`<div class="pb-wk"><b>P(A given B)</b><div>P(A∩B) ÷ P(B) = ${fstr(e.PAB)} ÷ ${fstr(e.PB)} = ${fstr(e.cond1)}</div></div>`:""):"")}
 function pbBagHtml(){const b=pb.bag,sl=(f,t,min,max,v)=>lkSl("pb",f,t,min,max,1,v,"");
  return PB.COLS.map((c,i)=>sl("bc"+i,c,0,6,b.c[i])).join("")+sl("bd","Draws",1,4,b.draws)+`<div class="lb-seg"><button class="lb-sg${b.repl?" on":""}" data-pb="repl" data-k="1">With replacement</button><button class="lb-sg${b.repl?"":" on"}" data-pb="repl" data-k="0">Without replacement</button></div><div class="lb-hint" style="margin:8px 0">Up to 12 counters. Without replacement, each denominator drops by one.</div><button class="lb-add" data-pb="build">BUILD THE TREE</button>`}
-SCR.labpb=()=>{if(!pb)pbNew();setTimeout(pbMount,0);
+SCR.labpb=()=>{if(!pb)pbNew();lkAfter(pbMount);
  const T=[["sel","✥","Select"],["evA","A","Event A"],["evB","B","Event B"]],ac=[["add","＋","Branch"],["pair","⇆","Yes/No"],["rep","⧉","Repeat stage"],["del","✕","Delete"]];
  const fm=[["frac","Fractions"],["dec","Decimals"],["pct","Percent"]];
  return lkFrame({id:"pb",name:"Probability tree builder",canvas:`<svg id="pbs" viewBox="0 0 ${PB.W} ${PB.H}" style="cursor:default"></svg>`,
@@ -110,6 +110,7 @@ SCR.labpb=()=>{if(!pb)pbNew();setTimeout(pbMount,0);
 function pbRefresh(){lkRefresh("labpb")}
 function pbOpen(){pb=null;pbNew();S.tab="labs";scr("labpb")}
 function pbMount(){const sv=$("pbs");if(!sv)return;lkMount(PB.W,PB.H);pbDraw();pbRead();
+ if(sv._lkBound)return;sv._lkBound=true;
  sv.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest("[data-nid]");pb.msg="";if(!g)return;const id=+g.dataset.nid,o=pbMap()[id];if(!o)return;
   if(pb.tool==="sel"){pb.sel=id;pbRefresh();return}
   const k=pb.tool==="evA"?"A":"B",ls=pbLeaves(o.n).map(l=>l.id),cur=pb[k];

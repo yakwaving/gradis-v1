@@ -135,7 +135,7 @@ function dgSelHtml(){const s=dgSel();if(!s)return`<div class="lb-hint">Tap a sha
   h+=`<label class="dg-lb">Near ${esc(dgNm(A))} (${k==="er"?"1, N or M":"e.g. 1, 0..*"})</label><input id="dgca" class="lb-in dg-in" data-dgi="ca" value="${esc(o.ca)}" autocomplete="off"><label class="dg-lb">Near ${esc(dgNm(B))}</label><input id="dgcb" class="lb-in dg-in" data-dgi="cb" value="${esc(o.cb)}" autocomplete="off">`}
  if(k==="net")h+=`<label class="dg-lb">Label (optional, e.g. 1 Gbps)</label><input id="dgl" class="lb-in dg-in" data-dgi="lab" value="${esc(o.lab)}" autocomplete="off">`;
  return h+`<button class="lb-sg" data-dg="delsel" style="margin-top:8px">DELETE THIS LINK</button>`}
-SCR.labdg=()=>{if(!dg)dg=dgNew();setTimeout(dgMount,0);const k=dg.kind,K=DG.K[k],btn=(act,key,on,txt)=>`<button class="lb-dk${on?" on":""}" data-dg="${act}" data-k="${key}">${txt}</button>`;
+SCR.labdg=()=>{if(!dg)dg=dgNew();lkAfter(dgMount);const k=dg.kind,K=DG.K[k],btn=(act,key,on,txt)=>`<button class="lb-dk${on?" on":""}" data-dg="${act}" data-k="${key}">${txt}</button>`;
  const docks=[Object.keys(DG.K).map(x=>btn("kind",x,k===x,DG.K[x].name)).join(""),
   [["sel","✥","Select"],["link","⛓","Link"],["del","✕","Delete"]].map(([t,i,n])=>btn("tool",t,dg.tool===t,i+" "+n)).join("")+`<span class="dg-sep"></span>`+K.pal.map(([t,i,n])=>btn("pal",t,dg.tool==="add"&&dg.pal===t,i+" "+n)).join("")];
  const secs=[["sel","SELECTED","✎","#e94f37",dgSelHtml()]];
@@ -144,8 +144,9 @@ SCR.labdg=()=>{if(!dg)dg=dgNew();setTimeout(dgMount,0);const k=dg.kind,K=DG.K[k]
  secs.push(["ex","EXAMPLES","⌂","#4f7cff",`<div class="lb-seg" style="margin:0">${DG.EX[k].map((e,i)=>`<button class="lb-sg" data-dg="ex" data-i="${i}">${e[0]}</button>`).join("")}</div><button class="lb-sg" data-dg="clr" style="margin-top:10px;width:100%">CLEAR THIS DIAGRAM</button>`]);
  return lkFrame({id:"dg",name:"Diagram builder",canvas:`<svg id="dgs" viewBox="0 0 ${DG.W} ${DG.H}"></svg>`,docks,read:"dgr",secs,open:{sel:true,chk:true,ex:false}})};
 function dgMount(){const sv=$("dgs");if(!sv)return;lkMount(DG.W,DG.H);dgRepaint();
- document.querySelectorAll("#gpsc input,#gpsc textarea").forEach(i=>i.addEventListener("keydown",e=>e.stopPropagation()));
+ document.querySelectorAll("#gpsc input,#gpsc textarea").forEach(i=>{if(i._lkBound)return;i._lkBound=true;i.addEventListener("keydown",e=>e.stopPropagation())});
  if(dg.foc){dg.foc=false;const i=$("dgt");if(i){i.focus();i.select()}}
+ if(sv._lkBound)return;sv._lkBound=true;
  const pt=e=>{const r=sv.getBoundingClientRect();return{x:(e.clientX-r.left)*DG.W/r.width,y:(e.clientY-r.top)*DG.H/r.height}};
  const hitN=p=>{const d=dgD();for(let i=d.n.length-1;i>=0;i--){const n=d.n[i],[w,h]=dgSz(n);if(Math.abs(p.x-n.x)<=w/2+2&&Math.abs(p.y-n.y)<=h/2+2)return n}return null};
  const hitL=p=>{let b=null,bd=9;dgD().l.forEach(l=>{const g=dgGeo(l);if(!g)return;const t=Math.max(0,Math.min(g.len,(p.x-g.pa.x)*g.ux+(p.y-g.pa.y)*g.uy)),d=Math.hypot(g.pa.x+g.ux*t-p.x,g.pa.y+g.uy*t-p.y);if(d<bd){bd=d;b=l}});return b};

@@ -7041,3 +7041,17 @@ button.segs-btn {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   v2.6.2 - Zero-Flicker In-Place Labs (disable lbpop replay during live edits)
+   ========================================================================== */
+.lab2.lb-live .lb-ri {
+  animation: none;
+}
+
+/* ==========================================================================
+   v2.6.2 - Zero-Flicker In-Place Labs (disable lbpop replay during live edits)
+   ========================================================================== */
+.lab2.lb-live .lb-ri {
+  animation: none;
+}

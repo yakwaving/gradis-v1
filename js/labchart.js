@@ -92,7 +92,7 @@ function chtStatHtml(){const t=cht.type,row=(a,b)=>`<tr><td>${a}</td><td>${b}</t
   h+=`<div class="ch-h">Grouped data</div><table class="ch-t"><tr><th>Class</th><th>f</th><th>${B.eq?"mid":"f.d."}</th></tr>${B.fr.map((f,i)=>`<tr><td>${chtF(B.e[i],6)} – ${chtF(B.e[i+1],6)}</td><td>${f}</td><td>${B.eq?chtF(mids[i],4):chtF(B.dens[i],3)}</td></tr>`).join("")}</table><table class="ch-t">${row("Estimated mean",chtF(gm,3)+" <small>(Σ f × midpoint ÷ n)</small>")}${row("Modal class",chtF(B.e[mi],6)+" – "+chtF(B.e[mi+1],6)+(B.eq?"":" <small>(highest density)</small>"))}</table>`+(B.out?`<div class="nx-err">${B.out} value${B.out>1?"s":""} fall outside your boundaries and are not counted.</div>`:"")}}
  return h}
 const chtEx_html=()=>`<div class="lb-seg" style="margin:0">${chtEXS.map((e,i)=>`<button class="lb-sg" data-cht="ex" data-i="${i}">${e[0]}</button>`).join("")}</div>`;
-SCR.labcht=()=>{if(!cht)cht=chtNew();setTimeout(chtMount,0);
+SCR.labcht=()=>{if(!cht)cht=chtNew();lkAfter(chtMount);
  const dock=CHT.TYPES.map(([k,n])=>`<button class="lb-dk${cht.type===k?" on":""}" data-cht="type" data-k="${k}">${n}</button>`).join("");
  const opts=chtIn("title","Title",cht.title)+((["bar","line","hist","scatter","box","cum"].includes(cht.type))?chtIn("xl","x-axis label",cht.xl):"")+((["bar","line","hist","scatter","cum"].includes(cht.type))?chtIn("yl","y-axis label",cht.yl):"")+chtSw("vals",cht.type==="pie"?"Show values, % and angles":"Show values",cht.vals)+chtSw("grid","Grid lines",cht.grid)+(cht.type==="scatter"?chtSw("fit","Line of best fit",cht.fit):"");
  return lkFrame({id:"cht",name:"Chart builder",W:CHT.W,H:CHT.H,canvas:`<svg id="chts" viewBox="0 0 ${CHT.W} ${CHT.H}"></svg>`,docks:[dock],read:"chtr",open:{data:true,stat:true},secs:[["data","DATA","▦","#4f7cff",chtDataHtml()],["stat","STATISTICS","Σ","#e94f37",chtStatHtml()],["opt","TITLES AND OPTIONS","✎","#2fbfa5",opts],["ex","EXAMPLES","⌂","#8a5cf6",chtEx_html()]]})};
@@ -103,6 +103,7 @@ function chtRead(){const r=$("chtr");if(!r)return;const t=cht.type;let h="";
  r.innerHTML=h}
 function chtPaint(){const sv=$("chts");if(!sv)return;sv.innerHTML=chtDraw();chtRead()}
 function chtMount(){const sv=$("chts");if(!sv)return;lkMount(CHT.W,CHT.H);chtPaint();
+ if(sv._lkBound)return;sv._lkBound=true;
  sv.addEventListener("pointerdown",e=>{if(cht.type!=="scatter"||!cht._m)return;const r=sv.getBoundingClientRect(),X=(e.clientX-r.left)*CHT.W/r.width,Y=(e.clientY-r.top)*CHT.H/r.height,{x0,x1,y0,y1}=CP;if(X<x0||X>x1||Y<y0||Y>y1)return;const m=cht._m,x=m.xr.a+(X-x0)/(x1-x0)*(m.xr.b-m.xr.a),y=m.yr.a+(y1-Y)/(y1-y0)*(m.yr.b-m.yr.a),d=Math.max(m.xr.s/10,.01);cht.pts.push([Math.round(x/d)*d,Math.round(y/(m.yr.s/10))*(m.yr.s/10)].map(v=>+v.toFixed(3)));lkRefresh("labcht")})}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-cht]");if(!t||!cht||!$("chts"))return;const a=t.dataset.cht,R=()=>lkRefresh("labcht");
  if(a==="type"){cht.type=t.dataset.k;R();return}

@@ -112,7 +112,7 @@ function lgTm(a){if(!a.outs.length)return lgHint("Add a lamp to see its timing d
 const lgKeys=["A","B","C","D","·","+","′","⊕","(",")","X =",";"];
 function lgBd(){return`<input id="lgx" class="lb-in" style="width:100%;box-sizing:border-box" value="${esc(lg.expr)}" placeholder="e.g. A.B + !C   or   A XOR B" autocomplete="off" spellcheck="false"><div class="lb-kp">${lgKeys.map(k=>`<button class="lb-k o" data-lg="ins" data-k="${k}">${k}</button>`).join("")}</div>${lg.xerr?`<div class="lb-err" style="margin-bottom:8px">${esc(lg.xerr)}</div>`:""}<button class="lb-add" data-lg="build">BUILD THE CIRCUIT</button>${lgHint("Use A to D for switches. AND is “.” or a space, OR is “+”, NOT is “!” before or “′” after, XOR is “⊕”. Write X = … ; Y = … for more than one lamp. This replaces the circuit.")}`}
 /* ---------- screen ---------- */
-SCR.lablg=()=>{if(!lg)lg=lgNew();lg.a=lgAnalyse();const a=lg.a,T=lg.tool;setTimeout(lgMount,0);
+SCR.lablg=()=>{if(!lg)lg=lgNew();lg.a=lgAnalyse();const a=lg.a,T=lg.tool;lkAfter(lgMount);
  const t1=[["sel","✥","Select"],["wire","⌇","Wire"],["del","✕","Delete"],["in","▣","+ Switch"],["out","◉","+ Lamp"]],t2=LG.GT.map(g=>["g:"+g,"",g]);
  const btn=([k,i,t])=>`<button class="lb-dk${T===k?" on":""}" data-lg="tool" data-k="${k}">${i?i+" ":""}${t}</button>`;
  const ex=`<div class="lb-seg" style="margin:0">${LG.EX.map((e,i)=>`<button class="lb-sg" data-lg="ex" data-i="${i}">${e[0]}</button>`).join("")}</div><button class="lb-add" data-lg="clr" style="margin-top:10px;background:#fff">CLEAR EVERYTHING</button>`;
@@ -139,7 +139,8 @@ function lgPaint(){const sv=$("lgs");if(!sv)return;const a=lg.a,cur=a.cur,G=lg.p
  if(!lg.p.length)s+=`<text x="${LG.W/2}" y="${LG.H/2}" text-anchor="middle" class="lg-empty">Pick a part below, then tap here to place it</text>`;
  sv.innerHTML=s}
 function lgMount(){const sv=$("lgs");if(!sv)return;lkMount(LG.W,LG.H);lg.a=lg.a||lgAnalyse();lgPaint();lgRead();
- const xi=$("lgx");if(xi){xi.addEventListener("input",()=>{lg.expr=xi.value});xi.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lgDoBuild()}e.stopPropagation()})}
+ const xi=$("lgx");if(xi&&!xi._lkBound){xi._lkBound=true;xi.addEventListener("input",()=>{lg.expr=xi.value});xi.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lgDoBuild()}e.stopPropagation()})}
+ if(sv._lkBound)return;sv._lkBound=true;
  const pt=e=>{const r=sv.getBoundingClientRect();return{x:(e.clientX-r.left)*LG.W/r.width,y:(e.clientY-r.top)*LG.H/r.height}},sn=v=>Math.round(v/10)*10;
  sv.addEventListener("pointerdown",e=>{const p=pt(e),t=lg.tool;lg.msg="";lg.xerr="";
   if(t==="in"||t==="out"||t.startsWith("g:")){const o=lgAdd(t==="in"?"in":t==="out"?"out":"gate",t.slice(2),sn(p.x),sn(p.y));if(o)lg.tool="sel";lkRefresh("lablg");return}
