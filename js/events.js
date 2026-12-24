@@ -175,7 +175,43 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   const key=S.subj+"|"+v,el=b.closest(".qg"),o=!el.classList.contains("open");S.open=S.open||{};S.open[key]=o;el.classList.toggle("open",o);b.setAttribute("aria-expanded",o);syncRail();return}
  case"chj":{const key=S.subj+"|";S.open=S.open||{};document.querySelectorAll(".qg").forEach(el=>{const on=el.dataset.gi===v;el.classList.toggle("open",on);S.open[key+el.dataset.gi]=on;const h=el.querySelector(".qg-h");if(h)h.setAttribute("aria-expanded",on)});syncRail();const tg=document.querySelector('.qg[data-gi="'+v+'"]');setTimeout(()=>{if(tg)tg.scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"})},calm()?0:340);return}
  case"back-list":return scr("list");
- case"quiz":S.quiz=DATA[S.subj][+v];S.mode="study";return scr("landing");
+ case"chtab":{
+  const [giStr,tk]=v.split(":"),gi=+giStr;
+  S.chTab=S.chTab||{};S.chTab[S.subj+"|"+gi]=tk;
+  const qs=DATA[S.subj]||[],gs=quizGroups(qs),g=gs[gi]||{k:"Chapter 1",items:qs.map((qz,i)=>({qz,i}))},s=sub(S.subj);
+  const any=qs.some(z=>bestOf(z)!=null||(typeof isLesson==="function"&&isLesson(z)&&isLessonDone(z.qid)));
+  const nu=nextUp(),ci=nu&&nu.s===S.subj?nu.i:qs.findIndex(z=>(typeof isLesson==="function"&&isLesson(z))?!isLessonDone(z.qid):bestOf(z)==null);
+  const tagFor=i=>i===ci?(any?"NEXT UP":"START HERE"):"";
+  const pre=typeof chapterPrereqStatus==="function"?chapterPrereqStatus(S.subj,g.k):{ok:true,items:[]};
+  const wrap=document.querySelector('[data-chwrap="'+gi+'"]');
+  if(wrap){wrap.innerHTML=chTrackContentHtml(g,gi,s,tagFor,pre);return}
+  return scr("list");
+ }
+ case"lesson":{
+  const qz=(DATA[S.subj]||[])[+v];if(!qz)return;
+  S.quiz=qz;S.mode="study";return startRun();
+ }
+ case"prereq":{
+  const parts=v.split(":"),kind=parts[0],arg=parts.slice(1).join(":");
+  if(kind==="sub"){const pre=typeof subjectPrereqStatus==="function"?subjectPrereqStatus(arg):{ok:true,items:[]};openPrereqModal(arg,pre);return}
+  if(kind==="ch"){const gs=quizGroups(DATA[S.subj]||[]),g=gs[+arg];if(g){const pre=typeof chapterPrereqStatus==="function"?chapterPrereqStatus(S.subj,g.k):{ok:true,items:[]};openPrereqModal(chName(S.subj,g.k)||g.k,pre)}return}
+  return;
+ }
+ case"prereqgo":{
+  closeModal();
+  const target=getSubject(v);
+  if(!target){toast("COURSE NOT AVAILABLE YET");return}
+  if(target.archived&&typeof setShowArchived==="function"&&!isShowArchived()){setShowArchived(true)}
+  S.from="subjects";return openSubject(target.n||target.name);
+ }
+ case"arch":{
+  if(typeof setShowArchived==="function"){setShowArchived(!isShowArchived());toast(isShowArchived()?"SHOWING ARCHIVED SUBJECTS":"ARCHIVED SUBJECTS HIDDEN")}
+  closeModal();
+  if(S.scr==="subjects"||S.scr==="home")scr(S.scr);
+  else settingsModal();
+  return;
+ }
+ case"quiz":S.quiz=DATA[S.subj][+v];S.mode="exam";return scr("landing");
  case"landing":return scr("landing");
  case"resume":{const run=savedRun();if(run)return openQuizLazy(run.sub,run.file,()=>resumeRun());return resumeRun()}
  case"notes":return notesModal();
@@ -279,7 +315,7 @@ function settingsModal(){
  const offSum = typeof offlineSummary === "function" ? offlineSummary() : null;
  const offTxt = offSum && offSum.totalReal ? ` · ${offSum.readyCount}/${offSum.totalReal} offline` : "";
  const thm=`<div class="thm-box"><div class="lbl">THEME</div><div class="thm-seg" role="group" aria-label="Theme">${[["auto","AUTO"],["light","LIGHT"],["dark","DARK"]].map(([m,lb])=>`<button type="button" class="${tp===m?"on":""}" data-a="theme:${m}" aria-pressed="${tp===m}">${lb}</button>`).join("")}</div></div>`;
- modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}${offTxt}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="offline:open">OFFLINE SUBJECTS (${typeof offlineSummary==="function"?offlineSummary().readyCount+"/"+offlineSummary().totalReal:"MANAGE"})</button><button class="btn w" data-a="goal">EXAM COUNTDOWN: ${typeof loadGoal==="function"&&loadGoal()?esc(loadGoal().name.toUpperCase()):"OFF"}</button><button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button><button class="btn w" data-a="backup:open">BACKUP &amp; RESTORE (.JSON)</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
+ modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}${offTxt}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="offline:open">OFFLINE SUBJECTS (${typeof offlineSummary==="function"?offlineSummary().readyCount+"/"+offlineSummary().totalReal:"MANAGE"})</button><button class="btn w" data-a="goal">EXAM COUNTDOWN: ${typeof loadGoal==="function"&&loadGoal()?esc(loadGoal().name.toUpperCase()):"OFF"}</button><button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button>${typeof ARCHIVED_SUBS!=="undefined"&&ARCHIVED_SUBS.length?`<button class="btn w" data-a="arch">ARCHIVED SUBJECTS (${ARCHIVED_SUBS.length}): ${isShowArchived()?"SHOWN":"HIDDEN"}</button>`:""}<button class="btn w" data-a="backup:open">BACKUP &amp; RESTORE (.JSON)</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
 }
 /* ---------- Offline Subject Manager & Backup / Restore Modals (v2.3.3) ---------- */
 let _pendingBackup = null;
@@ -1575,3 +1611,28 @@ function v26SbarUpgrade() {
   setTimeout(() => { hook(); watch(); }, 350);
   setTimeout(() => { hook(); watch(); }, 1200);
 })();
+
+/* ---------- Prerequisite Gate Modal (v2.6.3) ---------- */
+function openPrereqModal(title, pre) {
+  if (!pre || pre.ok) return;
+  const rows = pre.items.map(it =>
+    `<div class="pre-row${it.ok ? " ok" : ""}">` +
+      `<span class="pre-ck" aria-hidden="true">${it.ok ? "✓" : "!"}</span>` +
+      `<div class="pre-tx">` +
+        `<b>${esc(it.subject)} · ${esc(it.chapterLabel)}</b>` +
+        `<small>${it.passed}/${it.minQuizzes} exam quiz${it.minQuizzes > 1 ? "zes" : ""} passed${it.minScore ? " (" + it.minScore + "%+ required)" : ""}</small>` +
+      `</div>` +
+      (!it.ok
+        ? `<button type="button" class="chip y" data-a="prereqgo:${esc(it.subject)}">GO ›</button>`
+        : `<span class="chip t">DONE</span>`) +
+    `</div>`
+  ).join("");
+  modal(
+    `<div class="pre-mod">` +
+      `<div class="pre-hd"><span class="pre-ic">${icoLock}</span><div><span class="lbl">PREREQUISITE GATE</span><h3>${esc(title)}</h3></div></div>` +
+      `<p>Pass the required exam quiz${pre.items.some(x => x.minQuizzes > 1) ? "zes" : ""} below to unlock this course.</p>` +
+      `<div class="pre-list">${rows}</div>` +
+      `<button type="button" class="btn w" data-a="keep" style="margin:14px 0 0">CLOSE</button>` +
+    `</div>`
+  );
+}

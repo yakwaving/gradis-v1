@@ -7050,8 +7050,677 @@ button.segs-btn {
 }
 
 /* ==========================================================================
-   v2.6.2 - Zero-Flicker In-Place Labs (disable lbpop replay during live edits)
+   v2.6.3 - Prepare the Room: Active Card Shadow Fix, Option B Chapter-Level
+            Lessons | Exam Quizzes Toggle, Lesson Cards & Prerequisite Gates
    ========================================================================== */
-.lab2.lb-live .lb-ri {
-  animation: none;
+
+/* 1. Fix active chapter card bottom 3D shadow clipping on PC (.mdl-l) */
+#st.wide .mdl-l {
+  gap: 10px;
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding: 2px 6px 10px 2px;
+}
+
+#st.wide .mdl .qg {
+  overflow: visible;
+  padding-bottom: 4px;
+}
+
+/* 2. Option B: Chapter-Level Lessons | Exam Quizzes Pill Toggle */
+.ch-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  margin: 4px 0 14px;
+  border-radius: 15px;
+  background: #dfe7fb;
+  border: 1.5px solid #cfd9f5;
+}
+
+.ch-tab {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink2);
+  font: 800 13px/1 'DM Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
+}
+
+.ch-tab .gi {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.ch-tab em {
+  font-style: normal;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: rgba(28, 42, 94, 0.1);
+  color: inherit;
+  font: 800 11.5px/20px 'DM Sans', sans-serif;
+  text-align: center;
+}
+
+.ch-tab.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 3px 0 #0d1636;
+}
+
+.ch-tab.on em {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* 3. Lesson Cards (distinct from graded Exam Quiz cards) */
+.qr2.is-lesson .qn2.lsn {
+  background: var(--teald);
+  color: #fff;
+}
+
+.qr2.is-lesson .qn2.lsn .gi {
+  width: 16px;
+  height: 16px;
+}
+
+.qr2.is-lesson .gr.lsn-done {
+  background: #cdf1ec;
+  color: #115e53;
+  box-shadow: 0 2px 0 #8ad9cd;
+  font-size: 19px;
+}
+
+.qr2.is-lesson .gr.lsn-go {
+  background: #e3ebff;
+  color: var(--blud);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  min-width: 54px;
+}
+
+/* 4. Empty Track / Empty Room Cards */
+.ch-empty,
+.room-empty {
+  padding: 22px 16px;
+  border-radius: 16px;
+  border: 2px dashed #b9c8ee;
+  background: rgba(255, 255, 255, 0.65);
+  text-align: center;
+  margin-top: 4px;
+}
+
+.ch-empty b,
+.room-empty b {
+  display: block;
+  font: 800 16px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-bottom: 5px;
+}
+
+.ch-empty small,
+.room-empty small {
+  display: block;
+  font: 600 13.5px/1.45 'DM Sans', sans-serif;
+  color: var(--ink2);
+}
+
+/* 5. Prerequisites Gate (Subject Catalog + Chapter Panel + Modal) */
+.srow.locked {
+  opacity: 0.88;
+  border: 1.5px dashed #b9c8ee;
+}
+
+.srow.locked .sq .gi {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+}
+
+.pre-pill {
+  gap: 5px;
+  flex: none;
+}
+
+.pre-pill .gi {
+  width: 14px;
+  height: 14px;
+}
+
+.ch-lk {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #ffdcd2;
+  color: #9c3219;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.ch-lk .gi {
+  width: 17px;
+  height: 17px;
+}
+
+.pre-card,
+.pre-mod {
+  text-align: left;
+}
+
+.pre-card {
+  padding: 16px;
+  border: 2px solid #f0b8a8;
+  background: #fff7f4;
+  margin-top: 6px;
+}
+
+.pre-hd {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 8px;
+}
+
+.pre-hd h3,
+.pre-hd b {
+  margin: 2px 0 0;
+  font: 800 18px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.pre-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ffdcd2;
+  color: #9c3219;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.pre-ic .gi {
+  width: 20px;
+  height: 20px;
+}
+
+.pre-sub {
+  font: 600 13.5px/1.45 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin: 0 0 12px;
+}
+
+.pre-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pre-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid #d4def5;
+}
+
+.pre-row.ok {
+  background: #eefaf7;
+  border-color: var(--teal);
+}
+
+.pre-ck {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #ffdcd2;
+  color: #9c3219;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: 800 13px 'DM Sans', sans-serif;
+}
+
+.pre-row.ok .pre-ck {
+  background: var(--teald);
+  color: #fff;
+}
+
+.pre-tx {
+  flex: 1;
+  min-width: 0;
+}
+
+.pre-tx b {
+  display: block;
+  font: 800 14px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.pre-tx small {
+  display: block;
+  font: 600 12.5px/1.3 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-top: 2px;
+}
+
+/* 6. Dark Mode for v2.6.3 */
+:root[data-theme="dark"] .ch-tabs {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .ch-tab.on {
+  background: var(--blud);
+  box-shadow: 0 3px 0 #1e3785;
+}
+
+:root[data-theme="dark"] .ch-tab em {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .qr2.is-lesson .gr.lsn-done {
+  background: #15403d;
+  color: #8cf0df;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .qr2.is-lesson .gr.lsn-go {
+  background: #203161;
+  color: #b4cbff;
+}
+
+:root[data-theme="dark"] .ch-empty,
+:root[data-theme="dark"] .room-empty {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .srow.locked {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .ch-lk,
+:root[data-theme="dark"] .pre-ic,
+:root[data-theme="dark"] .pre-ck {
+  background: #47201c;
+  color: #ffb4a2;
+}
+
+:root[data-theme="dark"] .pre-card {
+  background: #2b1a1c;
+  border-color: #7a3320;
+}
+
+:root[data-theme="dark"] .pre-row {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .pre-row.ok {
+  background: #143638;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .pre-row.ok .pre-ck {
+  background: var(--teald);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-tab {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   v2.6.3 - Prepare the Room: Active Card Shadow Fix, Option B Chapter-Level
+            Lessons | Exam Quizzes Toggle, Lesson Cards & Prerequisite Gates
+   ========================================================================== */
+
+/* 1. Fix active chapter card bottom 3D shadow clipping on PC (.mdl-l) */
+#st.wide .mdl-l {
+  gap: 10px;
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding: 2px 6px 10px 2px;
+}
+
+#st.wide .mdl .qg {
+  overflow: visible;
+  padding-bottom: 4px;
+}
+
+/* 2. Option B: Chapter-Level Lessons | Exam Quizzes Pill Toggle */
+.ch-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  margin: 4px 0 14px;
+  border-radius: 15px;
+  background: #dfe7fb;
+  border: 1.5px solid #cfd9f5;
+}
+
+.ch-tab {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink2);
+  font: 800 13px/1 'DM Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--e-out), color var(--t-fast) var(--e-out);
+}
+
+.ch-tab .gi {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.ch-tab em {
+  font-style: normal;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: rgba(28, 42, 94, 0.1);
+  color: inherit;
+  font: 800 11.5px/20px 'DM Sans', sans-serif;
+  text-align: center;
+}
+
+.ch-tab.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 3px 0 #0d1636;
+}
+
+.ch-tab.on em {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* 3. Lesson Cards (distinct from graded Exam Quiz cards) */
+.qr2.is-lesson .qn2.lsn {
+  background: var(--teald);
+  color: #fff;
+}
+
+.qr2.is-lesson .qn2.lsn .gi {
+  width: 16px;
+  height: 16px;
+}
+
+.qr2.is-lesson .gr.lsn-done {
+  background: #cdf1ec;
+  color: #115e53;
+  box-shadow: 0 2px 0 #8ad9cd;
+  font-size: 19px;
+}
+
+.qr2.is-lesson .gr.lsn-go {
+  background: #e3ebff;
+  color: var(--blud);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  min-width: 54px;
+}
+
+/* 4. Empty Track / Empty Room Cards */
+.ch-empty,
+.room-empty {
+  padding: 22px 16px;
+  border-radius: 16px;
+  border: 2px dashed #b9c8ee;
+  background: rgba(255, 255, 255, 0.65);
+  text-align: center;
+  margin-top: 4px;
+}
+
+.ch-empty b,
+.room-empty b {
+  display: block;
+  font: 800 16px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+  margin-bottom: 5px;
+}
+
+.ch-empty small,
+.room-empty small {
+  display: block;
+  font: 600 13.5px/1.45 'DM Sans', sans-serif;
+  color: var(--ink2);
+}
+
+/* 5. Prerequisites Gate (Subject Catalog + Chapter Panel + Modal) */
+.srow.locked {
+  opacity: 0.88;
+  border: 1.5px dashed #b9c8ee;
+}
+
+.srow.locked .sq .gi {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+}
+
+.pre-pill {
+  gap: 5px;
+  flex: none;
+}
+
+.pre-pill .gi {
+  width: 14px;
+  height: 14px;
+}
+
+.ch-lk {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #ffdcd2;
+  color: #9c3219;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.ch-lk .gi {
+  width: 17px;
+  height: 17px;
+}
+
+.pre-card,
+.pre-mod {
+  text-align: left;
+}
+
+.pre-card {
+  padding: 16px;
+  border: 2px solid #f0b8a8;
+  background: #fff7f4;
+  margin-top: 6px;
+}
+
+.pre-hd {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 8px;
+}
+
+.pre-hd h3,
+.pre-hd b {
+  margin: 2px 0 0;
+  font: 800 18px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.pre-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ffdcd2;
+  color: #9c3219;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.pre-ic .gi {
+  width: 20px;
+  height: 20px;
+}
+
+.pre-sub {
+  font: 600 13.5px/1.45 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin: 0 0 12px;
+}
+
+.pre-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pre-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid #d4def5;
+}
+
+.pre-row.ok {
+  background: #eefaf7;
+  border-color: var(--teal);
+}
+
+.pre-ck {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #ffdcd2;
+  color: #9c3219;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: 800 13px 'DM Sans', sans-serif;
+}
+
+.pre-row.ok .pre-ck {
+  background: var(--teald);
+  color: #fff;
+}
+
+.pre-tx {
+  flex: 1;
+  min-width: 0;
+}
+
+.pre-tx b {
+  display: block;
+  font: 800 14px/1.2 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.pre-tx small {
+  display: block;
+  font: 600 12.5px/1.3 'DM Sans', sans-serif;
+  color: var(--ink2);
+  margin-top: 2px;
+}
+
+/* 6. Dark Mode for v2.6.3 */
+:root[data-theme="dark"] .ch-tabs {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .ch-tab.on {
+  background: var(--blud);
+  box-shadow: 0 3px 0 #1e3785;
+}
+
+:root[data-theme="dark"] .ch-tab em {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .qr2.is-lesson .gr.lsn-done {
+  background: #15403d;
+  color: #8cf0df;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .qr2.is-lesson .gr.lsn-go {
+  background: #203161;
+  color: #b4cbff;
+}
+
+:root[data-theme="dark"] .ch-empty,
+:root[data-theme="dark"] .room-empty {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .srow.locked {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .ch-lk,
+:root[data-theme="dark"] .pre-ic,
+:root[data-theme="dark"] .pre-ck {
+  background: #47201c;
+  color: #ffb4a2;
+}
+
+:root[data-theme="dark"] .pre-card {
+  background: #2b1a1c;
+  border-color: #7a3320;
+}
+
+:root[data-theme="dark"] .pre-row {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .pre-row.ok {
+  background: #143638;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .pre-row.ok .pre-ck {
+  background: var(--teald);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-tab {
+    transition: none !important;
+  }
 }

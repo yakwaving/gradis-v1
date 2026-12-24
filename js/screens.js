@@ -17,6 +17,8 @@ let CUR=null;
 async function openSubject(subOrName){
  const sub=getSubject(subOrName);
  if(!sub)return;
+ const pre=typeof subjectPrereqStatus==="function"?subjectPrereqStatus(sub):{ok:true};
+ if(!pre.ok&&typeof openPrereqModal==="function"){openPrereqModal(sub.n||sub.name,pre);return}
  CUR=sub;
  S.subj=sub.name||sub.n;
  if(sub.loaded){scr("list");return}
@@ -231,14 +233,30 @@ function subRows(){const q=S.q.trim().toLowerCase();
  let L=SUBJ.filter(x=>!x.hidden&&x.n.toLowerCase().includes(q));
  if(S.flt==="started")L=L.filter(x=>subjectStats(x).done);
  if(S.flt==="new")L=L.filter(x=>!subjectStats(x).done);
- L.sort((a,b)=>(a.sample-b.sample)||a.n.localeCompare(b.n));
- if(!L.length)return `<div class="empty"><b>No subjects found</b><small>Try a different word or filter.</small></div>`;
- let cur="";return L.map(x=>{const smp=!!x.sample,r=!!x.files.length,st=subjectStats(x),avg=stat(x.n).avg,n=st.total,L1=x.n[0].toUpperCase();
-  const hd=smp?(cur!=="~"?(cur="~",`<div class="az">SAMPLES</div>`):""):L1!==cur?(cur=L1,`<div class="az">${L1}</div>`):"";
+ L.sort((a,b)=>(a.archived-b.archived)||(a.sample-b.sample)||a.n.localeCompare(b.n));
+ if(!L.length){
+  const archN=typeof ARCHIVED_SUBS!=="undefined"?ARCHIVED_SUBS.length:0;
+  if(!q&&S.flt==="all"&&archN>0){
+   return `<div class="card room-empty"><b>New courses are being prepared</b><small>${archN} archived subject${archN>1?"s are":" is"} safely cached while we rework them one by one. Ready for C Programming and HTML &amp; CSS.</small><button type="button" class="btn w" style="height:48px;font-size:13px;margin-top:12px" data-a="arch:toggle">SHOW ARCHIVED SUBJECTS (${archN})</button></div>`;
+  }
+  return `<div class="empty"><b>No subjects found</b><small>Try a different word or filter.</small></div>`;
+ }
+ let cur="";return L.map(x=>{const smp=!!x.sample,arch=!!x.archived,r=!!x.files.length,st=subjectStats(x),avg=stat(x.n).avg,n=st.total,L1=x.n[0].toUpperCase();
+  const hd=arch?(cur!=="#"?(cur="#",`<div class="az">ARCHIVED</div>`):""):smp?(cur!=="~"?(cur="~",`<div class="az">SAMPLES</div>`):""):L1!==cur?(cur=L1,`<div class="az">${L1}</div>`):"";
   const pr=n?Math.min(100,Math.round(st.done/n*100)):0;
   const off=typeof offlineSubInfo==="function"?offlineSubInfo(x):null;
   const offTag=off&&off.ready?` · <span class="off-ok">Offline ✓</span>`:"";
-  return hd+`<div class="card srow" data-a="${r?"subjgo:"+x.n+":subjects":"toast:Quizzes for this subject are coming soon"}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${n?n+" quiz"+(n>1?"zes":"")+(st.done?" · "+st.done+" done":"")+(lastStudied(x.n)?" · studied "+lastStudied(x.n).toLowerCase():""):"Coming soon"}${offTag}</small><div class="bar"><i style="width:${pr}%;background:${x.c}"></i></div></div>${avg!=null?`<div class="gr sm">${grade(avg)[1]}</div>`:(r?(smp?'<span class="chip">SAMPLE</span>':'<span class="chip">NEW</span>'):'<span class="chip">SOON</span>')}</div>`}).join("")}
+  const pre=typeof subjectPrereqStatus==="function"?subjectPrereqStatus(x):{ok:true,items:[]};
+  const locked=!pre.ok;
+  const reqOne=locked&&pre.items.find(it=>!it.ok);
+  const subMeta=locked&&reqOne
+   ? `Requires ${esc(reqOne.subject)} · ${esc(reqOne.chapterLabel)} (${reqOne.passed}/${reqOne.minQuizzes} exam${reqOne.minQuizzes>1?"s":""})`
+   : `${n?n+" item"+(n>1?"s":"")+(st.done?" · "+st.done+" done":"")+(lastStudied(x.n)?" · studied "+lastStudied(x.n).toLowerCase():""):"Coming soon"}${offTag}`;
+  const act=locked?`prereq:sub:${esc(x.n)}`:(r?`subjgo:${esc(x.n)}:subjects`:"toast:Content for this course is coming soon");
+  const rightBadge=locked
+   ? `<span class="chip c pre-pill">${icoLock}<span>LOCKED</span></span>`
+   : (avg!=null?`<div class="gr sm">${grade(avg)[1]}</div>`:(arch?'<span class="chip">ARCHIVED</span>':(r?(smp?'<span class="chip">SAMPLE</span>':'<span class="chip">NEW</span>'):'<span class="chip">SOON</span>')));
+  return hd+`<div class="card srow${locked?" locked":""}${arch?" is-arch":""}" data-a="${act}"><div class="sq" style="background:${x.c};box-shadow:${sh(x.d,3)}">${locked?icoLock:subIcon(x,24)}</div><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${subMeta}</small><div class="bar"><i style="width:${pr}%;background:${x.c}"></i></div></div>${rightBadge}</div>`}).join("")}
 SCR.subjects=()=>{
  const sum = typeof offlineSummary === "function" ? offlineSummary() : { readyCount: 0, totalReal: 0 };
  const offBtn = sum.totalReal
@@ -371,29 +389,87 @@ function chSeed(){try{if(localStorage.getItem(CHK)!=null)return;const a=[];Objec
 function chNew(n,g){try{const a=JSON.parse(localStorage.getItem(CHK)||"[]"),k=n+"|"+g.k;if(a.includes(k))return false;a.push(k);localStorage.setItem(CHK,JSON.stringify(a));return true}catch(e){return false}}
 const diffC=d=>({easy:"#2fb5a3",medium:"#ffcb3d",hard:"#ff7a59",difficult:"#1c2a5e"})[(d||"").toLowerCase()]||"#97a5c9";
 const ringHtml=(p,c,txt,sz,done,nw)=>`<div class="clr${done?" dn":""}${nw?" nw":""}" style="--p:${p};--sc:${done?"#ffcb3d":c};width:${sz}px;height:${sz}px"><i style="width:${sz-14}px;height:${sz-14}px">${done?kit("star",{size:Math.round(sz*.5),still:!nw}):txt}</i></div>`;
+function lr2(qz,i,n,s,tag,k){
+ const dn=typeof isLessonDone==="function"&&isLessonDone(qz.qid);
+ const dur=qz.duration?esc(qz.duration):"Interactive";
+ const meta=(qz.tags&&qz.tags.length?qz.tags.slice(0,2).map(esc).join(" · ")+" · ":"")+dur;
+ return `<div class="card qr2 is-lesson${dn?" dn":""}" style="--n:${Math.min(k,8)}" data-a="lesson:${i}"><span class="qn2 lsn">${icoPlay}</span><div class="qr2t"><b>${esc(qz.title)}</b><small>${meta}</small>${tag?`<span class="chip y">${tag}</span>`:""}</div>${dn?'<div class="gr lsn-done" aria-label="Completed">✓</div>':'<div class="gr n lsn-go">START</div>'}</div>`;
+}
 function qr2(qz,i,n,s,tag,k){const b=bestOf(qz);return `<div class="card qr2${b!=null?" dn":""}" style="--n:${Math.min(k,8)}" data-a="quiz:${i}"><span class="qn2" style="background:${s.c}">${String(n).padStart(2,"0")}</span><div class="qr2t"><b>${esc(qz.title)}</b><small><i class="dfd" style="background:${diffC(qz.difficulty)}"></i><span class="dfn">${esc(qz.difficulty||"")}</span> · ${qz.questions.length} Q · ${qz.timerType==="wholeQuiz"?Math.round(qz.totalTime/60)+" min":qz.totalTime+" s each"}${qz.pre&&qz.pre.length?" · notes":""}</small>${tag?`<span class="chip y">${tag}</span>`:""}</div>${b!=null?`<div class="gr">${grade(b)[1]}</div>`:'<div class="gr n">NEW</div>'}</div>`}
+function getChTab(subj,gi,lessons,exams){
+ S.chTab=S.chTab||{};
+ const key=subj+"|"+gi;
+ if(S.chTab[key]==="lessons"||S.chTab[key]==="exams")return S.chTab[key];
+ const lDone=lessons.filter(x=>typeof isLessonDone==="function"&&isLessonDone(x.qz.qid)).length;
+ if(lessons.length&&lDone<lessons.length)return "lessons";
+ if(exams.length)return "exams";
+ return "lessons";
+}
+function chPrereqGateHtml(pre,chapLabel){
+ const rows=pre.items.map(it=>`<div class="pre-row${it.ok?" ok":""}"><span class="pre-ck" aria-hidden="true">${it.ok?"✓":"!"}</span><div class="pre-tx"><b>${esc(it.subject)} · ${esc(it.chapterLabel)}</b><small>${it.passed}/${it.minQuizzes} exam quiz${it.minQuizzes>1?"zes":""} passed${it.minScore?` (${it.minScore}%+ required)`:""}</small></div>${!it.ok?`<button type="button" class="chip y" data-a="prereqgo:${esc(it.subject)}">GO ›</button>`:`<span class="chip t">DONE</span>`}</div>`).join("");
+ return `<div class="card pre-card"><div class="pre-hd"><span class="pre-ic">${icoLock}</span><div><span class="lbl">PREREQUISITE REQUIRED</span><b>Unlock ${esc(chapLabel)}</b></div></div><p class="pre-sub">Pass the required exam quiz${pre.items.some(x=>x.minQuizzes>1)?"zes":""} below to unlock this chapter.</p><div class="pre-list">${rows}</div></div>`;
+}
+function chTrackContentHtml(g,gi,s,tagFor,pre){
+ if(pre&&!pre.ok)return chPrereqGateHtml(pre,chName(S.subj,g.k)||g.k);
+ const lessons=g.items.filter(x=>typeof isLesson==="function"&&isLesson(x.qz));
+ const exams=g.items.filter(x=>!(typeof isLesson==="function"&&isLesson(x.qz)));
+ const tab=getChTab(S.subj,gi,lessons,exams);
+ const tabsHtml=`<div class="ch-tabs" role="tablist" aria-label="Chapter track">`
+  +`<button type="button" role="tab" class="ch-tab${tab==="lessons"?" on":""}" aria-selected="${tab==="lessons"}" data-a="chtab:${gi}:lessons">${icoPlay}<span>Lessons</span><em>${lessons.length}</em></button>`
+  +`<button type="button" role="tab" class="ch-tab${tab==="exams"?" on":""}" aria-selected="${tab==="exams"}" data-a="chtab:${gi}:exams">${icoMock}<span>Exam Quizzes</span><em>${exams.length}</em></button>`
+  +`</div>`;
+ const listHtml=tab==="lessons"
+  ?(lessons.length
+    ?`<div class="qg-i">${lessons.map((x,n)=>lr2(x.qz,x.i,n+1,s,tagFor(x.i),n)).join("")}</div>`
+    :`<div class="ch-empty"><b>Interactive lessons coming soon</b><small>Guided visual explanations and micro-checks for this chapter will appear here.</small></div>`)
+  :(exams.length
+    ?`<div class="qg-i">${exams.map((x,n)=>qr2(x.qz,x.i,n+1,s,tagFor(x.i),n)).join("")}</div>`
+    :`<div class="ch-empty"><b>Exam quizzes coming soon</b><small>Un-scaffolded exam-level drills for this chapter will appear here.</small></div>`);
+ return tabsHtml+`<div class="ch-pane" data-chpane="${gi}">${listHtml}</div>`;
+}
 SCR.list=()=>{const s=sub(S.subj),subject=getSubject(S.subj),qs=DATA[S.subj]||[],bkHead=typeof bookHeaderBtn==="function"?bookHeaderBtn(s):"";
- if(!subject||!subject.loaded)return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div><div class="body" id="list-body"><div class="empty" style="padding:32px 16px;text-align:center"><p style="font-weight:600;margin-bottom:6px">Preparing ${esc(s.n)}…</p><p style="opacity:.7;font-size:13px">Loading chapters and quizzes</p></div></div></div>`;
+ if(!subject||!subject.loaded)return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div><div class="body" id="list-body"><div class="empty" style="padding:32px 16px;text-align:center"><p style="font-weight:600;margin-bottom:6px">Preparing ${esc(s.n)}…</p><p style="opacity:.7;font-size:13px">Loading chapters, lessons and exam quizzes</p></div></div></div>`;
  S.open=S.open||{};chSeed();
- if(!qs.length)return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div><div class="body" id="list-body"><div class="empty"><b>No quizzes available</b></div></div></div>`;
- const gs=quizGroups(qs),grouped=isGrouped(gs,qs),any=qs.some(z=>bestOf(z)!=null);
- const nu=nextUp(),ci=nu&&nu.s===S.subj?nu.i:qs.findIndex(z=>bestOf(z)==null);
+ if(!qs.length)return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div><div class="body" id="list-body"><div class="card room-empty"><b>This course is ready for lessons &amp; exams</b><small>Chapters will appear here as soon as they are added.</small></div></div></div>`;
+ const gs=quizGroups(qs),grouped=isGrouped(gs,qs),any=qs.some(z=>bestOf(z)!=null||(typeof isLesson==="function"&&isLesson(z)&&isLessonDone(z.qid)));
+ const nu=nextUp(),ci=nu&&nu.s===S.subj?nu.i:qs.findIndex(z=>(typeof isLesson==="function"&&isLesson(z))?!isLessonDone(z.qid):bestOf(z)==null);
  const tagFor=i=>i===ci?(any?"NEXT UP":"START HERE"):"";
  let body;
- if(!grouped)body=qs.map((qz,i)=>qrowHtml(qz,i,i+1,s,tagFor(i))).join("");
- else{const ng=ci<0?0:gs.findIndex(g=>g.items.some(x=>x.i===ci));
+ if(!grouped){
+  const g0={k:"Chapter 1",items:qs.map((qz,i)=>({qz,i}))};
+  body=chTrackContentHtml(g0,0,s,tagFor,{ok:true,items:[]});
+ }else{
+  const ng=ci<0?0:gs.findIndex(g=>g.items.some(x=>x.i===ci));
   const isOpen=gi=>(S.subj+"|"+gi) in S.open?S.open[S.subj+"|"+gi]:gi===ng;
-  const info=gs.map(g=>{const bests=g.items.map(x=>bestOf(x.qz)).filter(v=>v!=null);return{done:bests.length,pct:Math.round(bests.length/g.items.length*100),avg:bests.length?Math.round(bests.reduce((a,v)=>a+v,0)/bests.length):null,all:chDone(g),nw:false,m:/^Chapter\s+(\d+)$/i.exec(g.k)}});
+  const info=gs.map(g=>{
+   const lessons=g.items.filter(x=>typeof isLesson==="function"&&isLesson(x.qz));
+   const exams=g.items.filter(x=>!(typeof isLesson==="function"&&isLesson(x.qz)));
+   const lDone=lessons.filter(x=>typeof isLessonDone==="function"&&isLessonDone(x.qz.qid)).length;
+   const bests=exams.map(x=>bestOf(x.qz)).filter(v=>v!=null);
+   const eDone=bests.length;
+   const tot=g.items.length,dn=lDone+eDone;
+   const pre=typeof chapterPrereqStatus==="function"?chapterPrereqStatus(S.subj,g.k):{ok:true,items:[]};
+   const subTxt=lessons.length&&exams.length
+    ?`${lDone}/${lessons.length} lessons · ${eDone}/${exams.length} exams`
+    :lessons.length
+     ?`${lDone} of ${lessons.length} lesson${lessons.length>1?"s":""}`
+     :`${eDone} of ${exams.length} exam${exams.length>1?"s":""}`;
+   return{done:dn,tot,lDone,lTot:lessons.length,eDone,eTot:exams.length,subTxt,pct:tot?Math.round(dn/tot*100):0,avg:bests.length?Math.round(bests.reduce((a,v)=>a+v,0)/bests.length):null,all:tot>0&&dn>=tot,nw:false,pre,m:/^Chapter\s+(\d+)$/i.exec(g.k)};
+  });
   info.forEach((f,gi)=>{if(f.all)f.nw=chNew(S.subj,gs[gi])&&!calm()});
   let cont="";
-  if(ci>=0){const gi=gs.findIndex(g=>g.items.some(x=>x.i===ci)),f=info[gi];cont=`<div class="card clc" style="border-left:9px solid ${s.c}" data-a="quiz:${ci}"><div style="flex:1;min-width:0"><small>${any?"CONTINUE":"START HERE"}</small><b>${esc(qs[ci].title)}</b><small>${esc(chLabel(S.subj,gs[gi].k))} · ${f.done} of ${gs[gi].items.length} done</small></div><span class="chip y">GO ›</span></div>`}
+  if(ci>=0){
+   const gi=gs.findIndex(g=>g.items.some(x=>x.i===ci)),f=info[gi],q0=qs[ci],isL=typeof isLesson==="function"&&isLesson(q0);
+   const act=f.pre&&!f.pre.ok?`prereq:ch:${gi}`:(isL?`lesson:${ci}`:`quiz:${ci}`);
+   cont=`<div class="card clc" style="border-left:9px solid ${s.c}" data-a="${act}"><div style="flex:1;min-width:0"><small>${any?"CONTINUE":"START HERE"}${isL?" · INTERACTIVE LESSON":" · EXAM QUIZ"}</small><b>${esc(q0.title)}</b><small>${esc(chLabel(S.subj,gs[gi].k))} · ${esc(f.subTxt)}</small></div><span class="chip y">${f.pre&&!f.pre.ok?"LOCKED":"GO ›"}</span></div>`;
+  }
   const rail=gs.length>=3?`<div class="crail">${gs.map((g,gi)=>{const f=info[gi];return `<button class="cpl${isOpen(gi)?" on":""}" data-gi="${gi}" data-a="chj:${gi}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,32,f.all,false)}<span>${esc(f.m?"Ch "+f.m[1]:g.k.length>16?g.k.slice(0,15)+"…":g.k)}</span></button>`}).join("")}</div>`:"";
-  body=cont+rail+gs.map((g,gi)=>{const f=info[gi],open=isOpen(gi),topics=f.m?`<em class="qg-tp">${esc(g.items.map(x=>x.qz.topic).filter(Boolean).join(" · "))}</em>`:"";
-   return `<div class="qg${open?" open":""}" data-gi="${gi}" style="--sc:${s.c}"><button class="qg-h" data-a="grp:${gi}" aria-expanded="${open}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,54,f.all,f.nw)}<div class="qg-t"><b>${esc(g.k)}</b>${chName(S.subj,g.k)?`<em class="qg-nm">${esc(chName(S.subj,g.k))}</em>`:""}<small>${f.all?"Chapter complete":f.done+" of "+g.items.length+" done"}</small>${topics}</div>${f.avg!=null?`<div class="gr">${grade(f.avg)[1]}</div>`:""}<span class="qg-v">${gicon("keyboard_arrow_down")}</span></button><div class="qg-b"><div class="qg-c"><div class="qg-i">${g.items.map((x,n)=>qr2(x.qz,x.i,n+1,s,tagFor(x.i),n)).join("")}</div></div></div></div>`}).join("")
+  body=cont+rail+gs.map((g,gi)=>{const f=info[gi],open=isOpen(gi),locked=f.pre&&!f.pre.ok,topics=f.m?`<em class="qg-tp">${esc(g.items.map(x=>x.qz.topic).filter(Boolean).join(" · "))}</em>`:"";
+   return `<div class="qg${open?" open":""}${locked?" locked":""}" data-gi="${gi}" style="--sc:${s.c}"><button class="qg-h" data-a="grp:${gi}" aria-expanded="${open}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,54,f.all,f.nw)}<div class="qg-t"><b>${esc(g.k)}</b>${chName(S.subj,g.k)?`<em class="qg-nm">${esc(chName(S.subj,g.k))}</em>`:""}<small>${locked?"Prerequisite required":(f.all?"Chapter complete":f.subTxt)}</small>${topics}</div>${locked?`<span class="ch-lk">${icoLock}</span>`:(f.avg!=null?`<div class="gr">${grade(f.avg)[1]}</div>`:"")}<span class="qg-v">${gicon("keyboard_arrow_down")}</span></button><div class="qg-b"><div class="qg-c" data-chwrap="${gi}">${chTrackContentHtml(g,gi,s,tagFor,f.pre)}</div></div></div>`}).join("");
   if(window.WIDE){const _oi=gs.findIndex((g,gi)=>isOpen(gi)),oi=_oi>=0?_oi:0;
-   body=cont+`<div class="mdl"><div class="mdl-l">${gs.map((g,gi)=>{const f=info[gi],open=gi===oi,topics=f.m?`<em class="qg-tp">${esc(g.items.map(x=>x.qz.topic).filter(Boolean).join(" · "))}</em>`:"";
-    return `<div class="qg${open?" open":""}" data-gi="${gi}" style="--sc:${s.c}"><button class="qg-h" data-a="grp:${gi}" aria-expanded="${open}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,50,f.all,f.nw)}<div class="qg-t"><b>${esc(g.k)}</b>${chName(S.subj,g.k)?`<em class="qg-nm">${esc(chName(S.subj,g.k))}</em>`:""}<small>${f.all?"Chapter complete":f.done+" of "+g.items.length+" done"}</small>${topics}</div>${f.avg!=null?`<div class="gr">${grade(f.avg)[1]}</div>`:""}<span class="qg-v mdl-arr">›</span></button></div>`}).join("")}</div><div class="mdl-r" id="mdl-r" style="--sc:${s.c}">${gs.map((g,gi)=>{const f=info[gi];return `<div class="mdl-p${gi===oi?" open":""}" data-gi="${gi}"><div class="mdl-phd"><div><span class="lbl">${esc(g.k.toUpperCase())}</span><b>${esc(chName(S.subj,g.k)||g.k)}</b></div><span class="chip">${f.done}/${g.items.length} DONE</span></div><div class="qg-i">${g.items.map((x,n)=>qr2(x.qz,x.i,n+1,s,tagFor(x.i),n)).join("")}</div></div>`}).join("")}</div></div>`}
-}
+   body=cont+`<div class="mdl"><div class="mdl-l">${gs.map((g,gi)=>{const f=info[gi],open=gi===oi,locked=f.pre&&!f.pre.ok,topics=f.m?`<em class="qg-tp">${esc(g.items.map(x=>x.qz.topic).filter(Boolean).join(" · "))}</em>`:"";
+    return `<div class="qg${open?" open":""}${locked?" locked":""}" data-gi="${gi}" style="--sc:${s.c}"><button class="qg-h" data-a="grp:${gi}" aria-expanded="${open}">${ringHtml(f.pct,s.c,f.m?f.m[1]:gi+1,50,f.all,f.nw)}<div class="qg-t"><b>${esc(g.k)}</b>${chName(S.subj,g.k)?`<em class="qg-nm">${esc(chName(S.subj,g.k))}</em>`:""}<small>${locked?"Prerequisite required":(f.all?"Chapter complete":f.subTxt)}</small>${topics}</div>${locked?`<span class="ch-lk">${icoLock}</span>`:(f.avg!=null?`<div class="gr">${grade(f.avg)[1]}</div>`:"")}<span class="qg-v mdl-arr">›</span></button></div>`}).join("")}</div><div class="mdl-r" id="mdl-r" style="--sc:${s.c}">${gs.map((g,gi)=>{const f=info[gi];return `<div class="mdl-p${gi===oi?" open":""}" data-gi="${gi}"><div class="mdl-phd"><div><span class="lbl">${esc(g.k.toUpperCase())}</span><b>${esc(chName(S.subj,g.k)||g.k)}</b></div><span class="chip">${esc(f.subTxt.toUpperCase())}</span></div><div data-chwrap="${gi}">${chTrackContentHtml(g,gi,s,tagFor,f.pre)}</div></div>`}).join("")}</div></div>`}
+ }
  const subDue = typeof dueMistakes === "function" ? dueMistakes(s.n).length : 0;
  const mvkBanner = subDue > 0
   ? `<div class="card mvk-bar" data-a="mistakes:${esc(s.n)}"><span class="mvk-ic" aria-hidden="true">✓</span><div class="mvk-txt"><small>MISTAKE VAULT · ${esc(s.n.toUpperCase())}</small><b>Fix ${subDue} due mistake${subDue > 1 ? "s" : ""}</b></div><span class="chip y">FIX ›</span></div>`

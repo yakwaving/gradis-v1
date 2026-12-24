@@ -1,8 +1,8 @@
 /* Data: subjects and quizzes are loaded from subjects-manifest.json and subjects/<Subject>/<quiz>.json */
-const DATA={},IMGS={},SUBJ=[],SUBS=SUBJ;
+const DATA={},IMGS={},SUBJ=[],SUBS=SUBJ,ALL_SUBS=[],ARCHIVED_SUBS=[];
 let HIST=[];
-let S={scr:"home",dash:"day",from:"home",q:"",flt:"all",subj:null,quiz:null,mode:"study",mark:"overall",run:null,tab:"home",warn:0};
-const K_RES="gradis.v1.results",K_RUN="gradis.v1.run",K_STUDY="gradis.v1.study";
+let S={scr:"home",dash:"day",from:"home",q:"",flt:"all",subj:null,quiz:null,mode:"study",mark:"overall",run:null,tab:"home",warn:0,chTab:{}};
+const K_RES="gradis.v1.results",K_RUN="gradis.v1.run",K_STUDY="gradis.v1.study",K_LESSONS="gradis.v1.lessons",K_SHOW_ARCH="gradis.v1.showArchived";
 const PAL=[["#5b8cff","#3a5fc4"],["#2fb5a3","#1d8174"],["#ff7a59","#c4492b"],["#ffcb3d","#c98a00"],["#4cc46a","#2e8f48"],["#c58bff","#8f56d6"],["#2fa8e0","#1d79a8"],["#ff9f43","#c4701c"],["#ff6fa5","#c43d73"],["#6c7bd6","#4553a8"]];
 const SV=(p)=>`<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICONS={check:SV('<rect x="7" y="7" width="26" height="26" rx="6"/><path d="M13 20l5 5 9-10"/>'),book:SV('<path d="M8 9a3 3 0 0 1 3-3h20v26H11a3 3 0 0 0-3 3zM8 32V9"/>'),flask:SV('<path d="M15 5h10M17 5v11L8 32a3 3 0 0 0 2.6 4.5h18.8A3 3 0 0 0 32 32L23 16V5"/>'),chip:SV('<rect x="10" y="10" width="20" height="20" rx="3"/><path d="M16 4v6M24 4v6M16 30v6M24 30v6M4 16h6M4 24h6M30 16h6M30 24h6"/>'),calc:SV('<rect x="9" y="5" width="22" height="30" rx="4"/><path d="M14 12h12M14 20h2M20 20h2M14 27h2M20 27h2"/>')};
@@ -23,7 +23,8 @@ function normQ(q,i,where){
   if(q.type==="grid"&&!q.rows.some(r=>r.some(c=>c.answer))){console.warn(where,"question",i+1,"table has no blank cells");return null}
   return q}
 function normQuiz(raw,name,file){
-  const qz=Object.assign({title:file,description:"",difficulty:"",level:"",topic:"",timerType:"wholeQuiz",confidence:false,instructions:[]},raw);
+  const qz=Object.assign({title:file,description:"",difficulty:"",level:"",topic:"",kind:"quiz",duration:"",tags:[],prerequisites:[],timerType:"wholeQuiz",confidence:false,instructions:[]},raw);
+  qz.kind=raw&&raw.kind==="lesson"?"lesson":"quiz";
   qz.qid=name+"/"+file;
   /* lesson pages ("teach") are kept apart from the questions and put back, in position, in Study mode */
  /* a structured question (stem + lettered parts) becomes one run item per part; each part carries the stem and shared material */
@@ -42,7 +43,9 @@ function imagePaths(o,out){if(Array.isArray(o))o.forEach(x=>imagePaths(x,out));e
 function getSubject(subOrName) {
   if (!subOrName) return null;
   if (typeof subOrName === "object" && (subOrName.name || subOrName.n)) return subOrName;
-  return SUBS.find(s => s.name === subOrName || s.n === subOrName) || null;
+  return SUBS.find(s => s.name === subOrName || s.n === subOrName)
+    || ALL_SUBS.find(s => s.name === subOrName || s.n === subOrName)
+    || null;
 }
 
 /**
@@ -54,15 +57,20 @@ async function loadAll() {
   const list = Array.isArray(source)
     ? source.map(entry => [entry.name, entry])
     : Object.entries(source);
+  ALL_SUBS.length = 0;
+  ARCHIVED_SUBS.length = 0;
   SUBS.length = 0;
   Object.keys(DATA).forEach(name => delete DATA[name]);
   S.warn = 0;
+
+  const activeSet = Array.isArray(man.active) ? new Set(man.active.map(x => String(x).toLowerCase())) : null;
 
   for (const [name, raw] of list) {
     const entry = Array.isArray(raw) ? { quizzes: raw } : (raw || {});
     const files = Array.isArray(entry.files) ? entry.files : (entry.quizzes || []);
     const color = entry.color || "";
     const dark = entry.dark || entry.accent || "";
+    const isArch = entry.archived === true || (activeSet !== null && entry.archived !== false && !activeSet.has(name.toLowerCase()));
     const sub = {
       name,
       n: name,
@@ -86,6 +94,9 @@ async function loadAll() {
       chapterCount: typeof entry.chapterCount === "number" ? entry.chapterCount : null,
       sample: !!entry.sample,
       hidden: !!entry.hidden,
+      archived: isArch,
+      prerequisites: Array.isArray(entry.prerequisites) ? entry.prerequisites : [],
+      chapterPrereqs: entry.chapterPrereqs && typeof entry.chapterPrereqs === "object" && !Array.isArray(entry.chapterPrereqs) ? entry.chapterPrereqs : {},
       chn: entry.chapters && typeof entry.chapters === "object" && !Array.isArray(entry.chapters) ? entry.chapters : {},
       items: [],
       quizzes: [],
@@ -93,10 +104,11 @@ async function loadAll() {
       loaded: false,
       _loading: null
     };
-    SUBS.push(sub);
+    ALL_SUBS.push(sub);
     DATA[name] = [];
   }
 
+  rebuildActiveSubs();
   return SUBS;
 }
 
@@ -124,7 +136,7 @@ async function loadSubject(subOrName) {
             const raw = await getJSON(path);
             const kind = raw.kind || (Array.isArray(raw.blocks) ? "summary" : "quiz");
             const data = kind === "summary" ? normSummary(raw, sub.name, stem) : normQuiz(raw, sub.name, stem);
-            if (!data || (kind !== "summary" && !data.questions.length)) {
+            if (!data || (kind !== "summary" && !data.questions.length && !(data.kind === "lesson" && data.teach && data.teach.length))) {
               S.warn++;
               return null;
             }
@@ -1593,6 +1605,7 @@ function buildFullBackupPayload() {
       bookmarks: _safeReadJsonKey("gradis.v1.bookmarks", {}),
       decks: _safeReadJsonKey("gradis.v1.decks", []),
       notes: _safeReadJsonKey("gradis.v1.notes", {}),
+      lessons: _safeReadJsonKey(K_LESSONS, {}),
       theme: localStorage.getItem("gradis.v1.theme") || "auto",
       typewriter: localStorage.getItem("gradis.v1.typewriter") || "0"
     }
@@ -1874,4 +1887,167 @@ function applyBackup(normalized, mode) {
 
   if (typeof syncBuddyUnlocks === "function") syncBuddyUnlocks();
   if (typeof render === "function") render();
+}
+/* ==========================================================================
+   v2.6.3 - Archived Subjects, Interactive Lesson Tracking & Prerequisites Gate
+   ========================================================================== */
+
+let _LESSONS = null;
+
+function isShowArchived() {
+  try { return localStorage.getItem(K_SHOW_ARCH) === "1"; } catch (e) { return false; }
+}
+
+function setShowArchived(on) {
+  try { localStorage.setItem(K_SHOW_ARCH, on ? "1" : "0"); } catch (e) {}
+  rebuildActiveSubs();
+}
+
+function rebuildActiveSubs() {
+  const showArch = isShowArchived();
+  SUBS.length = 0;
+  ARCHIVED_SUBS.length = 0;
+  for (const s of ALL_SUBS) {
+    if (s.archived) {
+      ARCHIVED_SUBS.push(s);
+      if (showArch) SUBS.push(s);
+    } else {
+      SUBS.push(s);
+    }
+  }
+  return SUBS;
+}
+
+function loadLessons() {
+  if (_LESSONS !== null) return _LESSONS;
+  let map = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(K_LESSONS) || "{}");
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) map = raw;
+  } catch (e) {
+    map = {};
+  }
+  _LESSONS = map;
+  return _LESSONS;
+}
+
+function saveLessons() {
+  try { localStorage.setItem(K_LESSONS, JSON.stringify(_LESSONS || {})); } catch (e) {}
+}
+
+function isLesson(qz) {
+  return !!(qz && qz.kind === "lesson");
+}
+
+function isLessonDone(qid) {
+  if (!qid) return false;
+  const map = loadLessons();
+  return !!map[qid];
+}
+
+function markLessonDone(subName, qid) {
+  if (!qid) return;
+  const map = loadLessons();
+  map[qid] = { s: subName || "", ts: Date.now() };
+  saveLessons();
+}
+
+function _normChapNum(v) {
+  if (v == null || v === "") return null;
+  if (typeof v === "number" && isFinite(v)) return v;
+  const m = String(v).match(/(\d+)/);
+  return m ? +m[1] : null;
+}
+
+function _histMatchesChapter(h, reqSubject, reqChapter) {
+  if (reqChapter == null || reqChapter === "") return true;
+  const wantNum = _normChapNum(reqChapter);
+  const wantStr = String(reqChapter).trim().toLowerCase();
+
+  if (h.ch != null && h.ch !== "") {
+    const hNum = _normChapNum(h.ch);
+    if (wantNum != null && hNum != null) return hNum === wantNum;
+    if (String(h.ch).trim().toLowerCase() === wantStr) return true;
+  }
+
+  const loaded = DATA[reqSubject];
+  if (Array.isArray(loaded) && loaded.length) {
+    const qz = loaded.find(z => z.qid === h.q || z.file === (h.q && h.q.split("/").pop()));
+    if (qz) {
+      const qNum = _normChapNum(qz.chapter);
+      if (wantNum != null && qNum != null) return qNum === wantNum;
+      if (qz.chapter != null && String(qz.chapter).trim().toLowerCase() === wantStr) return true;
+    }
+  }
+
+  const hay = ((h.q || "") + " " + (h.t || "")).toLowerCase();
+  if (wantNum != null) {
+    const re = new RegExp("(?:chapter\\s*|ch\\s*|c)" + wantNum + "(?:\\b|[_\\-\\.])", "i");
+    if (re.test(hay)) return true;
+  }
+  return false;
+}
+
+/**
+ * Evaluates an array of prerequisites against real Exam Quiz completions in HIST.
+ * Each req: { subject: "HTML & CSS", chapter: 2, minQuizzes: 2, minScore: 50 }
+ * - Only graded exam quizzes count (never lessons).
+ * - minQuizzes defaults to 1 (typically 1-2 exam quizzes).
+ * - minScore defaults to 50 (%).
+ */
+function evalPrereqs(prereqs) {
+  const list = Array.isArray(prereqs) ? prereqs.filter(r => r && r.subject) : [];
+  if (!list.length) return { ok: true, items: [] };
+
+  const hist = typeof HIST !== "undefined" && Array.isArray(HIST) ? HIST : [];
+  const items = list.map(req => {
+    const subject = String(req.subject);
+    const minQuizzes = Math.max(1, Number(req.minQuizzes) || 1);
+    const minScore = req.minScore != null ? Math.max(0, Number(req.minScore)) : 50;
+    const chapNum = _normChapNum(req.chapter);
+    const chapKey = chapNum != null ? "Chapter " + chapNum : (req.chapter ? String(req.chapter) : "");
+    const targetSub = ALL_SUBS.find(s => s.n.toLowerCase() === subject.toLowerCase()) || null;
+    const chapTitle = targetSub && chapKey && targetSub.chn && targetSub.chn[chapKey] ? targetSub.chn[chapKey] : "";
+    const chapterLabel = chapKey ? (chapTitle ? chapKey + " · " + chapTitle : chapKey) : "Any chapter";
+
+    const passedIds = new Set();
+    for (const h of hist) {
+      if (!h || !h.s) continue;
+      if (String(h.s).toLowerCase() !== subject.toLowerCase()) continue;
+      if (h.m === "study") continue;
+      if ((Number(h.p) || 0) < minScore) continue;
+      if (!_histMatchesChapter(h, targetSub ? targetSub.n : subject, req.chapter)) continue;
+      if (h.q) passedIds.add(h.q);
+    }
+
+    const passed = passedIds.size;
+    return {
+      subject: targetSub ? targetSub.n : subject,
+      chapter: req.chapter != null ? req.chapter : null,
+      chapterLabel,
+      minQuizzes,
+      minScore,
+      passed,
+      ok: passed >= minQuizzes,
+      targetSub
+    };
+  });
+
+  return { ok: items.every(x => x.ok), items };
+}
+
+function subjectPrereqStatus(subOrName) {
+  const s = getSubject(subOrName);
+  if (!s || !Array.isArray(s.prerequisites) || !s.prerequisites.length) return { ok: true, items: [] };
+  return evalPrereqs(s.prerequisites);
+}
+
+function chapterPrereqStatus(subOrName, chapKey) {
+  const s = getSubject(subOrName);
+  if (!s || !s.chapterPrereqs) return { ok: true, items: [] };
+  const num = _normChapNum(chapKey);
+  const direct = s.chapterPrereqs[chapKey]
+    || (num != null ? (s.chapterPrereqs[String(num)] || s.chapterPrereqs["Chapter " + num]) : null);
+  if (!Array.isArray(direct) || !direct.length) return { ok: true, items: [] };
+  return evalPrereqs(direct);
 }

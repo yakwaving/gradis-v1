@@ -1,0 +1,47 @@
+{
+  "active": [],
+  "_comment_active": "Add course names to 'active' (e.g. ['HTML & CSS', 'C Programming']) to make them visible. Everything not in 'active' is automatically parked as archived (still safely on disk and inspectable via Settings -> Archived Subjects).",
+  "subjects": {
+    "HTML & CSS": {
+      "color": "#ff7a59",
+      "dark": "#c4492b",
+      "icon": "code",
+      "desc": "Build real web pages visually from structure to responsive layouts.",
+      "chapters": {
+        "Chapter 1": "HTML Foundations",
+        "Chapter 2": "Layout & CSS Box Model"
+      },
+      "files": []
+    },
+    "C Programming": {
+      "color": "#5b8cff",
+      "dark": "#3a5fc4",
+      "icon": "code",
+      "desc": "Master memory, pointers, control flow, and data structures in C.",
+      "prerequisites": [
+        {
+          "subject": "HTML & CSS",
+          "chapter": 2,
+          "minQuizzes": 2,
+          "minScore": 50
+        }
+      ],
+      "chapterPrereqs": {
+        "Chapter 3": [
+          {
+            "subject": "C Programming",
+            "chapter": 2,
+            "minQuizzes": 1,
+            "minScore": 50
+          }
+        ]
+      },
+      "chapters": {
+        "Chapter 1": "Variables & Expressions",
+        "Chapter 2": "Control Flow & Functions",
+        "Chapter 3": "Pointers & Memory"
+      },
+      "files": []
+    }
+  }
+}
