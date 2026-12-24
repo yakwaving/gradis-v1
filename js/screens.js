@@ -1,5 +1,5 @@
 function scr(n){S.scr=n;render()}
-const DEPTH={boot:-1,home:0,error:0,subjects:1,study:1,labs:1,hist:1,subres:2,list:2,decks:2,logbook:2,labv:2,labp:2,labc:2,labm:2,labo:2,labw:2,labdg:2,lablg:2,labpb:2,labac:2,labnw:2,labcht:2,labqy:2,labcd:2,sheet:3,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","study","hist"];
+const DEPTH={boot:-1,home:0,error:0,subjects:1,study:1,labs:1,hist:1,subres:2,list:2,decks:2,logbook:2,labv:2,labp:2,labc:2,labm:2,labo:2,labw:2,labdg:2,lablg:2,labpb:2,labac:2,labnw:2,labcht:2,labqy:2,labcd:2,labps:2,sheet:3,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","study","hist"];
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* page transition: the old screen is copied, slides out and fades; the new one slides in. fwd=true goes deeper, false goes back. */
 function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())return;

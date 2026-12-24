@@ -1,0 +1,478 @@
+/* ==========================================================================
+   v2.6.4 - Pseudocode Lab (SCR.labps): Language-Neutral Algorithm Runner
+   Features: Live syntax editing, RUN / WATCH step-by-step playback,
+   animated sorting/searching bars with pointer badges, Call Stack viewer,
+   interactive Trace Table, Line Explainer, and 8 classic algorithm presets.
+   Uses lkFrame + zero-flicker in-place lkRefresh("labps").
+   ========================================================================== */
+const PSEX = [
+  ["Swap & trace", `// Swap two state boxes using a temp variable
+a ← 12
+b ← 35
+temp ← a
+a ← b
+b ← temp
+PRINT "After swap:", a, b`],
+  ["Find maximum", `// Scan an array and maintain a loop invariant
+A ← [14, 7, 29, 3, 22, 18]
+maxVal ← A[0]
+FOR i ← 1 TO LENGTH(A) - 1 DO
+  IF A[i] > maxVal THEN
+    maxVal ← A[i]
+  END IF
+END FOR
+PRINT "Maximum =", maxVal`],
+  ["Binary search", `// Binary search with low, mid, high pointers
+FUNCTION binarySearch(A, target)
+  low ← 0
+  high ← LENGTH(A) - 1
+  WHILE low ≤ high DO
+    mid ← (low + high) DIV 2
+    IF A[mid] = target THEN
+      RETURN mid
+    ELSE IF A[mid] < target THEN
+      low ← mid + 1
+    ELSE
+      high ← mid - 1
+    END IF
+  END WHILE
+  RETURN -1
+END FUNCTION
+
+A ← [2, 5, 9, 14, 21, 28, 35, 42]
+idx ← binarySearch(A, 28)
+PRINT "Found 28 at index", idx`],
+  ["Bubble sort (bars)", `// Bubble sort with SWAP and bar animation
+A ← [6, 2, 9, 1, 7, 3]
+n ← LENGTH(A)
+FOR i ← 0 TO n - 2 DO
+  FOR j ← 0 TO n - 2 - i DO
+    IF A[j] > A[j + 1] THEN
+      SWAP A[j], A[j + 1]
+    END IF
+  END FOR
+END FOR
+PRINT "Sorted:", A`],
+  ["Insertion sort (bars)", `// Insertion sort shifting elements left
+A ← [5, 8, 2, 7, 1, 4]
+FOR i ← 1 TO LENGTH(A) - 1 DO
+  j ← i
+  WHILE j > 0 AND A[j - 1] > A[j] DO
+    SWAP A[j - 1], A[j]
+    j ← j - 1
+  END WHILE
+END FOR
+PRINT "Sorted:", A`],
+  ["Selection sort (bars)", `// Find minimum in unsorted suffix and swap
+A ← [7, 3, 9, 2, 6, 1]
+n ← LENGTH(A)
+FOR i ← 0 TO n - 2 DO
+  minIdx ← i
+  FOR j ← i + 1 TO n - 1 DO
+    IF A[j] < A[minIdx] THEN
+      minIdx ← j
+    END IF
+  END FOR
+  IF minIdx ≠ i THEN
+    SWAP A[i], A[minIdx]
+  END IF
+END FOR
+PRINT "Sorted:", A`],
+  ["Recursion (Call Stack)", `// Watch frames push & pop on the Call Stack
+FUNCTION factorial(n)
+  IF n ≤ 1 THEN
+    RETURN 1
+  END IF
+  sub ← factorial(n - 1)
+  RETURN n * sub
+END FUNCTION
+
+ans ← factorial(5)
+PRINT "5! =", ans`],
+  ["Memoized Fibonacci", `// Dynamic programming with a dictionary cache
+memo ← {0: 0, 1: 1}
+
+FUNCTION fib(n)
+  IF HAS_KEY(memo, n) THEN
+    RETURN memo[n]
+  END IF
+  val ← fib(n - 1) + fib(n - 2)
+  memo[n] ← val
+  RETURN val
+END FUNCTION
+
+PRINT "fib(6) =", fib(6)`]
+];
+
+const PSL_KEYS = ["←", "≠", "≤", "≥", "DIV", "MOD", "SWAP", "IF … THEN", "END IF", "WHILE … DO", "END WHILE", "FOR … TO", "END FOR", "FUNCTION", "RETURN", "PRINT"];
+
+let psLab = null;
+
+function psLabNew() {
+  return {
+    code: PSEX[2][1],
+    ex: 2,
+    mode: "view",
+    res: null,
+    step: -1,
+    sel: 0,
+    play: null,
+    speed: 750
+  };
+}
+
+function psLabPlay(on) {
+  if (!psLab) return;
+  clearInterval(psLab.play);
+  psLab.play = null;
+  if (!on || !psLab.res || !psLab.res.steps.length) return;
+  psLab.play = setInterval(() => {
+    if (!psLab || !psLab.res || psLab.step >= psLab.res.steps.length - 1) {
+      clearInterval(psLab && psLab.play);
+      if (psLab) psLab.play = null;
+      psLabPaint();
+      return;
+    }
+    psLab.step++;
+    psLab.sel = psLab.res.steps[psLab.step].l;
+    psLabPaint();
+  }, psLab.speed);
+}
+
+function psLabCodeHtml() {
+  const lines = psLab.code.split("\n");
+  const steps = psLab.res ? psLab.res.steps : [];
+  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  const cur = s ? s.l : 0;
+
+  let h = '<div class="cd-code ps-code">';
+  lines.forEach((ln, idx) => {
+    const n = idx + 1;
+    const on = n === cur;
+    const sel = n === psLab.sel && !on;
+    const hl = typeof pseudoHighlight === "function" ? pseudoHighlight(ln) : esc(ln);
+    h += `<div class="cd-ln${on ? " on" : ""}${sel ? " sel" : ""}" data-psl="line" data-l="${n}"><i>${n}</i><code>${hl || " "}</code></div>`;
+    if (on && s) {
+      const badge = s.kind === "cond"
+        ? `<b class="${s.ok ? "cd-t" : "cd-f"}">${s.ok ? "✔ TRUE" : "✖ FALSE"}</b>`
+        : s.kind === "swap"
+          ? `<span class="cd-ev">⇄ SWAP</span>`
+          : s.kind === "call"
+            ? `<span class="cd-pr">↳ CALL</span>`
+            : s.kind === "return"
+              ? `<span class="cd-t">↵ RETURN</span>`
+              : "";
+      h += `<div class="cd-note">${badge ? badge + " " : ""}<code>${esc(s.note)}</code></div>`;
+    }
+  });
+  h += "</div>";
+  if (psLab.res && psLab.res.err) {
+    h += `<div class="qy-err" style="margin-top:10px">${esc(psLab.res.err)}</div>`;
+  }
+  if (psLab.res && psLab.res.trunc) {
+    h += `<div class="lb-hint" style="margin-top:8px">Stopped after ${steps.length} steps (safety limit to prevent infinite loops).</div>`;
+  }
+  return h;
+}
+
+function psLabEditHtml() {
+  const n = Math.max(12, psLab.code.split("\n").length);
+  return `<div class="cd-edit">` +
+      `<div class="cd-gut">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</div>` +
+      `<textarea id="psed" spellcheck="false" autocomplete="off" autocapitalize="off">${esc(psLab.code)}</textarea>` +
+    `</div>` +
+    `<div class="sqk" style="margin-top:8px">${PSL_KEYS.map(k => `<button type="button" class="sqc" data-psl="ins" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>` +
+    `<div class="lb-hint" style="margin-top:4px">Language-neutral pseudocode: use <code>←</code> (or <code>&lt;-</code>), <code>IF…THEN…END IF</code>, <code>FOR…TO…END FOR</code>, <code>WHILE…DO…END WHILE</code>, <code>SWAP</code>, and <code>FUNCTION</code>. Ctrl+Enter runs.</div>`;
+}
+
+function psLabPaper() {
+  return psLab.mode === "edit" ? psLabEditHtml() : psLabCodeHtml();
+}
+
+function psLabDock() {
+  const t = psLab.res ? psLab.res.steps.length : 0;
+  const s = psLab.step;
+  return `<div class="cd-bt">` +
+    `<button type="button" class="lb-dk${psLab.mode === "edit" ? " on" : ""}" data-psl="edit">✎ ${psLab.mode === "edit" ? "Done editing" : "Edit"}</button>` +
+    `<button type="button" class="lb-add cd-go" data-psl="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button>` +
+    `<button type="button" class="lb-add cd-go cdtl" data-psl="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5S3 9.4 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.2" fill="currentColor"/></svg></i>WATCH</button>` +
+    (t ? `<button type="button" class="lb-dk" data-psl="prev">◀</button>` +
+      `<span class="qy-sn">${s + 1} of ${t}</span>` +
+      `<button type="button" class="lb-dk" data-psl="next">▶</button>` +
+      `<button type="button" class="lb-dk${psLab.play ? " on" : ""}" data-psl="play">${psLab.play ? "❚❚" : "▶ Play"}</button>` +
+      `<span class="lb-seg" style="margin:0">${[["Slow", 1300], ["Normal", 750], ["Fast", 260]].map(([l, v]) => `<button type="button" class="lb-sg${psLab.speed === v ? " on" : ""}" data-psl="spd" data-v="${v}">${l}</button>`).join("")}</span>`
+      : "") +
+  `</div>`;
+}
+
+function psLabWatchHtml() {
+  const steps = psLab.res ? psLab.res.steps : [];
+  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  if (!s) return `<div class="lb-hint">Press <b>WATCH</b> to step through your algorithm line by line. Array bars, pointer labels, and live variables appear here.</div>`;
+  const prev = psLab.step > 0 ? steps[psLab.step - 1] : null;
+  let h = "";
+  if (s.arr && s.arr.length) {
+    const mx = Math.max(...s.arr.map(Math.abs), 1);
+    h += `<div class="ps-bars" style="--n:${s.arr.length}">${s.arr.map((x, idx) => {
+      const cls = s.chg.includes(idx) ? " chg" : s.hi.includes(idx) ? " cmp" : "";
+      const ptrs = Object.keys(s.ptrs || {}).filter(p => s.ptrs[p] === idx);
+      return `<div class="ps-bw"><b>${esc(String(x))}</b><div class="ps-bar${cls}" style="height:${Math.max(10, Math.abs(x) / mx * 100)}%"></div><i>${idx}</i>${ptrs.length ? `<em class="ps-ptr">${esc(ptrs.join(","))}</em>` : ""}</div>`;
+    }).join("")}</div>`;
+    h += `<div class="cd-cn"><span><b>${s.cmps}</b> comparisons</span><span><b>${s.swaps}</b> swaps</span><span><b>${s.writes}</b> writes</span></div>`;
+  }
+  const names = Object.keys(s.vars || {});
+  if (names.length) {
+    h += `<table class="qy-t cd-vt"><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody>${names.map(k => {
+      const val = Pseudo.fmtVal(s.vars[k]);
+      const pVal = prev && prev.vars && Object.prototype.hasOwnProperty.call(prev.vars, k) ? Pseudo.fmtVal(prev.vars[k]) : null;
+      const chg = prev && val !== pVal;
+      return `<tr class="${chg ? "chg" : ""}"><td><b>${esc(k)}</b></td><td>${esc(val)}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  } else {
+    h += `<div class="lb-hint">No variables in this frame yet.</div>`;
+  }
+  return h;
+}
+
+function psLabStackHtml() {
+  const steps = psLab.res ? psLab.res.steps : [];
+  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  if (!s || !s.stack || !s.stack.length) {
+    return `<div class="lb-hint">Run a function or recursive algorithm (like Factorial) to watch frames push and pop on the Call Stack.</div>`;
+  }
+  return `<div class="ps-stack">${s.stack.slice().reverse().map((fr, idx) => {
+    const top = idx === 0;
+    const loc = Object.keys(fr.vars || {}).slice(0, 5).map(k => `${k}=${Pseudo.fmtVal(fr.vars[k])}`).join(", ");
+    return `<div class="ps-frame${top ? " top" : ""}"><b>${esc(fr.fn)}()</b><small>${loc ? esc(loc) : "empty frame"}</small></div>`;
+  }).join("")}</div>`;
+}
+
+function psLabTraceHtml() {
+  if (!psLab.res || !psLab.res.steps.length) {
+    return `<div class="lb-hint">Press <b>RUN</b> or <b>WATCH</b> to generate an exam-style trace table. Click any row to jump to that step.</div>`;
+  }
+  const tb = Pseudo.traceTable(psLab.res);
+  if (!tb.cols.length) return `<div class="lb-hint">No variables recorded yet.</div>`;
+  const rows = tb.rows.slice(0, 80).map(r =>
+    `<tr class="${r.idx === psLab.step ? "ps-cur" : ""}" data-psl="goto" data-i="${r.idx}">` +
+      `<td>${r.idx + 1}</td><td>L${r.line}</td>` +
+      r.cells.map(c => `<td class="${c.chg ? "chg" : ""}">${esc(c.v)}</td>`).join("") +
+    `</tr>`
+  ).join("");
+  return `<div class="qy-tw"><table class="qy-t ps-tt"><thead><tr><th>#</th><th>Line</th>${tb.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>` +
+    (tb.rows.length > 80 ? `<div class="lb-hint">Showing first 80 of ${tb.rows.length} steps.</div>` : "");
+}
+
+function psLabOutHtml() {
+  const steps = psLab.res ? psLab.res.steps : [];
+  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  const o = s ? s.out : (psLab.res ? psLab.res.out : []);
+  if (!o || !o.length) return `<div class="lb-hint">Whatever <code>PRINT</code> or <code>OUTPUT</code> writes appears here.</div>`;
+  return `<div class="cd-out">${o.map(x => `<div>${esc(x)}</div>`).join("")}</div>`;
+}
+
+function psLabRead() {
+  if (!psLab.res) return `<span class="lb-chip" style="--c:#2fbfa5"><i></i>Pseudocode</span><span class="lb-hint">Press RUN or WATCH, or pick an example.</span>`;
+  if (psLab.res.err) return `<span class="lb-err">${esc(psLab.res.err)}</span>`;
+  const t = psLab.res.steps.length;
+  const st = psLab.res.stats;
+  return `<span class="lb-chip x">step ${psLab.step + 1} of ${t}</span>` +
+    `<span class="lb-chip" style="--c:#4f7cff"><i></i>${st.comparisons} cmp · ${st.swaps} swaps</span>` +
+    `<span class="lb-chip" style="--c:#8a5cf6"><i></i>max stack ${st.maxDepth}</span>`;
+}
+
+function psLabSecs() {
+  const ex = `<div class="lb-seg" style="margin:0">${PSEX.map((e, i) => `<button type="button" class="lb-sg${psLab.ex === i ? " on" : ""}" data-psl="ex" data-i="${i}">${esc(e[0])}</button>`).join("")}</div>`;
+  return [
+    ["wt", "WATCH", "◉", "#4f7cff", `<div id="pslw">${psLabWatchHtml()}</div>`],
+    ["st", "CALL STACK", "☰", "#8a5cf6", `<div id="psls">${psLabStackHtml()}</div>`],
+    ["tt", "TRACE TABLE", "▦", "#2fbfa5", `<div id="pslt">${psLabTraceHtml()}</div>`],
+    ["ou", "OUTPUT", "▤", "#f6a623", `<div id="pslo">${psLabOutHtml()}</div>`],
+    ["xp", "EXPLAIN A LINE", "?", "#e94f37", `<div id="pslx">${Pseudo.explainLine(psLab.code, psLab.sel)}</div>`],
+    ["ex", "EXAMPLES", "⌂", "#1b2a5c", ex]
+  ];
+}
+
+SCR.labps = () => {
+  if (!psLab) psLab = psLabNew();
+  lkAfter(psLabMount);
+  return lkFrame({
+    id: "psl",
+    name: "Pseudocode lab",
+    paper: psLabPaper(),
+    docks: [`<div id="pslbt">${psLabDock()}</div>`],
+    read: "pslr",
+    open: { wt: true, st: true, ou: true, ex: true },
+    secs: psLabSecs()
+  });
+};
+
+function psLabPaint() {
+  const p = $("lkpaper");
+  if (!p) return;
+  if (psLab.mode === "view") {
+    const y = p.scrollTop;
+    p.innerHTML = psLabPaper();
+    p.scrollTop = y;
+    const on = p.querySelector(".cd-ln.on");
+    if (on) {
+      const r = on.getBoundingClientRect(), q = p.getBoundingClientRect();
+      if (r.top < q.top + 10 || r.bottom > q.bottom - 60) p.scrollTop += r.top - q.top - q.height / 3;
+    }
+  }
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  set("pslw", psLabWatchHtml());
+  set("psls", psLabStackHtml());
+  set("pslt", psLabTraceHtml());
+  set("pslo", psLabOutHtml());
+  set("pslx", Pseudo.explainLine(psLab.code, psLab.sel));
+  set("pslbt", psLabDock());
+  set("pslr", psLabRead());
+}
+
+function psLabMount() {
+  const r = $("pslr");
+  if (r) r.innerHTML = psLabRead();
+  const t = $("psed");
+  if (t && !t._lkBound) {
+    t._lkBound = true;
+    t.addEventListener("input", () => {
+      psLab.code = t.value;
+      const g = document.querySelector(".cd-gut");
+      if (g) g.textContent = Array.from({ length: Math.max(12, t.value.split("\n").length) }, (_, i) => i + 1).join("\n");
+    });
+    t.addEventListener("scroll", () => {
+      const g = document.querySelector(".cd-gut");
+      if (g) g.scrollTop = t.scrollTop;
+    });
+    t.addEventListener("keydown", e => {
+      e.stopPropagation();
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = t.selectionStart;
+        t.setRangeText("  ", s, t.selectionEnd, "end");
+        t.dispatchEvent(new Event("input"));
+      }
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        psLab.code = t.value;
+        psLabRunBtn(false);
+      }
+    });
+  }
+}
+
+function psLabRunBtn(watch) {
+  const t = $("psed");
+  if (t) psLab.code = t.value;
+  psLabPlay(false);
+  psLab.mode = "view";
+  psLab.res = Pseudo.run(psLab.code);
+  const n = psLab.res.steps.length;
+  psLab.step = n ? (watch ? 0 : n - 1) : -1;
+  psLab.sel = psLab.step >= 0 ? psLab.res.steps[psLab.step].l : 0;
+  lkRefresh("labps");
+  if (watch && n > 1) psLabPlay(true);
+}
+
+function psLabInsert(label) {
+  const t = $("psed");
+  if (!t) return;
+  const map = {
+    "←": " ← ", "≠": " ≠ ", "≤": " ≤ ", "≥": " ≥ ", "DIV": " DIV ", "MOD": " MOD ",
+    "SWAP": "SWAP a, b",
+    "IF … THEN": "IF  THEN\n  \nEND IF",
+    "END IF": "\nEND IF",
+    "WHILE … DO": "WHILE  DO\n  \nEND WHILE",
+    "END WHILE": "\nEND WHILE",
+    "FOR … TO": "FOR i ← 0 TO n - 1 DO\n  \nEND FOR",
+    "END FOR": "\nEND FOR",
+    "FUNCTION": "FUNCTION name(x)\n  RETURN x\nEND FUNCTION",
+    "RETURN": "RETURN ",
+    "PRINT": "PRINT "
+  };
+  const ins = map[label] != null ? map[label] : label;
+  const s = t.selectionStart == null ? t.value.length : t.selectionStart;
+  const e = t.selectionEnd == null ? s : t.selectionEnd;
+  t.value = t.value.slice(0, s) + ins + t.value.slice(e);
+  psLab.code = t.value;
+  t.focus();
+  try { t.setSelectionRange(s + ins.length, s + ins.length); } catch (_) {}
+  t.dispatchEvent(new Event("input"));
+}
+
+function psOpen() {
+  if (psLab && psLab.play) clearInterval(psLab.play);
+  psLab = psLabNew();
+  S.tab = "labs";
+  scr("labps");
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-psl]");
+  if (!t || !psLab || !$("lkpaper")) return;
+  const a = t.dataset.psl;
+  if (a === "line") {
+    psLab.sel = +t.dataset.l;
+    const x = $("pslx");
+    if (x) x.innerHTML = Pseudo.explainLine(psLab.code, psLab.sel);
+    const p = $("lkpaper");
+    p.querySelectorAll(".cd-ln.sel").forEach(n => n.classList.remove("sel"));
+    const curL = psLab.res && psLab.step >= 0 && psLab.res.steps[psLab.step] ? psLab.res.steps[psLab.step].l : 0;
+    if (psLab.sel !== curL) t.classList.add("sel");
+    const g = document.querySelector('.gsec [data-s="xp"]');
+    if (g && !g.parentNode.classList.contains("open")) g.click();
+    return;
+  }
+  if (a === "edit") {
+    const el = $("psed");
+    if (el) psLab.code = el.value;
+    psLabPlay(false);
+    psLab.mode = psLab.mode === "edit" ? "view" : "edit";
+    lkRefresh("labps");
+    return;
+  }
+  if (a === "run") { psLabRunBtn(false); return; }
+  if (a === "watch") { psLabRunBtn(true); return; }
+  if (a === "ins") { psLabInsert(t.dataset.k); return; }
+  if (a === "prev" || a === "next") {
+    if (!psLab.res || !psLab.res.steps.length) return;
+    psLabPlay(false);
+    psLab.step = Math.max(0, Math.min(psLab.res.steps.length - 1, psLab.step + (a === "next" ? 1 : -1)));
+    psLab.sel = psLab.res.steps[psLab.step].l;
+    psLabPaint();
+    return;
+  }
+  if (a === "goto") {
+    if (!psLab.res || !psLab.res.steps.length) return;
+    psLabPlay(false);
+    psLab.step = Math.max(0, Math.min(psLab.res.steps.length - 1, +t.dataset.i));
+    psLab.sel = psLab.res.steps[psLab.step].l;
+    psLabPaint();
+    return;
+  }
+  if (a === "play") {
+    if (psLab.play) { psLabPlay(false); psLabPaint(); return; }
+    if (psLab.res && psLab.step >= psLab.res.steps.length - 1) psLab.step = 0;
+    psLabPlay(true);
+    psLabPaint();
+    return;
+  }
+  if (a === "spd") {
+    psLab.speed = +t.dataset.v;
+    if (psLab.play) psLabPlay(true);
+    psLabPaint();
+    return;
+  }
+  if (a === "ex") {
+    psLabPlay(false);
+    psLab.ex = +t.dataset.i;
+    psLab.code = PSEX[psLab.ex][1];
+    psLab.mode = "view";
+    psLab.res = null;
+    psLab.step = -1;
+    psLab.sel = 0;
+    lkRefresh("labps");
+    return;
+  }
+});

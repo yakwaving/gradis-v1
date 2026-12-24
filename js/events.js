@@ -39,7 +39,7 @@ function bind(){const g=$("gi");if(g)requestAnimationFrame(()=>{const R=S.run,m=
  document.querySelectorAll("[data-cu]").forEach(el=>{const to=+el.dataset.cu,d=+el.dataset.d||0;if(calm()||!isFinite(to))return;const t0=performance.now()+300,D=900;el.textContent=(0).toFixed(d);const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),v=1-Math.pow(1-k,3);el.textContent=(to*v).toFixed(d);if(k<1&&document.contains(el))requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function save(){const b=document.querySelector(".body");if(b)S.run.keepScroll=b.scrollTop}
 document.addEventListener("input",e=>{if(e.target.id==="sq"){S.q=e.target.value;$("sl").innerHTML=subRows();return}if(e.target.id==="sh-q"){S.shQ=e.target.value;const sb=$("sh-body");if(sb&&typeof sheetBodyHtml==="function")sb.innerHTML=sheetBodyHtml(S.subj);return}if(typeof deckOnInput==="function"&&deckOnInput(e.target))return;const R=S.run;if(!R||S.scr!=="q")return;const q=curQ(),t=e.target;
- if(t.dataset.gap!=null){R.ans[R.i][+t.dataset.gap]=t.value;t.classList.toggle("has",!!t.value);t.style.width=gapW(t.value)+"px"}else if(t.id==="sh"||t.id==="sqe"||t.id==="exe")R.ans[R.i]=t.value;else if(t.id==="nv")R.ans[R.i].v=t.value;else if(t.id==="nu")R.ans[R.i].u=t.value;else if(t.dataset.g!=null)R.ans[R.i][t.dataset.g]=t.value;else if(t.dataset.st!=null)R.ans[R.i].x[+t.dataset.st]=t.value;else if(t.dataset.fc!=null)R.ans[R.i].text[t.dataset.fc]=t.value;else if(t.dataset.bf!=null)R.ans[R.i].f=t.value;else if(t.dataset.mt!=null){mathInput(t,R.ans[R.i]);return}
+ if(t.dataset.gap!=null){R.ans[R.i][+t.dataset.gap]=t.value;t.classList.toggle("has",!!t.value);t.style.width=gapW(t.value)+"px"}else if(t.id==="sh"||t.id==="sqe"||t.id==="exe"||t.id==="pse")R.ans[R.i]=t.value;else if(t.id==="nv")R.ans[R.i].v=t.value;else if(t.id==="nu")R.ans[R.i].u=t.value;else if(t.dataset.g!=null)R.ans[R.i][t.dataset.g]=t.value;else if(t.dataset.st!=null)R.ans[R.i].x[+t.dataset.st]=t.value;else if(t.dataset.fc!=null)R.ans[R.i].text[t.dataset.fc]=t.value;else if(t.dataset.bf!=null)R.ans[R.i].f=t.value;else if(t.dataset.mt!=null){mathInput(t,R.ans[R.i]);return}
  refreshBtn()});
 /* tapping the text box of a node that also asks for its shape selects that node's slot, so the next shape tapped lands there */
 document.addEventListener("focusin",e=>{const t=e.target,R=S.run;if(!R||S.scr!=="q"||R.checked||t.dataset.fc==null)return;const q=curQ(),n=q.nodes.find(x=>x.id===t.dataset.fc);if(!n||!fcAsk(n).includes("shape"))return;R.ui.n=n.id;document.querySelectorAll(".fn.sel").forEach(x=>x.classList.remove("sel"));t.closest(".fn").classList.add("sel")});
@@ -271,6 +271,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"flr":case"flp":case"fln":case"fls":case"fla":flowAct(k,v);return;
  case"trw":trWatch();return;
  case"exr":if(q.type==="exec"&&!R.ui.busy)exRunNow(q,R);return;
+ case"ps":if(typeof pseudoAction==="function")pseudoAction(v);return;
  case"grc":case"gpt":case"grn":if(growTap(k,v,q,a,R,e))break;return;
  case"tbx":if(tableTap(v,q,a,R))break;return;
  case"dbp":case"dbt":case"dbc":case"dbn":case"dbe":case"dbl":case"dbf":case"dbr":if(drawTap(k,v,q,a,R))break;return;

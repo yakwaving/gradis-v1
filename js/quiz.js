@@ -1111,7 +1111,7 @@ function buddySkipQuestion(){
  R.res[R.i]=mark(curQ(),R.ans[R.i]);
  next();
 }
-function initA(q){switch(q.type){case"circuit":return lcInit(q);case"kmap":return kmInit(q);case"journal":case"taccount":case"tb":case"statement":return axInit(q);case"bits":case"subnet":case"packet":return nwInit(q);case"acirc":return ecInit(q);case"case":case"classify":return lwInit(q);case"sim":return psInit(q);case"timing":return tmInit(q);case"chartfill":return cfInit(q);case"tree":return treeInit(q);case"venn":return vennInit(q);case"plot":return plotInit(q);case"multiple":return[];case"fill":return q.blanks.map(()=>"");case"numeric":return{v:"",u:q.unit||""};case"matching":return{};case"ordering":return q.items.map((_,i)=>q.items.length-1-i);case"labelling":return{};case"grid":return{};case"code":return{};case"bugline":case"stepline":return[];case"bugfix":case"stepfix":return{l:null,f:null};case"math":return{v:""};case"flowchart":return{shapes:{},text:{}};case"er":case"uml":case"net":case"graph":return diaInit(q);case"draw":return{nodes:[],edges:[],n:0};case"table":return q.slots&&q.slots.length?{}:[];case"sql":return q.starter||"";case"growth":return q.slots?{}:q.find?[]:null;case"exec":return q.starter||"";case"structured":return{x:q.parts.map(()=>""),t:q.parts.map(p=>p.markScheme.map(()=>false)),show:false};default:return null}}
+function initA(q){switch(q.type){case"circuit":return lcInit(q);case"kmap":return kmInit(q);case"journal":case"taccount":case"tb":case"statement":return axInit(q);case"bits":case"subnet":case"packet":return nwInit(q);case"acirc":return ecInit(q);case"case":case"classify":return lwInit(q);case"sim":return psInit(q);case"timing":return tmInit(q);case"chartfill":return cfInit(q);case"tree":return treeInit(q);case"venn":return vennInit(q);case"plot":return plotInit(q);case"multiple":return[];case"fill":return q.blanks.map(()=>"");case"numeric":return{v:"",u:q.unit||""};case"matching":return{};case"ordering":return q.items.map((_,i)=>q.items.length-1-i);case"labelling":return{};case"grid":return{};case"code":return{};case"bugline":case"stepline":return[];case"bugfix":case"stepfix":return{l:null,f:null};case"math":return{v:""};case"flowchart":return{shapes:{},text:{}};case"er":case"uml":case"net":case"graph":return diaInit(q);case"draw":return{nodes:[],edges:[],n:0};case"table":return q.slots&&q.slots.length?{}:[];case"sql":return q.starter||"";case"growth":return q.slots?{}:q.find?[]:null;case"exec":case"pseudo":return q.starter||"";case"structured":return{x:q.parts.map(()=>""),t:q.parts.map(p=>p.markScheme.map(()=>false)),show:false};default:return null}}
 function tick(){const R=S.run;if(!R||S.scr!=="q")return;{const md=document.querySelector(".modal");if(md&&!md.querySelector(".qn-mod"))return}
  if(R.sprint){R.t++;if(R.left>0)R.left--;const e=$("tm");if(e){e.lastChild.textContent=R.left>0?fmtT(R.left):"NO RUSH";e.classList.toggle("calm-end",R.left<=0)}return}
  if(R.mode==="study"||(inst(R)&&R.checked))return;R.t++;R.left--;if(!isPage(curQ())){R.qTime=R.qTime||[];R.qTime[R.i]=(Number(R.qTime[R.i])||0)+1}if(R.t%5===0)persistRun();const e=$("tm");if(e){e.lastChild.textContent=fmtT(Math.max(0,R.left));e.classList.toggle("u",R.left<=10)}
@@ -1192,7 +1192,7 @@ function renderQ(slide){const A=$("app"),old=slide?A.firstElementChild:null;A.in
 /* ---------- Desktop Adaptive Question Layout Router (v2.6.0) ---------- */
 const Q_WIDE_TYPES = new Set([
   "matching", "grid", "labelling", "flowchart", "er", "uml", "net", "graph",
-  "draw", "table", "sql", "growth", "exec", "plot", "chartfill", "circuit",
+  "draw", "table", "sql", "growth", "exec", "pseudo", "plot", "chartfill", "circuit",
   "kmap", "journal", "taccount", "tb", "statement", "bits", "subnet", "packet",
   "acirc", "sim", "timing", "tree", "venn"
 ]);
@@ -1308,6 +1308,7 @@ function typeUI(q,a,ch,R){const lock=ch?" lock":"";
  case"tree":return treeUI(q,a,ch,R);
  case"venn":return vennUI(q,a,ch,R);
  case"exec":return execUI(q,a,ch,R);
+ case"pseudo":return typeof pseudoUI==="function"?pseudoUI(q,a,ch,R):"";
  case"assertion":return Object.keys(ASR).map(k=>{let c=a===k?" sel":"";if(ch)c=k===q.correct?" ok":a===k?" bad":"";return `<button class="opt${c}${lock}${sxc(R,k)}" data-a="as:${k}"><span class="k">${k}</span>${ASR[k]}</button>`}).join("");
  case"structured":return structUI(q,a,R)}return""}
 const MC=["#5b8cff","#ff7a59","#2fb5a3","#c58bff","#ffb400","#ff6fb5"];
