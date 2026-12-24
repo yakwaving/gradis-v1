@@ -127,7 +127,7 @@ function psLabPlay(on) {
   psLab.play = null;
   if (!on || !psLab.res || !psLab.res.steps.length) return;
   psLab.play = setInterval(() => {
-    if (!psLab || !psLab.res || psLab.step >= psLab.res.steps.length - 1) {
+    if (!psLab || S.scr !== "labps" || !psLab.res || psLab.step >= psLab.res.steps.length - 1) {
       clearInterval(psLab && psLab.play);
       if (psLab) psLab.play = null;
       psLabPaint();
