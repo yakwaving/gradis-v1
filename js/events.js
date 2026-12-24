@@ -93,6 +93,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  }
  case"cram":if(typeof startCramMode==="function")startCramMode(v||S.subj);return;
  case"decks":if(typeof deckAction==="function")deckAction(v);return;
+ case"note":if(typeof noteAction==="function")noteAction(v);return;
  case"qjump":if(typeof jumpToQuestion==="function")jumpToQuestion(v);return;
  case"flag":{
   if(v==="tog"&&typeof toggleFlag==="function")return toggleFlag();
@@ -1052,3 +1053,140 @@ function scratchAction(v) {
 }
 
 window.addEventListener("resize", () => { if (SCRATCH.open) requestAnimationFrame(_scRedraw); });
+
+/* ---------- Personal Error Logbook & Question Notes Controller (v2.5.1) ---------- */
+let _noteCtx = null;
+
+function _openNoteModal(ctx) {
+  _noteCtx = ctx;
+  const ex = typeof getNote === "function" ? getNote(ctx.qid, ctx.id) : null;
+  const curTag = ctx.tag != null ? ctx.tag : ((ex && ex.tag) || "");
+  const curText = ctx.text != null ? ctx.text : ((ex && ex.text) || "");
+  _noteCtx.tag = curTag;
+
+  const tagsHtml = (typeof NOTE_TAGS !== "undefined" ? NOTE_TAGS : []).map(([k, lbl]) =>
+    `<button type="button" class="nt-pick t-${k}${curTag === k ? " on" : ""}" data-a="note:tag:${k}" aria-pressed="${curTag === k}">${lbl}</button>`
+  ).join("");
+
+  modal(
+    `<div class="nt-mod">` +
+      `<div class="mock-head">` +
+        `<div><span class="lbl">ERROR LOGBOOK · ${esc((ctx.sub || "").toUpperCase())}</span><h3>${ex ? "Edit Question Note" : "Why Did I Miss This?"}</h3></div>` +
+        `<button class="iconb" data-a="keep" aria-label="Close">${icoX}</button>` +
+      `</div>` +
+      `${ctx.qs ? `<div class="nt-snip">${esc(ctx.qs)}</div>` : ""}` +
+      `<div class="fl">MISTAKE CAUSE (OPTIONAL)</div>` +
+      `<div class="nt-tags" id="nt-tags" role="group" aria-label="Mistake cause">${tagsHtml}</div>` +
+      `<label class="fl" for="nt-ta">YOUR TAKEAWAY OR MEMORY TRICK</label>` +
+      `<textarea class="dk-ta nt-ta" id="nt-ta" rows="4" maxlength="800" placeholder="e.g. Forgot the minus sign in $V = -IR$, or misread 'NOT' in the stem...">${esc(curText)}</textarea>` +
+      `<button type="button" class="btn" data-a="note:save">SAVE TO LOGBOOK</button>` +
+      `${ex ? `<button type="button" class="btn w bk-warn" data-a="note:del">${icoTrash} REMOVE NOTE</button>` : ""}` +
+      `<button type="button" class="btn w" data-a="keep" style="margin-bottom:0">CANCEL</button>` +
+    `</div>`
+  );
+  const shell = document.querySelector(".modal .card");
+  if (shell) shell.classList.add("mock-shell");
+}
+
+function _qSnippetOf(q) {
+  if (!q) return "";
+  const raw = q.type === "assertion" ? (q.assertion || "") : (q.question || "");
+  return String(raw).replace(/\s+/g, " ").trim().slice(0, 140);
+}
+
+function _refreshAfterNote() {
+  if (S.scr === "q" && typeof renderQ === "function") renderQ();
+  else if (S.scr === "review" || S.scr === "logbook") scr(S.scr);
+}
+
+function noteAction(v) {
+  if (v === "logbook") {
+    S.tab = "results";
+    S.logFlt = "all";
+    return scr("logbook");
+  }
+  if (v.startsWith("flt:")) {
+    S.logFlt = v.slice(4) || "all";
+    return scr("logbook");
+  }
+  if (v === "q" && S.run && S.scr === "q") {
+    const q = typeof curQ === "function" ? curQ() : null;
+    const qz = S.run.qz;
+    const qid = q && (q._mQid || (qz && qz.qid));
+    if (!q || !qid || !q.id) return;
+    _openNoteModal({
+      sub: q._mSub || S.subj,
+      qid,
+      file: q._mFile || (qz && qz.file) || "",
+      id: q.id,
+      qs: _qSnippetOf(q)
+    });
+    return;
+  }
+  if (v.startsWith("rv:") && S.run && S.run.qz) {
+    const idx = Number(v.slice(3));
+    const q = S.run.qz.questions[idx];
+    if (!q || !q.id) return;
+    const qid = q._mQid || S.run.qz.qid;
+    _openNoteModal({
+      sub: q._mSub || S.subj,
+      qid,
+      file: q._mFile || S.run.qz.file || "",
+      id: q.id,
+      qs: _qSnippetOf(q)
+    });
+    return;
+  }
+  if (v.startsWith("edit:")) {
+    const key = decodeURIComponent(v.slice(5));
+    const ex = typeof loadNotes === "function" ? loadNotes()[key] : null;
+    if (!ex) return;
+    _openNoteModal({
+      sub: ex.sub,
+      qid: ex.qid,
+      file: ex.f || "",
+      id: ex.id,
+      qs: ex.qs || ""
+    });
+    return;
+  }
+  if (v.startsWith("tag:") && _noteCtx) {
+    const chosen = v.slice(4);
+    _noteCtx.tag = _noteCtx.tag === chosen ? "" : chosen;
+    document.querySelectorAll("#nt-tags .nt-pick").forEach(btn => {
+      const on = btn.dataset.a === "note:tag:" + _noteCtx.tag;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    return;
+  }
+  if (v === "save" && _noteCtx) {
+    const ta = document.getElementById("nt-ta");
+    const txt = ta ? ta.value : "";
+    if (!txt.trim() && !_noteCtx.tag) {
+      toast("PICK A CAUSE OR WRITE A NOTE");
+      return;
+    }
+    setNote(_noteCtx.sub, _noteCtx.qid, _noteCtx.file, _noteCtx.id, txt, _noteCtx.tag, _noteCtx.qs);
+    _noteCtx = null;
+    closeModal();
+    toast("SAVED TO ERROR LOGBOOK");
+    _refreshAfterNote();
+    return;
+  }
+  if (v === "del" && _noteCtx) {
+    deleteNoteByKey(masteryKey(_noteCtx.qid, _noteCtx.id));
+    _noteCtx = null;
+    closeModal();
+    toast("NOTE REMOVED");
+    _refreshAfterNote();
+    return;
+  }
+  if (v.startsWith("delkey:")) {
+    const key = decodeURIComponent(v.slice(7));
+    deleteNoteByKey(key);
+    toast("NOTE REMOVED");
+    if (S.scr === "logbook") scr("logbook");
+    return;
+  }
+}

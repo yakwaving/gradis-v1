@@ -1,4 +1,4 @@
-const APP_VERSION = "2.4.4";
+const APP_VERSION = "2.5.2";
 /* true inside the Android app (Capacitor); false in a normal browser */
 const isNative=()=>{const C=window.Capacitor;return !!(C&&(C.isNativePlatform?C.isNativePlatform():(C.getPlatform&&C.getPlatform()!=="web")))};
 const loaderHtml=()=>'<div class="ldr" role="status" aria-label="Loading"><i class="ldp"></i><i class="ldq"></i></div>';
@@ -31,6 +31,8 @@ const icoEraser = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="curre
 const icoUndo = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
 const icoGrid = `<svg class="gi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></svg>`;
 const icoRain = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 14.5h10.8a3.7 3.7 0 0 0 .4-7.4A5.2 5.2 0 0 0 7.5 6.2 4 4 0 0 0 6.5 14.5z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/></svg>`;
+const icoNote = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l4.5 4.5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M14.5 3.5V8.5h5M8 12h8M8 16h5.5"/></svg>`;
+const icoTimer = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5l3-3M9.5 3h5M12 3v3"/></svg>`;
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("st").appendChild(e);setTimeout(()=>e.remove(),1800)}
 /* ---------- text helpers ---------- */
 function mx(s){return s}
@@ -47,6 +49,7 @@ const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
 const norm=s=>String(s==null?"":s).trim().toLowerCase().replace(/\s+/g," ");
 const fmt=n=>String(Math.round(n*10)/10);
 const fmtT=s=>Math.floor(s/60)+":"+String(Math.max(0,s%60)).padStart(2,"0");
+const fmtSec=s=>{const n=Math.max(0,Math.round(Number(s)||0));return n<60?n+"s":Math.floor(n/60)+"m "+(n%60?String(n%60).padStart(2,"0")+"s":"")};
 const stateOf=m=>m.got>=m.max?"ok":m.got>0?"part":"bad";
 const ST={ok:["Correct!","✓"],part:["Partly right","≈"],bad:["Not quite","✗"]};
 

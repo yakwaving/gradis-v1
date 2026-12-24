@@ -1,5 +1,5 @@
 function scr(n){S.scr=n;render()}
-const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,decks:2,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
+const DEPTH={boot:-1,home:0,error:0,subjects:1,hist:1,subres:2,list:2,decks:2,logbook:2,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","hist"];
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* page transition: the old screen is copied, slides out and fades; the new one slides in. fwd=true goes deeper, false goes back. */
 function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())return;
@@ -252,8 +252,12 @@ function consistencyCardHtml() {
     `<div class="cm-det" id="cmap-det">Tap any day to see activity</div>` +
   `</div>`;
 }
-SCR.hist=()=>`<div class="scr"><div class="top"><div class="logo">${LOGO.badge(44)}<div class="lw">results</div></div><button class="iconb" data-a="export" aria-label="Export">${gicon("ios_share")}</button></div>
+SCR.hist=()=>{
+ const nCnt = typeof allNotes === "function" ? allNotes().length : 0;
+ const lbBtn = `<button type="button" class="off-hbtn dk-hbtn" data-a="note:logbook" aria-label="Open Error Logbook">${icoNote}<span>LOGBOOK${nCnt ? " · " + nCnt : ""}</span></button>`;
+ return `<div class="scr"><div class="top"><div class="logo">${LOGO.badge(44)}<div class="lw">results</div></div><div class="sub-hdr-acts">${lbBtn}<button class="iconb" data-a="export" aria-label="Export">${gicon("ios_share")}</button></div></div>
 <div class="body"><div id="dash">${dashHtml()}</div>${consistencyCardHtml()}<div class="sec" style="margin-top:24px">YOUR SUBJECTS</div>${resSubjects()}</div>${navHtml()}</div>`;
+};
 /* ---------- quiz list, grouped by chapter ---------- */
 /* A quiz belongs to a chapter by its "chapter" field, or by its title ("Chapter 3 Quiz 5" -> "Chapter 3", "Tenses Quiz 2" -> "Tenses"). Short or unnamed lists stay flat. */
 const chapOf=qz=>qz.chapter||(/\s+Quiz\s+\d+$/i.test(qz.title)?qz.title.replace(/\s+Quiz\s+\d+$/i,""):"");
@@ -342,6 +346,60 @@ function _mockDiagHtml() {
   : "";
  return `<div class="card mock-diagnostic"><div class="mock-diag-head"><div><span class="lbl">CHAPTER DIAGNOSTIC</span><b>Results by chapter</b></div><span class="chip">${rows.length} CHAPTER${rows.length === 1 ? "" : "S"}</span></div><div class="mock-diag-rows">${listHtml}</div>${cta}</div>`;
 }
+function _examPacingHtml() {
+  const R = S.run;
+  if (!R || R.mode !== "exam" || !Array.isArray(R.qTime) || !R.qTime.length) return "";
+  const qs = R.qz.questions || [];
+  const rows = [];
+  qs.forEach((q, i) => {
+    if (isPage(q)) return;
+    const sec = Number(R.qTime[i]) || 0;
+    const res = R.res[i];
+    const ok = !!(res && res.got >= res.max);
+    rows.push({ i, sec, ok });
+  });
+  const timed = rows.filter(r => r.sec > 0);
+  if (!timed.length) return "";
+
+  const totalSec = timed.reduce((a, r) => a + r.sec, 0);
+  const avgSec = Math.round(totalSec / rows.length);
+  const fastest = timed.slice().sort((a, b) => a.sec - b.sec)[0];
+  const slowest = timed.slice().sort((a, b) => b.sec - a.sec)[0];
+
+  const targetSec = R.qz.timerType === "perQuestion"
+    ? Number(R.qz.totalTime) || 0
+    : (R.qz.totalTime && rows.length ? Math.round(R.qz.totalTime / rows.length) : 0);
+  const paceChip = !targetSec
+    ? `<span class="chip b">${fmtSec(avgSec).trim()} / Q</span>`
+    : avgSec <= Math.round(targetSec * 0.85)
+      ? `<span class="chip t">AHEAD OF PACE</span>`
+      : avgSec <= targetSec
+        ? `<span class="chip b">ON PACE</span>`
+        : `<span class="chip c">OVER PACE</span>`;
+
+  const sinkCut = Math.max(20, Math.round(avgSec * 1.4));
+  const sinks = rows
+    .filter(r => !r.ok && r.sec >= sinkCut)
+    .sort((a, b) => b.sec - a.sec)
+    .slice(0, 3);
+
+  const sinkHtml = sinks.length
+    ? `<div class="pc-sinks"><span class="lbl">TIME SINKS (SLOW + MISSED)</span><div class="pc-srow">${sinks.map(s => `<button type="button" class="pc-sink" data-a="rev:${s.i}"><b>Q${s.i + 1}</b><span>${fmtSec(s.sec).trim()}</span></button>`).join("")}</div></div>`
+    : "";
+
+  return `<div class="card pc-card">` +
+    `<div class="pc-head">` +
+      `<div class="pc-ht">${icoTimer}<div><span class="lbl">EXAM PACING</span><b>${targetSec ? `Target ${fmtSec(targetSec).trim()}/Q · Actual ${fmtSec(avgSec).trim()}/Q` : `Average ${fmtSec(avgSec).trim()} per question`}</b></div></div>` +
+      paceChip +
+    `</div>` +
+    `<div class="pc-grid">` +
+      `<div class="pc-stat"><small>AVG / Q</small><b>${fmtSec(avgSec).trim()}</b></div>` +
+      `<button type="button" class="pc-stat tap" data-a="rev:${fastest.i}" aria-label="Jump to fastest question Q${fastest.i + 1}"><small>FASTEST · Q${fastest.i + 1}</small><b>${fmtSec(fastest.sec).trim()}</b></button>` +
+      `<button type="button" class="pc-stat tap" data-a="rev:${slowest.i}" aria-label="Jump to slowest question Q${slowest.i + 1}"><small>SLOWEST · Q${slowest.i + 1}</small><b>${fmtSec(slowest.sec).trim()}</b></button>` +
+    `</div>` +
+    sinkHtml +
+  `</div>`;
+}
 SCR.result=()=>{const R=S.run,g=grade(R.pct);const qs=R.qz.questions;const cal=R.cal,calMax=qs.length*2,pos=cal==null?0:Math.max(0,Math.min(100,(cal+calMax)/(2*calMax)*100));
  const first=!R.rs;R.rs=1;const tone=R.pct>=75?"hi":R.pct>=50?"mid":"lo";
  const missed=R.res.filter(r=>r.got<r.max).length,cw=qs.filter((q,i)=>R.conf[i]===2&&R.res[i].got<R.res[i].max).length;
@@ -354,15 +412,63 @@ SCR.result=()=>{const R=S.run,g=grade(R.pct);const qs=R.qz.questions;const cal=R
  return `<div class="scr"><div class="body" style="padding:0"><div class="rt">${cel}<div class="lbl">${esc(R.qz.title.toUpperCase())}</div><div class="stamp${tone==="hi"?" hi":""}">${g[1]}</div><h1>${g[2]}</h1><p>${R.mock?"MOCK EXAM":R.mode.toUpperCase()} · ${fmtT(R.t)} taken</p><p class="rm">${msg}</p>${prg}</div>
 ${typeof buddyResultCard==="function"?buddyResultCard({kind:"exam",pct:R.pct}):""}
 ${_mockDiagHtml()}
+${_examPacingHtml()}
 <div class="sc2"><div class="card"><b><span${first?` data-cu="${R.got}" data-d="${String(R.got).includes(".")?String(R.got).split(".")[1].length:0}"`:""}>${fmt(R.got)}</span><span style="font-size:20px;opacity:.5">/${R.max}</span></b><small>MARKS</small></div><div class="card"><b><span${first?` data-cu="${R.pct}"`:""}>${R.pct}</span>%</b><small>SCORE</small></div></div>
 ${R.cbq>=2?`<div class="card cbres">${FX.bolt("#ffcb3d")}<div style="flex:1"><b>Best run: ${R.cbq} in a row</b><small>Combo now: ${comboInfo().cur}</small></div>${R.cbRec?'<span class="chip y">NEW RECORD</span>':""}</div>`:""}${cal!=null?`<div class="card cal"><h4>Calibration score<em>${cal>0?"+":""}${fmt(cal)}</em></h4><div class="gauge"><i style="left:50%" id="gi"></i></div><p>${calMsg}</p><p style="margin-top:6px;opacity:.8">Marks are never changed by confidence. This is a separate score.</p></div>`:""}
 <div class="lbl" style="margin:0 20px 8px">YOUR ANSWERS</div><div class="strip">${R.res.map((r,i)=>`<button class="${stateOf(r)}" data-a="rev:${i}">${i+1}</button>`).join("")}</div><div style="height:14px"></div><div id="adbox"></div><div style="height:12px"></div></div>
 <div class="foot"><button class="btn w" data-a="finback" style="flex:.6">BACK</button><button class="btn${tone==="lo"?" calm":""}" data-a="review">${tone==="lo"?"REVIEW WHAT YOU MISSED":"REVIEW"}</button></div></div>`};
-SCR.review=()=>{const R=S.run,qs=R.qz.questions;const items=qs.map((q,i)=>({q,i,r:R.res[i],a:R.ans[i],c:R.conf[i]}));const cbw=items.filter(x=>x.c===2&&x.r.got<x.r.max);const rest=items.filter(x=>!cbw.includes(x));
+SCR.review=()=>{const R=S.run,qs=R.qz.questions;const items=qs.map((q,i)=>({q,i,r:R.res[i],a:R.ans[i],c:R.conf[i],qt:(R.qTime&&Number(R.qTime[i]))||0}));const cbw=items.filter(x=>x.c===2&&x.r.got<x.r.max);const rest=items.filter(x=>!cbw.includes(x));const _qtSum=items.reduce((a,x)=>a+x.qt,0),_qtAvg=items.length?Math.round(_qtSum/items.length):0;
  const card=(x,flag)=>{const qid=x.q._mQid||(R.qz&&R.qz.qid),subN=x.q._mSub||S.subj,fileN=x.q._mFile||(R.qz&&R.qz.file)||"",bk=!!(qid&&x.q.id&&typeof isBookmarked==="function"&&isBookmarked(qid,x.q.id));
   const rvBmk=qid&&x.q.id?`<button type="button" class="q-act-btn sm${bk?" on":""}" data-a="bmk:rv:${encodeURIComponent(subN)}:${encodeURIComponent(qid)}:${encodeURIComponent(fileN)}:${encodeURIComponent(x.q.id)}" aria-pressed="${bk}" aria-label="${bk?"Remove bookmark":"Bookmark question"}">${icoStar(bk)}</button>`:"";
-  const st=stateOf(x.r),col={ok:"var(--ok)",part:"var(--part)",bad:"var(--bad)"}[st];return `<div class="card rv" id="rv${x.i}" style="border-left:10px solid ${col}">${flag?`<div class="flag">⚠ CERTAIN BUT WRONG</div>`:""}<div class="h"><span class="n" style="background:${col};${st==="part"?"color:#1c2a5e":""}">${x.i+1}</span><span class="chip">${TYPES[x.q.type]}</span>${x.c!=null?`<span class="chip">${["GUESS","FAIRLY SURE","CERTAIN"][x.c]}</span>`:""}<em>${fmt(x.r.got)}/${x.r.max}</em>${rvBmk}</div><div class="q">${md(x.q.type==="assertion"?x.q.assertion:x.q.question.split("\n")[0])}</div><div class="a ${st==="ok"?"c":"y"}"><b>YOURS</b><span>${md(showA(x.q,x.a))}</span></div><div class="a c"><b>CORRECT</b><span>${md(showC(x.q))}</span></div><div class="ex">${md(x.q.explanation)}</div></div>`};
+  const st=stateOf(x.r),col={ok:"var(--ok)",part:"var(--part)",bad:"var(--bad)"}[st];return `<div class="card rv" id="rv${x.i}" style="border-left:10px solid ${col}">${flag?`<div class="flag">⚠ CERTAIN BUT WRONG</div>`:""}<div class="h"><span class="n" style="background:${col};${st==="part"?"color:#1c2a5e":""}">${x.i+1}</span><span class="chip">${TYPES[x.q.type]}</span>${x.c!=null?`<span class="chip">${["GUESS","FAIRLY SURE","CERTAIN"][x.c]}</span>`:""}${x.qt?`<span class="chip rv-time${x.r.got<x.r.max&&x.qt>=Math.max(20,Math.round(_qtAvg*1.4))?" c":""}">${fmtSec(x.qt).trim()}</span>`:""}<em>${fmt(x.r.got)}/${x.r.max}</em>${rvBmk}</div><div class="q">${md(x.q.type==="assertion"?x.q.assertion:x.q.question.split("\n")[0])}</div><div class="a ${st==="ok"?"c":"y"}"><b>YOURS</b><span>${md(showA(x.q,x.a))}</span></div><div class="a c"><b>CORRECT</b><span>${md(showC(x.q))}</span></div><div class="ex">${md(x.q.explanation)}</div>${qid&&x.q.id&&typeof _qNoteHtml==="function"?_qNoteHtml(qid,x.q.id,"note:rv:"+x.i):""}</div>`};
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="result" aria-label="Back">${icoB}</button><h2>Review</h2></div><div class="body">${cbw.length?`<div class="sec">REVIEW THESE FIRST</div>${cbw.map(x=>card(x,1)).join("")}<div class="sec">ALL OTHER QUESTIONS</div>`:""}${rest.map(x=>card(x)).join("")}</div></div>`};
+SCR.logbook = () => {
+  const flt = S.logFlt || "all";
+  const counts = typeof noteTagCounts === "function" ? noteTagCounts() : { all: 0, concept: 0, formula: 0, misread: 0, careless: 0 };
+  const notes = typeof allNotes === "function" ? allNotes({ tag: flt }) : [];
+
+  const tagBtns = [["all", "ALL"]].concat(typeof NOTE_TAGS !== "undefined" ? NOTE_TAGS : []).map(([k, lbl]) => {
+    const c = counts[k] || 0;
+    return `<button type="button" class="lb-flt${flt === k ? " on" : ""}${k !== "all" ? " t-" + k : ""}" data-a="note:flt:${k}">${lbl}${c ? " · " + c : ""}</button>`;
+  }).join("");
+
+  const listHtml = notes.length
+    ? notes.map(n => {
+        const tagLbl = n.tag ? (((typeof NOTE_TAGS !== "undefined" ? NOTE_TAGS : []).find(x => x[0] === n.tag) || [])[1] || n.tag.toUpperCase()) : "";
+        const encK = encodeURIComponent(n.key);
+        const sObj = typeof sub === "function" ? sub(n.sub) : { c: "var(--blu)" };
+        const dueSub = typeof dueMistakes === "function" ? dueMistakes(n.sub).length : 0;
+        return `<div class="card lb-card" style="border-left:8px solid ${sObj.c}">` +
+          `<div class="lb-top">` +
+            `<span class="chip b">${esc(n.sub.toUpperCase())}</span>` +
+            `${tagLbl ? `<span class="chip nt-tag t-${esc(n.tag)}">${esc(tagLbl)}</span>` : ""}` +
+            `<span class="lb-date">${dlab(n.t)}</span>` +
+          `</div>` +
+          `${n.qs ? `<div class="lb-q">${esc(n.qs)}</div>` : ""}` +
+          `${n.text ? `<div class="lb-txt">${md(n.text)}</div>` : ""}` +
+          `<div class="lb-acts">` +
+            `${dueSub > 0 ? `<button type="button" class="dk-act pri" data-a="mistakes:${esc(n.sub)}">FIX ${dueSub} DUE ›</button>` : ""}` +
+            `<button type="button" class="dk-act" data-a="note:edit:${encK}">${icoEdit}<span>EDIT</span></button>` +
+            `<button type="button" class="dk-act lb-del" data-a="note:delkey:${encK}" aria-label="Delete note">${icoTrash}<span>DELETE</span></button>` +
+          `</div>` +
+        `</div>`;
+      }).join("")
+    : `<div class="card dk-empty">` +
+        `<div class="dk-eic" aria-hidden="true">${icoNote}</div>` +
+        `<b>${flt === "all" ? "Your Error Logbook is empty" : "No notes with this tag"}</b>` +
+        `<small>${flt === "all" ? "After checking any question or reviewing a quiz, tap <b>Add Note</b> to record why you missed it (Concept, Formula, Misread, or Careless)." : "Try switching back to ALL or log a note during your next review."}</small>` +
+      `</div>`;
+
+  return `<div class="scr">` +
+    `<div class="ph">` +
+      `<button class="iconb" data-a="backres" aria-label="Back to Results">${icoB}</button>` +
+      `<h2>Error Logbook</h2>` +
+    `</div>` +
+    `<div class="lb-flts" role="group" aria-label="Filter by mistake cause">${tagBtns}</div>` +
+    `<div class="body">${listHtml}</div>` +
+    `${navHtml()}` +
+  `</div>`;
+};
 SCR.decks = () => {
   const decks = typeof loadDecks === "function" ? loadDecks() : [];
   const cardsHtml = decks.length
