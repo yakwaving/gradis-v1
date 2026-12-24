@@ -142,6 +142,18 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"weak":{const j=v.lastIndexOf(":"),n=decodeURIComponent(v.slice(0,j)),file=decodeURIComponent(v.slice(j+1));return openQuizLazy(n,file,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;S.mode="study";scr("landing")})}
  case"backlist":S.tab=S.from;return scr(S.from==="subjects"?"subjects":"home");
  case"dtab":S.dash=v;$("dash").innerHTML=dashHtml();return;
+ case"cmap":{
+  const d=window._CMAP&&window._CMAP[+v];
+  const det=$("cmap-det");
+  if(!d||!det)return;
+  document.querySelectorAll(".cm-cell.sel").forEach(x=>x.classList.remove("sel"));
+  b.classList.add("sel");
+  const parts=[];
+  if(d.exams)parts.push(d.exams+" quiz"+(d.exams>1?"zes":""));
+  if(d.study)parts.push(d.study+" study session"+(d.study>1?"s":""));
+  det.textContent=(d.isToday?"Today · ":"")+d.label+" · "+(parts.length?parts.join(" · "):"Rest day");
+  return;
+ }
  case"rsub":S.rsub=v;return scr("subres");
  case"backres":S.tab="results";return scr("hist");
  case"flt":S.flt=v;return scr("subjects");

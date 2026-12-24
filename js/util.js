@@ -1,4 +1,4 @@
-const APP_VERSION = "2.4.3";
+const APP_VERSION = "2.4.4";
 /* true inside the Android app (Capacitor); false in a normal browser */
 const isNative=()=>{const C=window.Capacitor;return !!(C&&(C.isNativePlatform?C.isNativePlatform():(C.getPlatform&&C.getPlatform()!=="web")))};
 const loaderHtml=()=>'<div class="ldr" role="status" aria-label="Loading"><i class="ldp"></i><i class="ldq"></i></div>';
@@ -30,6 +30,7 @@ const icoPen = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentC
 const icoEraser = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H7l-4-4a2 2 0 0 1 0-2.8l9.5-9.5a2 2 0 0 1 2.8 0l5.4 5.4a2 2 0 0 1 0 2.8L12.5 20"/><path d="M7.5 8.5l8 8"/></svg>`;
 const icoUndo = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
 const icoGrid = `<svg class="gi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></svg>`;
+const icoRain = `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 14.5h10.8a3.7 3.7 0 0 0 .4-7.4A5.2 5.2 0 0 0 7.5 6.2 4 4 0 0 0 6.5 14.5z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/></svg>`;
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("st").appendChild(e);setTimeout(()=>e.remove(),1800)}
 /* ---------- text helpers ---------- */
 function mx(s){return s}

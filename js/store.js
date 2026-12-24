@@ -892,6 +892,61 @@ function todayPlanInfo() {
   return { steps, doneCount, total: 3, allDone: doneCount === 3, meta };
 }
 
+
+/* ---------- 28-Day Study Consistency Map (v2.4.4) ---------- */
+function consistencyMapData() {
+  const today = dayNum(Date.now());
+  const dow = (today + 3) % 7; // 0 = Mon .. 6 = Sun
+  const startDay = today - dow - 21; // 4 full Mon-Sun weeks (28 days)
+
+  const counts = {};
+  (typeof HIST !== "undefined" && Array.isArray(HIST) ? HIST : []).forEach(h => {
+    if (!h || !h.ts) return;
+    const d = dayNum(h.ts);
+    if (d < startDay || d > today) return;
+    const rec = counts[d] || (counts[d] = { exams: 0, study: 0 });
+    rec.exams++;
+  });
+  (typeof STUDY !== "undefined" && Array.isArray(STUDY) ? STUDY : []).forEach(e => {
+    if (!e || !e.ts) return;
+    const d = dayNum(e.ts);
+    if (d < startDay || d > today) return;
+    const rec = counts[d] || (counts[d] = { exams: 0, study: 0 });
+    rec.study++;
+  });
+
+  const days = [];
+  let activeDays = 0;
+  let totalSessions = 0;
+
+  for (let i = 0; i < 28; i++) {
+    const d = startDay + i;
+    const fut = d > today;
+    const rec = counts[d] || { exams: 0, study: 0 };
+    const total = fut ? 0 : (rec.exams + rec.study);
+    const lvl = fut ? -1 : (total === 0 ? 0 : total === 1 ? 1 : total <= 3 ? 2 : 3);
+    if (!fut && total > 0) {
+      activeDays++;
+      totalSessions += total;
+    }
+    const dt = new Date(d * 864e5);
+    const label = dt.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    days.push({
+      idx: i,
+      day: d,
+      label,
+      isToday: d === today,
+      fut,
+      exams: rec.exams,
+      study: rec.study,
+      total,
+      lvl
+    });
+  }
+
+  return { days, activeDays, totalSessions, elapsedDays: 22 + dow };
+}
+
 /* ---------- Question Bookmarks (v2.4.1) ---------- */
 const K_BOOKMARKS = "gradis.v1.bookmarks";
 let _BOOKMARKS = null;
@@ -1599,7 +1654,7 @@ function applyBackup(normalized, mode) {
     if (isReplace) {
       saveBuddy(Object.assign(loadBuddy(), {
         state: incB.state, lastWake: incB.lastWake, helps: incB.helps, focus: incB.focus,
-        trophies: incB.trophies, lamp: incB.lamp, expanded: incB.expanded,
+        trophies: incB.trophies, lamp: incB.lamp, expanded: incB.expanded, rain: !!incB.rain,
         unlocked: Array.isArray(incB.unlocked) ? incB.unlocked : []
       }));
     } else {

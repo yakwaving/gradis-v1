@@ -226,8 +226,34 @@ SCR.subjects=()=>{
 <div class="body" id="sl">${subRows()}</div>${navHtml()}</div>`;
 };
 function navHtml(){const T=[["home","HOME",icoHome],["subjects","SUBJECTS",icoBook],["results","RESULTS",icoChart]];return `<div class="nav">${T.map(([k,t,i])=>`<button class="${S.tab===k?"on":""}" data-a="tab:${k}">${i}${t}</button>`).join("")}</div>`}
+function consistencyCardHtml() {
+  if (typeof consistencyMapData !== "function") return "";
+  const cm = consistencyMapData();
+  if (!cm || !cm.days || !cm.days.length) return "";
+  window._CMAP = cm.days;
+
+  const wds = ["M", "T", "W", "T", "F", "S", "S"]
+    .map(w => `<span class="cm-wd">${w}</span>`).join("");
+
+  const cells = cm.days.map(d => {
+    if (d.fut) return `<span class="cm-cell fut" aria-hidden="true"></span>`;
+    const cls = `cm-cell l${d.lvl}${d.isToday ? " today" : ""}`;
+    const aria = `${d.label}: ${d.total === 0 ? "No activity" : d.total + " session" + (d.total > 1 ? "s" : "")}`;
+    return `<button type="button" class="${cls}" data-a="cmap:${d.idx}" aria-label="${esc(aria)}" title="${esc(aria)}"></button>`;
+  }).join("");
+
+  return `<div class="card cm-card">` +
+    `<div class="cm-head">` +
+      `<div><span class="lbl">28-DAY CONSISTENCY</span><b>${cm.activeDays} active day${cm.activeDays === 1 ? "" : "s"} · ${cm.totalSessions} session${cm.totalSessions === 1 ? "" : "s"}</b></div>` +
+      `<div class="cm-leg" aria-hidden="true"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><span>More</span></div>` +
+    `</div>` +
+    `<div class="cm-wds" aria-hidden="true">${wds}</div>` +
+    `<div class="cm-grid">${cells}</div>` +
+    `<div class="cm-det" id="cmap-det">Tap any day to see activity</div>` +
+  `</div>`;
+}
 SCR.hist=()=>`<div class="scr"><div class="top"><div class="logo">${LOGO.badge(44)}<div class="lw">results</div></div><button class="iconb" data-a="export" aria-label="Export">${gicon("ios_share")}</button></div>
-<div class="body"><div id="dash">${dashHtml()}</div><div class="sec" style="margin-top:24px">YOUR SUBJECTS</div>${resSubjects()}</div>${navHtml()}</div>`;
+<div class="body"><div id="dash">${dashHtml()}</div>${consistencyCardHtml()}<div class="sec" style="margin-top:24px">YOUR SUBJECTS</div>${resSubjects()}</div>${navHtml()}</div>`;
 /* ---------- quiz list, grouped by chapter ---------- */
 /* A quiz belongs to a chapter by its "chapter" field, or by its title ("Chapter 3 Quiz 5" -> "Chapter 3", "Tenses Quiz 2" -> "Tenses"). Short or unnamed lists stay flat. */
 const chapOf=qz=>qz.chapter||(/\s+Quiz\s+\d+$/i.test(qz.title)?qz.title.replace(/\s+Quiz\s+\d+$/i,""):"");

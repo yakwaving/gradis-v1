@@ -31,10 +31,64 @@ const Sfx=(()=>{
   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(gainPeak,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   osc.connect(g);g.connect(c.destination);osc.start(t);osc.stop(t+dur+0.02)}
  function _playChime(fn){try{if(!on)return;const c=ensure();if(!c)return;fn(c)}catch(e){}}
+
+ /* ---------- v2.4.4 Procedural Cozy Focus Rain (100% offline Web Audio) ---------- */
+ let rainNode=null,rainGain=null,rainBuf=null;
+ function _makeRainBuffer(c){
+  if(rainBuf&&rainBuf.sampleRate===c.sampleRate)return rainBuf;
+  const len=c.sampleRate*3,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
+  let last=0;
+  for(let i=0;i<len;i++){
+   const w=Math.random()*2-1;
+   last=(last+0.035*w)/1.035;
+   d[i]=last*2.8;
+  }
+  /* crossfade ends so the 3s loop is completely seamless */
+  const fade=Math.min(2048,len>>3);
+  for(let i=0;i<fade;i++){
+   const k=i/fade;
+   d[i]=d[i]*k+d[len-fade+i]*(1-k);
+  }
+  rainBuf=b;return b;
+ }
+ function rainStart(){
+  if(!on||rainNode)return;
+  try{
+   const c=ensure();if(!c)return;
+   const src=c.createBufferSource();
+   src.buffer=_makeRainBuffer(c);
+   src.loop=true;
+   const lp=c.createBiquadFilter();
+   lp.type="lowpass";lp.frequency.value=920;lp.Q.value=0.6;
+   const hp=c.createBiquadFilter();
+   hp.type="highpass";hp.frequency.value=160;
+   const g=c.createGain();
+   const t=c.currentTime;
+   g.gain.setValueAtTime(0.0001,t);
+   g.gain.linearRampToValueAtTime(0.095,t+0.45);
+   src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(c.destination);
+   src.start(t);
+   rainNode=src;rainGain=g;
+  }catch(e){}
+ }
+ function rainStop(){
+  if(!rainNode)return;
+  const src=rainNode,g=rainGain;
+  rainNode=null;rainGain=null;
+  try{
+   if(ctx&&g){
+    const t=ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(Math.max(0.0001,g.gain.value),t);
+    g.gain.linearRampToValueAtTime(0.0001,t+0.25);
+    src.stop(t+0.28);
+   }else src.stop();
+  }catch(e){}
+ }
  document.addEventListener("pointerdown",()=>{ensure();load()},{once:true,passive:true});
  return{
   isOn:()=>on,
-  set(v){on=!!v;try{localStorage.setItem(K,on?"on":"off")}catch(e){}if(on)play("ok")},
+  set(v){on=!!v;try{localStorage.setItem(K,on?"on":"off")}catch(e){}if(on)play("ok");else rainStop()},
   /* res = result of mark(): full marks is right, anything less is wrong. Self-marked questions stay silent. */
   answer(q,res){if(!res||q.type==="structured")return;play(res.got>=res.max?"ok":"bad")},
   bands,
@@ -44,5 +98,8 @@ const Sfx=(()=>{
   flip:()=>_playChime(c=>{_tone(c,520,0,0.045,0.05,"triangle");_tone(c,680,0.02,0.04,0.035,"sine")}),
   focusDone:()=>_playChime(c=>{_tone(c,523.25,0,0.28,0.08,"sine");_tone(c,659.25,0.14,0.30,0.08,"sine");_tone(c,783.99,0.28,0.48,0.09,"sine")}),
   trophy:()=>_playChime(c=>{_tone(c,523.25,0,0.18,0.07,"triangle");_tone(c,659.25,0.09,0.18,0.07,"triangle");_tone(c,783.99,0.18,0.22,0.08,"triangle");_tone(c,1046.5,0.28,0.42,0.09,"sine")}),
-  purr:()=>_playChime(c=>{_tone(c,392.0,0,0.09,0.05,"sine");_tone(c,523.25,0.07,0.14,0.06,"sine")})
+  purr:()=>_playChime(c=>{_tone(c,392.0,0,0.09,0.05,"sine");_tone(c,523.25,0.07,0.14,0.06,"sine")}),
+  rainStart,
+  rainStop,
+  isRainOn:()=>!!rainNode
  }})();

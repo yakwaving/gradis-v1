@@ -589,7 +589,7 @@ function _bdSleepingCat(ox, oy, f, purr) {
   }
 }
 
-function _bdExpandedRoomProps(f, unlocked, trophies, purr) {
+function _bdExpandedRoomProps(f, unlocked, trophies, purr, rain) {
   const set = new Set(unlocked || []);
   _bdOx = 0;
 
@@ -602,13 +602,23 @@ function _bdExpandedRoomProps(f, unlocked, trophies, purr) {
   if (set.has("window")) {
     const h = new Date().getHours();
     const isNight = h >= 19 || h < 6;
-    _bdStamp(isNight ? [
-      "..#####..", ".#.#*#.#.", "#.#.#.#.#", "#..#.#..#",
-      "#=======#", "#==#====#", "#=###=#=#", "#########"
-    ] : [
-      "..#####..", ".#=====#.", "#=======#", "#==~~~==#",
-      "#=======#", "#==#====#", "#=###=#=#", "#########"
-    ], 4, 3);
+    if (rain) {
+      const rFrames = [
+        ["..#####..", ".#p===p#.", "#===p===#", "#p====p=#", "#===p===#", "#p=#==p=#", "#=###=#=#", "#########"],
+        ["..#####..", ".#==p==#.", "#p====p=#", "#===p===#", "#p====p=#", "#==#p===#", "#=###=#=#", "#########"],
+        ["..#####..", ".#===p=#.", "#=p====p#", "#====p==#", "#=p====p#", "#==#==p=#", "#=###=#=#", "#########"],
+        ["..#####..", ".#=p===#.", "#====p==#", "#=p====p#", "#====p==#", "#p=#====#", "#=###=#=#", "#########"]
+      ];
+      _bdStamp(rFrames[f % 4], 4, 3);
+    } else {
+      _bdStamp(isNight ? [
+        "..#####..", ".#.#*#.#.", "#.#.#.#.#", "#..#.#..#",
+        "#=======#", "#==#====#", "#=###=#=#", "#########"
+      ] : [
+        "..#####..", ".#=====#.", "#=======#", "#==~~~==#",
+        "#=======#", "#==#====#", "#=###=#=#", "#########"
+      ], 4, 3);
+    }
   }
 
   if (set.has("poster")) {
@@ -747,12 +757,12 @@ function _bdOpenBook(cx, oy, f) {
 
 /* ---------- 13 Core Table Scene Composers (Compact 64x40 or Expanded 112x40) ---------- */
 
-function _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOverride, purr) {
+function _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOverride, purr, rain) {
   const isExp = !!expanded;
   _bdClear(isExp ? BD_FULL_W : BD_COMPACT_W);
 
   if (isExp) {
-    _bdExpandedRoomProps(f, unlocked, trophies, purr);
+    _bdExpandedRoomProps(f, unlocked, trophies, purr, rain);
     _bdOx = 24;
   } else {
     _bdOx = 0;
@@ -1086,8 +1096,9 @@ function buddySvg(state, opts) {
   const trophies = expanded ? Math.max(0, Math.min(6, Number(opts && opts.trophies) || 0)) : 0;
   const lampOv = (opts && "lamp" in opts) ? opts.lamp : loadBuddy().lamp;
   const purr = expanded && !!(opts && opts.purr);
+  const rain = expanded && !!(opts && opts.rain);
   const hourBucket = (expanded && unlocked.includes("window"))
-    ? (new Date().getHours() >= 19 || new Date().getHours() < 6 ? "n" : "d")
+    ? (rain ? "r" : (new Date().getHours() >= 19 || new Date().getHours() < 6 ? "n" : "d"))
     : "";
   const lampKey = lampOv === true ? "1" : lampOv === false ? "0" : "a";
   const cacheKey = `${scene}|${mini ? "m" : (expanded ? "r" : "w")}|${trophies}|${lampKey}|${unlocked.slice().sort().join(",")}|${hourBucket}${purr ? "|p" : ""}`;
@@ -1096,7 +1107,7 @@ function buddySvg(state, opts) {
 
   let groups = "";
   for (let f = 0; f < 4; f++) {
-    _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOv, purr);
+    _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOv, purr, rain);
     groups += `<g class="bd-fr bd-f${f + 1}">${_bdBufferToRects()}</g>`;
   }
 
@@ -1261,13 +1272,14 @@ function loadBuddy() {
         trophies: Math.max(0, Math.min(6, Number(raw.trophies) || 0)),
         lamp: raw.lamp === true ? true : raw.lamp === false ? false : null,
         expanded: !!raw.expanded,
+        rain: !!raw.rain,
         unlocked: Array.isArray(raw.unlocked) ? raw.unlocked : []
       };
     }
   } catch (e) {
     console.warn("Could not read Gradis Buddy state:", e);
   }
-  return { state: "sleeping", lastWake: 0, helps: 0, focus: 0, trophies: 0, lamp: null, expanded: false, unlocked: [] };
+  return { state: "sleeping", lastWake: 0, helps: 0, focus: 0, trophies: 0, lamp: null, expanded: false, rain: false, unlocked: [] };
 }
 
 function saveBuddy(b) {
@@ -1700,6 +1712,7 @@ function buddyFocusPause() {
     clearInterval(S.ftm);
     S.ftm = null;
   }
+  if (typeof Sfx !== "undefined" && typeof Sfx.rainStop === "function") Sfx.rainStop();
 }
 
 function buddyFocusTick() {
@@ -1765,15 +1778,20 @@ function buddyFocusScreen() {
     : _bdFocus.running
       ? "Open your textbook or notebook—Buddy is studying right beside you."
       : "Pick a calm focus block for paper notes, homework, or reading.";
-  const lampLbl = b.lamp === true ? "💡 ON" : b.lamp === false ? "○ OFF" : "☀ AUTO";
+  const lampLbl = b.lamp === true ? "LAMP ON" : b.lamp === false ? "LAMP OFF" : "LAMP AUTO";
+  const rainOn = !!b.rain;
+  const hasWin = Array.isArray(b.unlocked) && b.unlocked.includes("window");
+  const showRoom = hasWin || rainOn;
+  const fcsProps = rainOn && !hasWin ? (b.unlocked || []).concat(["window"]) : (b.unlocked || []);
 
   return `<div class="scr">` +
     `<div class="ph"><button class="iconb" data-a="buddy:fquit" aria-label="Back">${icoB}</button><h2>Study With Buddy</h2></div>` +
     `<div class="body">` +
       `<div class="card fcs-card">` +
-        `<div class="bd-win fcs-win">` +
-          `${buddySvg(scene, { expanded: false, lamp: b.lamp })}` +
+        `<div class="bd-win fcs-win${showRoom ? " is-exp" : ""}">` +
+          `${buddySvg(scene, { expanded: showRoom, props: fcsProps, trophies: b.trophies, lamp: b.lamp, rain: rainOn })}` +
           `<button type="button" class="bd-win-btn bd-l" data-a="buddy:lampfocus" aria-label="Toggle desk lamp">${lampLbl}</button>` +
+          `<button type="button" class="bd-win-btn bd-r bd-rain${rainOn ? " on" : ""}" data-a="buddy:rain" aria-pressed="${rainOn}" aria-label="${rainOn ? "Turn off cozy rain" : "Turn on cozy rain"}">${typeof icoRain !== "undefined" ? icoRain : ""}<span>${rainOn ? "RAIN ON" : "RAIN"}</span></button>` +
         `</div>` +
         `<div class="fcs-meta"><span class="bd-tag">${statusTag}</span>${b.focus > 0 ? `<span class="bd-cnt">★ ${b.focus} DONE</span>` : ""}</div>` +
         `<div class="fcs-time" id="fcs-time">${fmtT(_bdFocus.left)}</div>` +
@@ -1846,6 +1864,21 @@ function buddyAction(v) {
     if (typeof scr === "function") scr("focus");
     return true;
   }
+  if (v === "rain") {
+    const b = loadBuddy();
+    b.rain = !b.rain;
+    saveBuddy(b);
+    if (typeof Sfx !== "undefined") {
+      if (b.rain && _bdFocus.running && typeof Sfx.rainStart === "function") Sfx.rainStart();
+      else if (!b.rain && typeof Sfx.rainStop === "function") Sfx.rainStop();
+    }
+    if (typeof buzz === "function") buzz(6);
+    if (b.rain && typeof Sfx !== "undefined" && !Sfx.isOn()) {
+      if (typeof toast === "function") toast("RAIN VISUAL ON · SOUND MUTED IN SETTINGS");
+    }
+    if (typeof scr === "function") scr("focus");
+    return true;
+  }
   if (v === "focus") {
     closeModal();
     if (!_bdFocus.running && _bdFocus.done) {
@@ -1875,6 +1908,7 @@ function buddyAction(v) {
       _bdFocus.running = true;
       clearInterval(S.ftm);
       S.ftm = setInterval(buddyFocusTick, 1000);
+      if (loadBuddy().rain && typeof Sfx !== "undefined" && typeof Sfx.rainStart === "function") Sfx.rainStart();
     }
     if (typeof buzz === "function") buzz(8);
     if (typeof scr === "function") scr("focus");
