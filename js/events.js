@@ -1439,72 +1439,107 @@ function exportProgressCard() {
   }
 }
 
-/* ---------- PC Sidebar (#sbar) 5-Destination Upgrade & Lab Sync (v2.6.0) ---------- */
-function v26SbarUpgrade() {
-  const sb = document.getElementById("sbar");
-  if (!sb) return;
-  const dueN = typeof dueMistakes === "function" ? dueMistakes().length : 0;
-  const hasLabs = typeof SCR !== "undefined" && typeof SCR.labs === "function";
+/* ---------- PC Sidebar (#sbar) 5-Destination Upgrade & Lab Sync (v2.6.1) ---------- */
+let _v26SbBusy = false;
 
-  /* Determine active desktop tab from current screen */
-  const sc = (typeof S !== "undefined" && S.scr) || "home";
-  const activeTab =
-    sc === "home" ? "home" :
-    (sc === "subjects" || sc === "list" || sc === "sheet" || sc === "landing") ? "subjects" :
-    (sc === "study" || sc === "decks" || sc === "logbook" || sc === "focus") ? "study" :
-    (sc === "labs" || /^lab[a-z]+$/.test(sc)) ? "labs" :
-    (sc === "hist" || sc === "subres") ? "results" :
-    (typeof S !== "undefined" && S.tab) || "home";
-
-  /* Ensure Study button exists right after Subjects in #sbar */
-  let studyBtn = sb.querySelector('[data-a="tab:study"]');
-  const subjBtn = sb.querySelector('[data-a="tab:subjects"]');
-  if (!studyBtn && subjBtn) {
-    studyBtn = document.createElement("button");
-    studyBtn.type = "button";
-    studyBtn.className = "sbn";
-    studyBtn.dataset.a = "tab:study";
-    subjBtn.insertAdjacentElement("afterend", studyBtn);
-  }
-  if (studyBtn) {
-    studyBtn.innerHTML = `${typeof icoStudy !== "undefined" ? icoStudy : ""}<span>STUDY</span>${dueN > 0 ? `<em class="sbn-b">${dueN}</em>` : ""}`;
-  }
-
-  /* Ensure Home label reads TODAY and Results reads STATS for mobile/PC parity */
-  const homeBtn = sb.querySelector('[data-a="tab:home"]');
-  if (homeBtn && !homeBtn.dataset.v26) {
-    homeBtn.dataset.v26 = "1";
-    homeBtn.innerHTML = `${typeof icoHome !== "undefined" ? icoHome : ""}<span>TODAY</span>`;
-  }
-  const resBtn = sb.querySelector('[data-a="tab:results"]');
-  if (resBtn && !resBtn.dataset.v26) {
-    resBtn.dataset.v26 = "1";
-    resBtn.innerHTML = `${typeof icoChart !== "undefined" ? icoChart : ""}<span>STATS</span>`;
-  }
-
-  /* Ensure Labs button exists on PC when SCR.labs is loaded */
-  let labsBtn = sb.querySelector('[data-a="tab:labs"], [data-a="labs"]');
-  if (hasLabs && !labsBtn && studyBtn) {
-    labsBtn = document.createElement("button");
-    labsBtn.type = "button";
-    labsBtn.className = "sbn";
-    labsBtn.dataset.a = "tab:labs";
-    labsBtn.innerHTML = `${typeof icoLab !== "undefined" ? icoLab : ""}<span>LABS</span>`;
-    studyBtn.insertAdjacentElement("afterend", labsBtn);
-  }
-
-  /* Sync .on highlight cleanly across all 5 desktop destinations */
-  sb.querySelectorAll(".sbn").forEach(btn => {
-    const a = btn.dataset.a || "";
-    if (!a.startsWith("tab:") && a !== "labs") return;
-    const key = a === "labs" ? "labs" : a.slice(4);
-    const isOn = key === activeTab;
-    btn.classList.toggle("on", isOn);
-    btn.setAttribute("aria-current", isOn ? "page" : "false");
-  });
+function _v26BtnKey(btn) {
+  if (!btn) return "";
+  const a = (btn.dataset && btn.dataset.a) || "";
+  if (a === "tab:home" || a === "home") return "home";
+  if (a === "tab:subjects" || a === "subjects") return "subjects";
+  if (a === "tab:study" || a === "study") return "study";
+  if (a === "tab:results" || a === "results" || a === "hist") return "results";
+  if (a === "tab:labs" || a === "labs") return "labs";
+  const txt = (btn.textContent || "").replace(/\d+/g, "").trim().toUpperCase();
+  if (txt === "HOME" || txt === "TODAY") return "home";
+  if (txt === "SUBJECTS") return "subjects";
+  if (txt === "STUDY") return "study";
+  if (txt === "RESULTS" || txt === "STATS") return "results";
+  if (txt === "LABS") return "labs";
+  return "";
 }
 
-(function _wrapSbarSync() {
+function v26SbarUpgrade() {
+  if (_v26SbBusy) return;
+  const sb = document.getElementById("sbar");
+  if (!sb) return;
+  _v26SbBusy = true;
+  try {
+    const dueN = typeof dueMistakes === "function" ? dueMistakes().length : 0;
+    const hasLabs = typeof SCR !== "undefined" && typeof SCR.labs === "function";
+
+    /* Map current screen to one of the 5 desktop destinations */
+    const sc = (typeof S !== "undefined" && S.scr) || "home";
+    const activeTab =
+      sc === "home" ? "home" :
+      (sc === "subjects" || sc === "list" || sc === "sheet" || sc === "landing") ? "subjects" :
+      (sc === "study" || sc === "decks" || sc === "logbook" || sc === "focus") ? "study" :
+      (sc === "labs" || /^lab[a-z]+$/.test(sc)) ? "labs" :
+      (sc === "hist" || sc === "subres") ? "results" :
+      (typeof S !== "undefined" && S.tab) || "home";
+
+    const byKey = {};
+    sb.querySelectorAll(".sbn").forEach(btn => {
+      const k = _v26BtnKey(btn);
+      if (k && !byKey[k]) byKey[k] = btn;
+    });
+
+    /* Rename HOME -> TODAY and RESULTS -> STATS without breaking existing attributes/handlers */
+    if (byKey.home) {
+      const lbl = `${typeof icoHome !== "undefined" ? icoHome : ""}<span>TODAY</span>`;
+      if (byKey.home.innerHTML !== lbl) byKey.home.innerHTML = lbl;
+    }
+    if (byKey.results) {
+      const lbl = `${typeof icoChart !== "undefined" ? icoChart : ""}<span>STATS</span>`;
+      if (byKey.results.innerHTML !== lbl) byKey.results.innerHTML = lbl;
+    }
+
+    /* Insert STUDY button right after SUBJECTS (or HOME) */
+    let studyBtn = byKey.study;
+    const anchor = byKey.subjects || byKey.home;
+    if (!studyBtn && anchor) {
+      studyBtn = document.createElement("button");
+      studyBtn.type = "button";
+      studyBtn.className = "sbn";
+      studyBtn.dataset.a = "tab:study";
+      anchor.insertAdjacentElement("afterend", studyBtn);
+      byKey.study = studyBtn;
+    }
+    if (studyBtn) {
+      if (!studyBtn.dataset.a) studyBtn.dataset.a = "tab:study";
+      const stHtml = `${typeof icoStudy !== "undefined" ? icoStudy : ""}<span>STUDY</span>${dueN > 0 ? `<em class="sbn-b">${dueN}</em>` : ""}`;
+      if (studyBtn.innerHTML !== stHtml) studyBtn.innerHTML = stHtml;
+    }
+
+    /* Ensure LABS button sits right after STUDY (and before STATS) */
+    let labsBtn = byKey.labs;
+    if (hasLabs && !labsBtn && studyBtn) {
+      labsBtn = document.createElement("button");
+      labsBtn.type = "button";
+      labsBtn.className = "sbn";
+      labsBtn.dataset.a = "tab:labs";
+      labsBtn.innerHTML = `${typeof icoLab !== "undefined" ? icoLab : ""}<span>LABS</span>`;
+      studyBtn.insertAdjacentElement("afterend", labsBtn);
+      byKey.labs = labsBtn;
+    } else if (labsBtn && studyBtn && byKey.results && labsBtn.compareDocumentPosition(byKey.results) & Node.DOCUMENT_POSITION_PRECEDING) {
+      /* Move LABS before STATS so order is TODAY -> SUBJECTS -> STUDY -> LABS -> STATS */
+      studyBtn.insertAdjacentElement("afterend", labsBtn);
+    }
+
+    /* Sync active .on highlight cleanly across all 5 desktop tabs */
+    ["home", "subjects", "study", "labs", "results"].forEach(k => {
+      const btn = byKey[k];
+      if (!btn) return;
+      const isOn = k === activeTab;
+      btn.classList.toggle("on", isOn);
+      btn.setAttribute("aria-current", isOn ? "page" : "false");
+    });
+  } finally {
+    _v26SbBusy = false;
+  }
+}
+
+(function _initV26Sbar() {
   const hook = () => {
     if (typeof window.sbarSync === "function" && !window.sbarSync._v26) {
       const orig = window.sbarSync;
@@ -1515,10 +1550,28 @@ function v26SbarUpgrade() {
       };
       wrapped._v26 = true;
       window.sbarSync = wrapped;
-      v26SbarUpgrade();
     }
+    v26SbarUpgrade();
   };
+
+  /* Observe #st / #sbar so even lazily-built or rebuilt sidebars get upgraded immediately */
+  const watch = () => {
+    const st = document.getElementById("st") || document.body;
+    if (!st || st._v26Obs || typeof MutationObserver === "undefined") return;
+    st._v26Obs = true;
+    const obs = new MutationObserver(() => {
+      const sb = document.getElementById("sbar");
+      if (sb && (!sb.querySelector('[data-a="tab:study"]') || sb.querySelector(".sbn.on") == null)) {
+        v26SbarUpgrade();
+      }
+    });
+    obs.observe(st, { childList: true, subtree: true });
+  };
+
   hook();
-  window.addEventListener("load", hook);
-  setTimeout(hook, 400);
+  watch();
+  document.addEventListener("DOMContentLoaded", () => { hook(); watch(); });
+  window.addEventListener("load", () => { hook(); watch(); });
+  setTimeout(() => { hook(); watch(); }, 350);
+  setTimeout(() => { hook(); watch(); }, 1200);
 })();
