@@ -25,7 +25,7 @@ while (n > 3) {
   n = n - 3;
 }
 console.log(sum, n);`],
-["Bubble sort (bars)",`let arr = [5, 2, 9, 1, 7, 3];
+["Bubble sort (cards)",`let arr = [5, 2, 9, 1, 7, 3];
 for (let i = 0; i < arr.length - 1; i++) {
   for (let j = 0; j < arr.length - 1 - i; j++) {
     if (arr[j] > arr[j + 1]) {
@@ -36,7 +36,7 @@ for (let i = 0; i < arr.length - 1; i++) {
   }
 }
 console.log(arr);`],
-["Selection sort (bars)",`let arr = [6, 3, 8, 2, 7, 1];
+["Selection sort (cards)",`let arr = [6, 3, 8, 2, 7, 1];
 for (let i = 0; i < arr.length - 1; i++) {
   let m = i;
   for (let j = i + 1; j < arr.length; j++) {
@@ -51,7 +51,7 @@ for (let i = 0; i < arr.length - 1; i++) {
   }
 }
 console.log(arr);`],
-["Insertion sort (bars)",`let arr = [4, 7, 2, 8, 1, 5];
+["Insertion sort (cards)",`let arr = [4, 7, 2, 8, 1, 5];
 for (let i = 1; i < arr.length; i++) {
   let j = i;
   while (j > 0 && arr[j - 1] > arr[j]) {
@@ -217,14 +217,27 @@ function cdNoteHtml(s){const w=s.w;let h='<div class="cd-note">';
  return h+"</div>"}
 function cdEditHtml(){const n=cd.code.split("\n").length;return`<div class="cd-edit"><div class="cd-gut">${Array.from({length:Math.max(n,12)},(_,i)=>i+1).join("\n")}</div><textarea id="cded" spellcheck="false" autocomplete="off" autocapitalize="off" data-cdin>${esc(cd.code)}</textarea></div><div class="lb-hint" style="margin-top:8px">Write JavaScript. Press RUN for the answer, or WATCH to see every line run. Ctrl+Enter also runs.</div>`}
 function cdPaper(){return cd.mode==="edit"?cdEditHtml():cdCodeHtml()}
+const CD_PTRS=new Set(["i","j","k","l","r","lo","hi","low","mid","high","left","right","start","end","minidx","maxidx","pivot","pos","idx"]);
+function cdArrayStageHtml(){
+ if(cd.mode==="edit")return"";
+ const s=cd.step>=0?cd.steps[cd.step]:null;
+ if(!s||!cd.arr||!s.a||!s.a.length||typeof Pseudo==="undefined"||typeof Pseudo.arrayCardsHtml!=="function")return"";
+ const V=s.all||s.v||{},ptrs={},vars={};
+ Object.keys(V).forEach(k=>{
+  if(k===cd.arr)return;
+  const raw=V[k],num=Number(raw);
+  if(raw!==""&&!isNaN(num)&&Number.isInteger(num)&&num>=0&&num<s.a.length&&CD_PTRS.has(k.toLowerCase()))ptrs[k]=num;
+  else vars[k]=raw;
+ });
+ return Pseudo.arrayCardsHtml({arr:s.a,arrName:cd.arr,hi:s.hi||[],chg:s.chg||[],found:[],kind:(s.chg&&s.chg.length>=2)?"swap":(s.chg&&s.chg.length)?"assign":"cond",ptrs,vars,showScalars:true});
+}
 function cdDock(){const t=cd.steps.length,s=cd.step;
- return`<div class="cd-bt"><button class="lb-dk${cd.mode==="edit"?" on":""}" data-cd="edit">✎ ${cd.mode==="edit"?"Done editing":"Edit"}</button><button class="lb-add cd-go" data-cd="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button><button class="lb-add cd-go cdtl" data-cd="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.600 7 5c-2 3.400-4.400 5-7 5S3 9.400 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.200" fill="currentColor"/></svg></i>WATCH</button>`+
+ return`<div class="cd-bt"><button class="lb-dk${cd.mode==="edit"?" on":""}" data-cd="edit">✎ ${cd.mode==="edit"?"Done editing":"Edit"}</button><button class="lb-add cd-go sec" data-cd="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button><button class="lb-add cd-go pri" data-cd="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.600 7 5c-2 3.400-4.400 5-7 5S3 9.400 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.200" fill="currentColor"/></svg></i>WATCH</button>`+
  (t&&!cd.live?`<button class="lb-dk" data-cd="prev">◀</button><span class="qy-sn">${s+1} of ${t}</span><button class="lb-dk" data-cd="next">▶</button><button class="lb-dk${cd.play?" on":""}" data-cd="play">${cd.play?"❚❚":"▶ Play"}</button><span class="lb-seg" style="margin:0">${[["Slow",1500],["Normal",800],["Fast",250]].map(([l,v])=>`<button class="lb-sg${cd.speed===v?" on":""}" data-cd="spd" data-v="${v}">${l}</button>`).join("")}</span>`:"")+`</div>`}
 function cdWatchHtml(){const s=cd.step>=0?cd.steps[cd.step]:null;if(!s)return`<div class="lb-hint">Press <b>WATCH</b> to see each line run. The variables and a picture of any list appear here.</div>`;
  const prev=cd.step>0?cd.steps[cd.step-1]:null,names=Object.keys(s.all||s.v).filter(k=>k!==cd.arr),V=s.all||s.v;
  let h="";
- if(cd.arr&&s.a){const a=s.a,mx=Math.max(...a,1);h+=`<div class="cd-bars" style="--n:${a.length}">${a.map((x,k)=>`<div class="cd-bw"><b>${x}</b><div class="cd-bar${s.chg.includes(k)?" chg":s.hi.includes(k)?" cmp":""}" style="height:${Math.max(8,x/mx*100)}%"></div><i>${k}</i></div>`).join("")}</div>
-  <div class="cd-cn"><span><b>${s.cmps}</b> comparisons</span><span><b>${s.swaps}</b> swaps</span><span><b>${s.writes}</b> writes</span></div><div class="lb-hint">Yellow bars are being compared. Coral bars just changed.</div>`}
+ if(cd.arr&&s.a){h+=`<div class="cd-cn"><span><b>${s.cmps}</b> comparisons</span><span><b>${s.swaps}</b> swaps</span><span><b>${s.writes}</b> writes</span></div>`}
  if(names.length)h+=`<table class="qy-t cd-vt"><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody>${names.map(k=>{const ch=!prev||(prev.all||prev.v)[k]!==V[k];return`<tr class="${ch&&prev?"chg":""}"><td><b>${esc(k)}</b></td><td>${esc(V[k])}</td></tr>`}).join("")}</tbody></table>`;
  else if(!cd.arr)h+=`<div class="lb-hint">No variables yet.</div>`;
  return h}
@@ -234,9 +247,9 @@ function cdSecs(){const ex=`<div class="lb-seg" style="margin:0">${CDEX.map((e,i
  return[["wt","WATCH","◉","#4f7cff",`<div id="cdw">${cdWatchHtml()}</div>`],["xp","EXPLAIN A LINE","?","#e94f37",`<div id="cdx">${cdExplain(cd.sel)}</div>`],["ou","OUTPUT","▤","#2fbfa5",`<div id="cdo">${cdOutHtml()}</div>`],["pg","MINI PAGE","▭","#f6a623",pg],["ex","EXAMPLES","⌂","#8a5cf6",ex]]}
 function cdRead(){const t=cd.steps.length;if(cd.busy)return`<span class="lb-chip x">running…</span>`;let h="";if(t)h+=`<span class="lb-chip x">${cd.live?t+" lines run":"step "+(cd.step+1)+" of "+t}</span>`;if(cd.tot&&cd.arr)h+=`<span class="lb-chip" style="--c:#f6a623"><i></i>${cd.tot.cmps} compares · ${cd.tot.swaps} swaps</span>`;h+=`<span class="lb-chip" style="--c:#4f7cff"><i></i>JavaScript</span>`;return h}
 SCR.labcd=()=>{if(!cd)cd=cdNew();lkAfter(cdMount);
- return lkFrame({id:"cd",name:"Code lab",paper:cdPaper(),docks:[`<div id="cdbt">${cdDock()}</div>`],read:"cdr",open:{wt:true,xp:true,ou:true,ex:true},secs:cdSecs()})};
+ return lkFrame({id:"cd",name:"Code lab",paper:cdPaper(),docks:[`<div id="cd-arr" class="ac-stage">${cdArrayStageHtml()}</div>`,`<div id="cdbt">${cdDock()}</div>`],read:"cdr",open:{wt:true,xp:true,ou:true,ex:true},secs:cdSecs()})};
 function cdPaint(keep){const p=$("lkpaper");if(!p)return;if(cd.mode==="view"){const y=p.scrollTop;p.innerHTML=cdPaper();p.scrollTop=y;const on=p.querySelector(".cd-ln.on");if(on&&keep!==2){const r=on.getBoundingClientRect(),q=p.getBoundingClientRect();if(r.top<q.top+10||r.bottom>q.bottom-60)p.scrollTop+=r.top-q.top-q.height/3}}
- const w=$("cdw");if(w)w.innerHTML=cdWatchHtml();const o=$("cdo");if(o)o.innerHTML=cdOutHtml();const x=$("cdx");if(x)x.innerHTML=cdExplain(cd.sel);const b=$("cdbt");if(b)b.innerHTML=cdDock();const r=$("cdr");if(r)r.innerHTML=cdRead()}
+ const ar=$("cd-arr");if(ar)ar.innerHTML=cdArrayStageHtml();const w=$("cdw");if(w)w.innerHTML=cdWatchHtml();const o=$("cdo");if(o)o.innerHTML=cdOutHtml();const x=$("cdx");if(x)x.innerHTML=cdExplain(cd.sel);const b=$("cdbt");if(b)b.innerHTML=cdDock();const r=$("cdr");if(r)r.innerHTML=cdRead()}
 function cdMount(){const f=$("cdpf");if(f){const want=cd.dom&&cd.srcdoc?cd.srcdoc:cdPlainDoc();if(f._lkSrc!==want){f._lkSrc=want;f.srcdoc=want}}const r=$("cdr");if(r)r.innerHTML=cdRead();const t=$("cded");if(t&&!t._lkBound){t._lkBound=true;t.addEventListener("input",()=>{cd.code=t.value;const g=document.querySelector(".cd-gut");if(g)g.textContent=Array.from({length:Math.max(t.value.split("\n").length,12)},(_,i)=>i+1).join("\n")});
   t.addEventListener("scroll",()=>{const g=document.querySelector(".cd-gut");if(g)g.scrollTop=t.scrollTop});
   t.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Tab"){e.preventDefault();const s=t.selectionStart;t.setRangeText("  ",s,t.selectionEnd,"end");t.dispatchEvent(new Event("input"))}

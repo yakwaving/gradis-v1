@@ -799,11 +799,12 @@
     }
 
     function pickArrayInfo(env) {
+      const isPrim = x => x === null || typeof x === "number" || typeof x === "string" || typeof x === "boolean";
       const search = (obj) => {
         let best = null;
         for (const k in obj) {
           const v = obj[k];
-          if (Array.isArray(v) && v.length >= 2 && v.length <= 28 && v.every(x => typeof x === "number")) {
+          if (Array.isArray(v) && v.length >= 1 && v.length <= 28 && v.every(isPrim)) {
             if (!best || v.length > best.arr.length) best = { name: k, arr: v.slice() };
           }
         }
@@ -844,6 +845,7 @@
         ptrs: arrInfo ? collectPtrs(env, arrInfo.arr.length) : {},
         hi: (extra && extra.hi) || [],
         chg: (extra && extra.chg) || [],
+        found: (extra && extra.found) || [],
         ok: extra && extra.ok !== undefined ? extra.ok : undefined,
         cmps: stats.comparisons,
         swaps: stats.swaps,
@@ -1073,7 +1075,8 @@
       _lastCmpIndices = [];
       const res = Boolean(evalExpr(expr));
       const hi = _lastCmpIndices.slice();
-      recordStep(line, "cond", `${label ? label + " " : ""}${_exprToStr(expr)} → ${res ? "TRUE" : "FALSE"}`, { hi, ok: res });
+      const found = (res && expr && expr.type === "Bin" && expr.op === "=" && hi.length === 1) ? hi.slice() : [];
+      recordStep(line, "cond", `${label ? label + " " : ""}${_exprToStr(expr)} → ${res ? "TRUE" : "FALSE"}`, { hi, found, ok: res });
       return res;
     }
 
@@ -1199,7 +1202,9 @@
         }
         case "Return": {
           const val = s.val ? evalExpr(s.val) : null;
-          recordStep(s.l, "return", `RETURN ${_fmtVal(val)}`);
+          const ai = pickArrayInfo(curFrame().env);
+          const found = (ai && typeof val === "number" && Number.isInteger(val) && val >= 0 && val < ai.arr.length) ? [val] : [];
+          recordStep(s.l, "return", `RETURN ${_fmtVal(val)}`, { found });
           throw { __ret: true, val };
         }
         case "Break":
@@ -1405,6 +1410,113 @@
       (summary ? `<div class="qy-help cd-sum">${summary}</div>` : "") + rows;
   }
 
+
+  /* ---------- 6b. Array Cards ("Memory Boxes") Renderer ---------- */
+  function _ptrRoleClass(name) {
+    const low = String(name || "").toLowerCase();
+    if (low === "mid" || low === "pivot" || low === "pos" || low === "idx") return "p-mid";
+    if (low === "low" || low === "lo" || low === "left" || low === "l" || low === "start" || low === "i" || low === "front") return "p-lo";
+    if (low === "high" || low === "hi" || low === "right" || low === "r" || low === "end" || low === "j" || low === "rear") return "p-hi";
+    return "p-aux";
+  }
+
+  function _activeWindow(ptrs, len) {
+    if (!ptrs || !len) return null;
+    const byLow = {};
+    Object.keys(ptrs).forEach(k => { byLow[k.toLowerCase()] = ptrs[k]; });
+    const pairs = [["low", "high"], ["lo", "hi"], ["left", "right"], ["l", "r"], ["start", "end"]];
+    for (let i = 0; i < pairs.length; i++) {
+      const a = byLow[pairs[i][0]], b = byLow[pairs[i][1]];
+      if (typeof a === "number" && typeof b === "number" && a >= 0 && b < len) {
+        return { lo: a, hi: b, aName: pairs[i][0], bName: pairs[i][1] };
+      }
+    }
+    return null;
+  }
+
+  function _cardValText(v) {
+    if (v === null || v === undefined) return "NULL";
+    if (typeof v === "boolean") return v ? "T" : "F";
+    if (typeof v === "string") return v.length > 8 ? v.slice(0, 7) + "…" : v;
+    return String(v);
+  }
+
+  function arrayCardsHtml(opts) {
+    if (!opts || !Array.isArray(opts.arr) || !opts.arr.length) return "";
+    const arr = opts.arr;
+    const name = opts.arrName || "A";
+    const hi = Array.isArray(opts.hi) ? opts.hi : [];
+    const chg = Array.isArray(opts.chg) ? opts.chg : [];
+    const found = Array.isArray(opts.found) ? opts.found : [];
+    const kind = opts.kind || "";
+    const ptrs = opts.ptrs || {};
+    const vars = opts.vars || {};
+    const win = _activeWindow(ptrs, arr.length);
+
+    let statePill = "";
+    if (found.length) statePill = `<span class="ac-pill is-found">✓ MATCH</span>`;
+    else if (kind === "swap") statePill = `<span class="ac-pill is-chg">⇄ SWAP</span>`;
+    else if (chg.length) statePill = `<span class="ac-pill is-chg">✎ WRITE</span>`;
+    else if (hi.length) statePill = `<span class="ac-pill is-cmp">⚖ COMPARE</span>`;
+
+    const winPill = win
+      ? `<span class="ac-win">window [${win.lo} … ${win.hi}]</span>`
+      : "";
+
+    const ptrKeys = new Set(Object.keys(ptrs));
+    const slots = arr.map((val, idx) => {
+      const isFound = found.includes(idx);
+      const isChg = chg.includes(idx);
+      const isCmp = hi.includes(idx);
+      const isDim = !!(win && (idx < win.lo || idx > win.hi) && !isFound && !isChg && !isCmp);
+
+      let cls = "ac-box";
+      let glyph = "";
+      if (isFound) { cls += " is-found"; glyph = "✓"; }
+      else if (isChg) { cls += " is-chg" + (kind === "swap" ? " is-swap" : ""); glyph = kind === "swap" ? "⇄" : "✎"; }
+      else if (isCmp) { cls += " is-cmp"; glyph = "⚖"; }
+      else if (isDim) { cls += " is-dim"; }
+
+      const myPtrs = Object.keys(ptrs).filter(p => ptrs[p] === idx);
+      const ptrHtml = myPtrs.map(p => `<span class="ac-ptr ${_ptrRoleClass(p)}">${_esc(p)}</span>`).join("");
+
+      return `<div class="ac-slot${isDim ? " is-dim" : ""}">` +
+        `<div class="ac-ptrs">${ptrHtml}</div>` +
+        `<div class="${cls}" title="${_esc(name)}[${idx}] = ${_esc(_fmtVal(val))}">` +
+          `${glyph ? `<i class="ac-g" aria-hidden="true">${glyph}</i>` : ""}` +
+          `<span class="ac-val">${_esc(_cardValText(val))}</span>` +
+        `</div>` +
+        `<span class="ac-idx">${idx}</span>` +
+      `</div>`;
+    }).join("");
+
+    let scalarHtml = "";
+    if (opts.showScalars !== false) {
+      const scKeys = Object.keys(vars).filter(k =>
+        k !== name && !ptrKeys.has(k) && !Array.isArray(vars[k]) && (vars[k] === null || typeof vars[k] !== "object")
+      );
+      if (scKeys.length) {
+        scalarHtml = `<div class="ac-scalars">${scKeys.slice(0, 6).map(k =>
+          `<span class="ac-schip"><b>${_esc(k)}</b> = ${_esc(_fmtVal(vars[k]))}</span>`
+        ).join("")}</div>`;
+      }
+    }
+
+    const noteHtml = opts.note
+      ? `<div class="ac-note">${_esc(opts.note)}</div>`
+      : "";
+
+    return `<div class="ac-panel${opts.compact ? " is-compact" : ""}">` +
+      `<div class="ac-hd">` +
+        `<span class="ac-lbl">ARRAY <b>${_esc(name)}</b><em>${arr.length} items</em></span>` +
+        `<div class="ac-hright">${winPill}${statePill}</div>` +
+      `</div>` +
+      `<div class="ac-strip" role="list" aria-label="Array ${_esc(name)} memory cards">${slots}</div>` +
+      scalarHtml +
+      noteHtml +
+    `</div>`;
+  }
+
   /* ---------- 7. Question Type `pseudo` UI, Runner & Grading ---------- */
   const PS_KEYS = ["←", "≠", "≤", "≥", "DIV", "MOD", "AND", "OR", "IF … THEN", "ELSE", "END IF", "WHILE … DO", "END WHILE", "FOR … TO", "END FOR", "SWAP", "RETURN", "PRINT"];
 
@@ -1469,14 +1581,18 @@
         ? vKeys.map(k => `<span class="ps-vchip"><b>${_esc(k)}</b> = ${_esc(_fmtVal(st.vars[k]))}</span>`).join("")
         : `<span class="ps-vmute">No variables yet</span>`;
       const bars = st.arr && st.arr.length
-        ? (() => {
-            const mx = Math.max(...st.arr.map(Math.abs), 1);
-            return `<div class="ps-bars" style="--n:${st.arr.length}">${st.arr.map((x, idx) => {
-              const cls = st.chg.includes(idx) ? " chg" : st.hi.includes(idx) ? " cmp" : "";
-              const ptrs = Object.keys(st.ptrs || {}).filter(p => st.ptrs[p] === idx);
-              return `<div class="ps-bw"><b>${_esc(String(x))}</b><div class="ps-bar${cls}" style="height:${Math.max(12, Math.abs(x) / mx * 100)}%"></div><i>${idx}</i>${ptrs.length ? `<em class="ps-ptr">${_esc(ptrs.join(","))}</em>` : ""}</div>`;
-            }).join("")}</div>`;
-          })()
+        ? arrayCardsHtml({
+            arr: st.arr,
+            arrName: st.arrName || "A",
+            hi: st.hi,
+            chg: st.chg,
+            found: st.found,
+            kind: st.kind,
+            ptrs: st.ptrs,
+            vars: st.vars,
+            showScalars: false,
+            compact: true
+          })
         : "";
       traceHtml = `<div class="card ps-trace">` +
         `<div class="ps-thd"><span class="chip b">TRACE · STEP ${stepIdx + 1}/${tr.steps.length} · LINE ${st.l}</span>` +
@@ -1641,6 +1757,7 @@
     traceTable: pseudoTraceTable,
     explainLine: pseudoExplainLine,
     fmtVal: _fmtVal,
+    arrayCardsHtml,
     isPseudoLang
   };
   global.pseudoHighlight = pseudoHighlight;

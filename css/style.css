@@ -7868,3 +7868,551 @@ button.segs-btn {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   v2.6.5 - Gradis-Native Button & Card Language Across ALL 15 Labs
+            + Full-Width Interactive Array Cards ("Memory Boxes")
+   ========================================================================== */
+
+/* ---------- 1. Unified Gradis-Native Lab Panels (no double dark borders) ---------- */
+.lab2b .lk-paper,
+.lab2b .vbcv,
+.lab2b .gpp {
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh), 4px 4px 0 var(--sh);
+}
+
+.lab2b .lk-paper {
+  padding: 14px;
+}
+
+.lab2b .cd-code,
+.lab2b .cd-edit {
+  border: 1.5px solid #d4def5;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.lab2b .gsec {
+  margin: 10px 12px;
+  border: 1.5px solid #d4def5;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 1px 1px 0 #d4def5, 2px 2px 0 #d4def5;
+}
+
+/* ---------- 2. Unified Gradis-Native Lab Buttons (ALL 15 Labs) ---------- */
+/* Primary CTA: flat Gradis yellow, zero border, zero gradient, zero shine sweep, diagonal --yd shadow */
+.lab2b .lb-add,
+.lab2b .cd-bt .lb-add.cd-go,
+.lab2b .cd-bt .lb-add.cd-go.pri,
+.lab2b .qy-run {
+  border: 0;
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--y);
+  color: #141d3d;
+  font: 800 13.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  box-shadow: 1px 1px 0 var(--yd), 2px 2px 0 var(--yd), 3px 3px 0 var(--yd), 4px 4px 0 var(--yd);
+  transition: transform 80ms var(--e-out), box-shadow 80ms var(--e-out);
+}
+
+.lab2b .lb-add:after,
+.lab2b .cd-bt .lb-add.cd-go:after,
+.lab2b .qy-run:after {
+  display: none !important;
+  content: none !important;
+}
+
+.lab2b .lb-add:hover,
+.lab2b .cd-bt .lb-add.cd-go:hover,
+.lab2b .qy-run:hover {
+  filter: none;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--yd), 3px 3px 0 var(--yd), 4px 4px 0 var(--yd), 5px 5px 0 var(--yd);
+}
+
+.lab2b .lb-add:active,
+.lab2b .cd-bt .lb-add.cd-go:active,
+.lab2b .qy-run:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--yd);
+}
+
+/* Secondary Solid CTA (RUN in Pseudocode Lab & Code Lab): flat Gradis teal, white text, diagonal shadow */
+.lab2b .cd-bt .lb-add.cd-go.sec,
+.lab2b .cd-bt .lb-add.cd-go.cdtl {
+  background: var(--teald);
+  color: #fff;
+  box-shadow: 1px 1px 0 #115e53, 2px 2px 0 #115e53, 3px 3px 0 #115e53, 4px 4px 0 #115e53;
+}
+
+.lab2b .cd-bt .lb-add.cd-go.sec i,
+.lab2b .cd-bt .lb-add.cd-go.cdtl i {
+  color: #fff;
+}
+
+.lab2b .cd-bt .lb-add.cd-go.sec:hover,
+.lab2b .cd-bt .lb-add.cd-go.cdtl:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 #115e53, 3px 3px 0 #115e53, 4px 4px 0 #115e53, 5px 5px 0 #115e53;
+}
+
+.lab2b .cd-bt .lb-add.cd-go.sec:active,
+.lab2b .cd-bt .lb-add.cd-go.cdtl:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #115e53;
+}
+
+/* Utility Dock Buttons, Back Button, Tiles, Zoom Buttons & Segmented Chips: flat white + diagonal --sh shadow */
+.lab2b .lb-dk,
+.lab2b .lb-back,
+.lab2b .lb-tile,
+.lab2b .lb-rb {
+  border: 0;
+  border-radius: 13px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #fff;
+  color: var(--navy);
+  font: 800 13px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.04em;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+  transition: transform 80ms var(--e-out), box-shadow 80ms var(--e-out), background 120ms ease;
+}
+
+.lab2b .lb-back {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.lab2b .lb-rb {
+  min-height: 38px;
+  padding: 0;
+}
+
+.lab2b .lb-tile {
+  padding: 9px 4px;
+  font-size: 11.5px;
+}
+
+.lab2b .lb-dk:active,
+.lab2b .lb-back:active,
+.lab2b .lb-tile:active,
+.lab2b .lb-rb:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sh);
+}
+
+.lab2b .lb-dk.on,
+.lab2b .lb-tile.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 1px 1px 0 #0d1636, 2px 2px 0 #0d1636, 3px 3px 0 #0d1636;
+}
+
+/* Small preset / speed toggles (.lb-sg) */
+.lab2b .lb-sg {
+  border: 0;
+  border-radius: 11px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: #e3ebff;
+  color: var(--navy);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.03em;
+  box-shadow: 1px 1px 0 #b8c7ea, 2px 2px 0 #b8c7ea;
+  transition: transform 80ms var(--e-out), background 120ms ease;
+}
+
+.lab2b .lb-sg:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #b8c7ea;
+}
+
+.lab2b .lb-sg.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 1px 1px 0 #0d1636, 2px 2px 0 #0d1636;
+}
+
+/* Clean Gradis readout chips below dock */
+.lab2b .lb-chip {
+  border: 0;
+  border-radius: 10px;
+  padding: 5px 11px;
+  background: #fff;
+  box-shadow: 1px 1px 0 #c9d6f6, 2px 2px 0 #c9d6f6;
+  font: 800 12px/1.2 'DM Sans', sans-serif;
+}
+
+.lab2b .lb-chip.x {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 1px 1px 0 #0d1636, 2px 2px 0 #0d1636;
+}
+
+.lab2b .cd-bt {
+  gap: 10px;
+  justify-content: center;
+}
+
+/* ---------- 3. Array Cards ("Memory Boxes") Stage ---------- */
+.lab2b .lb-dock:has(> .ac-stage:empty) {
+  display: none;
+}
+
+.ac-stage {
+  width: 100%;
+}
+
+.ac-panel {
+  width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  padding: 12px 14px 10px;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh), 4px 4px 0 var(--sh);
+  text-align: left;
+}
+
+.ac-panel.is-compact {
+  box-shadow: none;
+  border: 1.5px solid #d4def5;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.ac-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ac-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 11.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--ink2);
+}
+
+.ac-lbl b {
+  font: 800 13.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--navy);
+  letter-spacing: 0;
+}
+
+.ac-lbl em {
+  font-style: normal;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #eef3ff;
+  color: var(--ink2);
+  font: 700 11px/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0;
+}
+
+.ac-hright {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ac-win {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #eef3ff;
+  color: var(--blud);
+  font: 800 11.5px/1 ui-monospace, Consolas, monospace;
+}
+
+.ac-pill {
+  padding: 4px 9px;
+  border-radius: 8px;
+  font: 800 11px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.ac-pill.is-cmp { background: #fff3c4; color: #7a4b00; }
+.ac-pill.is-chg { background: #ffdcd2; color: #9c3219; }
+.ac-pill.is-found { background: #cdf1ec; color: #115e53; }
+
+.ac-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 4px 6px 2px;
+  scrollbar-width: thin;
+  justify-content: flex-start;
+}
+
+.ac-slot {
+  flex: 1 1 56px;
+  min-width: 54px;
+  max-width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: opacity 220ms var(--e-out);
+}
+
+.ac-slot.is-dim {
+  opacity: 0.38;
+}
+
+.ac-ptrs {
+  min-height: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.ac-ptr {
+  padding: 2px 6px;
+  border-radius: 7px;
+  font: 800 10.5px/1.15 ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+}
+
+.ac-ptr.p-mid { background: var(--y); color: #141d3d; }
+.ac-ptr.p-lo { background: var(--blud); color: #fff; }
+.ac-ptr.p-hi { background: var(--cord); color: #fff; }
+.ac-ptr.p-aux { background: var(--teald); color: #fff; }
+
+.ac-box {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: 13px;
+  background: #f7f9ff;
+  border: 2px solid #cfd9f5;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+  display: grid;
+  place-items: center;
+  transition: transform 200ms var(--e-spring), background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ac-val {
+  font: 800 18px/1.1 'DM Sans', sans-serif;
+  color: var(--navy);
+  text-align: center;
+  word-break: break-word;
+}
+
+.ac-g {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-style: normal;
+  font: 800 10px/1 'DM Sans', sans-serif;
+  opacity: 0.85;
+}
+
+.ac-box.is-cmp {
+  background: #fff6d6;
+  border-color: var(--y);
+  box-shadow: 1px 1px 0 var(--yd), 2px 2px 0 var(--yd), 3px 3px 0 var(--yd);
+  transform: translateY(-2px);
+}
+
+.ac-box.is-cmp .ac-g { color: #8a5a00; }
+
+.ac-box.is-chg {
+  background: #ffe6df;
+  border-color: var(--cor);
+  box-shadow: 1px 1px 0 var(--cord), 2px 2px 0 var(--cord), 3px 3px 0 var(--cord);
+  transform: translateY(-4px);
+}
+
+.ac-box.is-chg.is-swap {
+  animation: ac-lift 340ms var(--e-spring);
+}
+
+.ac-box.is-chg .ac-g { color: #9c3219; }
+
+.ac-box.is-found {
+  background: #d9f5f0;
+  border-color: var(--teal);
+  box-shadow: 1px 1px 0 var(--teald), 2px 2px 0 var(--teald), 3px 3px 0 var(--teald);
+  transform: translateY(-3px);
+}
+
+.ac-box.is-found .ac-val,
+.ac-box.is-found .ac-g { color: #115e53; }
+
+.ac-box.is-dim {
+  background: #eef3ff;
+  border: 2px dashed #b9c8ee;
+  box-shadow: none;
+}
+
+.ac-idx {
+  font: 700 11.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink2);
+}
+
+.ac-scalars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1.5px dashed #dbe4fa;
+}
+
+.ac-schip {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #eef3ff;
+  color: var(--navy);
+  font: 700 12px/1.25 ui-monospace, Consolas, monospace;
+}
+
+.ac-schip b {
+  color: var(--blud);
+}
+
+@keyframes ac-lift {
+  0% { transform: translateY(0) scale(0.95); }
+  55% { transform: translateY(-7px) scale(1.05); }
+  100% { transform: translateY(-4px) scale(1); }
+}
+
+/* ---------- 4. Dark Mode for v2.6.5 ---------- */
+:root[data-theme="dark"] .lab2b .lk-paper,
+:root[data-theme="dark"] .lab2b .gpp,
+:root[data-theme="dark"] .ac-panel {
+  background: var(--surf);
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh), 4px 4px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .lab2b .gsec {
+  background: var(--surf);
+  border-color: var(--bdr);
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .lab2b .lb-dk,
+:root[data-theme="dark"] .lab2b .lb-back,
+:root[data-theme="dark"] .lab2b .lb-tile,
+:root[data-theme="dark"] .lab2b .lb-rb,
+:root[data-theme="dark"] .lab2b .lb-chip {
+  background: var(--surf);
+  color: var(--navy);
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .lab2b .lb-sg {
+  background: var(--surf2);
+  color: var(--navy);
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .lab2b .lb-dk.on,
+:root[data-theme="dark"] .lab2b .lb-tile.on,
+:root[data-theme="dark"] .lab2b .lb-sg.on,
+:root[data-theme="dark"] .lab2b .lb-chip.x {
+  background: var(--blud);
+  color: #fff;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .lab2b .cd-bt .lb-add.cd-go.pri,
+:root[data-theme="dark"] .lab2b .lb-add,
+:root[data-theme="dark"] .lab2b .qy-run {
+  background: var(--y);
+  color: #141d3d;
+}
+
+:root[data-theme="dark"] .lab2b .cd-bt .lb-add.cd-go.sec,
+:root[data-theme="dark"] .lab2b .cd-bt .lb-add.cd-go.cdtl {
+  background: var(--teald);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .ac-panel.is-compact {
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .ac-lbl em,
+:root[data-theme="dark"] .ac-win,
+:root[data-theme="dark"] .ac-schip {
+  background: var(--surf2);
+  color: #b4cbff;
+}
+
+:root[data-theme="dark"] .ac-schip {
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .ac-schip b {
+  color: #92b4ff;
+}
+
+:root[data-theme="dark"] .ac-box {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .ac-box.is-cmp {
+  background: #3b3114;
+  border-color: var(--y);
+}
+
+:root[data-theme="dark"] .ac-box.is-cmp .ac-g { color: var(--y); }
+
+:root[data-theme="dark"] .ac-box.is-chg {
+  background: #47201c;
+  border-color: var(--cor);
+}
+
+:root[data-theme="dark"] .ac-box.is-chg .ac-g { color: #ffb4a2; }
+
+:root[data-theme="dark"] .ac-box.is-found {
+  background: #143838;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .ac-box.is-found .ac-val,
+:root[data-theme="dark"] .ac-box.is-found .ac-g { color: #8cf0df; }
+
+:root[data-theme="dark"] .ac-box.is-dim {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .ac-scalars {
+  border-top-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .ac-pill.is-cmp { background: #3b3114; color: #ffcb3d; }
+:root[data-theme="dark"] .ac-pill.is-chg { background: #47201c; color: #ffb4a2; }
+:root[data-theme="dark"] .ac-pill.is-found { background: #15403d; color: #8cf0df; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-box,
+  .ac-slot,
+  .lab2b .lb-add,
+  .lab2b .lb-dk,
+  .lab2b .lb-sg,
+  .lab2b .lb-back,
+  .lab2b .lb-tile {
+    transition: none !important;
+    animation: none !important;
+  }
+}

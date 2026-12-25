@@ -42,7 +42,7 @@ END FUNCTION
 A ← [2, 5, 9, 14, 21, 28, 35, 42]
 idx ← binarySearch(A, 28)
 PRINT "Found 28 at index", idx`],
-  ["Bubble sort (bars)", `// Bubble sort with SWAP and bar animation
+  ["Bubble sort (cards)", `// Bubble sort with SWAP and array card motion
 A ← [6, 2, 9, 1, 7, 3]
 n ← LENGTH(A)
 FOR i ← 0 TO n - 2 DO
@@ -53,7 +53,7 @@ FOR i ← 0 TO n - 2 DO
   END FOR
 END FOR
 PRINT "Sorted:", A`],
-  ["Insertion sort (bars)", `// Insertion sort shifting elements left
+  ["Insertion sort (cards)", `// Insertion sort shifting elements left
 A ← [5, 8, 2, 7, 1, 4]
 FOR i ← 1 TO LENGTH(A) - 1 DO
   j ← i
@@ -63,7 +63,7 @@ FOR i ← 1 TO LENGTH(A) - 1 DO
   END WHILE
 END FOR
 PRINT "Sorted:", A`],
-  ["Selection sort (bars)", `// Find minimum in unsorted suffix and swap
+  ["Selection sort (cards)", `// Find minimum in unsorted suffix and swap
 A ← [7, 3, 9, 2, 6, 1]
 n ← LENGTH(A)
 FOR i ← 0 TO n - 2 DO
@@ -189,13 +189,31 @@ function psLabPaper() {
   return psLab.mode === "edit" ? psLabEditHtml() : psLabCodeHtml();
 }
 
+function psLabArrayStageHtml() {
+  if (psLab.mode === "edit") return "";
+  const steps = psLab.res ? psLab.res.steps : [];
+  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  if (!s || !s.arr || !s.arr.length || typeof Pseudo === "undefined" || typeof Pseudo.arrayCardsHtml !== "function") return "";
+  return Pseudo.arrayCardsHtml({
+    arr: s.arr,
+    arrName: s.arrName || "A",
+    hi: s.hi,
+    chg: s.chg,
+    found: s.found,
+    kind: s.kind,
+    ptrs: s.ptrs,
+    vars: s.vars,
+    showScalars: true
+  });
+}
+
 function psLabDock() {
   const t = psLab.res ? psLab.res.steps.length : 0;
   const s = psLab.step;
   return `<div class="cd-bt">` +
     `<button type="button" class="lb-dk${psLab.mode === "edit" ? " on" : ""}" data-psl="edit">✎ ${psLab.mode === "edit" ? "Done editing" : "Edit"}</button>` +
-    `<button type="button" class="lb-add cd-go" data-psl="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button>` +
-    `<button type="button" class="lb-add cd-go cdtl" data-psl="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5S3 9.4 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.2" fill="currentColor"/></svg></i>WATCH</button>` +
+    `<button type="button" class="lb-add cd-go sec" data-psl="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button>` +
+    `<button type="button" class="lb-add cd-go pri" data-psl="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5S3 9.4 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.2" fill="currentColor"/></svg></i>WATCH</button>` +
     (t ? `<button type="button" class="lb-dk" data-psl="prev">◀</button>` +
       `<span class="qy-sn">${s + 1} of ${t}</span>` +
       `<button type="button" class="lb-dk" data-psl="next">▶</button>` +
@@ -208,16 +226,10 @@ function psLabDock() {
 function psLabWatchHtml() {
   const steps = psLab.res ? psLab.res.steps : [];
   const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
-  if (!s) return `<div class="lb-hint">Press <b>WATCH</b> to step through your algorithm line by line. Array bars, pointer labels, and live variables appear here.</div>`;
+  if (!s) return `<div class="lb-hint">Press <b>WATCH</b> to step through your algorithm line by line. Array cards appear right under your code, with live variables here.</div>`;
   const prev = psLab.step > 0 ? steps[psLab.step - 1] : null;
   let h = "";
   if (s.arr && s.arr.length) {
-    const mx = Math.max(...s.arr.map(Math.abs), 1);
-    h += `<div class="ps-bars" style="--n:${s.arr.length}">${s.arr.map((x, idx) => {
-      const cls = s.chg.includes(idx) ? " chg" : s.hi.includes(idx) ? " cmp" : "";
-      const ptrs = Object.keys(s.ptrs || {}).filter(p => s.ptrs[p] === idx);
-      return `<div class="ps-bw"><b>${esc(String(x))}</b><div class="ps-bar${cls}" style="height:${Math.max(10, Math.abs(x) / mx * 100)}%"></div><i>${idx}</i>${ptrs.length ? `<em class="ps-ptr">${esc(ptrs.join(","))}</em>` : ""}</div>`;
-    }).join("")}</div>`;
     h += `<div class="cd-cn"><span><b>${s.cmps}</b> comparisons</span><span><b>${s.swaps}</b> swaps</span><span><b>${s.writes}</b> writes</span></div>`;
   }
   const names = Object.keys(s.vars || {});
@@ -300,7 +312,7 @@ SCR.labps = () => {
     id: "psl",
     name: "Pseudocode lab",
     paper: psLabPaper(),
-    docks: [`<div id="pslbt">${psLabDock()}</div>`],
+    docks: [`<div id="psl-arr" class="ac-stage">${psLabArrayStageHtml()}</div>`, `<div id="pslbt">${psLabDock()}</div>`],
     read: "pslr",
     open: { wt: true, st: true, ou: true, ex: true },
     secs: psLabSecs()
@@ -321,6 +333,7 @@ function psLabPaint() {
     }
   }
   const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  set("psl-arr", psLabArrayStageHtml());
   set("pslw", psLabWatchHtml());
   set("psls", psLabStackHtml());
   set("pslt", psLabTraceHtml());
