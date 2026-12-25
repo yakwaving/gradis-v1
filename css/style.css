@@ -8950,3 +8950,10 @@ button.segs-btn {
     transition: none !important;
   }
 }
+
+/* v2.6.6-fix2: Keep stepper Array Cards + active code line + Play controls visible together */
+.stw-code .csc {
+  max-height: 188px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}

@@ -1996,7 +1996,7 @@
   /* True FLIP Card-Swap Arc Animation (respects calm() / prefers-reduced-motion) */
   function animateStage(containerEl, prevStep, nextStep) {
     if (!containerEl || !nextStep) return;
-    const reduced = (typeof global.calm === "function" && global.calm()) ||
+    const reduced = (typeof calm === "function" && calm()) ||
       (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
     if (reduced) return;
 
@@ -2126,9 +2126,10 @@
   }
 
   function pseudoAction(v) {
-    const R = global.S && global.S.run;
-    if (!R || global.S.scr !== "q") return false;
-    const q = typeof global.curQ === "function" ? global.curQ() : null;
+    const appS = typeof S !== "undefined" ? S : null;
+    const R = appS && appS.run;
+    if (!R || appS.scr !== "q") return false;
+    const q = typeof curQ === "function" ? curQ() : null;
     if (!q || q.type !== "pseudo") return false;
 
     if (v.startsWith("key:")) {

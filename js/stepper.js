@@ -18,6 +18,9 @@
   let _stTimer = null;
   let _stPrevStep = null;
 
+  const _appS = () => (typeof S !== "undefined" ? S : null);
+  const _appCurQ = () => (typeof curQ === "function" ? curQ() : null);
+
   function _stStopTimer() {
     if (_stTimer) {
       clearInterval(_stTimer);
@@ -108,10 +111,20 @@
     const nxt = list[nextIdx];
     if (!cur || !nxt) return null;
 
-    /* 1. Swap prediction right after an array comparison */
+    /* 1. Swap prediction right after an array comparison (works in both GUIDED and UNDER THE HOOD) */
     if (cur.kind === "cond" && cur.arr && cur.hi && cur.hi.length >= 2) {
       const [p, q] = cur.hi;
-      const willSwap = nxt.kind === "swap" || !!(nxt.swapPair);
+      let willSwap = nxt.kind === "swap" || !!(nxt.swapPair);
+      if (!willSwap) {
+        for (let k = nextIdx; k < Math.min(list.length, nextIdx + 5); k++) {
+          const stepK = list[k];
+          if (stepK.kind === "cond" || stepK.kind === "loop") break;
+          if (stepK.kind === "swap" || stepK.swapPair || (stepK.chg && stepK.chg.some(idx => idx === p || idx === q))) {
+            willSwap = true;
+            break;
+          }
+        }
+      }
       return {
         idx: nextIdx,
         q: `Comparing ${cur.arr[p]} and ${cur.arr[q]} — what happens next?`,
@@ -229,10 +242,49 @@
     const list = _stSteps(st);
     const cur = list[st.step] || null;
     box.innerHTML = _stInnerHtml(cfg, st);
+    const csc = box.querySelector(".stw-code .csc");
+    const sel = csc && csc.querySelector(".cl.sel");
+    if (csc && sel) {
+      const top = sel.offsetTop - Math.max(0, (csc.clientHeight - sel.offsetHeight) / 2);
+      csc.scrollTop = Math.max(0, top);
+    }
     if (animate && typeof Pseudo !== "undefined" && typeof Pseudo.animateStage === "function") {
       Pseudo.animateStage($("stw-stage"), _stPrevStep, cur);
     }
     _stPrevStep = cur;
+  }
+
+  function _stTick(q, R) {
+    const appS = _appS();
+    const cfg = _stCfg(q);
+    const st = R && R.ui && R.ui.st;
+    if (!appS || appS.scr !== "q" || appS.run !== R || !cfg || !st || !$("stw-box")) {
+      _stStopTimer();
+      if (st) st.playing = false;
+      return;
+    }
+    const curList = _stSteps(st);
+    if (st.step >= curList.length - 1) {
+      _stStopTimer();
+      st.playing = false;
+      _stRepaint(q, R, false);
+      return;
+    }
+    const nextIdx = st.step + 1;
+    const pred = _stMaybePredict(cfg, st, nextIdx);
+    if (pred) {
+      _stStopTimer();
+      st.playing = false;
+      st.resumeAfterAsk = true;
+      st.ask = pred;
+      st.askFb = "";
+      _stRepaint(q, R, false);
+      return;
+    }
+    _stPrevStep = curList[st.step] || null;
+    st.step = nextIdx;
+    st.askFb = "";
+    _stRepaint(q, R, true);
   }
 
   function _stStartPlay(q, R) {
@@ -250,39 +302,16 @@
     }
     _stStopTimer();
     st.playing = true;
+    st.resumeAfterAsk = false;
     _stRepaint(q, R, false);
-    _stTimer = setInterval(() => {
-      if (!global.S || global.S.scr !== "q" || global.S.run !== R || !$("stw-box")) {
-        _stStopTimer();
-        st.playing = false;
-        return;
-      }
-      const curList = _stSteps(st);
-      if (st.step >= curList.length - 1) {
-        _stStopTimer();
-        st.playing = false;
-        _stRepaint(q, R, false);
-        return;
-      }
-      const nextIdx = st.step + 1;
-      const pred = _stMaybePredict(cfg, st, nextIdx);
-      if (pred) {
-        _stStopTimer();
-        st.playing = false;
-        st.ask = pred;
-        st.askFb = "";
-        _stRepaint(q, R, false);
-        return;
-      }
-      st.step = nextIdx;
-      st.askFb = "";
-      _stRepaint(q, R, true);
-    }, ST_SPEEDS[st.sp].ms);
+    _stTimer = setInterval(() => _stTick(q, R), ST_SPEEDS[st.sp].ms);
+    setTimeout(() => { if (st.playing && _stTimer) _stTick(q, R); }, 140);
   }
 
   function stepperAct(v) {
-    const R = global.S && global.S.run;
-    const q = typeof global.curQ === "function" ? global.curQ() : null;
+    const appS = _appS();
+    const R = appS && appS.run;
+    const q = _appCurQ();
     if (!R || !q) return;
     const cfg = _stCfg(q);
     if (!cfg) return;
@@ -321,6 +350,7 @@
         _stRepaint(q, R, false);
         return;
       }
+      _stPrevStep = list[st.step] || null;
       st.step = nextIdx;
       st.askFb = "";
       _stRepaint(q, R, true);
@@ -386,9 +416,18 @@
       st.askFb = ok
         ? "✓ Spot on! Watch it happen."
         : `Not quite — it's "${st.ask.options[st.ask.answer]}". Watch why:`;
+      const shouldResume = !!st.resumeAfterAsk;
+      st.resumeAfterAsk = false;
       st.ask = null;
+      _stPrevStep = list[st.step] || null;
       st.step = targetIdx;
       _stRepaint(q, R, true);
+      if (shouldResume && st.step < list.length - 1) {
+        st.playing = true;
+        _stStopTimer();
+        _stRepaint(q, R, false);
+        _stTimer = setInterval(() => _stTick(q, R), ST_SPEEDS[st.sp].ms);
+      }
       return;
     }
   }
@@ -403,8 +442,9 @@
   document.addEventListener("input", e => {
     const el = e.target;
     if (!el || !el.dataset || !el.dataset.stScrub) return;
-    const R = global.S && global.S.run;
-    const q = typeof global.curQ === "function" ? global.curQ() : null;
+    const appS = _appS();
+    const R = appS && appS.run;
+    const q = _appCurQ();
     if (!R || !q || !R.ui.st) return;
     _stStopTimer();
     R.ui.st.playing = false;
