@@ -88,7 +88,10 @@
         ]
       },
       "correct": 5,
-      "tolerance": 0,
+      "tolerance": {
+        "mode": "absolute",
+        "value": 0
+      },
       "hint": "Remember arrays start at index 0 — watch the quiet index number underneath each card.",
       "explanation": "First `mid = 3` (`A[3] = 14 < 28`), so `low` jumps to `4`, eliminating indices 0–3. Next `mid = 5`, where `A[5] = 28` matches."
     },
@@ -136,12 +139,12 @@
         "structure": "queue",
         "code": "queue ← []\nAPPEND(queue, \"Job A\")\nAPPEND(queue, \"Job B\")\nAPPEND(queue, \"Job C\")\nserved ← DEQUEUE(queue)\nAPPEND(queue, \"Job D\")"
       },
-      "answers": [
+      "hint": "A queue serves from the FRONT (oldest arrival first), not the rear.",
+      "explanation": "Job A arrived first, so `DEQUEUE(queue)` serves Job A from the front. Job B moves into the FRONT position.",
+      "accepted": [
         "Job B",
         "B"
-      ],
-      "hint": "A queue serves from the FRONT (oldest arrival first), not the rear.",
-      "explanation": "Job A arrived first, so `DEQUEUE(queue)` serves Job A from the front. Job B moves into the FRONT position."
+      ]
     },
     {
       "id": "qt35-5",

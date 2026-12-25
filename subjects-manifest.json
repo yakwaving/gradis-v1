@@ -1,4 +1,7 @@
 {
+  "active": [
+    "Quiz Types"
+  ],
   "subjects": {
     "FUNDAMENTALS OF ALGORITHMS": {
       "description": "Fundamentals of Algorithms · Software Engineering Level I",
