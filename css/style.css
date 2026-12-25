@@ -8416,3 +8416,537 @@ button.segs-btn {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   v2.6.6 - Guided / Under-the-Hood Abstraction Switch, Interactive Structures
+            (Array FLIP Swaps, Stack Tower, Queue Lane, 2D Grid, Hash Map),
+            Embeddable Stepper Windows & Gradis-Native qflow Controls
+   ========================================================================== */
+
+/* ---------- 1. UNDER THE HOOD | GUIDED Segmented Toggle ---------- */
+.ab-tog {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 13px;
+  background: #dfe7fb;
+  box-shadow: inset 0 1px 2px rgba(28, 42, 94, 0.08);
+}
+
+.ab-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink2);
+  font: 800 11.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease, transform 80ms var(--e-out);
+}
+
+.ab-btn.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 1px 1px 0 #0d1636, 2px 2px 0 #0d1636;
+}
+
+.ab-btn:active {
+  transform: translate(1px, 1px);
+}
+
+/* ---------- 2. Beginner Story Banner & Scrubber ---------- */
+.ac-story {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: #fff6d6;
+  border-left: 5px solid var(--y);
+  color: #141d3d;
+  font: 700 13.5px/1.4 'DM Sans', sans-serif;
+}
+
+.ab-scrub-row,
+.stw-scw {
+  width: 100%;
+  padding: 6px 2px 2px;
+}
+
+.ab-scrub {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  accent-color: var(--blud);
+  cursor: pointer;
+}
+
+/* ---------- 3. Interactive Stack Tower (LIFO) ---------- */
+.st-tower {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border-radius: 14px;
+  background: #f4f7ff;
+  border: 2px solid #cfd9f5;
+  border-top: 2px dashed #b9c8ee;
+  border-bottom: 5px solid var(--navy);
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.st-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 68px;
+  align-items: center;
+  gap: 8px;
+}
+
+.st-idx {
+  text-align: right;
+  font: 700 11.5px/1 ui-monospace, Consolas, monospace;
+  color: var(--ink2);
+}
+
+.st-item {
+  min-height: 44px;
+  padding: 4px 10px;
+}
+
+.st-tag {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.st-empty {
+  padding: 16px 10px;
+  text-align: center;
+  font: 700 13px 'DM Sans', sans-serif;
+  color: var(--ink2);
+}
+
+/* ---------- 4. Interactive Queue Lane (FIFO) ---------- */
+.qu-lane {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: #f4f7ff;
+  border-top: 3px solid var(--navy);
+  border-bottom: 3px solid var(--navy);
+}
+
+.qu-strip {
+  flex: 1;
+  min-width: 0;
+}
+
+.qu-end {
+  flex: none;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: #e3ebff;
+  color: var(--navy);
+  font: 800 10.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* ---------- 5. Interactive 2D Matrix / Grid ---------- */
+.mx-grid {
+  display: grid;
+  grid-template-columns: 32px repeat(var(--mc, 3), minmax(44px, 68px));
+  gap: 7px;
+  align-items: center;
+  justify-content: start;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+}
+
+.mx-hd {
+  text-align: center;
+  font: 800 11px/1 ui-monospace, Consolas, monospace;
+  color: var(--ink2);
+}
+
+.mx-cell {
+  min-height: 46px;
+  padding: 4px;
+}
+
+/* ---------- 6. Interactive Dictionary / Hash Map ---------- */
+.dc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dc-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #f7f9ff;
+  border: 2px solid #cfd9f5;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh);
+  font: 700 13.5px/1.2 ui-monospace, Consolas, monospace;
+}
+
+.dc-k {
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #e3ebff;
+  color: var(--blud);
+  font-weight: 800;
+}
+
+.dc-arr {
+  color: var(--ink2);
+  font-weight: 800;
+}
+
+.dc-v {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.dc-card.is-found {
+  background: #d9f5f0;
+  border-color: var(--teal);
+  box-shadow: 1px 1px 0 var(--teald), 2px 2px 0 var(--teald);
+}
+
+.dc-card.is-chg {
+  background: #ffe6df;
+  border-color: var(--cor);
+  box-shadow: 1px 1px 0 var(--cord), 2px 2px 0 var(--cord);
+}
+
+/* ---------- 7. Embeddable Algorithm Stepper Window (.stw-box) ---------- */
+.stw-box {
+  padding: 14px;
+  margin: 0 0 14px;
+  border: 0;
+}
+
+.stw-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.stw-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stw-title b {
+  font: 800 15px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+
+.stw-badge {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--y);
+  color: #141d3d;
+  font: 800 10.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.stw-pres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.stw-pre {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: #e3ebff;
+  color: var(--navy);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 1px 1px 0 #b8c7ea, 2px 2px 0 #b8c7ea;
+}
+
+.stw-pre.on {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 1px 1px 0 #0d1636, 2px 2px 0 #0d1636;
+}
+
+.stw-pre:active {
+  transform: translate(1px, 1px);
+}
+
+.stw-stage {
+  margin-bottom: 8px;
+}
+
+.stw-note {
+  margin-bottom: 8px;
+}
+
+.stw-peek-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.stw-peek {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: #eef3ff;
+  color: var(--blud);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.stw-code {
+  margin: 0 0 8px;
+}
+
+.stw-ask {
+  margin: 0 0 10px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: #fff6d6;
+  border-left: 5px solid var(--y);
+}
+
+.stw-aq {
+  font: 800 14px/1.35 'DM Sans', sans-serif;
+  color: #141d3d;
+  margin-bottom: 8px;
+}
+
+.stw-ao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stw-abtn {
+  flex: 1 1 120px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  font: 800 13.5px/1.2 'DM Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+}
+
+.stw-abtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sh);
+}
+
+.stw-afb {
+  margin: 0 0 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #d9f5f0;
+  color: #115e53;
+  font: 700 13px/1.35 'DM Sans', sans-serif;
+}
+
+.stw-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.stw-cbtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  background: #fff;
+  color: var(--navy);
+  font: 800 14px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+  transition: transform 80ms var(--e-out), box-shadow 80ms var(--e-out);
+}
+
+.stw-cbtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sh);
+}
+
+.stw-cbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stw-cbtn.pri {
+  min-width: 104px;
+  padding: 0 16px;
+  background: var(--y);
+  color: #141d3d;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  box-shadow: 1px 1px 0 var(--yd), 2px 2px 0 var(--yd), 3px 3px 0 var(--yd), 4px 4px 0 var(--yd);
+}
+
+.stw-cbtn.pri:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--yd);
+}
+
+.stw-cbtn.sp {
+  font-size: 12.5px;
+}
+
+.stw-cnt {
+  font: 800 12px/1 'DM Sans', sans-serif;
+  color: var(--ink2);
+  padding: 0 4px;
+}
+
+/* ---------- 8. Bring Existing qflow.js (.fw / .dbtn) into Gradis-Native Style ---------- */
+.fw {
+  border: 0;
+  padding: 14px;
+}
+
+.dbtn {
+  border: 0;
+  border-radius: 13px;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+}
+
+.dbtn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sh);
+}
+
+.dbtn.big {
+  background: var(--y);
+  color: #141d3d;
+  box-shadow: 1px 1px 0 var(--yd), 2px 2px 0 var(--yd), 3px 3px 0 var(--yd), 4px 4px 0 var(--yd);
+}
+
+.dbtn.big:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--yd);
+}
+
+/* ---------- 9. Dark Mode for v2.6.6 ---------- */
+:root[data-theme="dark"] .ab-tog {
+  background: var(--surf2);
+}
+
+:root[data-theme="dark"] .ab-btn.on,
+:root[data-theme="dark"] .stw-pre.on {
+  background: var(--blud);
+  color: #fff;
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .ac-story,
+:root[data-theme="dark"] .stw-ask {
+  background: #362e19;
+  color: #fff3cc;
+  border-left-color: var(--y);
+}
+
+:root[data-theme="dark"] .stw-aq {
+  color: #fff3cc;
+}
+
+:root[data-theme="dark"] .st-tower,
+:root[data-theme="dark"] .qu-lane {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+
+:root[data-theme="dark"] .st-tower {
+  border-bottom-color: var(--blu);
+}
+
+:root[data-theme="dark"] .qu-lane {
+  border-top-color: var(--blu);
+  border-bottom-color: var(--blu);
+}
+
+:root[data-theme="dark"] .qu-end,
+:root[data-theme="dark"] .stw-pre,
+:root[data-theme="dark"] .stw-peek,
+:root[data-theme="dark"] .dc-k {
+  background: var(--surf);
+  color: #b4cbff;
+}
+
+:root[data-theme="dark"] .dc-card {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .dc-card.is-found {
+  background: #143838;
+  border-color: var(--teal);
+}
+
+:root[data-theme="dark"] .dc-card.is-chg {
+  background: #47201c;
+  border-color: var(--cor);
+}
+
+:root[data-theme="dark"] .stw-cbtn,
+:root[data-theme="dark"] .stw-abtn,
+:root[data-theme="dark"] .dbtn {
+  background: var(--surf2);
+  color: var(--navy);
+  box-shadow: 1px 1px 0 var(--sh), 2px 2px 0 var(--sh), 3px 3px 0 var(--sh);
+}
+
+:root[data-theme="dark"] .stw-cbtn.pri,
+:root[data-theme="dark"] .dbtn.big {
+  background: var(--y);
+  color: #141d3d;
+  box-shadow: 1px 1px 0 var(--yd), 2px 2px 0 var(--yd), 3px 3px 0 var(--yd);
+}
+
+:root[data-theme="dark"] .stw-afb {
+  background: #143838;
+  color: #8cf0df;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-btn,
+  .stw-cbtn,
+  .stw-pre {
+    transition: none !important;
+  }
+}

@@ -17,6 +17,7 @@ function normTeach(raw,qid,n){
  parts.forEach((p,i)=>{if(!p||typeof p!=="object"){bad.push("part "+(i+1)+" is empty");return}
   if(p.kind==="steps"){if(!Array.isArray(p.items)||!p.items.length||p.items.some(x=>!x||typeof x.say!=="string"))bad.push("steps needs items, each with say")}
   else if(p.kind==="flow"){flows++;const m=p.flow?(typeof flowCheck==="function"?flowCheck(p.flow):null):"flow part needs a flow";if(m)bad.push("flow: "+m)}
+  else if(p.kind==="stepper"){const m=p.stepper?(typeof stepperCheck==="function"?stepperCheck(p.stepper):null):"stepper part needs a stepper";if(m)bad.push("stepper: "+m)}
   else if(!(SBK[p.kind]!==undefined&&(typeof p.body==="string"||(Array.isArray(p.items)&&p.items.length))))bad.push("part "+(i+1)+" needs a kind ("+Object.keys(SBK).concat(["steps","flow"]).join(", ")+") and a body")});
  if(flows>1)bad.push("only one flow per page");
  if(bad.length){console.warn(qid,"lesson page",n+1,bad.join("; "));return null}
@@ -28,6 +29,7 @@ function teachBody(q,R){let h=`<div class="card sumh"><h2>${md(q.title)}</h2>${q
  q.parts.forEach(p=>{
   if(p.kind==="steps")h+=`<div class="tsteps">${p.items.map((x,i)=>`<div class="tst"><span class="tn">${i+1}</span><div>${md(x.say)}</div></div>`).join("")}</div>`;
   else if(p.kind==="flow")h+=flowCard(q,R);
+  else if(p.kind==="stepper"&&typeof stepperCard==="function")h+=stepperCard(q,R);
   else h+=sumBlock(p)});
  return h}
 /* In Study mode the summary pages and lesson pages are put into the question list as pages that are never graded. */

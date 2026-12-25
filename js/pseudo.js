@@ -769,18 +769,33 @@
         };
       }
       if (t.type === "Index") {
-        const container = evalExpr(t.obj);
+        let gridPos = null;
+        let container;
+        if (t.obj.type === "Index") {
+          const outer = evalExpr(t.obj.obj);
+          const rIdx = evalExpr(t.obj.idx);
+          if (Array.isArray(outer) && typeof rIdx === "number" && Number.isInteger(rIdx) && rIdx >= 0 && rIdx < outer.length) {
+            container = outer[rIdx];
+            gridPos = [rIdx, null];
+          } else {
+            container = evalExpr(t.obj);
+          }
+        } else {
+          container = evalExpr(t.obj);
+        }
         const idx = evalExpr(t.idx);
         if (Array.isArray(container)) {
           if (typeof idx !== "number" || !Number.isInteger(idx) || idx < 0 || idx >= container.length) {
             throw new Error(`Line ${t.l}: List index ${_fmtVal(idx)} is out of bounds (length ${container.length}).`);
           }
+          if (gridPos) gridPos[1] = idx;
           return {
             name: _exprToStr(t.obj) + "[" + idx + "]",
             get: () => container[idx],
             set: v => { container[idx] = v; stats.writes++; },
             arrVar: t.obj.type === "Var" ? t.obj.name : null,
-            arrIdx: idx
+            arrIdx: gridPos ? null : idx,
+            gridPos
           };
         }
         if (container && typeof container === "object") {
@@ -790,7 +805,9 @@
             get: () => (Object.prototype.hasOwnProperty.call(container, k) ? container[k] : null),
             set: v => { container[k] = v; stats.writes++; },
             arrVar: null,
-            arrIdx: null
+            arrIdx: null,
+            dictName: t.obj.type === "Var" ? t.obj.name : null,
+            dictKey: k
           };
         }
         throw new Error(`Line ${t.l}: Cannot index into ${_fmtVal(container)}.`);
@@ -798,19 +815,108 @@
       throw new Error(`Line ${t.l}: Invalid assignment target.`);
     }
 
+    let _lastStructOp = null;
+    let _lastGridPos = [];
+    let _lastDictOp = null;
+
+    const _isPrim = x => x === null || typeof x === "number" || typeof x === "string" || typeof x === "boolean";
+    const _isMatrix = v => Array.isArray(v) && v.length >= 2 && v.length <= 10 &&
+      v.every(r => Array.isArray(r) && r.length >= 1 && r.length <= 12 && r.every(_isPrim));
+    const _isDict = v => !!(v && typeof v === "object" && !Array.isArray(v) && !v.__fn);
+
     function pickArrayInfo(env) {
-      const isPrim = x => x === null || typeof x === "number" || typeof x === "string" || typeof x === "boolean";
       const search = (obj) => {
         let best = null;
         for (const k in obj) {
           const v = obj[k];
-          if (Array.isArray(v) && v.length >= 1 && v.length <= 28 && v.every(isPrim)) {
+          if (Array.isArray(v) && v.length >= 1 && v.length <= 28 && v.every(_isPrim)) {
             if (!best || v.length > best.arr.length) best = { name: k, arr: v.slice() };
           }
         }
         return best;
       };
       return search(env) || search(globals);
+    }
+
+    function pickStructureInfo(env, arrInfo, extra) {
+      const want = opts.structure ? String(opts.structure).toLowerCase() : "";
+      const findIn = (pred) => {
+        for (const scope of [env, globals]) {
+          for (const k in scope) {
+            if (pred(k, scope[k])) return { name: k, data: _deepClone(scope[k]) };
+          }
+        }
+        return null;
+      };
+
+      const opInfo = (extra && extra.opInfo) || _lastStructOp;
+      const dictInfo = (extra && extra.dictInfo) || _lastDictOp;
+
+      /* 1. Matrix / 2D Grid */
+      if (want === "matrix" || !want) {
+        const mx = findIn((_, v) => _isMatrix(v));
+        if (mx) {
+          return {
+            kind: "matrix",
+            name: mx.name,
+            data: mx.data,
+            gridHi: (extra && extra.gridHi) || _lastGridPos.slice(),
+            gridChg: (extra && extra.gridChg) || []
+          };
+        }
+      }
+
+      /* 2. Stack (LIFO) */
+      const isStackName = k => /^(?:stack|stk|call_?stack|plates|undo)$/i.test(k);
+      const isQueueName = k => /^(?:queue|que|q_?line|tasks|line|buffer)$/i.test(k);
+      if (want === "stack" || (opInfo && (opInfo.op === "push" || opInfo.op === "pop" || opInfo.op === "peek"))) {
+        const target = (opInfo && opInfo.name && Array.isArray((env[opInfo.name] !== undefined ? env : globals)[opInfo.name]))
+          ? { name: opInfo.name, data: _deepClone((env[opInfo.name] !== undefined ? env : globals)[opInfo.name]) }
+          : (findIn((k, v) => Array.isArray(v) && v.every(_isPrim) && isStackName(k)) || (arrInfo ? { name: arrInfo.name, data: arrInfo.arr.slice() } : findIn((_, v) => Array.isArray(v) && v.every(_isPrim))));
+        if (target) {
+          return { kind: "stack", name: target.name, data: target.data, op: opInfo ? opInfo.op : "", opVal: opInfo ? opInfo.val : undefined };
+        }
+      }
+
+      /* 3. Queue (FIFO) */
+      if (want === "queue" || (opInfo && (opInfo.op === "dequeue" || (opInfo.op === "enqueue")))) {
+        const target = (opInfo && opInfo.name && Array.isArray((env[opInfo.name] !== undefined ? env : globals)[opInfo.name]))
+          ? { name: opInfo.name, data: _deepClone((env[opInfo.name] !== undefined ? env : globals)[opInfo.name]) }
+          : (findIn((k, v) => Array.isArray(v) && v.every(_isPrim) && isQueueName(k)) || (arrInfo ? { name: arrInfo.name, data: arrInfo.arr.slice() } : findIn((_, v) => Array.isArray(v) && v.every(_isPrim))));
+        if (target) {
+          return { kind: "queue", name: target.name, data: target.data, op: opInfo ? opInfo.op : "", opVal: opInfo ? opInfo.val : undefined };
+        }
+      }
+
+      /* Auto-detect named stack or queue even before first op */
+      if (!want) {
+        const st = findIn((k, v) => Array.isArray(v) && v.every(_isPrim) && isStackName(k));
+        if (st) return { kind: "stack", name: st.name, data: st.data, op: opInfo ? opInfo.op : "", opVal: opInfo ? opInfo.val : undefined };
+        const qu = findIn((k, v) => Array.isArray(v) && v.every(_isPrim) && isQueueName(k));
+        if (qu) return { kind: "queue", name: qu.name, data: qu.data, op: opInfo ? opInfo.op : "", opVal: opInfo ? opInfo.val : undefined };
+      }
+
+      /* 4. Dictionary / Hash Map */
+      if (want === "dict" || (!arrInfo && findIn((_, v) => _isDict(v))) || (dictInfo && !arrInfo)) {
+        const dc = (dictInfo && dictInfo.name && _isDict((env[dictInfo.name] !== undefined ? env : globals)[dictInfo.name]))
+          ? { name: dictInfo.name, data: _deepClone((env[dictInfo.name] !== undefined ? env : globals)[dictInfo.name]) }
+          : findIn((_, v) => _isDict(v));
+        if (dc) {
+          return {
+            kind: "dict",
+            name: dc.name,
+            data: dc.data,
+            dictKey: dictInfo ? dictInfo.key : null,
+            dictHit: dictInfo ? dictInfo.hit : undefined
+          };
+        }
+      }
+
+      /* 5. Standard 1D Array Cards */
+      if (arrInfo) {
+        return { kind: "array", name: arrInfo.name, data: arrInfo.arr.slice() };
+      }
+      return null;
     }
 
     function collectPtrs(env, arrLen) {
@@ -833,6 +939,7 @@
       stats.steps++;
       const env = curFrame().env;
       const arrInfo = pickArrayInfo(env);
+      const struct = pickStructureInfo(env, arrInfo, extra);
       const snap = {
         l: line,
         kind,
@@ -840,21 +947,26 @@
         vars: _deepClone(env),
         stack: frames.map(fr => ({ fn: fr.fn, line: fr.line, vars: _deepClone(fr.env) })),
         out: out.slice(),
-        arrName: arrInfo ? arrInfo.name : null,
-        arr: arrInfo ? arrInfo.arr : null,
+        arrName: arrInfo ? arrInfo.name : (struct && struct.kind !== "dict" && struct.kind !== "matrix" ? struct.name : null),
+        arr: arrInfo ? arrInfo.arr : (struct && (struct.kind === "stack" || struct.kind === "queue") ? struct.data.slice() : null),
+        struct,
         ptrs: arrInfo ? collectPtrs(env, arrInfo.arr.length) : {},
         hi: (extra && extra.hi) || [],
         chg: (extra && extra.chg) || [],
         found: (extra && extra.found) || [],
+        swapPair: (extra && extra.swapPair) || null,
         ok: extra && extra.ok !== undefined ? extra.ok : undefined,
         cmps: stats.comparisons,
         swaps: stats.swaps,
         writes: stats.writes
       };
+      _lastStructOp = null;
+      _lastGridPos = [];
+      _lastDictOp = null;
       steps.push(snap);
     }
 
-    function callBuiltin(name, args, line) {
+    function callBuiltin(name, args, line, argNodes) {
       const up = name.toUpperCase();
       switch (up) {
         case "LENGTH": case "LEN": {
@@ -865,23 +977,35 @@
         }
         case "APPEND": case "PUSH": {
           if (!Array.isArray(args[0])) throw new Error(`Line ${line}: ${up}() expects a list as first argument.`);
+          const tName = argNodes && argNodes[0] && argNodes[0].type === "Var" ? argNodes[0].name : null;
           args[0].push(args[1]);
           stats.writes++;
+          const isQ = tName && /^(?:queue|que|q_?line|tasks|line|buffer)$/i.test(tName);
+          _lastStructOp = { op: (up === "PUSH" && !isQ) ? "push" : (isQ ? "enqueue" : "push"), name: tName, val: args[1] };
           return args[0].length;
         }
         case "POP": {
           if (!Array.isArray(args[0]) || !args[0].length) throw new Error(`Line ${line}: POP() on empty or non-list.`);
+          const tName = argNodes && argNodes[0] && argNodes[0].type === "Var" ? argNodes[0].name : null;
+          const popped = args[0].pop();
           stats.writes++;
-          return args[0].pop();
+          _lastStructOp = { op: "pop", name: tName, val: popped };
+          return popped;
         }
         case "DEQUEUE": case "SHIFT": {
           if (!Array.isArray(args[0]) || !args[0].length) throw new Error(`Line ${line}: ${up}() on empty or non-list.`);
+          const tName = argNodes && argNodes[0] && argNodes[0].type === "Var" ? argNodes[0].name : null;
+          const shifted = args[0].shift();
           stats.writes++;
-          return args[0].shift();
+          _lastStructOp = { op: "dequeue", name: tName, val: shifted };
+          return shifted;
         }
         case "PEEK": {
           if (!Array.isArray(args[0]) || !args[0].length) return null;
-          return args[0][args[0].length - 1];
+          const tName = argNodes && argNodes[0] && argNodes[0].type === "Var" ? argNodes[0].name : null;
+          const val = args[0][args[0].length - 1];
+          _lastStructOp = { op: "peek", name: tName, val };
+          return val;
         }
         case "IS_EMPTY": {
           const x = args[0];
@@ -890,7 +1014,12 @@
           return !x;
         }
         case "KEYS": return (args[0] && typeof args[0] === "object" && !Array.isArray(args[0])) ? Object.keys(args[0]) : [];
-        case "HAS_KEY": return !!(args[0] && typeof args[0] === "object" && Object.prototype.hasOwnProperty.call(args[0], String(args[1])));
+        case "HAS_KEY": {
+          const hit = !!(args[0] && typeof args[0] === "object" && Object.prototype.hasOwnProperty.call(args[0], String(args[1])));
+          const tName = argNodes && argNodes[0] && argNodes[0].type === "Var" ? argNodes[0].name : null;
+          _lastDictOp = { name: tName, key: String(args[1]), hit };
+          return hit;
+        }
         case "COPY": return _deepClone(args[0]);
         case "SORTED": {
           if (!Array.isArray(args[0])) throw new Error(`Line ${line}: SORTED() expects a list.`);
@@ -985,13 +1114,27 @@
           return o;
         }
         case "Index": {
-          const obj = evalExpr(e.obj);
+          let rGrid = null;
+          let obj;
+          if (e.obj.type === "Index") {
+            const outer = evalExpr(e.obj.obj);
+            const rIdx = evalExpr(e.obj.idx);
+            if (Array.isArray(outer) && typeof rIdx === "number" && Number.isInteger(rIdx) && rIdx >= 0 && rIdx < outer.length) {
+              obj = outer[rIdx];
+              rGrid = rIdx;
+            } else {
+              obj = evalExpr(e.obj);
+            }
+          } else {
+            obj = evalExpr(e.obj);
+          }
           const idx = evalExpr(e.idx);
           if (Array.isArray(obj)) {
             if (typeof idx !== "number" || !Number.isInteger(idx) || idx < 0 || idx >= obj.length) {
               throw new Error(`Line ${e.l}: List index ${_fmtVal(idx)} is out of bounds (length ${obj.length}).`);
             }
-            _lastCmpIndices.push(idx);
+            if (rGrid !== null) _lastGridPos.push([rGrid, idx]);
+            else _lastCmpIndices.push(idx);
             return obj[idx];
           }
           if (typeof obj === "string") {
@@ -1062,7 +1205,7 @@
           if (e.callee.type === "Var") {
             const nm = e.callee.name;
             if (funcs[nm]) return callUserFunc(funcs[nm], args, e.l);
-            if (PS_BI.has(nm.toUpperCase())) return callBuiltin(nm, args, e.l);
+            if (PS_BI.has(nm.toUpperCase())) return callBuiltin(nm, args, e.l, e.args);
             throw new Error(`Line ${e.l}: Unknown function "${nm}".`);
           }
           throw new Error(`Line ${e.l}: Cannot call ${_exprToStr(e.callee)}.`);
@@ -1096,7 +1239,9 @@
           const val = evalExpr(s.val);
           ref.set(val);
           const chg = ref.arrIdx != null ? [ref.arrIdx] : [];
-          recordStep(s.l, "assign", `${ref.name} ← ${_fmtVal(val)}`, { chg });
+          const gridChg = ref.gridPos ? [ref.gridPos] : [];
+          const dictInfo = ref.dictKey != null ? { name: ref.dictName, key: ref.dictKey, hit: false } : null;
+          recordStep(s.l, "assign", `${ref.name} ← ${_fmtVal(val)}`, { chg, gridChg, dictInfo });
           return;
         }
         case "Swap": {
@@ -1107,7 +1252,8 @@
           const chg = [];
           if (ra.arrIdx != null) chg.push(ra.arrIdx);
           if (rb.arrIdx != null) chg.push(rb.arrIdx);
-          recordStep(s.l, "swap", `SWAP ${ra.name} (${_fmtVal(va)}) ↔ ${rb.name} (${_fmtVal(vb)})`, { chg });
+          const swapPair = (ra.arrIdx != null && rb.arrIdx != null && ra.arrIdx !== rb.arrIdx) ? [ra.arrIdx, rb.arrIdx] : null;
+          recordStep(s.l, "swap", `SWAP ${ra.name} (${_fmtVal(va)}) ↔ ${rb.name} (${_fmtVal(vb)})`, { chg, swapPair });
           return;
         }
         case "Print": {
@@ -1456,7 +1602,7 @@
     let statePill = "";
     if (found.length) statePill = `<span class="ac-pill is-found">✓ MATCH</span>`;
     else if (kind === "swap") statePill = `<span class="ac-pill is-chg">⇄ SWAP</span>`;
-    else if (chg.length) statePill = `<span class="ac-pill is-chg">✎ WRITE</span>`;
+    else if (chg.length) statePill = `<span class="ac-pill is-chg">${opts.guided ? "★ UPDATED" : "✎ WRITE"}</span>`;
     else if (hi.length) statePill = `<span class="ac-pill is-cmp">⚖ COMPARE</span>`;
 
     const winPill = win
@@ -1480,7 +1626,7 @@
       const myPtrs = Object.keys(ptrs).filter(p => ptrs[p] === idx);
       const ptrHtml = myPtrs.map(p => `<span class="ac-ptr ${_ptrRoleClass(p)}">${_esc(p)}</span>`).join("");
 
-      return `<div class="ac-slot${isDim ? " is-dim" : ""}">` +
+      return `<div class="ac-slot${isDim ? " is-dim" : ""}" data-idx="${idx}">` +
         `<div class="ac-ptrs">${ptrHtml}</div>` +
         `<div class="${cls}" title="${_esc(name)}[${idx}] = ${_esc(_fmtVal(val))}">` +
           `${glyph ? `<i class="ac-g" aria-hidden="true">${glyph}</i>` : ""}` +
@@ -1506,15 +1652,380 @@
       ? `<div class="ac-note">${_esc(opts.note)}</div>`
       : "";
 
+    const storyHtml = opts.story ? `<div class="ac-story">${_esc(opts.story)}</div>` : "";
     return `<div class="ac-panel${opts.compact ? " is-compact" : ""}">` +
       `<div class="ac-hd">` +
         `<span class="ac-lbl">ARRAY <b>${_esc(name)}</b><em>${arr.length} items</em></span>` +
         `<div class="ac-hright">${winPill}${statePill}</div>` +
       `</div>` +
+      storyHtml +
       `<div class="ac-strip" role="list" aria-label="Array ${_esc(name)} memory cards">${slots}</div>` +
       scalarHtml +
       noteHtml +
     `</div>`;
+  }
+
+
+  /* ---------- 6c. Beginner Guided Abstraction Engine + Multi-Structure Stage + FLIP Swap Arc ---------- */
+  function _arrayDiffIndices(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return null;
+    const diff = [];
+    for (let i = 0; i < a.length; i++) if (!_eq(a[i], b[i])) diff.push(i);
+    return diff;
+  }
+
+  function _isTwoSwap(before, after) {
+    const d = _arrayDiffIndices(before, after);
+    if (!d || d.length !== 2) return null;
+    const p = d[0], q = d[1];
+    if (_eq(after[p], before[q]) && _eq(after[q], before[p])) return [p, q];
+    return null;
+  }
+
+  function _guidedStory(step, prevStep) {
+    if (!step) return "";
+    const st = step.struct;
+    const arr = step.arr;
+    const name = step.arrName || (st && st.name) || "A";
+    const note = String(step.note || "");
+
+    if (step.kind === "swap" && Array.isArray(step.swapPair) && step.swapPair.length === 2 && arr) {
+      const [p, q] = step.swapPair;
+      return `Swapped ${name}[${p}] (${_cardValText(arr[p])}) and ${name}[${q}] (${_cardValText(arr[q])}) into their new spots.`;
+    }
+    if (st && st.kind === "stack" && st.op) {
+      if (st.op === "push") return `Pushed ${_cardValText(st.opVal)} onto the top of ${st.name} (LIFO).`;
+      if (st.op === "pop") return `Popped ${_cardValText(st.opVal)} off the top of ${st.name}.`;
+      if (st.op === "peek") return `Peeked at the top of ${st.name}: ${_cardValText(st.opVal)}.`;
+    }
+    if (st && st.kind === "queue" && st.op) {
+      if (st.op === "enqueue") return `${_cardValText(st.opVal)} joined the rear of ${st.name} (FIFO).`;
+      if (st.op === "dequeue") return `Served ${_cardValText(st.opVal)} from the front of ${st.name}.`;
+    }
+    if (st && st.kind === "matrix") {
+      if (st.gridChg && st.gridChg.length) {
+        const [r, c] = st.gridChg[0];
+        return `Updated grid cell (${r}, ${c}) to ${_cardValText(st.data[r][c])}.`;
+      }
+      if (st.gridHi && st.gridHi.length) {
+        const [r, c] = st.gridHi[0];
+        return `Inspecting grid cell (${r}, ${c}) = ${_cardValText(st.data[r][c])}${step.ok === true ? " — matches!" : step.ok === false ? " — continue scanning." : "."}`;
+      }
+    }
+    if (st && st.kind === "dict" && st.dictKey != null) {
+      if (st.dictHit === true) return `Cache hit! Found key ${st.dictKey} → ${_cardValText(st.data[st.dictKey])} in ${st.name}.`;
+      if (st.dictHit === false && step.kind === "assign") return `Saved ${st.dictKey} → ${_cardValText(st.data[st.dictKey])} in ${st.name}.`;
+    }
+    if (step.found && step.found.length && arr) {
+      const idx = step.found[0];
+      return `Match found at index ${idx} (value ${_cardValText(arr[idx])})!`;
+    }
+    if (step.kind === "cond" && arr && step.hi && step.hi.length >= 2) {
+      const [p, q] = step.hi;
+      return `Comparing ${_cardValText(arr[p])} and ${_cardValText(arr[q])} — ${step.ok ? "condition is TRUE, swapping next." : "already in order, keep moving."}`;
+    }
+    if (step.kind === "cond" && arr && step.hi && step.hi.length === 1) {
+      const p = step.hi[0];
+      const tgt = step.vars && step.vars.target !== undefined ? ` against target ${_cardValText(step.vars.target)}` : "";
+      return `Checking ${name}[${p}] (${_cardValText(arr[p])})${tgt} → ${step.ok ? "TRUE" : "FALSE"}.`;
+    }
+    if (arr && step.ptrs && prevStep && prevStep.ptrs) {
+      const wNow = _activeWindow(step.ptrs, arr.length);
+      const wPrev = _activeWindow(prevStep.ptrs, arr.length);
+      if (wNow && wPrev && (wNow.lo !== wPrev.lo || wNow.hi !== wPrev.hi)) {
+        const dir = wNow.lo > wPrev.lo ? "left half eliminated" : "right half eliminated";
+        return `Search window narrowed to [${wNow.lo} … ${wNow.hi}] — ${dir}.`;
+      }
+    }
+    if (step.kind === "print") return `Output: ${note.replace(/^PRINT\s*/i, "")}`;
+    if (step.kind === "return") return `Returning ${note.replace(/^RETURN\s*/i, "")} to the caller.`;
+    if (step.kind === "call") return `Calling ${note.replace(/^CALL\s*/i, "")}.`;
+    return note || "Stepping forward.";
+  }
+
+  function _isBookkeepingStep(step, prevStep) {
+    if (!step) return false;
+    if (step.kind === "loop") return true;
+    const n = String(step.note || "");
+    if (step.kind === "assign" && (!step.chg || !step.chg.length)) {
+      /* Keep initial array/structure creation */
+      if (step.arr && (!prevStep || !prevStep.arr)) return false;
+      if (step.struct && (!prevStep || !prevStep.struct)) return false;
+      /* Keep Binary Search window shifts (low/high/left/right/mid) */
+      if (/^(?:low|high|lo|hi|left|right|mid|minIdx|maxVal|big|best|ans|idx)\s*(?:←|=)/i.test(n)) return false;
+      /* Fold temp / swap buffer / routine loop counter increments */
+      if (/^(?:temp|tmp|t|swap|i|j|k|n|count)\s*(?:←|=)/i.test(n)) return true;
+    }
+    if (step.kind === "cond" && (!step.hi || !step.hi.length) && !(step.struct && step.struct.gridHi && step.struct.gridHi.length) && !(step.struct && step.struct.dictKey != null)) {
+      if (/^(?:WHILE|FOR)\b/i.test(n) && step.ok === true) return true;
+      if (/^(?:i|j|k)\s*(?:<|<=|≤|>|>=|≥)/i.test(n) && step.ok === true) return true;
+    }
+    return false;
+  }
+
+  function buildGuidedSteps(rawSteps) {
+    if (!Array.isArray(rawSteps) || !rawSteps.length) return [];
+    const guided = [];
+    let i = 0;
+
+    while (i < rawSteps.length) {
+      const cur = rawSteps[i];
+      const prevRaw = i > 0 ? rawSteps[i - 1] : null;
+      const baseArr = prevRaw && prevRaw.arr ? prevRaw.arr : (guided.length && guided[guided.length - 1].arr ? guided[guided.length - 1].arr : null);
+
+      /* 1. Detect multi-step temp swap (e.g. t = A[j]; A[j] = A[j+1]; A[j+1] = t) and collapse into 1 clean visual swap */
+      let collapsedSwap = false;
+      if (baseArr && cur.arr) {
+        const curDiff = _arrayDiffIndices(baseArr, cur.arr);
+        const startsTemp = cur.kind === "assign" && (!cur.chg || !cur.chg.length) && /^(?:temp|tmp|t)\s*(?:←|=)/i.test(String(cur.note || ""));
+        const startsHalfWrite = curDiff && curDiff.length === 1;
+        if (startsTemp || startsHalfWrite) {
+          for (let look = 1; look <= 4 && i + look < rawSteps.length; look++) {
+            const cand = rawSteps[i + look];
+            if (!cand.arr) break;
+            const pair = _isTwoSwap(baseArr, cand.arr);
+            if (pair) {
+              const merged = Object.assign({}, cand, {
+                kind: "swap",
+                swapPair: pair,
+                chg: pair.slice(),
+                hi: [],
+                found: [],
+                rawIdx: i + look,
+                guided: true
+              });
+              merged.story = _guidedStory(merged, guided[guided.length - 1] || prevRaw);
+              guided.push(merged);
+              i += look + 1;
+              collapsedSwap = true;
+              break;
+            }
+          }
+        }
+      }
+      if (collapsedSwap) continue;
+
+      /* 2. Explicit SWAP or single-step 2-element swap */
+      if (cur.kind === "swap" || (baseArr && cur.arr && _isTwoSwap(baseArr, cur.arr))) {
+        const pair = cur.swapPair || (baseArr && cur.arr ? _isTwoSwap(baseArr, cur.arr) : null);
+        const beat = Object.assign({}, cur, {
+          kind: "swap",
+          swapPair: pair,
+          chg: pair ? pair.slice() : (cur.chg || []),
+          rawIdx: i,
+          guided: true
+        });
+        beat.story = _guidedStory(beat, guided[guided.length - 1] || prevRaw);
+        guided.push(beat);
+        i++;
+        continue;
+      }
+
+      /* 3. Fold noisy bookkeeping steps when not the very last step */
+      const isLast = i === rawSteps.length - 1;
+      if (!isLast && _isBookkeepingStep(cur, prevRaw)) {
+        i++;
+        continue;
+      }
+
+      const beat = Object.assign({}, cur, { rawIdx: i, guided: true });
+      beat.story = _guidedStory(beat, guided[guided.length - 1] || prevRaw);
+      guided.push(beat);
+      i++;
+    }
+
+    if (!guided.length) {
+      const last = Object.assign({}, rawSteps[rawSteps.length - 1], { rawIdx: rawSteps.length - 1, guided: true });
+      last.story = _guidedStory(last, null);
+      guided.push(last);
+    }
+    guided.forEach((g, idx) => { g.guidedIdx = idx; });
+    return guided;
+  }
+
+  function mapRawToGuided(guidedSteps, rawIdx) {
+    if (!Array.isArray(guidedSteps) || !guidedSteps.length) return 0;
+    let best = 0;
+    for (let i = 0; i < guidedSteps.length; i++) {
+      if (guidedSteps[i].rawIdx <= rawIdx) best = i;
+      else break;
+    }
+    return best;
+  }
+
+  function mapGuidedToRaw(guidedSteps, gIdx) {
+    if (!Array.isArray(guidedSteps) || !guidedSteps.length) return 0;
+    const clamped = Math.max(0, Math.min(guidedSteps.length - 1, gIdx | 0));
+    return guidedSteps[clamped].rawIdx != null ? guidedSteps[clamped].rawIdx : clamped;
+  }
+
+  /* ---------- Interactive Structure Renderers (Array, Stack, Queue, Matrix, Dict) ---------- */
+  function _stackHtml(st, opts) {
+    const items = Array.isArray(st.data) ? st.data : [];
+    const op = st.op || "";
+    const pill = op === "push" ? `<span class="ac-pill is-found">⬆ PUSH ${_esc(_cardValText(st.opVal))}</span>`
+      : op === "pop" ? `<span class="ac-pill is-chg">⬇ POP ${_esc(_cardValText(st.opVal))}</span>`
+      : op === "peek" ? `<span class="ac-pill is-cmp">◉ PEEK</span>` : "";
+
+    const body = items.length
+      ? items.slice().reverse().map((v, revIdx) => {
+          const idx = items.length - 1 - revIdx;
+          const isTop = revIdx === 0;
+          const stateCls = isTop && op === "push" ? " is-found" : isTop && op === "peek" ? " is-cmp" : "";
+          return `<div class="st-row${isTop ? " is-top" : ""}">` +
+            `<span class="st-idx">${idx}</span>` +
+            `<div class="ac-box st-item${stateCls}"><span class="ac-val">${_esc(_cardValText(v))}</span></div>` +
+            `<span class="st-tag">${isTop ? '<span class="ac-ptr p-mid">← TOP</span>' : ""}</span>` +
+          `</div>`;
+        }).join("")
+      : `<div class="st-empty">Stack is empty</div>`;
+
+    const storyHtml = opts.story ? `<div class="ac-story">${_esc(opts.story)}</div>` : "";
+    return `<div class="ac-panel${opts.compact ? " is-compact" : ""}">` +
+      `<div class="ac-hd"><span class="ac-lbl">STACK (LIFO) <b>${_esc(st.name)}</b><em>${items.length} item${items.length === 1 ? "" : "s"}</em></span><div class="ac-hright">${pill}</div></div>` +
+      storyHtml +
+      `<div class="st-tower" role="list" aria-label="Stack ${_esc(st.name)}">${body}</div>` +
+    `</div>`;
+  }
+
+  function _queueHtml(st, opts) {
+    const items = Array.isArray(st.data) ? st.data : [];
+    const op = st.op || "";
+    const pill = op === "enqueue" ? `<span class="ac-pill is-found">➡ ENQUEUE ${_esc(_cardValText(st.opVal))}</span>`
+      : op === "dequeue" ? `<span class="ac-pill is-chg">⬅ DEQUEUE ${_esc(_cardValText(st.opVal))}</span>` : "";
+
+    const body = items.length
+      ? items.map((v, idx) => {
+          const isFront = idx === 0, isRear = idx === items.length - 1;
+          const stateCls = isRear && op === "enqueue" ? " is-found" : isFront ? " is-cmp" : "";
+          const ptrs = (isFront ? `<span class="ac-ptr p-lo">FRONT</span>` : "") +
+                       (isRear ? `<span class="ac-ptr p-hi">REAR</span>` : "");
+          return `<div class="ac-slot" data-idx="${idx}">` +
+            `<div class="ac-ptrs">${ptrs}</div>` +
+            `<div class="ac-box${stateCls}"><span class="ac-val">${_esc(_cardValText(v))}</span></div>` +
+            `<span class="ac-idx">${idx}</span>` +
+          `</div>`;
+        }).join("")
+      : `<div class="st-empty">Queue is empty</div>`;
+
+    const storyHtml = opts.story ? `<div class="ac-story">${_esc(opts.story)}</div>` : "";
+    return `<div class="ac-panel${opts.compact ? " is-compact" : ""}">` +
+      `<div class="ac-hd"><span class="ac-lbl">QUEUE (FIFO) <b>${_esc(st.name)}</b><em>${items.length} waiting</em></span><div class="ac-hright">${pill}</div></div>` +
+      storyHtml +
+      `<div class="qu-lane"><span class="qu-end">OUT ←</span><div class="ac-strip qu-strip" role="list" aria-label="Queue ${_esc(st.name)}">${body}</div><span class="qu-end">← IN</span></div>` +
+    `</div>`;
+  }
+
+  function _matrixHtml(st, opts) {
+    const rows = Array.isArray(st.data) ? st.data : [];
+    const cols = rows.length ? rows[0].length : 0;
+    const hiSet = new Set((st.gridHi || []).map(p => p[0] + "," + p[1]));
+    const chgSet = new Set((st.gridChg || []).map(p => p[0] + "," + p[1]));
+    const pill = chgSet.size ? `<span class="ac-pill is-chg">✎ UPDATE</span>` : hiSet.size ? `<span class="ac-pill is-cmp">⚖ SCAN CELL</span>` : "";
+    const storyHtml = opts.story ? `<div class="ac-story">${_esc(opts.story)}</div>` : "";
+
+    let grid = `<div class="mx-grid" style="--mc:${cols}">`;
+    grid += `<span class="mx-hd">r\\c</span>`;
+    for (let c = 0; c < cols; c++) grid += `<span class="mx-hd">${c}</span>`;
+    for (let r = 0; r < rows.length; r++) {
+      grid += `<span class="mx-hd">${r}</span>`;
+      for (let c = 0; c < cols; c++) {
+        const k = r + "," + c;
+        const cls = chgSet.has(k) ? " is-chg" : hiSet.has(k) ? " is-cmp" : "";
+        grid += `<div class="ac-box mx-cell${cls}" title="${_esc(st.name)}[${r}][${c}] = ${_esc(_fmtVal(rows[r][c]))}"><span class="ac-val">${_esc(_cardValText(rows[r][c]))}</span></div>`;
+      }
+    }
+    grid += `</div>`;
+
+    return `<div class="ac-panel${opts.compact ? " is-compact" : ""}">` +
+      `<div class="ac-hd"><span class="ac-lbl">2D GRID <b>${_esc(st.name)}</b><em>${rows.length}×${cols}</em></span><div class="ac-hright">${pill}</div></div>` +
+      storyHtml + grid +
+    `</div>`;
+  }
+
+  function _dictHtml(st, opts) {
+    const obj = st.data || {};
+    const keys = Object.keys(obj);
+    const pill = st.dictHit === true ? `<span class="ac-pill is-found">✓ CACHE HIT</span>`
+      : st.dictKey != null ? `<span class="ac-pill is-chg">✎ STORED</span>` : "";
+    const storyHtml = opts.story ? `<div class="ac-story">${_esc(opts.story)}</div>` : "";
+    const cards = keys.length
+      ? keys.map(k => {
+          const act = String(st.dictKey) === k;
+          const cls = act ? (st.dictHit ? " is-found" : " is-chg") : "";
+          return `<div class="dc-card${cls}"><span class="dc-k">${_esc(k)}</span><span class="dc-arr">→</span><b class="dc-v">${_esc(_cardValText(obj[k]))}</b></div>`;
+        }).join("")
+      : `<div class="st-empty">Map is empty</div>`;
+
+    return `<div class="ac-panel${opts.compact ? " is-compact" : ""}">` +
+      `<div class="ac-hd"><span class="ac-lbl">MAP <b>${_esc(st.name)}</b><em>${keys.length} key${keys.length === 1 ? "" : "s"}</em></span><div class="ac-hright">${pill}</div></div>` +
+      storyHtml + `<div class="dc-grid">${cards}</div>` +
+    `</div>`;
+  }
+
+  function structureStageHtml(opts) {
+    if (!opts) return "";
+    const step = opts.step || opts;
+    const mode = opts.mode || "hood";
+    const story = mode === "guided" ? (opts.story || step.story || "") : "";
+    const st = step.struct;
+
+    if (st && st.kind === "stack") return _stackHtml(st, { compact: opts.compact, story });
+    if (st && st.kind === "queue") return _queueHtml(st, { compact: opts.compact, story });
+    if (st && st.kind === "matrix") return _matrixHtml(st, { compact: opts.compact, story });
+    if (st && st.kind === "dict") return _dictHtml(st, { compact: opts.compact, story });
+
+    const arr = step.arr || (st && st.data) || opts.arr;
+    if (!Array.isArray(arr) || !arr.length) return "";
+    return arrayCardsHtml({
+      arr,
+      arrName: step.arrName || (st && st.name) || opts.arrName || "A",
+      hi: step.hi || opts.hi || [],
+      chg: step.chg || opts.chg || [],
+      found: step.found || opts.found || [],
+      kind: step.kind || opts.kind || "",
+      ptrs: step.ptrs || opts.ptrs || {},
+      vars: step.vars || opts.vars || {},
+      showScalars: opts.showScalars !== false,
+      compact: !!opts.compact,
+      story,
+      guided: mode === "guided"
+    });
+  }
+
+  /* True FLIP Card-Swap Arc Animation (respects calm() / prefers-reduced-motion) */
+  function animateStage(containerEl, prevStep, nextStep) {
+    if (!containerEl || !nextStep) return;
+    const reduced = (typeof global.calm === "function" && global.calm()) ||
+      (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (reduced) return;
+
+    let pair = Array.isArray(nextStep.swapPair) && nextStep.swapPair.length === 2 ? nextStep.swapPair : null;
+    if (!pair && prevStep && prevStep.arr && nextStep.arr) {
+      pair = _isTwoSwap(prevStep.arr, nextStep.arr);
+    }
+    if (pair) {
+      const slotA = containerEl.querySelector(`.ac-slot[data-idx="${pair[0]}"] .ac-box`);
+      const slotB = containerEl.querySelector(`.ac-slot[data-idx="${pair[1]}"] .ac-box`);
+      if (slotA && slotB && typeof slotA.animate === "function") {
+        const rA = slotA.getBoundingClientRect();
+        const rB = slotB.getBoundingClientRect();
+        const dx = rB.left - rA.left;
+        if (Math.abs(dx) > 4) {
+          slotA.animate([
+            { transform: `translate(${dx}px, 0px) scale(1)`, zIndex: 4 },
+            { transform: `translate(${dx / 2}px, -22px) scale(1.07)`, zIndex: 4 },
+            { transform: `translate(0px, -3px) scale(1)`, zIndex: 2 }
+          ], { duration: 420, easing: "cubic-bezier(.22,.61,.36,1)" });
+
+          slotB.animate([
+            { transform: `translate(${-dx}px, 0px) scale(1)`, zIndex: 3 },
+            { transform: `translate(${-dx / 2}px, 16px) scale(0.95)`, zIndex: 3 },
+            { transform: `translate(0px, -3px) scale(1)`, zIndex: 2 }
+          ], { duration: 420, easing: "cubic-bezier(.22,.61,.36,1)" });
+        }
+      }
+    }
   }
 
   /* ---------- 7. Question Type `pseudo` UI, Runner & Grading ---------- */
@@ -1758,6 +2269,11 @@
     explainLine: pseudoExplainLine,
     fmtVal: _fmtVal,
     arrayCardsHtml,
+    structureStageHtml,
+    buildGuidedSteps,
+    mapRawToGuided,
+    mapGuidedToRaw,
+    animateStage,
     isPseudoLang
   };
   global.pseudoHighlight = pseudoHighlight;

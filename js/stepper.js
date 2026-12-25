@@ -1,0 +1,421 @@
+/* ==========================================================================
+   v2.6.6 - Embeddable Interactive Algorithm Stepper Windows
+            Supports q.stepper (on Quiz questions) and { kind:"stepper" }
+            inside Lesson (teach) pages. Live execution via Pseudo.run(),
+            UNDER THE HOOD (default) <-> GUIDED beginner abstraction switch,
+            interactive input presets, FLIP card-swap arc motion, scrubber,
+            and optional Predict-Next active recall checkpoints.
+   ========================================================================== */
+(function (global) {
+  "use strict";
+
+  const ST_SPEEDS = [
+    { label: "½×", ms: 1350 },
+    { label: "1×", ms: 780 },
+    { label: "2×", ms: 320 }
+  ];
+
+  let _stTimer = null;
+  let _stPrevStep = null;
+
+  function _stStopTimer() {
+    if (_stTimer) {
+      clearInterval(_stTimer);
+      _stTimer = null;
+    }
+  }
+
+  function _stKey(q) {
+    return (q && (q.id || q.question || q.title)) || "st";
+  }
+
+  function _stCfg(q) {
+    if (!q) return null;
+    if (q.stepper && typeof q.stepper === "object") return q.stepper;
+    if (q.type === "teach" && Array.isArray(q.parts)) {
+      const p = q.parts.find(x => x && x.kind === "stepper" && x.stepper);
+      if (p) return p.stepper;
+    }
+    return null;
+  }
+
+  function _applyPreset(cfg, presetIdx) {
+    let code = String(cfg.code || "");
+    const presets = Array.isArray(cfg.presets) ? cfg.presets : [];
+    const pr = presets[presetIdx];
+    if (!pr) return code;
+    if (typeof pr.code === "string") return pr.code;
+    if (pr.vars && typeof pr.vars === "object") {
+      Object.keys(pr.vars).forEach(k => {
+        const valStr = typeof pr.vars[k] === "string" ? pr.vars[k] : JSON.stringify(pr.vars[k]);
+        const re = new RegExp(`^([ \\t]*${k.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}[ \\t]*(?:←|<-|=)[ \\t]*)(.+)$`, "m");
+        if (re.test(code)) code = code.replace(re, `$1${valStr}`);
+      });
+    }
+    return code;
+  }
+
+  function _stBuild(cfg, st) {
+    const code = _applyPreset(cfg, st.preset);
+    const run = typeof Pseudo !== "undefined" ? Pseudo.run(code, { structure: cfg.structure || undefined }) : null;
+    const rawSteps = (run && run.steps) || [];
+    const guidedSteps = (typeof Pseudo !== "undefined" && typeof Pseudo.buildGuidedSteps === "function")
+      ? Pseudo.buildGuidedSteps(rawSteps)
+      : rawSteps;
+    st.code = code;
+    st.res = run;
+    st.rawSteps = rawSteps;
+    st.guidedSteps = guidedSteps;
+    st.step = 0;
+    st.ask = null;
+    st.askDone = {};
+    st.askFb = "";
+  }
+
+  function _stEnsure(q, R) {
+    const cfg = _stCfg(q);
+    if (!cfg) return null;
+    const key = _stKey(q);
+    if (!R.ui.st || R.ui.st.key !== key) {
+      _stStopTimer();
+      _stPrevStep = null;
+      const initMode = cfg.mode === "guided" ? "guided" : "hood";
+      R.ui.st = {
+        key,
+        mode: initMode,
+        preset: 0,
+        sp: 1,
+        codeOpen: initMode === "hood",
+        playing: false,
+        step: 0,
+        ask: null,
+        askDone: {},
+        askFb: ""
+      };
+      _stBuild(cfg, R.ui.st);
+    }
+    return R.ui.st;
+  }
+
+  function _stSteps(st) {
+    return st.mode === "guided" ? st.guidedSteps : st.rawSteps;
+  }
+
+  function _stMaybePredict(cfg, st, nextIdx) {
+    if (!cfg.predict || st.askDone[nextIdx]) return null;
+    const list = _stSteps(st);
+    const cur = list[st.step];
+    const nxt = list[nextIdx];
+    if (!cur || !nxt) return null;
+
+    /* 1. Swap prediction right after an array comparison */
+    if (cur.kind === "cond" && cur.arr && cur.hi && cur.hi.length >= 2) {
+      const [p, q] = cur.hi;
+      const willSwap = nxt.kind === "swap" || !!(nxt.swapPair);
+      return {
+        idx: nextIdx,
+        q: `Comparing ${cur.arr[p]} and ${cur.arr[q]} — what happens next?`,
+        options: ["Swap them", "Keep them as they are"],
+        answer: willSwap ? 0 : 1
+      };
+    }
+
+    /* 2. Binary Search half prediction */
+    if (cur.kind === "cond" && cur.arr && cur.ptrs && cur.ptrs.low != null && cur.ptrs.high != null && cur.ptrs.mid != null && nxt.ptrs) {
+      if (nxt.found && nxt.found.length) return null;
+      if (nxt.ptrs.low > cur.ptrs.low) {
+        return {
+          idx: nextIdx,
+          q: `After checking A[${cur.ptrs.mid}] (${cur.arr[cur.ptrs.mid]}), which half stays active?`,
+          options: ["Left half", "Right half"],
+          answer: 1
+        };
+      }
+      if (nxt.ptrs.high < cur.ptrs.high) {
+        return {
+          idx: nextIdx,
+          q: `After checking A[${cur.ptrs.mid}] (${cur.arr[cur.ptrs.mid]}), which half stays active?`,
+          options: ["Left half", "Right half"],
+          answer: 0
+        };
+      }
+    }
+    return null;
+  }
+
+  function _stCodeHtml(st, curStep) {
+    const lines = String(st.code || "").split("\n");
+    const curL = curStep ? curStep.l : 0;
+    const rows = lines.map((ln, idx) => {
+      const n = idx + 1;
+      const on = n === curL;
+      const hl = typeof pseudoHighlight === "function" ? pseudoHighlight(ln) : esc(ln);
+      return `<div class="cl${on ? " sel" : ""}"><i class="ln">${n}</i><span class="cc">${hl || " "}</span></div>`;
+    }).join("");
+    return `<div class="codebox stw-code"><div class="chd">PSEUDOCODE${curL ? " · LINE " + curL : ""}</div><div class="csc"><div class="cp">${rows}</div></div></div>`;
+  }
+
+  function _stInnerHtml(cfg, st) {
+    const list = _stSteps(st);
+    const total = list.length;
+    const cur = total ? list[Math.max(0, Math.min(total - 1, st.step))] : null;
+    const isGuided = st.mode === "guided";
+
+    const presets = Array.isArray(cfg.presets) && cfg.presets.length
+      ? `<div class="stw-pres">${cfg.presets.map((p, i) =>
+          `<button type="button" class="stw-pre${st.preset === i ? " on" : ""}" data-a="st:pre:${i}">${esc(p.label || ("Case " + (i + 1)))}</button>`
+        ).join("")}</div>`
+      : "";
+
+    const stageHtml = cur && typeof Pseudo !== "undefined" && typeof Pseudo.structureStageHtml === "function"
+      ? Pseudo.structureStageHtml({ step: cur, mode: st.mode, showScalars: true, compact: true })
+      : `<div class="lb-hint">Press play to step through this algorithm.</div>`;
+
+    const noteBar = !isGuided && cur && cur.note
+      ? `<div class="ps-tnote stw-note">${esc(cur.note)}</div>`
+      : "";
+
+    const codeSection = isGuided
+      ? `<div class="stw-peek-row"><button type="button" class="stw-peek" data-a="st:code">${st.codeOpen ? "Hide pseudocode ▴" : "Peek at pseudocode ▾"}</button></div>${st.codeOpen ? _stCodeHtml(st, cur) : ""}`
+      : _stCodeHtml(st, cur);
+
+    const askHtml = st.ask
+      ? `<div class="stw-ask"><div class="stw-aq">${esc(st.ask.q)}</div><div class="stw-ao">${st.ask.options.map((o, i) =>
+          `<button type="button" class="stw-abtn" data-a="st:ans:${i}">${esc(o)}</button>`
+        ).join("")}</div></div>`
+      : (st.askFb ? `<div class="stw-afb">${esc(st.askFb)}</div>` : "");
+
+    const scrubHtml = total > 1
+      ? `<div class="stw-scw"><input type="range" class="ab-scrub" min="0" max="${total - 1}" value="${st.step}" data-st-scrub="1" aria-label="Algorithm step scrubber"></div>`
+      : "";
+
+    return `<div class="stw-hd">` +
+        `<div class="stw-title"><span class="stw-badge">${esc(cfg.badge || "STEPPER")}</span>${cfg.title ? `<b>${esc(cfg.title)}</b>` : ""}</div>` +
+        `<div class="ab-tog" role="group" aria-label="View detail level">` +
+          `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="st:mode:hood">UNDER THE HOOD</button>` +
+          `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="st:mode:guided">GUIDED</button>` +
+        `</div>` +
+      `</div>` +
+      presets +
+      `<div class="stw-stage" id="stw-stage">${stageHtml}</div>` +
+      noteBar +
+      askHtml +
+      codeSection +
+      scrubHtml +
+      `<div class="stw-ctrl">` +
+        `<button type="button" class="stw-cbtn" data-a="st:rst" aria-label="Restart">⏮</button>` +
+        `<button type="button" class="stw-cbtn" data-a="st:prev" aria-label="Previous step"${st.step <= 0 ? " disabled" : ""}>‹</button>` +
+        `<button type="button" class="stw-cbtn pri" data-a="st:play" aria-label="${st.playing ? "Pause" : "Play"}">${st.playing ? "❚❚ PAUSE" : (total && st.step >= total - 1 ? "↻ REPLAY" : "▶ PLAY")}</button>` +
+        `<button type="button" class="stw-cbtn" data-a="st:next" aria-label="Next step"${st.step >= total - 1 ? " disabled" : ""}>›</button>` +
+        `<button type="button" class="stw-cbtn sp" data-a="st:spd" aria-label="Playback speed">${ST_SPEEDS[st.sp].label}</button>` +
+        `<span class="stw-cnt">${total ? (st.step + 1) + " / " + total : "0 / 0"}</span>` +
+      `</div>`;
+  }
+
+  function stepperCard(q, R) {
+    const cfg = _stCfg(q);
+    if (!cfg) return "";
+    if (R && R.mode === "exam" && !cfg.examVisible) return "";
+    const st = _stEnsure(q, R);
+    if (!st) return "";
+    return `<div class="card stw-box" id="stw-box">${_stInnerHtml(cfg, st)}</div>`;
+  }
+
+  function _stRepaint(q, R, animate) {
+    const box = $("stw-box");
+    const cfg = _stCfg(q);
+    if (!box || !cfg || !R.ui.st) return;
+    const st = R.ui.st;
+    const list = _stSteps(st);
+    const cur = list[st.step] || null;
+    box.innerHTML = _stInnerHtml(cfg, st);
+    if (animate && typeof Pseudo !== "undefined" && typeof Pseudo.animateStage === "function") {
+      Pseudo.animateStage($("stw-stage"), _stPrevStep, cur);
+    }
+    _stPrevStep = cur;
+  }
+
+  function _stStartPlay(q, R) {
+    const cfg = _stCfg(q);
+    const st = R.ui.st;
+    if (!cfg || !st) return;
+    const list = _stSteps(st);
+    if (!list.length) return;
+    if (st.step >= list.length - 1) {
+      st.step = 0;
+      st.ask = null;
+      st.askDone = {};
+      st.askFb = "";
+      _stPrevStep = list[0];
+    }
+    _stStopTimer();
+    st.playing = true;
+    _stRepaint(q, R, false);
+    _stTimer = setInterval(() => {
+      if (!global.S || global.S.scr !== "q" || global.S.run !== R || !$("stw-box")) {
+        _stStopTimer();
+        st.playing = false;
+        return;
+      }
+      const curList = _stSteps(st);
+      if (st.step >= curList.length - 1) {
+        _stStopTimer();
+        st.playing = false;
+        _stRepaint(q, R, false);
+        return;
+      }
+      const nextIdx = st.step + 1;
+      const pred = _stMaybePredict(cfg, st, nextIdx);
+      if (pred) {
+        _stStopTimer();
+        st.playing = false;
+        st.ask = pred;
+        st.askFb = "";
+        _stRepaint(q, R, false);
+        return;
+      }
+      st.step = nextIdx;
+      st.askFb = "";
+      _stRepaint(q, R, true);
+    }, ST_SPEEDS[st.sp].ms);
+  }
+
+  function stepperAct(v) {
+    const R = global.S && global.S.run;
+    const q = typeof global.curQ === "function" ? global.curQ() : null;
+    if (!R || !q) return;
+    const cfg = _stCfg(q);
+    if (!cfg) return;
+    const st = _stEnsure(q, R);
+    const list = _stSteps(st);
+
+    if (v === "rst") {
+      _stStopTimer();
+      st.playing = false;
+      st.step = 0;
+      st.ask = null;
+      st.askDone = {};
+      st.askFb = "";
+      _stPrevStep = list[0] || null;
+      _stRepaint(q, R, false);
+      return;
+    }
+    if (v === "prev") {
+      _stStopTimer();
+      st.playing = false;
+      st.ask = null;
+      st.askFb = "";
+      st.step = Math.max(0, st.step - 1);
+      _stRepaint(q, R, false);
+      return;
+    }
+    if (v === "next") {
+      _stStopTimer();
+      st.playing = false;
+      if (st.step >= list.length - 1) return;
+      const nextIdx = st.step + 1;
+      const pred = _stMaybePredict(cfg, st, nextIdx);
+      if (pred) {
+        st.ask = pred;
+        st.askFb = "";
+        _stRepaint(q, R, false);
+        return;
+      }
+      st.step = nextIdx;
+      st.askFb = "";
+      _stRepaint(q, R, true);
+      return;
+    }
+    if (v === "play") {
+      if (st.playing) {
+        _stStopTimer();
+        st.playing = false;
+        _stRepaint(q, R, false);
+      } else {
+        st.ask = null;
+        _stStartPlay(q, R);
+      }
+      return;
+    }
+    if (v === "spd") {
+      st.sp = (st.sp + 1) % ST_SPEEDS.length;
+      if (st.playing) _stStartPlay(q, R);
+      else _stRepaint(q, R, false);
+      return;
+    }
+    if (v === "code") {
+      st.codeOpen = !st.codeOpen;
+      _stRepaint(q, R, false);
+      return;
+    }
+    if (v.startsWith("mode:")) {
+      const nextMode = v.slice(5) === "guided" ? "guided" : "hood";
+      if (nextMode === st.mode) return;
+      _stStopTimer();
+      st.playing = false;
+      st.ask = null;
+      st.askFb = "";
+      if (nextMode === "guided") {
+        st.step = Pseudo.mapRawToGuided(st.guidedSteps, st.step);
+        st.codeOpen = false;
+      } else {
+        st.step = Pseudo.mapGuidedToRaw(st.guidedSteps, st.step);
+        st.codeOpen = true;
+      }
+      st.mode = nextMode;
+      _stPrevStep = _stSteps(st)[st.step] || null;
+      _stRepaint(q, R, false);
+      return;
+    }
+    if (v.startsWith("pre:")) {
+      const idx = +v.slice(4);
+      _stStopTimer();
+      st.playing = false;
+      st.preset = idx;
+      _stBuild(cfg, st);
+      _stPrevStep = _stSteps(st)[0] || null;
+      _stRepaint(q, R, false);
+      return;
+    }
+    if (v.startsWith("ans:")) {
+      const pick = +v.slice(4);
+      if (!st.ask) return;
+      const ok = pick === st.ask.answer;
+      const targetIdx = st.ask.idx;
+      st.askDone[targetIdx] = 1;
+      st.askFb = ok
+        ? "✓ Spot on! Watch it happen."
+        : `Not quite — it's "${st.ask.options[st.ask.answer]}". Watch why:`;
+      st.ask = null;
+      st.step = targetIdx;
+      _stRepaint(q, R, true);
+      return;
+    }
+  }
+
+  function stepperCheck(cfg) {
+    if (!cfg || typeof cfg !== "object") return "stepper must be an object";
+    if (typeof cfg.code !== "string" || !cfg.code.trim()) return "stepper needs pseudocode in `code`";
+    return null;
+  }
+
+  /* Range scrubber live input inside #stw-box */
+  document.addEventListener("input", e => {
+    const el = e.target;
+    if (!el || !el.dataset || !el.dataset.stScrub) return;
+    const R = global.S && global.S.run;
+    const q = typeof global.curQ === "function" ? global.curQ() : null;
+    if (!R || !q || !R.ui.st) return;
+    _stStopTimer();
+    R.ui.st.playing = false;
+    R.ui.st.ask = null;
+    R.ui.st.askFb = "";
+    R.ui.st.step = +el.value;
+    _stRepaint(q, R, false);
+  });
+
+  global.stepperCard = stepperCard;
+  global.stepperAct = stepperAct;
+  global.stepperCheck = stepperCheck;
+  global.stepperStop = _stStopTimer;
+})(window);

@@ -1,0 +1,194 @@
+{
+  "title": "Algorithm Steppers & Structures",
+  "chapter": "Computer science",
+  "description": "Interactive algorithm steppers with Under the Hood / Guided modes, visual card swaps, stacks, queues, and live pseudocode tests.",
+  "difficulty": "medium",
+  "level": "Level 1",
+  "topic": "Computer science",
+  "timerType": "wholeQuiz",
+  "totalTime": 600,
+  "confidence": false,
+  "instructions": [
+    "In Study mode, steppers start UNDER THE HOOD so you see every memory write — tap GUIDED anytime to watch clean visual card swaps and plain-English explanations.",
+    "Try switching input presets inside the stepper windows to explore edge cases."
+  ],
+  "questions": [
+    {
+      "id": "qt35-1",
+      "type": "single",
+      "marks": 1,
+      "question": "Step through the Bubble Sort pass below (try switching between **UNDER THE HOOD** and **GUIDED**). After the very first swap completes, what order are the cards in?",
+      "stepper": {
+        "title": "Bubble Sort — 3-line temp swap vs. Guided visual swap",
+        "badge": "ARRAY CARDS",
+        "mode": "hood",
+        "predict": true,
+        "code": "// Switch to GUIDED to see the 3-line temp swap as one smooth card swap\nA ← [6, 2, 9, 1]\nFOR i ← 0 TO 2 DO\n  FOR j ← 0 TO 2 - i DO\n    IF A[j] > A[j + 1] THEN\n      temp ← A[j]\n      A[j] ← A[j + 1]\n      A[j + 1] ← temp\n    END IF\n  END FOR\nEND FOR",
+        "presets": [
+          {
+            "label": "Unsorted [6, 2, 9, 1]",
+            "vars": {
+              "A": "[6, 2, 9, 1]"
+            }
+          },
+          {
+            "label": "Already sorted [1, 2, 6, 9]",
+            "vars": {
+              "A": "[1, 2, 6, 9]"
+            }
+          },
+          {
+            "label": "Reversed [9, 6, 2, 1]",
+            "vars": {
+              "A": "[9, 6, 2, 1]"
+            }
+          }
+        ]
+      },
+      "options": [
+        "[2, 6, 9, 1]",
+        "[6, 2, 1, 9]",
+        "[1, 2, 6, 9]",
+        "[2, 9, 6, 1]"
+      ],
+      "correct": 0,
+      "hint": "Look at the first comparison between index 0 (6) and index 1 (2).",
+      "explanation": "6 > 2, so the first swap exchanges indices 0 and 1, giving [2, 6, 9, 1]. In UNDER THE HOOD mode you see all three writes using `temp`; in GUIDED mode those three lines collapse into one clean card swap."
+    },
+    {
+      "id": "qt35-2",
+      "type": "numeric",
+      "marks": 1,
+      "question": "Watch the Binary Search stepper narrow the `[low … high]` window to find `target = 28`. At which **index** is `28` found?",
+      "stepper": {
+        "title": "Binary Search — shrinking [low … high] window",
+        "badge": "BINARY SEARCH",
+        "mode": "hood",
+        "predict": true,
+        "code": "A ← [2, 5, 9, 14, 21, 28, 35, 42]\ntarget ← 28\nlow ← 0\nhigh ← LENGTH(A) - 1\nfoundIdx ← -1\nWHILE low ≤ high DO\n  mid ← (low + high) DIV 2\n  IF A[mid] = target THEN\n    foundIdx ← mid\n    BREAK\n  ELSE IF A[mid] < target THEN\n    low ← mid + 1\n  ELSE\n    high ← mid - 1\n  END IF\nEND WHILE",
+        "presets": [
+          {
+            "label": "Find 28",
+            "vars": {
+              "target": "28"
+            }
+          },
+          {
+            "label": "Find 5",
+            "vars": {
+              "target": "5"
+            }
+          },
+          {
+            "label": "Missing (10)",
+            "vars": {
+              "target": "10"
+            }
+          }
+        ]
+      },
+      "correct": 5,
+      "tolerance": 0,
+      "hint": "Remember arrays start at index 0 — watch the quiet index number underneath each card.",
+      "explanation": "First `mid = 3` (`A[3] = 14 < 28`), so `low` jumps to `4`, eliminating indices 0–3. Next `mid = 5`, where `A[5] = 28` matches."
+    },
+    {
+      "id": "qt35-3",
+      "type": "single",
+      "marks": 1,
+      "question": "Step through the **Stack (LIFO)** operations below. Which value is sitting at the **TOP** of the stack when the algorithm finishes?",
+      "stepper": {
+        "title": "Stack Tower (Last-In, First-Out)",
+        "badge": "STACK · LIFO",
+        "mode": "hood",
+        "structure": "stack",
+        "code": "stack ← []\nPUSH(stack, 10)\nPUSH(stack, 25)\nPUSH(stack, 40)\nremoved ← POP(stack)\nPUSH(stack, 70)",
+        "presets": [
+          {
+            "label": "Standard push/pop",
+            "code": "stack ← []\nPUSH(stack, 10)\nPUSH(stack, 25)\nPUSH(stack, 40)\nremoved ← POP(stack)\nPUSH(stack, 70)"
+          },
+          {
+            "label": "Double pop",
+            "code": "stack ← []\nPUSH(stack, 10)\nPUSH(stack, 25)\nPUSH(stack, 40)\nPOP(stack)\nPOP(stack)"
+          }
+        ]
+      },
+      "options": [
+        "10",
+        "25",
+        "40",
+        "70"
+      ],
+      "correct": 3,
+      "hint": "POP removes only the most recently pushed value (40), then 70 is pushed on top.",
+      "explanation": "After pushing 10, 25, and 40, `POP(stack)` removes 40. Pushing 70 places 70 at the top of the tower: `[10, 25, 70]`."
+    },
+    {
+      "id": "qt35-4",
+      "type": "short",
+      "marks": 1,
+      "question": "Step through the **Queue (FIFO)** lane below. After `DEQUEUE(queue)` runs, which job is now at the **FRONT** of the queue?",
+      "stepper": {
+        "title": "Queue Lane (First-In, First-Out)",
+        "badge": "QUEUE · FIFO",
+        "mode": "hood",
+        "structure": "queue",
+        "code": "queue ← []\nAPPEND(queue, \"Job A\")\nAPPEND(queue, \"Job B\")\nAPPEND(queue, \"Job C\")\nserved ← DEQUEUE(queue)\nAPPEND(queue, \"Job D\")"
+      },
+      "answers": [
+        "Job B",
+        "B"
+      ],
+      "hint": "A queue serves from the FRONT (oldest arrival first), not the rear.",
+      "explanation": "Job A arrived first, so `DEQUEUE(queue)` serves Job A from the front. Job B moves into the FRONT position."
+    },
+    {
+      "id": "qt35-5",
+      "type": "pseudo",
+      "marks": 2,
+      "question": "Complete `FUNCTION findMin(A)` to return the **smallest** number in the non-empty list `A`. Run the tests and press **WATCH TRACE** to inspect your array cards.",
+      "fn": "findMin",
+      "starter": "FUNCTION findMin(A)\n  best ← A[0]\n  // Loop i from 1 to LENGTH(A) - 1 and update best if A[i] < best\n  \n  RETURN best\nEND FUNCTION",
+      "solution": "FUNCTION findMin(A)\n  best ← A[0]\n  FOR i ← 1 TO LENGTH(A) - 1 DO\n    IF A[i] < best THEN\n      best ← A[i]\n    END IF\n  END FOR\n  RETURN best\nEND FUNCTION",
+      "tests": [
+        {
+          "label": "findMin([9, 3, 7, 1, 5])",
+          "args": [
+            [
+              9,
+              3,
+              7,
+              1,
+              5
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "label": "findMin([-4, 2, -10, 6])",
+          "args": [
+            [
+              -4,
+              2,
+              -10,
+              6
+            ]
+          ],
+          "expected": -10
+        },
+        {
+          "label": "findMin([42])",
+          "args": [
+            [
+              42
+            ]
+          ],
+          "expected": 42
+        }
+      ],
+      "hint": "Use `FOR i ← 1 TO LENGTH(A) - 1 DO` and check `IF A[i] < best THEN best ← A[i] END IF`.",
+      "explanation": "Initializing `best` to `A[0]` handles negative numbers and single-element arrays safely in $O(n)$ time."
+    }
+  ]
+}

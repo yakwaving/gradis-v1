@@ -86,7 +86,7 @@ const CDOP={"=":"Stores the value on the right into the box on the left. It is n
 const CDCOL=["#e94f37","#4f7cff","#f6a623","#2fbfa5","#8a5cf6"];
 const CDRE=/\s+|\/\/.*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\d+(?:\.\d+)?|[A-Za-z_$][\w$]*|=>|===|!==|\*\*|[=!<>]=|&&|\|\||\+\+|--|[+\-*\/%]=|[+\-*\/%<>=!?:&|]|[()\[\]{};,.]|[\s\S]/y;
 let cd=null;
-function cdNew(){return{code:CDEX[3][1],mode:"view",rec:null,steps:[],err:"",step:-1,play:null,speed:1,sel:0,dom:false,busy:false,ex:3,srcdoc:"",ev:0,live:false,notice:""}}
+function cdNew(){return{code:CDEX[3][1],mode:"view",viewMode:"hood",guidedSteps:[],prevStep:null,rec:null,steps:[],err:"",step:-1,play:null,speed:800,sel:0,dom:false,busy:false,ex:3,srcdoc:"",ev:0,live:false,notice:""}}
 /* ---------- tokens ---------- */
 function cdTok(code){const toks=[];let line=1,pos=0;CDRE.lastIndex=0;const kw=/^(let|const|var|if|else|for|while|do|function|return|new|break|continue|of|in|true|false|null|undefined|typeof|switch|case|default|try|catch|throw|class|this)$/;
  while(pos<code.length){CDRE.lastIndex=pos;const m=CDRE.exec(code);if(!m){break}const s=m[0];let ty="p";
@@ -148,7 +148,15 @@ function cdPrep(){const code=cd.code,ix=cdIndex(code),st=cd.steps,out=[];let ar=
    last=a}
   s.cmps=cmps;s.swaps=swaps;s.writes=writes;
   (s.p||[]).forEach(p=>out.push(p));s.out=out.length});
- cd.outAll=out;cd.tot={cmps,swaps,writes}}
+ cd.outAll=out;cd.tot={cmps,swaps,writes};
+ if(typeof Pseudo!=="undefined"&&typeof Pseudo.buildGuidedSteps==="function"){
+  const norm=st.map(s=>{
+   const V=s.all||s.v||{},ptrs={},vars={};
+   Object.keys(V).forEach(k=>{if(k===ar)return;const raw=V[k],num=Number(raw);if(raw!==""&&!isNaN(num)&&Number.isInteger(num)&&s.a&&num>=0&&num<s.a.length&&CD_PTRS.has(k.toLowerCase()))ptrs[k]=num;else vars[k]=raw});
+   return{l:s.l,kind:s.swap?"swap":(s.c!==undefined?"cond":(s.p&&s.p.length?"print":"assign")),note:(s.w&&s.w.text)||s.t||("Line "+s.l),arr:s.a?s.a.slice():null,arrName:ar,hi:s.hi||[],chg:s.chg||[],found:[],ptrs,vars,ok:s.c,cmps:s.cmps,swaps:s.swaps,writes:s.writes,out:s.out,all:s.all,v:s.v,w:s.w,p:s.p,t:s.t,c:s.c,a:s.a};
+  });
+  cd.guidedSteps=Pseudo.buildGuidedSteps(norm);
+ }else cd.guidedSteps=[]}
 /* ---------- recording ---------- */
 function cdIsDom(code){return/\b(document|window)\b/.test(code)}
 async function cdGo(watch){cd.err="";cd.notice="";clearInterval(cd.play);cd.play=null;cd.busy=true;cd.steps=[];cd.step=-1;cd.live=false;cd.dom=false;cd.ev=0;
@@ -158,7 +166,7 @@ async function cdGo(watch){cd.err="";cd.notice="";clearInterval(cd.play);cd.play
   const rec=await trRecord(cd.code,"undefined",400,2000,true);cd.rec=rec;cd.steps=rec.steps.map(s=>Object.assign({},s));
   if(rec.left&&rec.left.length){const l=cd.steps[cd.steps.length-1];if(l)l.p=(l.p||[]).concat(rec.left);else cd.steps.push({l:1,v:{},p:rec.left})}
   if(rec.err)cd.err=rec.err;if(rec.trunc)cd.notice="Stopped after "+cd.steps.length+" steps. This code runs for a long time, so only the beginning is shown.";
-  cdPrep();cd.step=watch?0:cd.steps.length-1;cd.sel=cd.steps.length?cd.steps[cd.step].l:0;cd.srcdoc=""}
+  cdPrep();const _L=cdActiveSteps();cd.step=_L.length?(watch?0:_L.length-1):-1;cd.prevStep=cdCurStep();cd.sel=cd.step>=0?_L[cd.step].l:0;cd.srcdoc=""}
  catch(e){cd.err=String(e&&e.message||e)}
  cd.busy=false}
 function cdPageDoc(src){const pre=`(function(){var n=0,pend=[];function ser(v){if(typeof v==="function")return undefined;if(v===undefined)return"undefined";if(typeof v==="string")return JSON.stringify(v);if(typeof v==="object"&&v!==null){try{return JSON.stringify(v)}catch(e){return String(v)}}return String(v)}
@@ -201,7 +209,7 @@ function cdExplain(line){const{T,L}=cdLines(cd.code),ts=(L[line-1]||[]).filter(t
   return`<div class="cd-xr"><span class="cd-xt cd-${t.t}"${c?` style="color:${c};border-color:${c}"`:""}>${esc(t.s)}</span><span>${d}</span></div>`};
  return`<div class="cd-xl"><b>Line ${line}</b> <code class="cd-src">${(L[line-1]||[]).map(t=>cdTokHtml(t)).join("")}</code></div>`+(sum?`<div class="qy-help cd-sum">${sum}</div>`:"")+ts.map(row).join("")}
 /* ---------- html pieces ---------- */
-function cdCodeHtml(){const{L}=cdLines(cd.code),s=cd.step>=0?cd.steps[cd.step]:null,cur=s?s.l:0;
+function cdCodeHtml(){const{L}=cdLines(cd.code),s=cdCurStep(),cur=s?s.l:0;
  let h='<div class="cd-code">';const raw=cd.code.split("\n");
  raw.forEach((ln,i)=>{const n=i+1,on=n===cur,sel=n===cd.sel&&!on;
   h+=`<div class="cd-ln${on?" on":""}${sel?" sel":""}" data-cd="line" data-l="${n}"><i>${n}</i><code>${L[i].map(t=>cdTokHtml(t)).join("")||" "}</code></div>`;
@@ -218,50 +226,59 @@ function cdNoteHtml(s){const w=s.w;let h='<div class="cd-note">';
 function cdEditHtml(){const n=cd.code.split("\n").length;return`<div class="cd-edit"><div class="cd-gut">${Array.from({length:Math.max(n,12)},(_,i)=>i+1).join("\n")}</div><textarea id="cded" spellcheck="false" autocomplete="off" autocapitalize="off" data-cdin>${esc(cd.code)}</textarea></div><div class="lb-hint" style="margin-top:8px">Write JavaScript. Press RUN for the answer, or WATCH to see every line run. Ctrl+Enter also runs.</div>`}
 function cdPaper(){return cd.mode==="edit"?cdEditHtml():cdCodeHtml()}
 const CD_PTRS=new Set(["i","j","k","l","r","lo","hi","low","mid","high","left","right","start","end","minidx","maxidx","pivot","pos","idx"]);
+function cdActiveSteps(){return cd&&cd.viewMode==="guided"&&!cd.live?(cd.guidedSteps||[]):((cd&&cd.steps)||[])}
+function cdCurStep(){const L=cdActiveSteps();return cd&&cd.step>=0&&L[cd.step]?L[cd.step]:null}
 function cdArrayStageHtml(){
  if(cd.mode==="edit")return"";
- const s=cd.step>=0?cd.steps[cd.step]:null;
- if(!s||!cd.arr||!s.a||!s.a.length||typeof Pseudo==="undefined"||typeof Pseudo.arrayCardsHtml!=="function")return"";
+ const s=cdCurStep();
+ const arr=s&&(s.arr||s.a);
+ if(!s||!cd.arr||!arr||!arr.length||typeof Pseudo==="undefined"||typeof Pseudo.structureStageHtml!=="function")return"";
+ if(cd.viewMode==="guided"&&s.guided)return Pseudo.structureStageHtml({step:s,mode:"guided",showScalars:true});
  const V=s.all||s.v||{},ptrs={},vars={};
  Object.keys(V).forEach(k=>{
   if(k===cd.arr)return;
   const raw=V[k],num=Number(raw);
-  if(raw!==""&&!isNaN(num)&&Number.isInteger(num)&&num>=0&&num<s.a.length&&CD_PTRS.has(k.toLowerCase()))ptrs[k]=num;
+  if(raw!==""&&!isNaN(num)&&Number.isInteger(num)&&num>=0&&num<arr.length&&CD_PTRS.has(k.toLowerCase()))ptrs[k]=num;
   else vars[k]=raw;
  });
- return Pseudo.arrayCardsHtml({arr:s.a,arrName:cd.arr,hi:s.hi||[],chg:s.chg||[],found:[],kind:(s.chg&&s.chg.length>=2)?"swap":(s.chg&&s.chg.length)?"assign":"cond",ptrs,vars,showScalars:true});
+ return Pseudo.structureStageHtml({step:{arr,arrName:cd.arr,hi:s.hi||[],chg:s.chg||[],found:[],kind:(s.swap||(s.chg&&s.chg.length>=2))?"swap":(s.chg&&s.chg.length)?"assign":"cond",ptrs,vars},mode:"hood",showScalars:true});
 }
-function cdDock(){const t=cd.steps.length,s=cd.step;
- return`<div class="cd-bt"><button class="lb-dk${cd.mode==="edit"?" on":""}" data-cd="edit">✎ ${cd.mode==="edit"?"Done editing":"Edit"}</button><button class="lb-add cd-go sec" data-cd="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button><button class="lb-add cd-go pri" data-cd="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.600 7 5c-2 3.400-4.400 5-7 5S3 9.400 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.200" fill="currentColor"/></svg></i>WATCH</button>`+
- (t&&!cd.live?`<button class="lb-dk" data-cd="prev">◀</button><span class="qy-sn">${s+1} of ${t}</span><button class="lb-dk" data-cd="next">▶</button><button class="lb-dk${cd.play?" on":""}" data-cd="play">${cd.play?"❚❚":"▶ Play"}</button><span class="lb-seg" style="margin:0">${[["Slow",1500],["Normal",800],["Fast",250]].map(([l,v])=>`<button class="lb-sg${cd.speed===v?" on":""}" data-cd="spd" data-v="${v}">${l}</button>`).join("")}</span>`:"")+`</div>`}
-function cdWatchHtml(){const s=cd.step>=0?cd.steps[cd.step]:null;if(!s)return`<div class="lb-hint">Press <b>WATCH</b> to see each line run. The variables and a picture of any list appear here.</div>`;
- const prev=cd.step>0?cd.steps[cd.step-1]:null,names=Object.keys(s.all||s.v).filter(k=>k!==cd.arr),V=s.all||s.v;
+function cdDock(){const L=cdActiveSteps(),t=L.length,s=cd.step,isG=cd.viewMode==="guided";
+ const mt=!cd.live?`<span class="ab-tog" role="group" aria-label="View detail level"><button type="button" class="ab-btn${!isG?" on":""}" data-cd="vmode" data-m="hood">UNDER THE HOOD</button><button type="button" class="ab-btn${isG?" on":""}" data-cd="vmode" data-m="guided">GUIDED</button></span>`:"";
+ const sc=t>1&&!cd.live?`<div class="ab-scrub-row"><input type="range" class="ab-scrub" min="0" max="${t-1}" value="${Math.max(0,s)}" data-cd-scrub="1" aria-label="Step scrubber"></div>`:"";
+ return`<div class="cd-bt"><button class="lb-dk${cd.mode==="edit"?" on":""}" data-cd="edit">✎ ${cd.mode==="edit"?"Done editing":"Edit"}</button><button class="lb-add cd-go sec" data-cd="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button><button class="lb-add cd-go pri" data-cd="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.600 7 5c-2 3.400-4.400 5-7 5S3 9.400 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.200" fill="currentColor"/></svg></i>WATCH</button>`+mt+
+ (t&&!cd.live?`<button class="lb-dk" data-cd="prev">◀</button><span class="qy-sn">${s+1} of ${t}</span><button class="lb-dk" data-cd="next">▶</button><button class="lb-dk${cd.play?" on":""}" data-cd="play">${cd.play?"❚❚":"▶ Play"}</button><span class="lb-seg" style="margin:0">${[["Slow",1500],["Normal",800],["Fast",250]].map(([l,v])=>`<button class="lb-sg${cd.speed===v?" on":""}" data-cd="spd" data-v="${v}">${l}</button>`).join("")}</span>`:"")+`</div>`+sc}
+function cdWatchHtml(){const L=cdActiveSteps(),s=cdCurStep();if(!s)return`<div class="lb-hint">Press <b>WATCH</b> to see each line run. The variables and a picture of any list appear here.</div>`;
+ const prev=cd.step>0?L[cd.step-1]:null,V=s.all||s.v||{},names=Object.keys(V).filter(k=>k!==cd.arr);
  let h="";
  if(cd.arr&&s.a){h+=`<div class="cd-cn"><span><b>${s.cmps}</b> comparisons</span><span><b>${s.swaps}</b> swaps</span><span><b>${s.writes}</b> writes</span></div>`}
  if(names.length)h+=`<table class="qy-t cd-vt"><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody>${names.map(k=>{const ch=!prev||(prev.all||prev.v)[k]!==V[k];return`<tr class="${ch&&prev?"chg":""}"><td><b>${esc(k)}</b></td><td>${esc(V[k])}</td></tr>`}).join("")}</tbody></table>`;
  else if(!cd.arr)h+=`<div class="lb-hint">No variables yet.</div>`;
  return h}
-function cdOutHtml(){const s=cd.step>=0?cd.steps[cd.step]:null,n=s?s.out||0:0,o=(cd.outAll||[]).slice(0,n);if(!o.length)return`<div class="lb-hint">Whatever <code>console.log</code> prints shows here.</div>`;return`<div class="cd-out">${o.map(x=>`<div>${esc(x)}</div>`).join("")}</div>`}
+function cdOutHtml(){const s=cdCurStep(),n=s?s.out||0:0,o=(cd.outAll||[]).slice(0,n);if(!o.length)return`<div class="lb-hint">Whatever <code>console.log</code> prints shows here.</div>`;return`<div class="cd-out">${o.map(x=>`<div>${esc(x)}</div>`).join("")}</div>`}
 function cdSecs(){const ex=`<div class="lb-seg" style="margin:0">${CDEX.map((e,i)=>`<button class="lb-sg${cd.ex===i?" on":""}" data-cd="ex" data-i="${i}">${esc(e[0])}</button>`).join("")}</div><div class="lb-hint" style="margin-top:8px">Loading an example puts it in the editor. You can change it.</div>`;
  const pg=`<div class="cd-page"><iframe id="cdpf" sandbox="allow-scripts" title="Mini page"></iframe></div><div class="lb-hint">A tiny web page with a button <code>#btn</code> and a text <code>#out</code>. Code that uses <code>document</code> runs here for real. Click the button and the handler lines light up.</div>`;
  return[["wt","WATCH","◉","#4f7cff",`<div id="cdw">${cdWatchHtml()}</div>`],["xp","EXPLAIN A LINE","?","#e94f37",`<div id="cdx">${cdExplain(cd.sel)}</div>`],["ou","OUTPUT","▤","#2fbfa5",`<div id="cdo">${cdOutHtml()}</div>`],["pg","MINI PAGE","▭","#f6a623",pg],["ex","EXAMPLES","⌂","#8a5cf6",ex]]}
-function cdRead(){const t=cd.steps.length;if(cd.busy)return`<span class="lb-chip x">running…</span>`;let h="";if(t)h+=`<span class="lb-chip x">${cd.live?t+" lines run":"step "+(cd.step+1)+" of "+t}</span>`;if(cd.tot&&cd.arr)h+=`<span class="lb-chip" style="--c:#f6a623"><i></i>${cd.tot.cmps} compares · ${cd.tot.swaps} swaps</span>`;h+=`<span class="lb-chip" style="--c:#4f7cff"><i></i>JavaScript</span>`;return h}
+function cdRead(){const t=cdActiveSteps().length;if(cd.busy)return`<span class="lb-chip x">running…</span>`;let h="";if(t)h+=`<span class="lb-chip x">${cd.live?t+" lines run":(cd.viewMode==="guided"?"beat ":"step ")+(cd.step+1)+" of "+t}</span>`;if(cd.tot&&cd.arr)h+=`<span class="lb-chip" style="--c:#f6a623"><i></i>${cd.tot.cmps} compares · ${cd.tot.swaps} swaps</span>`;h+=`<span class="lb-chip" style="--c:#4f7cff"><i></i>JavaScript</span>`;return h}
 SCR.labcd=()=>{if(!cd)cd=cdNew();lkAfter(cdMount);
  return lkFrame({id:"cd",name:"Code lab",paper:cdPaper(),docks:[`<div id="cd-arr" class="ac-stage">${cdArrayStageHtml()}</div>`,`<div id="cdbt">${cdDock()}</div>`],read:"cdr",open:{wt:true,xp:true,ou:true,ex:true},secs:cdSecs()})};
 function cdPaint(keep){const p=$("lkpaper");if(!p)return;if(cd.mode==="view"){const y=p.scrollTop;p.innerHTML=cdPaper();p.scrollTop=y;const on=p.querySelector(".cd-ln.on");if(on&&keep!==2){const r=on.getBoundingClientRect(),q=p.getBoundingClientRect();if(r.top<q.top+10||r.bottom>q.bottom-60)p.scrollTop+=r.top-q.top-q.height/3}}
- const ar=$("cd-arr");if(ar)ar.innerHTML=cdArrayStageHtml();const w=$("cdw");if(w)w.innerHTML=cdWatchHtml();const o=$("cdo");if(o)o.innerHTML=cdOutHtml();const x=$("cdx");if(x)x.innerHTML=cdExplain(cd.sel);const b=$("cdbt");if(b)b.innerHTML=cdDock();const r=$("cdr");if(r)r.innerHTML=cdRead()}
+ const ar=$("cd-arr");if(ar){ar.innerHTML=cdArrayStageHtml();if(keep==="anim"&&typeof Pseudo!=="undefined"&&typeof Pseudo.animateStage==="function"){const cur=cdCurStep();Pseudo.animateStage(ar,cd.prevStep,cur);}}const w=$("cdw");if(w)w.innerHTML=cdWatchHtml();const o=$("cdo");if(o)o.innerHTML=cdOutHtml();const x=$("cdx");if(x)x.innerHTML=cdExplain(cd.sel);const b=$("cdbt");if(b)b.innerHTML=cdDock();const r=$("cdr");if(r)r.innerHTML=cdRead()}
 function cdMount(){const f=$("cdpf");if(f){const want=cd.dom&&cd.srcdoc?cd.srcdoc:cdPlainDoc();if(f._lkSrc!==want){f._lkSrc=want;f.srcdoc=want}}const r=$("cdr");if(r)r.innerHTML=cdRead();const t=$("cded");if(t&&!t._lkBound){t._lkBound=true;t.addEventListener("input",()=>{cd.code=t.value;const g=document.querySelector(".cd-gut");if(g)g.textContent=Array.from({length:Math.max(t.value.split("\n").length,12)},(_,i)=>i+1).join("\n")});
   t.addEventListener("scroll",()=>{const g=document.querySelector(".cd-gut");if(g)g.scrollTop=t.scrollTop});
   t.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Tab"){e.preventDefault();const s=t.selectionStart;t.setRangeText("  ",s,t.selectionEnd,"end");t.dispatchEvent(new Event("input"))}
    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();cd.code=t.value;cdRunBtn(false)}})}}
 async function cdRunBtn(watch){const t=$("cded");if(t)cd.code=t.value;cd.mode="view";cd.sel=0;cd.arr=null;cd.outAll=[];cd.tot=null;await cdGo(watch);if(cd.dom&&LK.open.cd)LK.open.cd.pg=true;lkRefresh("labcd");if(watch&&!cd.live&&cd.steps.length)cdPlay(true)}
-function cdPlay(on){clearInterval(cd.play);cd.play=null;if(!on)return;cd.play=setInterval(()=>{if(cd.step>=cd.steps.length-1){clearInterval(cd.play);cd.play=null;cdPaint();return}cd.step++;cd.sel=cd.steps[cd.step].l;cdPaint()},cd.speed)}
+function cdPlay(on){clearInterval(cd.play);cd.play=null;if(!on)return;cd.play=setInterval(()=>{const L=cdActiveSteps();if(!cd||S.scr!=="labcd"||!L.length||cd.step>=L.length-1){clearInterval(cd&&cd.play);if(cd)cd.play=null;cdPaint();return}cd.prevStep=L[cd.step]||null;cd.step++;cd.sel=L[cd.step].l;cdPaint("anim")},cd.speed)}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-cd]");if(!t||!cd||!$("lkpaper")||!SCR.labcd)return;const a=t.dataset.cd;
  if(a==="line"){cd.sel=+t.dataset.l;const x=$("cdx");if(x)x.innerHTML=cdExplain(cd.sel);const p=$("lkpaper");p.querySelectorAll(".cd-ln.sel").forEach(n=>n.classList.remove("sel"));if(+t.dataset.l!==(cd.step>=0&&cd.steps[cd.step]?cd.steps[cd.step].l:0))t.classList.add("sel");const g=document.querySelector('.gsec [data-s="xp"]');if(g&&!g.parentNode.classList.contains("open"))g.click();return}
  if(a==="edit"){const el=$("cded");if(el)cd.code=el.value;cdPlay(false);cd.mode=cd.mode==="edit"?"view":"edit";if(cd.mode==="edit"){cd.steps=[];cd.step=-1;cd.live=false;cd.dom=false;cd.err="";cd.notice=""}lkRefresh("labcd");return}
  if(a==="run"){cdRunBtn(false);return}if(a==="watch"){cdRunBtn(true);return}
- if(a==="prev"||a==="next"){cdPlay(false);cd.step=Math.max(0,Math.min(cd.steps.length-1,cd.step+(a==="next"?1:-1)));cd.sel=cd.steps[cd.step].l;cdPaint();return}
- if(a==="play"){if(cd.play){cdPlay(false);cdPaint();return}if(cd.step>=cd.steps.length-1)cd.step=0;cdPlay(true);cdPaint();return}
+ if(a==="vmode"){const nm=t.dataset.m==="guided"?"guided":"hood";if(nm===cd.viewMode)return;cdPlay(false);if(cd.steps.length&&cd.step>=0&&typeof Pseudo!=="undefined"){cd.step=nm==="guided"?Pseudo.mapRawToGuided(cd.guidedSteps,cd.step):Pseudo.mapGuidedToRaw(cd.guidedSteps,cd.step)}cd.viewMode=nm;cd.prevStep=cdCurStep();if(cd.prevStep)cd.sel=cd.prevStep.l;cdPaint();return}
+ if(a==="prev"||a==="next"){const L=cdActiveSteps();if(!L.length)return;cdPlay(false);cd.prevStep=L[cd.step]||null;cd.step=Math.max(0,Math.min(L.length-1,cd.step+(a==="next"?1:-1)));cd.sel=L[cd.step].l;cdPaint(a==="next"?"anim":undefined);return}
+ if(a==="play"){const L=cdActiveSteps();if(cd.play){cdPlay(false);cdPaint();return}if(L.length&&cd.step>=L.length-1)cd.step=0;cdPlay(true);cdPaint();return}
  if(a==="spd"){cd.speed=+t.dataset.v;if(cd.play)cdPlay(true);cdPaint();return}
- if(a==="ex"){const el=$("cded");cdPlay(false);cd.ex=+t.dataset.i;cd.code=CDEX[cd.ex][1];cd.mode="view";cd.steps=[];cd.step=-1;cd.live=false;cd.dom=false;cd.srcdoc="";cd.err="";cd.notice="";cd.sel=0;cd.arr=null;cd.outAll=[];cd.tot=null;lkRefresh("labcd");return}});
+ if(a==="ex"){const el=$("cded");cdPlay(false);cd.ex=+t.dataset.i;cd.code=CDEX[cd.ex][1];cd.mode="view";cd.steps=[];cd.guidedSteps=[];cd.prevStep=null;cd.step=-1;cd.live=false;cd.dom=false;cd.srcdoc="";cd.err="";cd.notice="";cd.sel=0;cd.arr=null;cd.outAll=[];cd.tot=null;lkRefresh("labcd");return}});
 function cdOpen(){if(cd&&cd.play)clearInterval(cd.play);cd=cdNew();S.tab="labs";scr("labcd")}
+
+document.addEventListener("input",e=>{const el=e.target;if(!el||!el.dataset||!el.dataset.cdScrub||!cd)return;const L=cdActiveSteps();if(!L.length)return;cdPlay(false);cd.step=Math.max(0,Math.min(L.length-1,+el.value));cd.prevStep=L[cd.step]||null;if(cd.prevStep)cd.sel=cd.prevStep.l;cdPaint()});

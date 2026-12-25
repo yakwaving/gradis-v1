@@ -402,7 +402,8 @@
         "qt31",
         "qt32",
         "qt33",
-        "qt34"
+        "qt34",
+        "qt35"
       ]
     },
     "GERMAN A1": {
@@ -410,7 +411,11 @@
       "color": "#e0a526",
       "dark": "#a8761a",
       "icon": "book",
-      "quizzes": ["de01", "de02", "de03"]
+      "quizzes": [
+        "de01",
+        "de02",
+        "de03"
+      ]
     }
   }
 }

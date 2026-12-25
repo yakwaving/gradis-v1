@@ -101,7 +101,36 @@ FUNCTION fib(n)
   RETURN val
 END FUNCTION
 
-PRINT "fib(6) =", fib(6)`]
+PRINT "fib(6) =", fib(6)`],
+  ["Stack (LIFO)", `// Last-In, First-Out stack tower
+stack ← []
+PUSH(stack, 10)
+PUSH(stack, 25)
+PUSH(stack, 40)
+topVal ← PEEK(stack)
+PRINT "Top is:", topVal
+removed ← POP(stack)
+PRINT "Popped:", removed
+PUSH(stack, 99)`],
+  ["Queue (FIFO)", `// First-In, First-Out service lane
+queue ← []
+APPEND(queue, "Job A")
+APPEND(queue, "Job B")
+APPEND(queue, "Job C")
+served ← DEQUEUE(queue)
+PRINT "Served:", served
+APPEND(queue, "Job D")`],
+  ["2D Grid (Matrix)", `// Scan a 3×3 matrix to find the largest cell
+grid ← [[4, 9, 2], [7, 15, 6], [3, 8, 11]]
+best ← grid[0][0]
+FOR r ← 0 TO 2 DO
+  FOR c ← 0 TO 2 DO
+    IF grid[r][c] > best THEN
+      best ← grid[r][c]
+    END IF
+  END FOR
+END FOR
+PRINT "Largest cell:", best`]
 ];
 
 const PSL_KEYS = ["←", "≠", "≤", "≥", "DIV", "MOD", "SWAP", "IF … THEN", "END IF", "WHILE … DO", "END WHILE", "FOR … TO", "END FOR", "FUNCTION", "RETURN", "PRINT"];
@@ -113,7 +142,10 @@ function psLabNew() {
     code: PSEX[2][1],
     ex: 2,
     mode: "view",
+    viewMode: "hood",
     res: null,
+    guidedSteps: [],
+    prevStep: null,
     step: -1,
     sel: 0,
     play: null,
@@ -121,28 +153,42 @@ function psLabNew() {
   };
 }
 
+function psLabActiveSteps() {
+  if (!psLab || !psLab.res) return [];
+  return psLab.viewMode === "guided" ? (psLab.guidedSteps || []) : (psLab.res.steps || []);
+}
+
+function psLabCurStep() {
+  const list = psLabActiveSteps();
+  return psLab && psLab.step >= 0 && list[psLab.step] ? list[psLab.step] : null;
+}
+
 function psLabPlay(on) {
   if (!psLab) return;
   clearInterval(psLab.play);
   psLab.play = null;
-  if (!on || !psLab.res || !psLab.res.steps.length) return;
+  const list = psLabActiveSteps();
+  if (!on || !list.length) return;
   psLab.play = setInterval(() => {
-    if (!psLab || S.scr !== "labps" || !psLab.res || psLab.step >= psLab.res.steps.length - 1) {
+    const curList = psLabActiveSteps();
+    if (!psLab || S.scr !== "labps" || !curList.length || psLab.step >= curList.length - 1) {
       clearInterval(psLab && psLab.play);
       if (psLab) psLab.play = null;
-      psLabPaint();
+      psLabPaint(false);
       return;
     }
+    const prev = curList[psLab.step] || null;
     psLab.step++;
-    psLab.sel = psLab.res.steps[psLab.step].l;
-    psLabPaint();
+    psLab.sel = curList[psLab.step].l;
+    psLab.prevStep = prev;
+    psLabPaint(true);
   }, psLab.speed);
 }
 
 function psLabCodeHtml() {
   const lines = psLab.code.split("\n");
-  const steps = psLab.res ? psLab.res.steps : [];
-  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  const steps = psLabActiveSteps();
+  const s = psLabCurStep();
   const cur = s ? s.l : 0;
 
   let h = '<div class="cd-code ps-code">';
@@ -191,41 +237,40 @@ function psLabPaper() {
 
 function psLabArrayStageHtml() {
   if (psLab.mode === "edit") return "";
-  const steps = psLab.res ? psLab.res.steps : [];
-  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
-  if (!s || !s.arr || !s.arr.length || typeof Pseudo === "undefined" || typeof Pseudo.arrayCardsHtml !== "function") return "";
-  return Pseudo.arrayCardsHtml({
-    arr: s.arr,
-    arrName: s.arrName || "A",
-    hi: s.hi,
-    chg: s.chg,
-    found: s.found,
-    kind: s.kind,
-    ptrs: s.ptrs,
-    vars: s.vars,
-    showScalars: true
-  });
+  const s = psLabCurStep();
+  if (!s || typeof Pseudo === "undefined" || typeof Pseudo.structureStageHtml !== "function") return "";
+  return Pseudo.structureStageHtml({ step: s, mode: psLab.viewMode, showScalars: true });
 }
 
 function psLabDock() {
-  const t = psLab.res ? psLab.res.steps.length : 0;
+  const list = psLabActiveSteps();
+  const t = list.length;
   const s = psLab.step;
+  const isG = psLab.viewMode === "guided";
+  const modeToggle = `<span class="ab-tog" role="group" aria-label="View detail level">` +
+    `<button type="button" class="ab-btn${!isG ? " on" : ""}" data-psl="vmode" data-m="hood">UNDER THE HOOD</button>` +
+    `<button type="button" class="ab-btn${isG ? " on" : ""}" data-psl="vmode" data-m="guided">GUIDED</button>` +
+  `</span>`;
+  const scrub = t > 1
+    ? `<div class="ab-scrub-row"><input type="range" class="ab-scrub" min="0" max="${t - 1}" value="${Math.max(0, s)}" data-psl-scrub="1" aria-label="Step scrubber"></div>`
+    : "";
   return `<div class="cd-bt">` +
     `<button type="button" class="lb-dk${psLab.mode === "edit" ? " on" : ""}" data-psl="edit">✎ ${psLab.mode === "edit" ? "Done editing" : "Edit"}</button>` +
     `<button type="button" class="lb-add cd-go sec" data-psl="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button>` +
     `<button type="button" class="lb-add cd-go pri" data-psl="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5S3 9.4 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.2" fill="currentColor"/></svg></i>WATCH</button>` +
+    modeToggle +
     (t ? `<button type="button" class="lb-dk" data-psl="prev">◀</button>` +
       `<span class="qy-sn">${s + 1} of ${t}</span>` +
       `<button type="button" class="lb-dk" data-psl="next">▶</button>` +
       `<button type="button" class="lb-dk${psLab.play ? " on" : ""}" data-psl="play">${psLab.play ? "❚❚" : "▶ Play"}</button>` +
       `<span class="lb-seg" style="margin:0">${[["Slow", 1300], ["Normal", 750], ["Fast", 260]].map(([l, v]) => `<button type="button" class="lb-sg${psLab.speed === v ? " on" : ""}" data-psl="spd" data-v="${v}">${l}</button>`).join("")}</span>`
       : "") +
-  `</div>`;
+  `</div>` + scrub;
 }
 
 function psLabWatchHtml() {
-  const steps = psLab.res ? psLab.res.steps : [];
-  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  const steps = psLabActiveSteps();
+  const s = psLabCurStep();
   if (!s) return `<div class="lb-hint">Press <b>WATCH</b> to step through your algorithm line by line. Array cards appear right under your code, with live variables here.</div>`;
   const prev = psLab.step > 0 ? steps[psLab.step - 1] : null;
   let h = "";
@@ -247,8 +292,7 @@ function psLabWatchHtml() {
 }
 
 function psLabStackHtml() {
-  const steps = psLab.res ? psLab.res.steps : [];
-  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  const s = psLabCurStep();
   if (!s || !s.stack || !s.stack.length) {
     return `<div class="lb-hint">Run a function or recursive algorithm (like Factorial) to watch frames push and pop on the Call Stack.</div>`;
   }
@@ -265,8 +309,10 @@ function psLabTraceHtml() {
   }
   const tb = Pseudo.traceTable(psLab.res);
   if (!tb.cols.length) return `<div class="lb-hint">No variables recorded yet.</div>`;
+  const cur = psLabCurStep();
+  const curRaw = cur && cur.rawIdx != null ? cur.rawIdx : psLab.step;
   const rows = tb.rows.slice(0, 80).map(r =>
-    `<tr class="${r.idx === psLab.step ? "ps-cur" : ""}" data-psl="goto" data-i="${r.idx}">` +
+    `<tr class="${r.idx === curRaw ? "ps-cur" : ""}" data-psl="goto" data-i="${r.idx}">` +
       `<td>${r.idx + 1}</td><td>L${r.line}</td>` +
       r.cells.map(c => `<td class="${c.chg ? "chg" : ""}">${esc(c.v)}</td>`).join("") +
     `</tr>`
@@ -276,8 +322,7 @@ function psLabTraceHtml() {
 }
 
 function psLabOutHtml() {
-  const steps = psLab.res ? psLab.res.steps : [];
-  const s = psLab.step >= 0 && steps[psLab.step] ? steps[psLab.step] : null;
+  const s = psLabCurStep();
   const o = s ? s.out : (psLab.res ? psLab.res.out : []);
   if (!o || !o.length) return `<div class="lb-hint">Whatever <code>PRINT</code> or <code>OUTPUT</code> writes appears here.</div>`;
   return `<div class="cd-out">${o.map(x => `<div>${esc(x)}</div>`).join("")}</div>`;
@@ -286,9 +331,9 @@ function psLabOutHtml() {
 function psLabRead() {
   if (!psLab.res) return `<span class="lb-chip" style="--c:#2fbfa5"><i></i>Pseudocode</span><span class="lb-hint">Press RUN or WATCH, or pick an example.</span>`;
   if (psLab.res.err) return `<span class="lb-err">${esc(psLab.res.err)}</span>`;
-  const t = psLab.res.steps.length;
+  const t = psLabActiveSteps().length;
   const st = psLab.res.stats;
-  return `<span class="lb-chip x">step ${psLab.step + 1} of ${t}</span>` +
+  return `<span class="lb-chip x">${psLab.viewMode === "guided" ? "beat" : "step"} ${psLab.step + 1} of ${t}</span>` +
     `<span class="lb-chip" style="--c:#4f7cff"><i></i>${st.comparisons} cmp · ${st.swaps} swaps</span>` +
     `<span class="lb-chip" style="--c:#8a5cf6"><i></i>max stack ${st.maxDepth}</span>`;
 }
@@ -319,7 +364,7 @@ SCR.labps = () => {
   });
 };
 
-function psLabPaint() {
+function psLabPaint(animate) {
   const p = $("lkpaper");
   if (!p) return;
   if (psLab.mode === "view") {
@@ -334,6 +379,9 @@ function psLabPaint() {
   }
   const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
   set("psl-arr", psLabArrayStageHtml());
+  if (animate && typeof Pseudo !== "undefined" && typeof Pseudo.animateStage === "function") {
+    Pseudo.animateStage($("psl-arr"), psLab.prevStep, psLabCurStep());
+  }
   set("pslw", psLabWatchHtml());
   set("psls", psLabStackHtml());
   set("pslt", psLabTraceHtml());
@@ -381,9 +429,12 @@ function psLabRunBtn(watch) {
   psLabPlay(false);
   psLab.mode = "view";
   psLab.res = Pseudo.run(psLab.code);
-  const n = psLab.res.steps.length;
+  psLab.guidedSteps = typeof Pseudo.buildGuidedSteps === "function" ? Pseudo.buildGuidedSteps(psLab.res.steps || []) : (psLab.res.steps || []);
+  const list = psLabActiveSteps();
+  const n = list.length;
   psLab.step = n ? (watch ? 0 : n - 1) : -1;
-  psLab.sel = psLab.step >= 0 ? psLab.res.steps[psLab.step].l : 0;
+  psLab.prevStep = psLabCurStep();
+  psLab.sel = psLab.step >= 0 ? list[psLab.step].l : 0;
   lkRefresh("labps");
   if (watch && n > 1) psLabPlay(true);
 }
@@ -448,27 +499,47 @@ document.addEventListener("click", e => {
   if (a === "run") { psLabRunBtn(false); return; }
   if (a === "watch") { psLabRunBtn(true); return; }
   if (a === "ins") { psLabInsert(t.dataset.k); return; }
-  if (a === "prev" || a === "next") {
-    if (!psLab.res || !psLab.res.steps.length) return;
+  if (a === "vmode") {
+    const nm = t.dataset.m === "guided" ? "guided" : "hood";
+    if (nm === psLab.viewMode) return;
     psLabPlay(false);
-    psLab.step = Math.max(0, Math.min(psLab.res.steps.length - 1, psLab.step + (a === "next" ? 1 : -1)));
-    psLab.sel = psLab.res.steps[psLab.step].l;
-    psLabPaint();
+    if (psLab.res && psLab.res.steps.length && psLab.step >= 0) {
+      if (nm === "guided") psLab.step = Pseudo.mapRawToGuided(psLab.guidedSteps, psLab.step);
+      else psLab.step = Pseudo.mapGuidedToRaw(psLab.guidedSteps, psLab.step);
+    }
+    psLab.viewMode = nm;
+    psLab.prevStep = psLabCurStep();
+    if (psLab.prevStep) psLab.sel = psLab.prevStep.l;
+    psLabPaint(false);
+    return;
+  }
+  if (a === "prev" || a === "next") {
+    const list = psLabActiveSteps();
+    if (!list.length) return;
+    psLabPlay(false);
+    const prev = list[psLab.step] || null;
+    psLab.step = Math.max(0, Math.min(list.length - 1, psLab.step + (a === "next" ? 1 : -1)));
+    psLab.prevStep = prev;
+    psLab.sel = list[psLab.step].l;
+    psLabPaint(a === "next");
     return;
   }
   if (a === "goto") {
     if (!psLab.res || !psLab.res.steps.length) return;
     psLabPlay(false);
-    psLab.step = Math.max(0, Math.min(psLab.res.steps.length - 1, +t.dataset.i));
-    psLab.sel = psLab.res.steps[psLab.step].l;
-    psLabPaint();
+    const rawI = Math.max(0, Math.min(psLab.res.steps.length - 1, +t.dataset.i));
+    psLab.step = psLab.viewMode === "guided" ? Pseudo.mapRawToGuided(psLab.guidedSteps, rawI) : rawI;
+    psLab.prevStep = psLabCurStep();
+    if (psLab.prevStep) psLab.sel = psLab.prevStep.l;
+    psLabPaint(false);
     return;
   }
   if (a === "play") {
-    if (psLab.play) { psLabPlay(false); psLabPaint(); return; }
-    if (psLab.res && psLab.step >= psLab.res.steps.length - 1) psLab.step = 0;
+    const list = psLabActiveSteps();
+    if (psLab.play) { psLabPlay(false); psLabPaint(false); return; }
+    if (list.length && psLab.step >= list.length - 1) psLab.step = 0;
     psLabPlay(true);
-    psLabPaint();
+    psLabPaint(false);
     return;
   }
   if (a === "spd") {
@@ -483,9 +554,23 @@ document.addEventListener("click", e => {
     psLab.code = PSEX[psLab.ex][1];
     psLab.mode = "view";
     psLab.res = null;
+    psLab.guidedSteps = [];
+    psLab.prevStep = null;
     psLab.step = -1;
     psLab.sel = 0;
     lkRefresh("labps");
     return;
   }
+});
+
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.pslScrub || !psLab) return;
+  const list = psLabActiveSteps();
+  if (!list.length) return;
+  psLabPlay(false);
+  psLab.step = Math.max(0, Math.min(list.length - 1, +el.value));
+  psLab.prevStep = list[psLab.step] || null;
+  if (psLab.prevStep) psLab.sel = psLab.prevStep.l;
+  psLabPaint(false);
 });

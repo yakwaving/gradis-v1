@@ -44,7 +44,7 @@ const LABS=[
  {id:"acct",title:"Accounting builder",desc:"Enter journal entries with debits and credits and watch the T-accounts, trial balance, income statement and balance sheet build themselves.",ico:"£",custom:"acct"},
  {id:"net",title:"Networking builder",desc:"Binary and hex converter with bit switches, a subnet calculator, and a network where you set the IP addresses and send a packet step by step.",ico:"⌘",custom:"net"},
  {id:"sql",title:"SQL lab",desc:"Write a query and watch it run clause by clause: joins draw lines between matching rows, WHERE ticks or crosses each row, GROUP BY makes cards. Ready-made school database, or start blank.",ico:"▤",custom:"sql"},
- {id:"pseudo",title:"Pseudocode lab",desc:"Write language-neutral algorithms, press RUN or WATCH step by step: live variable trace table, interactive array cards with pointer badges & window dimming, and a Call Stack for recursion.",ico:"←",custom:"pseudo"},
+ {id:"pseudo",title:"Pseudocode lab",desc:"Write language-neutral algorithms, press RUN or WATCH step by step: live variable trace table, array cards with swap arcs, stacks, queues, 2D grids, Call Stack, and an Under-the-Hood / Guided toggle.",ico:"←",custom:"pseudo"},
  {id:"code",title:"Code lab (JavaScript)",desc:"Write real JavaScript, press RUN, or WATCH it line by line: values filled into every if and sum, array cards for sorting, and click any line to have each piece explained. A mini page lets you try click events.",ico:"{ }",custom:"code"}];
 function labDef(id){return LABS.find(l=>l.id===id)}
 function labDefaults(L){const st={};for(let k=0;k<3;k++)L.ctl(st).forEach(c=>{if(st[c.k]==null)st[c.k]=c.t==="tgl"?!!c.def:c.def});return st}
