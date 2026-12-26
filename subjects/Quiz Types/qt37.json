@@ -1,0 +1,98 @@
+{
+  "title": "Brilliant Interactive Lesson",
+  "kind": "lesson",
+  "chapter": "Computer science",
+  "description": "Experience Brilliant-style beat-by-beat interactive lessons: live Big-O sliders, 8-bit binary switches, CSS Box Model inspector, algebra balance scale, C memory steppers, and gated micro-checks.",
+  "difficulty": "easy",
+  "level": "Level 1",
+  "topic": "Interactive Learning",
+  "duration": "4 min",
+  "questions": [
+    {
+      "type": "teach",
+      "interactive": true,
+      "title": "Thinking Visually Across CS & Maths",
+      "intro": "Instead of reading a wall of notes, you'll discover each idea one interactive beat at a time.",
+      "parts": [
+        {
+          "kind": "reveal",
+          "title": "Why Interactive Beats Beat Passive Reading",
+          "prompt": "Before tapping reveal: if you double the input size $n$ of an $O(n^2)$ algorithm, how many times more work does it do?",
+          "button": "REVEAL THE INTUITION ›",
+          "body": "It does **4× as much work** because $(2n)^2 = 4n^2$. Let's see that explosion live with an interactive slider next!"
+        },
+        {
+          "kind": "explore",
+          "widget": "complexity",
+          "title": "Big-O Growth Race",
+          "prompt": "Drag the input size slider **$n$** and watch how $O(n^2)$ pulls away from $O(n \\log n)$ and $O(n)$.",
+          "min": 2,
+          "max": 64,
+          "initial": 8,
+          "goalRatio": 5,
+          "required": true,
+          "goal": "Drag **$n$** until **$O(n^2)$ is at least 5× slower** than $O(n \\log n)$."
+        },
+        {
+          "kind": "check",
+          "question": "At $n = 64$, roughly how many operations does an $O(\\log_2 n)$ binary search need compared to $O(n^2)$?",
+          "options": [
+            "About 6 operations vs. 4,096 operations",
+            "About 64 operations vs. 128 operations",
+            "About 32 operations vs. 4,096 operations"
+          ],
+          "correct": 0,
+          "hint": "$2^6 = 64$, so $\\log_2(64) = 6$, while $64^2 = 4096$.",
+          "explanation": "Binary search halves the search space each step, taking just 6 steps instead of 4,096!"
+        },
+        {
+          "kind": "explore",
+          "widget": "binary_bits",
+          "title": "8-Bit Binary Switchboard",
+          "prompt": "Computers store every number as switches of powers of 2. Tap the bits below to light up the right combination.",
+          "target": 42,
+          "required": true,
+          "goal": "Flip the bits to build decimal **42** (`32 + 8 + 2`)."
+        },
+        {
+          "kind": "explore",
+          "widget": "box_model",
+          "title": "CSS Box Model Inspector",
+          "prompt": "Every HTML element is a box: **Content + Padding + Border** determines its rendered size, while **Margin** pushes neighbours away.",
+          "width": 120,
+          "padding": 12,
+          "border": 4,
+          "margin": 12,
+          "targetTotalWidth": 180,
+          "required": true,
+          "goal": "Adjust **Content width**, **Padding**, or **Border** so **Rendered Box = 180px**."
+        },
+        {
+          "kind": "explore",
+          "widget": "balance",
+          "title": "Keep the Equation Balanced",
+          "prompt": "Whatever you do to the left side, you must do to the right side. Isolate **$x$** in **$2x + 4 = 10$**.",
+          "a": 2,
+          "b": 4,
+          "c": 10,
+          "required": true,
+          "goal": "Isolate **$x$** so the left pan shows just **`x`**."
+        },
+        {
+          "kind": "cmem",
+          "title": "Pointers Inside a Lesson Beat",
+          "code": "int score = 10;\nint *ptr = &score;\n*ptr = 100;",
+          "mode": "guided"
+        },
+        {
+          "kind": "check",
+          "checkType": "numeric",
+          "question": "In the C snippet above, after `*ptr = 100;` executes, what value is stored inside `score`?",
+          "correct": 100,
+          "hint": "`ptr` points directly to `score`'s memory address.",
+          "explanation": "Writing to `*ptr` follows the arrow directly into `score`'s box and updates it to `100`."
+        }
+      ]
+    }
+  ]
+}

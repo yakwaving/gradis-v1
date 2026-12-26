@@ -239,7 +239,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"review":return scr("review");
  case"rev":scr("review");const el=$("rv"+v);if(el)el.scrollIntoView();return;
  }
- if(!R||S.scr!=="q")return;if(R.checked||isPage(curQ())){if(k==="main"){return mainAct()}if(k!=="hint"&&!["flr","flp","fln","fls","fla","st","trw","fvo","fvx","fvq"].includes(k))return}
+ if(!R||S.scr!=="q")return;if(R.checked||isPage(curQ())){if(k==="main"){return mainAct()}if(k!=="hint"&&!["flr","flp","fln","fls","fla","st","cm","br","trw","fvo","fvx","fvq"].includes(k))return}
  const q=curQ(),a=R.ans[R.i];save();
  switch(k){
  case"fvo":R.ui.fv=true;R.ui.fvq=false;return renderQ();
@@ -273,6 +273,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"exr":if(q.type==="exec"&&!R.ui.busy)exRunNow(q,R);return;
  case"ps":if(typeof pseudoAction==="function")pseudoAction(v);return;
  case"st":if(typeof stepperAct==="function")stepperAct(v);return;
+ case"prf":if(typeof proofAction==="function")proofAction(v);return;
+ case"cm":if(typeof cmemAction==="function")cmemAction(v);return;
+ case"br":if(typeof brilliantAction==="function")brilliantAction(v);return;
  case"grc":case"gpt":case"grn":if(growTap(k,v,q,a,R,e))break;return;
  case"tbx":if(tableTap(v,q,a,R))break;return;
  case"dbp":case"dbt":case"dbc":case"dbn":case"dbe":case"dbl":case"dbf":case"dbr":if(drawTap(k,v,q,a,R))break;return;

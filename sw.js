@@ -1,5 +1,5 @@
 /* Gradis service worker: fast install + background batched offline warm-up. */
-const VERSION = "gradis-2.6.6-fix2";
+const VERSION = "gradis-2.6.8";
 const OFFLINE_CACHE = "gradis-offline-v1";
 const CORE_SHELL=[
   "./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css",
@@ -16,7 +16,7 @@ const CORE_SHELL=[
   "js/qacct.js", "js/qnet.js", "js/qacirc.js", "js/wide.js", "js/labs.js",
   "js/labvenn.js", "js/labplot.js", "js/labcirc.js", "js/labsim.js", "js/laboptic.js", "js/labwave.js",
   "js/labkit.js", "js/labdiag.js", "js/lablogic.js", "js/labtree.js", "js/labacct.js", "js/labnet.js",
-  "js/labchart.js", "js/labsql.js", "js/labcode.js", "js/pseudo.js", "js/labpseudo.js", "js/stepper.js", "js/qsim.js", "js/qlaw.js",
+  "js/labchart.js", "js/labsql.js", "js/labcode.js", "js/pseudo.js", "js/labpseudo.js", "js/stepper.js", "js/proof.js", "js/labproof.js", "js/cmem.js", "js/labc.js", "js/brilliant.js", "js/qsim.js", "js/qlaw.js",
   "js/qdiagram.js", "js/qdraw.js", "js/qtable.js", "js/qsql.js", "js/qgrowth.js",
   "js/qexec.js", "js/qflow.js", "js/qtrace.js", "js/qcalc.js",
   "js/summary.js", "js/quiz.js", "js/account.js", "js/events.js", "js/main.js"

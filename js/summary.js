@@ -18,14 +18,15 @@ function normTeach(raw,qid,n){
   if(p.kind==="steps"){if(!Array.isArray(p.items)||!p.items.length||p.items.some(x=>!x||typeof x.say!=="string"))bad.push("steps needs items, each with say")}
   else if(p.kind==="flow"){flows++;const m=p.flow?(typeof flowCheck==="function"?flowCheck(p.flow):null):"flow part needs a flow";if(m)bad.push("flow: "+m)}
   else if(p.kind==="stepper"){const m=p.stepper?(typeof stepperCheck==="function"?stepperCheck(p.stepper):null):"stepper part needs a stepper";if(m)bad.push("stepper: "+m)}
+  else if(typeof Brilliant!=="undefined"&&Brilliant.KINDS.has(p.kind)){const m=Brilliant.check(p);if(m)bad.push(p.kind+": "+m)}
   else if(!(SBK[p.kind]!==undefined&&(typeof p.body==="string"||(Array.isArray(p.items)&&p.items.length))))bad.push("part "+(i+1)+" needs a kind ("+Object.keys(SBK).concat(["steps","flow"]).join(", ")+") and a body")});
  if(flows>1)bad.push("only one flow per page");
  if(bad.length){console.warn(qid,"lesson page",n+1,bad.join("; "));return null}
  const fp=parts.find(p=>p.kind==="flow");
- return{kind:"teach",id:qid+"/t"+n,title:String(raw.title),intro:raw.intro||"",parts,flow:fp?fp.flow:null,at:1}}
+ return{kind:"teach",id:qid+"/t"+n,title:String(raw.title),intro:raw.intro||"",interactive:!!raw.interactive,parts,flow:fp?fp.flow:null,at:1}}
 /* steps now play by themselves, one after another (tpAnimate); a tap on the screen skips the one that is typing */
-const teachMore=()=>false;
-function teachBody(q,R){let h=`<div class="card sumh"><h2>${md(q.title)}</h2>${q.intro?`<p>${md(q.intro)}</p>`:""}</div>`;
+const teachMore=(q,R)=>typeof Brilliant!=="undefined"&&Brilliant.isBrilliantPage(q)?Brilliant.more(q,R):false;
+function teachBody(q,R){if(typeof Brilliant!=="undefined"&&Brilliant.isBrilliantPage(q))return Brilliant.body(q,R);let h=`<div class="card sumh"><h2>${md(q.title)}</h2>${q.intro?`<p>${md(q.intro)}</p>`:""}</div>`;
  q.parts.forEach(p=>{
   if(p.kind==="steps")h+=`<div class="tsteps">${p.items.map((x,i)=>`<div class="tst"><span class="tn">${i+1}</span><div>${md(x.say)}</div></div>`).join("")}</div>`;
   else if(p.kind==="flow")h+=flowCard(q,R);
@@ -51,7 +52,7 @@ function runQuiz(qz,mode,seed){
  if(mode!=="study"||!qz.pre||!qz.pre.length)return qz;
  const out=[],n=qz.questions.length;
  for(let i=0;i<=n;i++){
-  qz.pre.forEach(p=>{if(Math.min(p.at,n)-1===i||(i===n&&p.at-1>=n))out.push(p.kind==="teach"?{type:"teach",marks:0,id:"t:"+p.id,question:"t:"+p.id,title:p.title,intro:p.intro,parts:p.parts,flow:p.flow,explanation:""}:{type:"summary",marks:0,id:"s:"+p.id,title:p.title,intro:p.intro,builds:p.builds,blocks:p.blocks,explanation:"",question:""})});
+  qz.pre.forEach(p=>{if(Math.min(p.at,n)-1===i||(i===n&&p.at-1>=n))out.push(p.kind==="teach"?{type:"teach",marks:0,id:"t:"+p.id,question:"t:"+p.id,title:p.title,intro:p.intro,interactive:!!p.interactive,parts:p.parts,flow:p.flow,explanation:""}:{type:"summary",marks:0,id:"s:"+p.id,title:p.title,intro:p.intro,builds:p.builds,blocks:p.blocks,explanation:"",question:""})});
   if(i<n)out.push(qz.questions[i])}
  return Object.assign({},qz,{questions:out})}
 /* Practice mode: the notes of the quiz's chapter can be opened from the NOTES button (summaries seen so far in that chapter). */
@@ -72,6 +73,7 @@ function tpUnits(sec){const u=[],w=document.createTreeWalker(sec,NodeFilter.SHOW
  let n;while(n=w.nextNode()){if(n.nodeType===3)u.push({t:n,s:n.data});else u.push({e:n});}
  return u}
 function tpAnimate(){const R=S.run,q=R&&curQ();TP.tok++;TP.skip=null;TP.all=false;TP.lab=null;if(!q||!isPage(q))return;
+ if(typeof Brilliant!=="undefined"&&Brilliant.isBrilliantPage(q))return;
  const useTw=typeof isTypewriterOn==="function"&&isTypewriterOn()&&!calm();
  const body=document.querySelector("#app > :not(.out) .body")||document.querySelector(".body");if(!body)return;
  const secs=[...body.querySelectorAll(".sumh,.sb,.tst,.fw")],seen=Math.min(R.ui.tpDone||0,secs.length),scr=body.closest(".scr");

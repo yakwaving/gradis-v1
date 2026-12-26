@@ -1,0 +1,134 @@
+{
+  "title": "Visual Proofs & C Memory",
+  "chapter": "Computer science",
+  "description": "Assemble visual proof chains, disprove false claims with counterexamples, and step through C Stack/Heap memory and live pointer arrows.",
+  "difficulty": "medium",
+  "level": "Level 1",
+  "topic": "Computer science",
+  "timerType": "wholeQuiz",
+  "totalTime": 600,
+  "confidence": false,
+  "instructions": [
+    "In Visual Proof questions, reorder steps with ▲/▼ and pick the matching justification for each step.",
+    "In Counterexample questions, find any input where Hypothesis is TRUE and Conclusion is FALSE.",
+    "In C Memory questions, press ▶ PLAY or scrub the timeline to watch Stack frames, Heap blocks, and live pointer arrows."
+  ],
+  "questions": [
+    {
+      "id": "qt36-1",
+      "type": "proof",
+      "mode": "proof",
+      "marks": 2,
+      "scoring": "partial",
+      "question": "Arrange the steps in logical order and select the matching justification to prove that the **sum of two odd integers is always even**.",
+      "kindLabel": "DIRECT PROOF",
+      "claim": "If $a$ and $b$ are odd integers, then $a + b$ is even.",
+      "rules": [
+        "Assumption (Given)",
+        "Definition of odd integer",
+        "Algebraic factoring",
+        "Closure of integers & definition of even"
+      ],
+      "steps": [
+        {
+          "text": "Assume $a$ and $b$ are arbitrary odd integers.",
+          "rule": "Assumption (Given)",
+          "fixedRule": true
+        },
+        {
+          "text": "Then $a = 2k + 1$ and $b = 2m + 1$ for some integers $k, m \\in \\mathbb{Z}$.",
+          "rule": "Definition of odd integer"
+        },
+        {
+          "text": "Adding gives $a + b = (2k + 1) + (2m + 1) = 2(k + m + 1)$.",
+          "rule": "Algebraic factoring"
+        },
+        {
+          "text": "Since $k + m + 1 \\in \\mathbb{Z}$, $a + b$ is even. $\\blacksquare$",
+          "rule": "Closure of integers & definition of even"
+        }
+      ],
+      "hint": "Start with the definition of odd integers ($2k+1$ and $2m+1$), combine them, then factor out $2$.",
+      "explanation": "Writing $a = 2k + 1$ and $b = 2m + 1$ yields $a + b = 2(k + m + 1)$, which is twice an integer and therefore even."
+    },
+    {
+      "id": "qt36-2",
+      "type": "proof",
+      "mode": "counterexample",
+      "marks": 1,
+      "question": "Find a **counterexample** to disprove the claim below. Press **⚡ TEST CANDIDATE** to check the Hypothesis ⟹ Conclusion truth gate.",
+      "claim": "For every integer $n \\ge 2$, $2^n - 1$ is a prime number.",
+      "premise": "isInt(n) && n >= 2",
+      "premiseLabel": "$n \\in \\mathbb{Z},\\ n \\ge 2$",
+      "conclusion": "isPrime(2^n - 1)",
+      "conclusionLabel": "$2^n - 1$ is prime",
+      "sampleCounterexample": "n = 4 (gives 2⁴ - 1 = 15 = 3 × 5, not prime)",
+      "vars": [
+        {
+          "name": "n",
+          "label": "Integer n ≥ 2",
+          "type": "int",
+          "min": 2,
+          "max": 30,
+          "quick": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ],
+      "watch": [
+        {
+          "label": "2ⁿ - 1",
+          "expr": "2^n - 1"
+        },
+        {
+          "label": "isPrime",
+          "expr": "isPrime(2^n - 1)"
+        }
+      ],
+      "hint": "Try small composite values of $n$ like $n = 4$ or $n = 6$.",
+      "explanation": "For $n = 4$, $2^4 - 1 = 15 = 3 \\times 5$, which is composite. Because $n = 4 \\ge 2$ satisfies the hypothesis while $15$ fails the conclusion, $n = 4$ disproves the universal claim."
+    },
+    {
+      "id": "qt36-3",
+      "type": "cmem",
+      "marks": 2,
+      "scoring": "partial",
+      "title": "Pointer Swap Across Stack Frames",
+      "question": "Step through the C program below (watch the pointer arrows reach from `swap()` into `main()`'s stack frame). After `swap(&x, &y)` finishes, what are the final values of `x` and `y`?",
+      "code": "void swap(int *a, int *b) {\n  int temp = *a;\n  *a = *b;\n  *b = temp;\n}\n\nint main() {\n  int x = 12;\n  int y = 45;\n  swap(&x, &y);\n  return 0;\n}",
+      "prompts": [
+        {
+          "label": "Final value of x",
+          "expected": "45"
+        },
+        {
+          "label": "Final value of y",
+          "expected": "12"
+        }
+      ],
+      "hint": "`a` holds `&x` and `b` holds `&y`, so `*a = *b` writes directly into `main()`'s `x`.",
+      "explanation": "Passing `&x` and `&y` lets `swap()` dereference `*a` and `*b` to modify `main()`'s memory cells directly. When `swap()` pops off the Stack, `x` is 45 and `y` is 12."
+    },
+    {
+      "id": "qt36-4",
+      "type": "cmem",
+      "marks": 1,
+      "title": "Heap free() & Pointer State",
+      "question": "Step through the Heap allocation and `free(p)` below. Right after `free(p);` runs (before setting `p = NULL`), what kind of pointer is `p`?",
+      "code": "int *p = (int*)malloc(2 * sizeof(int));\np[0] = 42;\np[1] = 99;\nfree(p);\nint done = 1;",
+      "options": [
+        "A NULL pointer (address 0x0000)",
+        "A dangling pointer (still points to freed Heap memory)",
+        "A pointer to Stack variable done",
+        "A memory leak (Heap block was never freed)"
+      ],
+      "correct": 1,
+      "hint": "Look at the dashed red arrow from `p` to the freed Heap block `H1` after `free(p)`.",
+      "explanation": "`free(p)` releases the Heap block `H1`, but does not change the address stored inside `p`. Until you write `p = NULL;`, `p` is a dangling pointer."
+    }
+  ]
+}

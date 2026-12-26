@@ -1111,7 +1111,7 @@ function buddySkipQuestion(){
  R.res[R.i]=mark(curQ(),R.ans[R.i]);
  next();
 }
-function initA(q){switch(q.type){case"circuit":return lcInit(q);case"kmap":return kmInit(q);case"journal":case"taccount":case"tb":case"statement":return axInit(q);case"bits":case"subnet":case"packet":return nwInit(q);case"acirc":return ecInit(q);case"case":case"classify":return lwInit(q);case"sim":return psInit(q);case"timing":return tmInit(q);case"chartfill":return cfInit(q);case"tree":return treeInit(q);case"venn":return vennInit(q);case"plot":return plotInit(q);case"multiple":return[];case"fill":return q.blanks.map(()=>"");case"numeric":return{v:"",u:q.unit||""};case"matching":return{};case"ordering":return q.items.map((_,i)=>q.items.length-1-i);case"labelling":return{};case"grid":return{};case"code":return{};case"bugline":case"stepline":return[];case"bugfix":case"stepfix":return{l:null,f:null};case"math":return{v:""};case"flowchart":return{shapes:{},text:{}};case"er":case"uml":case"net":case"graph":return diaInit(q);case"draw":return{nodes:[],edges:[],n:0};case"table":return q.slots&&q.slots.length?{}:[];case"sql":return q.starter||"";case"growth":return q.slots?{}:q.find?[]:null;case"exec":case"pseudo":return q.starter||"";case"structured":return{x:q.parts.map(()=>""),t:q.parts.map(p=>p.markScheme.map(()=>false)),show:false};default:return null}}
+function initA(q){switch(q.type){case"circuit":return lcInit(q);case"kmap":return kmInit(q);case"journal":case"taccount":case"tb":case"statement":return axInit(q);case"bits":case"subnet":case"packet":return nwInit(q);case"acirc":return ecInit(q);case"case":case"classify":return lwInit(q);case"sim":return psInit(q);case"timing":return tmInit(q);case"chartfill":return cfInit(q);case"tree":return treeInit(q);case"venn":return vennInit(q);case"plot":return plotInit(q);case"multiple":return[];case"fill":return q.blanks.map(()=>"");case"numeric":return{v:"",u:q.unit||""};case"matching":return{};case"ordering":return q.items.map((_,i)=>q.items.length-1-i);case"labelling":return{};case"grid":return{};case"code":return{};case"bugline":case"stepline":return[];case"bugfix":case"stepfix":return{l:null,f:null};case"math":return{v:""};case"flowchart":return{shapes:{},text:{}};case"er":case"uml":case"net":case"graph":return diaInit(q);case"draw":return{nodes:[],edges:[],n:0};case"table":return q.slots&&q.slots.length?{}:[];case"sql":return q.starter||"";case"growth":return q.slots?{}:q.find?[]:null;case"exec":case"pseudo":return q.starter||"";case"proof":return typeof proofInit==="function"?proofInit(q):{};case"cmem":return typeof cmemInit==="function"?cmemInit(q):{};case"structured":return{x:q.parts.map(()=>""),t:q.parts.map(p=>p.markScheme.map(()=>false)),show:false};default:return null}}
 function tick(){const R=S.run;if(!R||S.scr!=="q")return;{const md=document.querySelector(".modal");if(md&&!md.querySelector(".qn-mod"))return}
  if(R.sprint){R.t++;if(R.left>0)R.left--;const e=$("tm");if(e){e.lastChild.textContent=R.left>0?fmtT(R.left):"NO RUSH";e.classList.toggle("calm-end",R.left<=0)}return}
  if(R.mode==="study"||(inst(R)&&R.checked))return;R.t++;R.left--;if(!isPage(curQ())){R.qTime=R.qTime||[];R.qTime[R.i]=(Number(R.qTime[R.i])||0)+1}if(R.t%5===0)persistRun();const e=$("tm");if(e){e.lastChild.textContent=fmtT(Math.max(0,R.left));e.classList.toggle("u",R.left<=10)}
@@ -1162,7 +1162,7 @@ function mainAct(){const R=S.run,q=curQ();const needC=R.qz.confidence&&R.mode!==
 const studyDone=(R,i)=>!!(R.stu&&R.stu[i]&&R.stu[i].done);
 function studyAct(R,q){
  if(typeof TP!=="undefined"&&TP.skip){TP.all=true;TP.skip();return}
- if(isPage(q)){if(q.type==="teach"&&teachMore(q,R)){R.ui.ts=(R.ui.ts||0)+1;renderQ();const b=document.querySelector(".body");if(b)b.scrollTo({top:b.scrollHeight,behavior:calm()?"auto":"smooth"});return}return next()}
+ if(isPage(q)){if(q.type==="teach"&&typeof Brilliant!=="undefined"&&Brilliant.isBrilliantPage(q)){if(Brilliant.advance(q,R))return;return next()}if(q.type==="teach"&&teachMore(q,R)){R.ui.ts=(R.ui.ts||0)+1;renderQ();const b=document.querySelector(".body");if(b)b.scrollTo({top:b.scrollHeight,behavior:calm()?"auto":"smooth"});return}return next()}
  if(R.checked)return next();
  if(!answered(q,R.ans[R.i])){const b=$("main");b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope");toast("ANSWER FIRST");return}
  if(q.type==="exec"&&!execReady(q,R.ans[R.i])){toast("RUNNING TESTS");execRun(q,R.ans[R.i]||"").then(()=>{if(S.run===R)studyAct(R,q)});return}
@@ -1194,7 +1194,7 @@ const Q_WIDE_TYPES = new Set([
   "matching", "grid", "labelling", "flowchart", "er", "uml", "net", "graph",
   "draw", "table", "sql", "growth", "exec", "pseudo", "plot", "chartfill", "circuit",
   "kmap", "journal", "taccount", "tb", "statement", "bits", "subnet", "packet",
-  "acirc", "sim", "timing", "tree", "venn"
+  "acirc", "sim", "timing", "tree", "venn", "proof", "cmem"
 ]);
 function qLayoutMode(q, R) {
   if (R && R.lab) return "lab";
@@ -1242,9 +1242,9 @@ SCR.q=()=>{const R=S.run,q=curQ(),a=R.ans[R.i],qz=R.qz,N=qz.questions.length,ch=
  const confH=conf?`<div class="conf${R.checked?" lock":""}"><span class="lbl">HOW SURE ARE YOU?</span><div class="row">${[["GUESS","+0.5 / 0",1],["FAIRLY SURE","+1 / −1",2],["CERTAIN","+2 / −2",3]].map((c,i)=>`<button class="${R.conf[R.i]===i?"on":""}${R.checked&&R.conf[R.i]===i&&i===2?(stateOf(rs)==="ok"?" cok":" cbad"):""}" data-a="conf:${i}"><span class="bars">${[0,1,2].map(k=>`<i style="height:${5+k*4}px;${k<=i?"":"opacity:.4"}"></i>`).join("")}</span>${c[0]}<small>${c[1]}</small></button>`).join("")}</div></div>`:"";
  const ready=R.checked||(answered(q,a)&&(!conf||R.conf[R.i]!=null));
  const qp=qpos(R),pvB=R.i>0&&!inst(R)&&!(R.mode==="exam"&&qz.timerType==="perQuestion")?`<button class="btn w pv" data-a="prev" aria-label="Previous">‹</button>`:"";
- if(isPage(q)){const tc=q.type==="teach";return `<div class="scr"><div class="qtop"><div class="qtop-in"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div></div>${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
-<div class="body"><div class="qmeta"><span class="chip b">${tc?"LESSON":"SUMMARY"}</span><span class="chip">${qp.n} QUESTIONS AHEAD</span></div>${tc?teachBody(q,R):sumBody(q)}<div style="height:14px"></div></div>
-<div class="qfoot"><div class="qfoot-in"><div class="frow">${pvB}<button class="btn" id="main" data-a="main">${tc?(teachMore(q,R)?"NEXT STEP ›":"CONTINUE ›"):"GOT IT ›"}</button></div></div></div></div>`}
+ if(isPage(q)){const tc=q.type==="teach",brLock=tc&&typeof Brilliant!=="undefined"&&Brilliant.locked(q,R),brMore=tc&&teachMore(q,R),brLabel=tc?(brMore?"CONTINUE ›":(R.i===N-1?"FINISH LESSON ✓":"CONTINUE ›")):"GOT IT ›";return `<div class="scr"><div class="qtop"><div class="qtop-in"><button class="iconb" data-a="quit" aria-label="Close">${icoX}</button><div class="segs">${segs}</div>${tmr}</div></div>${!R.lab&&typeof buddyQuizBar==="function"?buddyQuizBar():""}
+<div class="body"><div class="qmeta"><span class="chip b">${tc?"INTERACTIVE LESSON":"SUMMARY"}</span>${qp.n?`<span class="chip">${qp.n} QUESTIONS AHEAD</span>`:""}</div>${tc?teachBody(q,R):sumBody(q)}<div style="height:14px"></div></div>
+<div class="qfoot"><div class="qfoot-in"><div class="frow">${pvB}<button class="btn${brLock?" off":""}" id="main" data-a="main">${brLabel}</button></div></div></div></div>`}
  const hasPad=!R.lab&&typeof scratchHasInk==="function"&&scratchHasInk();
  const padBtn=!R.lab?`<button type="button" class="q-act-btn pad${hasPad?" has":""}" id="q-pad-btn" data-a="pad:open" aria-label="Open rough-work scratchpad" title="Rough-work scratchpad">${icoPen}</button>`:"";
  const bmkQid=q._mQid||(qz&&qz.qid);
@@ -1309,6 +1309,8 @@ function typeUI(q,a,ch,R){const lock=ch?" lock":"";
  case"venn":return vennUI(q,a,ch,R);
  case"exec":return execUI(q,a,ch,R);
  case"pseudo":return typeof pseudoUI==="function"?pseudoUI(q,a,ch,R):"";
+ case"proof":return typeof proofUI==="function"?proofUI(q,a,ch,R):"";
+ case"cmem":return typeof cmemUI==="function"?cmemUI(q,a,ch,R):"";
  case"assertion":return Object.keys(ASR).map(k=>{let c=a===k?" sel":"";if(ch)c=k===q.correct?" ok":a===k?" bad":"";return `<button class="opt${c}${lock}${sxc(R,k)}" data-a="as:${k}"><span class="k">${k}</span>${ASR[k]}</button>`}).join("");
  case"structured":return structUI(q,a,R)}return""}
 const MC=["#5b8cff","#ff7a59","#2fb5a3","#c58bff","#ffb400","#ff6fb5"];
