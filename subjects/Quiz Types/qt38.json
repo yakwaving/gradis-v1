@@ -1,0 +1,170 @@
+{
+  "title": "The Delivery Algorithm",
+  "chapter": "Computer science",
+  "description": "Develop an algorithm for a courier delivering packages across a street — interactively mastering Linear Sequence, Repeat (FOR), While (Pre-Test), and Repeat-Until (Post-Test) loops.",
+  "difficulty": "easy",
+  "level": "Level 1",
+  "topic": "Algorithm Control Structures",
+  "duration": "6 min",
+  "timerType": "wholeQuiz",
+  "totalTime": 480,
+  "confidence": false,
+  "instructions": [
+    "In Study mode, walk through the animated delivery street first to discover Sequence, Repeat, While, and Repeat-Until.",
+    "Switch scenarios (like Buggy Order, Empty Bag, or House #1) to see edge cases in action.",
+    "Finish with 4 mastery questions to prove you can pick the right control structure."
+  ],
+  "questions": [
+    {
+      "type": "teach",
+      "interactive": true,
+      "title": "Developing a Delivery Algorithm",
+      "intro": "You are programming a delivery scooter to drop packages along a street. Let's build the algorithm from simple steps up to smart loops!",
+      "parts": [
+        {
+          "kind": "explore",
+          "widget": "delivery",
+          "mode": "linear",
+          "target": 3,
+          "title": "1. Linear (Sequence): One House, Exact Order",
+          "prompt": "To deliver **1 package to House #3**, we write a **linear sequence** of instructions executed top-to-bottom. Try **Correct Order**, then switch to **Buggy Order**!",
+          "required": true,
+          "goal": "Press **▶ PLAY** to watch the sequence execute to the end."
+        },
+        {
+          "kind": "check",
+          "question": "In a **linear (sequential)** algorithm, why did putting `DROP package` before `MOVE right` fail?",
+          "options": [
+            "Because instructions execute strictly in order — the scooter dropped the box at the Depot before moving.",
+            "Because linear algorithms cannot move more than 2 houses.",
+            "Because `DROP` automatically loops forever."
+          ],
+          "correct": 0,
+          "hint": "Switch to **Buggy Order** above and watch Step 1.",
+          "explanation": "Sequential execution runs line 1, then line 2, then line 3. Changing the order changes the outcome!"
+        },
+        {
+          "kind": "explore",
+          "widget": "delivery",
+          "mode": "repeat",
+          "count": 5,
+          "title": "2. Counted Loop (REPEAT N TIMES): Many Houses",
+          "prompt": "Now imagine delivering to **5 houses in a row**. Writing `MOVE` + `DROP` five separate times is messy! When you know the **exact number of repetitions**, use a **counted `REPEAT` loop**.",
+          "required": true,
+          "goal": "Press **▶ PLAY** (and try switching between 3, 4, and 5 houses)."
+        },
+        {
+          "kind": "check",
+          "question": "When is a counted loop (`REPEAT N TIMES` / `FOR`) the best tool for a delivery route?",
+          "options": [
+            "When you know in advance the exact number of houses $N$ to visit.",
+            "When you have no idea how many packages are in your bag.",
+            "Only when delivering to exactly 1 house."
+          ],
+          "correct": 0,
+          "hint": "Notice how the counter $i$ runs from $1$ to $N$.",
+          "explanation": "Counted loops (`REPEAT N` / `FOR`) shine when the exact number of iterations is known before the loop starts."
+        },
+        {
+          "kind": "explore",
+          "widget": "delivery",
+          "mode": "while",
+          "title": "3. Pre-Test Loop (WHILE): Unknown Bag Size",
+          "prompt": "What if you don't know how many packages are in the bag? A **`WHILE (bag > 0)`** loop checks the condition **BEFORE** moving. Test **0 Packages (Empty Bag!)** to see its superpower!",
+          "requireScenario": 1,
+          "required": true,
+          "goal": "Switch to **0 Packages (Empty Bag!)** and press **▶ PLAY** to see `WHILE` run **0 times**."
+        },
+        {
+          "kind": "check",
+          "question": "If the courier's bag starts with **0 packages**, how many times does the body of `WHILE (bag > 0)` execute?",
+          "options": [
+            "0 times — the condition is tested first and is immediately FALSE.",
+            "1 time — it always moves to House #1 before checking.",
+            "Infinite times — it crashes."
+          ],
+          "correct": 0,
+          "hint": "A `WHILE` loop is a **pre-test** loop: check first, act second.",
+          "explanation": "Because `WHILE` checks `bag > 0` before entering the body, it safely runs **0 times** when the bag is already empty."
+        },
+        {
+          "kind": "explore",
+          "widget": "delivery",
+          "mode": "until",
+          "title": "4. Post-Test Loop (REPEAT ... UNTIL): Search Until Found",
+          "prompt": "Now suppose you have **1 special package** and must ride down the street checking each house **`UNTIL (house == target)`**. Notice the condition is checked **AT THE END**!",
+          "required": true,
+          "goal": "Press **▶ PLAY** (try **Target: House #1** too to see it still runs once!)."
+        },
+        {
+          "kind": "check",
+          "question": "What is the key difference between `WHILE` and `REPEAT ... UNTIL`?",
+          "options": [
+            "`WHILE` can run 0 times (checks first); `REPEAT ... UNTIL` always runs at least 1 time (checks after).",
+            "`WHILE` is only for numbers; `REPEAT ... UNTIL` is only for text.",
+            "There is no difference — they behave identically in every case."
+          ],
+          "correct": 0,
+          "hint": "Compare what happened with an empty bag in `WHILE` vs. House #1 in `REPEAT ... UNTIL`.",
+          "explanation": "`WHILE` is pre-test (0 or more runs, continues while TRUE). `REPEAT ... UNTIL` is post-test (1 or more runs, stops when TRUE)."
+        }
+      ]
+    },
+    {
+      "id": "qt38-q1",
+      "type": "single",
+      "marks": 1,
+      "question": "A courier has **1 package** for House #2 and follows these steps once from top to bottom:\n`MOVE → MOVE → DROP`.\nWhich control structure is this?",
+      "options": [
+        "Linear (Sequence)",
+        "Counted loop (REPEAT N TIMES)",
+        "Pre-test loop (WHILE)",
+        "Post-test loop (REPEAT ... UNTIL)"
+      ],
+      "correct": 0,
+      "explanation": "Each instruction runs once in exact top-to-bottom order with no repetition — that is a linear sequence."
+    },
+    {
+      "id": "qt38-q2",
+      "type": "single",
+      "marks": 1,
+      "question": "A manager hands the courier a manifest saying: **\"Deliver 1 flyer to each of the next 12 houses on Main Street.\"** Which loop is the cleanest match?",
+      "options": [
+        "Counted loop (`REPEAT 12 TIMES` / `FOR i ← 1 TO 12`)",
+        "Linear sequence (copy-paste 24 lines)",
+        "A `WHILE` loop that never updates its counter",
+        "No loop is needed"
+      ],
+      "correct": 0,
+      "explanation": "Because the exact count ($12$ houses) is known beforehand, a counted `REPEAT` / `FOR` loop is the clearest choice."
+    },
+    {
+      "id": "qt38-q3",
+      "type": "single",
+      "marks": 1,
+      "question": "A courier picks up a mystery crate that **might already be empty** (`packages = 0`). Which loop guarantees the courier will NOT drive away if the crate is empty?",
+      "options": [
+        "`WHILE packages > 0 DO ... END WHILE`",
+        "`REPEAT ... UNTIL packages = 0`",
+        "Linear sequence `MOVE; DROP`",
+        "`REPEAT 5 TIMES`"
+      ],
+      "correct": 0,
+      "explanation": "`WHILE` tests `packages > 0` before moving, so if `packages = 0`, it skips the delivery completely (0 iterations)."
+    },
+    {
+      "id": "qt38-q4",
+      "type": "single",
+      "marks": 1,
+      "question": "A courier must **ring a customer's doorbell at least once**, and keep ringing until someone opens the door (`doorOpen = TRUE`). Which loop models this best?",
+      "options": [
+        "`REPEAT: ring doorbell UNTIL doorOpen = TRUE`",
+        "Linear sequence with no condition",
+        "`REPEAT 100 TIMES`",
+        "`WHILE doorOpen = TRUE`"
+      ],
+      "correct": 0,
+      "explanation": "You must ring at least once before checking if the door opened — a classic post-test `REPEAT ... UNTIL` loop."
+    }
+  ]
+}

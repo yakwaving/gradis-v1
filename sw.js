@@ -1,5 +1,5 @@
 /* Gradis service worker: fast install + background batched offline warm-up. */
-const VERSION = "gradis-2.6.8";
+const VERSION = "gradis-2.6.9";
 const OFFLINE_CACHE = "gradis-offline-v1";
 const CORE_SHELL=[
   "./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css",

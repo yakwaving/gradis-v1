@@ -945,9 +945,11 @@
       svg.setAttribute("width", String(bRect.width));
       svg.setAttribute("height", String(bRect.height));
 
+      const isDark = document.documentElement.dataset.theme === "dark";
+      const haloCol = isDark ? "rgba(26,35,64,0.88)" : "rgba(255,255,255,0.92)";
       const defs = `<defs>` +
-        `<marker id="cm-arr-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#5b8cff"/></marker>` +
-        `<marker id="cm-arr-bad" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#ff7a59"/></marker>` +
+        `<marker id="cm-arr-ok" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#4f7cff"/></marker>` +
+        `<marker id="cm-arr-bad" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#ff7a59"/></marker>` +
       `</defs>`;
 
       const paths = [];
@@ -957,22 +959,56 @@
         if (!fromEl || !toEl) return;
         const r1 = fromEl.getBoundingClientRect();
         const r2 = toEl.getBoundingClientRect();
-        const x1 = r1.right - bRect.left - 4;
-        const y1 = r1.top + r1.height / 2 - bRect.top;
-        const x2 = r2.left - bRect.left + 4;
-        const y2 = r2.top + r2.height / 2 - bRect.top;
-        const sameRow = Math.abs(y1 - y2) < 28;
-        const arc = sameRow ? -26 - (idx % 3) * 10 : Math.min(54, Math.abs(x2 - x1) * 0.35 + 22);
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2 + (sameRow ? arc : 0);
-        const d = sameRow
-          ? `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`
-          : `M ${x1} ${y1} C ${x1 + arc} ${y1}, ${x2 - arc} ${y2}, ${x2} ${y2}`;
-        const col = ar.dangling ? "#ff7a59" : "#5b8cff";
-        const dash = ar.dangling ? ' stroke-dasharray="5 4"' : "";
+        const cx1 = r1.left + r1.width / 2 - bRect.left;
+        const cy1 = r1.top + r1.height / 2 - bRect.top;
+        const cx2 = r2.left + r2.width / 2 - bRect.left;
+        const cy2 = r2.top + r2.height / 2 - bRect.top;
+        const dy = cy2 - cy1;
+        const dx = cx2 - cx1;
+
+        let x1, y1, x2, y2, d;
+        const laneOff = (idx % 3) * 10;
+
+        if (Math.abs(dy) < 34) {
+          /* Same horizontal row: route cleanly OVER the top edge so it never crosses cell text */
+          x1 = cx1;
+          y1 = r1.top - bRect.top;
+          x2 = cx2;
+          y2 = r2.top - bRect.top - 2;
+          const lift = Math.min(y1, y2) - (18 + laneOff);
+          d = `M ${x1} ${y1} C ${x1} ${lift}, ${x2} ${lift}, ${x2} ${y2}`;
+        } else if (dy < 0) {
+          /* Pointer is BELOW target (e.g. swap() -> main()): top-center to bottom-center */
+          x1 = cx1 + (idx % 2 === 0 ? -4 : 4);
+          y1 = r1.top - bRect.top;
+          x2 = cx2 + (idx % 2 === 0 ? -4 : 4);
+          y2 = r2.bottom - bRect.top + 3;
+          const midY = (y1 + y2) / 2;
+          d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+        } else if (Math.abs(dx) > 130 && Math.abs(dy) < 90) {
+          /* Side-by-side regions (e.g. Stack left -> Heap right on desktop) */
+          x1 = dx > 0 ? (r1.right - bRect.left) : (r1.left - bRect.left);
+          y1 = cy1;
+          x2 = dx > 0 ? (r2.left - bRect.left - 3) : (r2.right - bRect.left + 3);
+          y2 = cy2;
+          const bend = Math.min(48, Math.abs(x2 - x1) * 0.42);
+          d = `M ${x1} ${y1} C ${x1 + (dx > 0 ? bend : -bend)} ${y1}, ${x2 + (dx > 0 ? -bend : bend)} ${y2}, ${x2} ${y2}`;
+        } else {
+          /* Pointer is ABOVE target (e.g. Stack above Heap on phone): bottom-center to top-center */
+          x1 = cx1;
+          y1 = r1.bottom - bRect.top;
+          x2 = cx2;
+          y2 = r2.top - bRect.top - 3;
+          const midY = (y1 + y2) / 2;
+          d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+        }
+
+        const col = ar.dangling ? "#ff7a59" : "#4f7cff";
+        const dash = ar.dangling ? ' stroke-dasharray="6 4"' : "";
         const mark = ar.dangling ? "url(#cm-arr-bad)" : "url(#cm-arr-ok)";
-        paths.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5"${dash} marker-end="${mark}"/>`);
-        paths.push(`<circle cx="${x1}" cy="${y1}" r="3.5" fill="${col}"/>`);
+        paths.push(`<path d="${d}" fill="none" stroke="${haloCol}" stroke-width="5.5" stroke-linecap="round"/>`);
+        paths.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round"${dash} marker-end="${mark}"/>`);
+        paths.push(`<circle cx="${x1}" cy="${y1}" r="4" fill="${col}" stroke="${haloCol}" stroke-width="1.5"/>`);
       });
       svg.innerHTML = defs + paths.join("");
     });

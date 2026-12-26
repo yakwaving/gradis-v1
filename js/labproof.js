@@ -188,11 +188,12 @@ function _prfLabSecs() {
     `<button type="button" class="lb-sg${prfLab.idx === i ? " on" : ""}" data-prfl="ex" data-i="${i}">${esc(x.title)}</button>`
   ).join("");
 
+  const _g = s => typeof md === "function" ? md(s) : esc(s);
   const guide = `<div class="prf-guide">` +
-    `<div><b>Direct Proof:</b> Assume $P$, apply definitions &amp; algebra, arrive at $Q$.</div>` +
-    `<div><b>Contradiction:</b> Assume $\\neg Q$, derive an impossible statement, conclude $Q$.</div>` +
-    `<div><b>Induction:</b> Prove Base Case $P(1)$, then show $P(k) \\Rightarrow P(k+1)$.</div>` +
-    `<div><b>Counterexample:</b> One input where Hypothesis is <b>TRUE</b> and Conclusion is <b>FALSE</b> disproves any "for all" claim!</div>` +
+    `<div>${_g("**Direct Proof:** Assume $P$, apply definitions & algebra, arrive at $Q$.")}</div>` +
+    `<div>${_g("**Contradiction:** Assume $\\neg Q$, derive an impossible statement, conclude $Q$.")}</div>` +
+    `<div>${_g("**Induction:** Prove Base Case $P(1)$, then show $P(k) \\Rightarrow P(k+1)$.")}</div>` +
+    `<div>${_g("**Counterexample:** One input where Hypothesis is **TRUE** and Conclusion is **FALSE** disproves any universal claim!")}</div>` +
   `</div>`;
 
   return [

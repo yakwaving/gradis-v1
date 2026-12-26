@@ -13,7 +13,7 @@
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-  const _fmt = s => typeof tex === "function" ? tex(String(s == null ? "" : s)) : _esc(s);
+  const _fmt = s => typeof md === "function" ? md(String(s == null ? "" : s)) : _esc(s);
   const _appS = () => (typeof S !== "undefined" ? S : null);
   const _appCurQ = () => (typeof curQ === "function" ? curQ() : null);
 

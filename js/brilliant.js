@@ -95,9 +95,221 @@
     return false;
   }
 
+
+  /* ---------- High-Abstraction Animated Delivery Scene Engine (v2.6.9) ---------- */
+  let _dlvTimer = null;
+  function _dlvStop() { if (_dlvTimer) { clearInterval(_dlvTimer); _dlvTimer = null; } }
+
+  function _dlvBuildTrace(p, scIdx) {
+    const mode = p.mode || "linear";
+    const steps = [];
+
+    if (mode === "linear") {
+      const buggy = scIdx === 1;
+      const target = Number(p.target) || 3;
+      const houses = 4;
+      const code = buggy
+        ? ["1. DROP package", "2. MOVE right (to House 1)", "3. MOVE right (to House 2)", "4. MOVE right (to House 3)"]
+        : ["1. MOVE right (to House 1)", "2. MOVE right (to House 2)", "3. MOVE right (to House 3)", "4. DROP package at House 3"];
+
+      steps.push({ pos: 0, bag: 1, delivered: [], droppedAt: null, line: -1, gate: null, msg: buggy ? "Buggy order loaded! Watch what happens when we DROP first." : "Ready at Depot with 1 package for House #" + target + "." });
+      if (buggy) {
+        steps.push({ pos: 0, bag: 0, delivered: [], droppedAt: 0, line: 0, gate: { label: "ORDER", ok: false, txt: "DROPPED AT DEPOT!" }, msg: "Oops! Dropped the package right outside the Depot!" });
+        for (let h = 1; h <= target; h++) {
+          steps.push({ pos: h, bag: 0, delivered: [], droppedAt: 0, line: h, gate: { label: "BAG", ok: false, txt: "EMPTY (0)" }, msg: h < target ? `Driving to House #${h} with an empty bag…` : `Arrived at House #${target} — no package left! Sequence order failed.` });
+        }
+      } else {
+        for (let h = 1; h <= target; h++) {
+          steps.push({ pos: h, bag: 1, delivered: [], droppedAt: null, line: h - 1, gate: { label: "STEP", ok: true, txt: `MOVE → #${h}` }, msg: h < target ? `Step ${h}: Moved to House #${h} (keep going to #${target}).` : `Step ${h}: Reached target House #${target}!` });
+        }
+        steps.push({ pos: target, bag: 0, delivered: [target], droppedAt: target, line: 3, gate: { label: "RESULT", ok: true, txt: "DELIVERED ✓" }, msg: `Step 4: Dropped package safely at House #${target}! Exact order worked.` });
+      }
+      return { houses, target, code, steps, scenarios: ["Correct Order", "Buggy Order (Drop First)"] };
+    }
+
+    if (mode === "repeat") {
+      const counts = [3, 4, 5];
+      const count = counts[scIdx] || Number(p.count) || 5;
+      const houses = 5;
+      const code = [
+        `REPEAT ${count} TIMES (i = 1 to ${count}):`,
+        "   MOVE right to next house",
+        "   DROP 1 package on porch",
+        "END REPEAT"
+      ];
+      const del = [];
+      steps.push({ pos: 0, bag: count, delivered: [], line: 0, iter: 0, gate: { label: "COUNTER", ok: true, txt: `0 / ${count}` }, msg: `Loaded ${count} packages. We know the exact count (${count}), so REPEAT fits perfectly!` });
+      for (let i = 1; i <= count; i++) {
+        steps.push({ pos: i, bag: count - i + 1, delivered: del.slice(), line: 1, iter: i, gate: { label: "LOOP i", ok: true, txt: `i = ${i} of ${count}` }, msg: `Pass ${i} of ${count}: Gliding to House #${i}.` });
+        del.push(i);
+        steps.push({ pos: i, bag: count - i, delivered: del.slice(), line: 2, iter: i, gate: { label: "DROP", ok: true, txt: `${i} / ${count} DONE` }, msg: `Pass ${i} of ${count}: Dropped package at House #${i}!` });
+      }
+      steps.push({ pos: count, bag: 0, delivered: del.slice(), line: 3, iter: count, gate: { label: "FINISHED", ok: true, txt: `ALL ${count} DONE ✓` }, msg: `Counted loop finished after exactly ${count} deliveries!` });
+      return { houses, target: null, code, steps, scenarios: ["3 Houses", "4 Houses", "5 Houses"] };
+    }
+
+    if (mode === "while") {
+      const startBag = scIdx === 1 ? 0 : 3;
+      const houses = 4;
+      const code = [
+        "WHILE (bag > 0) DO:",
+        "   MOVE right to next house",
+        "   DROP 1 package (bag ← bag - 1)",
+        "END WHILE"
+      ];
+      const del = [];
+      let bag = startBag;
+      let pos = 0;
+      steps.push({ pos: 0, bag, delivered: [], line: -1, gate: { label: "CHECK FIRST", ok: bag > 0, txt: `bag = ${bag}` }, msg: startBag === 0 ? "Bag starts EMPTY (0 packages)! Watch what WHILE checks first." : `Bag has ${bag} packages. WHILE tests (bag > 0) BEFORE every move.` });
+      while (true) {
+        const cond = bag > 0;
+        steps.push({
+          pos, bag, delivered: del.slice(), line: 0,
+          gate: { label: "bag > 0 ?", ok: cond, txt: cond ? `${bag} > 0 TRUE ✓` : "0 > 0 FALSE ✗" },
+          msg: cond ? `Pre-test check: bag is ${bag} (> 0) → TRUE! Enter loop.` : (startBag === 0 ? "Pre-test check: bag is 0 → FALSE immediately! Loop ran 0 times." : "Pre-test check: bag is 0 → FALSE! Stop cleanly.")
+        });
+        if (!cond) break;
+        pos++;
+        steps.push({ pos, bag, delivered: del.slice(), line: 1, gate: { label: "ACTION", ok: true, txt: `MOVE → #${pos}` }, msg: `Driving to House #${pos}…` });
+        bag--;
+        del.push(pos);
+        steps.push({ pos, bag, delivered: del.slice(), line: 2, gate: { label: "BAG LEFT", ok: bag > 0, txt: `bag = ${bag}` }, msg: `Delivered to House #${pos}! Packages left: ${bag}.` });
+      }
+      steps.push({ pos, bag, delivered: del.slice(), line: 3, gate: { label: "DONE", ok: true, txt: `${del.length} DELIVERED` }, msg: startBag === 0 ? "WHILE finished with 0 moves — pre-test loops protect against empty input!" : `WHILE finished after delivering all ${del.length} packages.` });
+      return { houses, target: null, code, steps, scenarios: ["3 Packages (Normal)", "0 Packages (Empty Bag!)"] };
+    }
+
+    /* mode === "until" (REPEAT ... UNTIL post-test loop) */
+    const target = scIdx === 1 ? 1 : 4;
+    const houses = 4;
+    const code = [
+      "REPEAT:",
+      "   MOVE right to next house",
+      "   CHECK house number",
+      `UNTIL (house == ${target})`,
+      "DROP package at target house"
+    ];
+    let pos = 0;
+    steps.push({ pos: 0, bag: 1, delivered: [], line: 0, gate: { label: "POST-TEST", ok: true, txt: "RUNS ≥ 1 TIME" }, msg: `Looking for House #${target}. REPEAT ... UNTIL moves first, then checks the exit condition!` });
+    do {
+      pos++;
+      steps.push({ pos, bag: 1, delivered: [], line: 1, gate: { label: "ACTION", ok: true, txt: `MOVE → #${pos}` }, msg: `Entered loop body: Moved to House #${pos}.` });
+      const hit = pos === target;
+      steps.push({
+        pos, bag: 1, delivered: [], line: 3,
+        gate: { label: `house == ${target} ?`, ok: hit, txt: hit ? `${pos} == ${target} TRUE ✓` : `${pos} == ${target} FALSE` },
+        msg: hit ? `Post-test check: House #${pos} matches #${target} → TRUE! Exit loop.` : `Post-test check: House #${pos} ≠ #${target} → FALSE, repeat again!`
+      });
+    } while (pos !== target && pos < houses);
+    steps.push({ pos, bag: 0, delivered: [target], line: 4, gate: { label: "DELIVERED", ok: true, txt: `HOUSE #${target} ✓` }, msg: target === 1 ? "Found on the very first pass! REPEAT ... UNTIL always runs at least once." : `Exited loop at House #${target} and delivered the package!` });
+    return { houses, target, code, steps, scenarios: ["Target: House #4", "Target: House #1 (1 Pass)"] };
+  }
+
+  function _dlvSvg(trace, st) {
+    const cur = trace.steps[st.step] || trace.steps[0];
+    const houses = trace.houses || 4;
+    const xs = houses === 5 ? [44, 142, 236, 330, 424, 518] : [52, 174, 294, 414, 516];
+    const riderX = xs[Math.min(xs.length - 1, Math.max(0, cur.pos))];
+    const delSet = new Set(cur.delivered || []);
+
+    /* Depot at xs[0] */
+    const depot = `<g transform="translate(${xs[0] - 28}, 52)">` +
+      `<rect x="0" y="16" width="56" height="44" rx="6" fill="#3a5fc4" stroke="#1c2a5e" stroke-width="2.5"/>` +
+      `<polygon points="-4,18 28,0 60,18" fill="#ffcb3d" stroke="#1c2a5e" stroke-width="2.5" stroke-linejoin="round"/>` +
+      `<rect x="15" y="34" width="26" height="26" rx="3" fill="#14204a"/>` +
+      `<text x="28" y="30" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">DEPOT</text>` +
+      (cur.droppedAt === 0 ? `<rect x="40" y="46" width="16" height="14" rx="3" fill="#ff7a59" stroke="#1c2a5e" stroke-width="2"/><text x="48" y="56" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">✗</text>` : "") +
+    `</g>`;
+
+    /* Numbered Houses */
+    let housesSvg = "";
+    for (let h = 1; h <= houses; h++) {
+      const hx = xs[h];
+      const isDel = delSet.has(h);
+      const isTarget = trace.target === h;
+      const isHere = cur.pos === h;
+      const wall = isDel ? "#d9f5f0" : (isHere ? "#fff6d6" : "#ffffff");
+      const roof = isDel ? "#1d8174" : (isTarget ? "#ff7a59" : "#5b8cff");
+      housesSvg += `<g transform="translate(${hx - 27}, 54)">` +
+        `<rect x="2" y="18" width="50" height="40" rx="5" fill="${wall}" stroke="#1c2a5e" stroke-width="2.4"/>` +
+        `<polygon points="-3,20 27,0 57,20" fill="${roof}" stroke="#1c2a5e" stroke-width="2.4" stroke-linejoin="round"/>` +
+        `<rect x="20" y="36" width="14" height="22" rx="2.5" fill="${isDel ? "#2fb5a3" : "#1c2a5e"}"/>` +
+        `<rect x="8" y="26" width="9" height="9" rx="2" fill="${isDel || isHere ? "#ffcb3d" : "#dbe5ff"}" stroke="#1c2a5e" stroke-width="1.5"/>` +
+        `<rect x="37" y="26" width="9" height="9" rx="2" fill="${isDel || isHere ? "#ffcb3d" : "#dbe5ff"}" stroke="#1c2a5e" stroke-width="1.5"/>` +
+        `<circle cx="27" cy="11" r="8" fill="#1c2a5e"/><text x="27" y="14.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">${h}</text>` +
+        (isTarget && !isDel ? `<g transform="translate(46, -2)"><circle cx="0" cy="0" r="9" fill="#ffcb3d" stroke="#1c2a5e" stroke-width="1.8"/><text x="0" y="3.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1c2a5e">★</text></g>` : "") +
+        (isDel ? `<g class="dlv-pkg" transform="translate(38, 42)"><rect x="0" y="0" width="18" height="16" rx="3.5" fill="#ffcb3d" stroke="#1c2a5e" stroke-width="2"/><path d="M0,7 H18 M9,0 V16" stroke="#c98a00" stroke-width="1.8"/><circle cx="17" cy="0" r="7" fill="#1d8174"/><text x="17" y="3" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">✓</text></g>` : "") +
+      `</g>`;
+    }
+
+    /* Animated Delivery Scooter Rider */
+    const bagStack = cur.bag > 0
+      ? `<rect x="-26" y="-26" width="16" height="14" rx="3" fill="#ffcb3d" stroke="#1c2a5e" stroke-width="2"/><text x="-18" y="-16" text-anchor="middle" font-size="9" font-weight="800" fill="#1c2a5e">${cur.bag}</text>`
+      : "";
+
+    const rider = `<g class="dlv-rider" style="transform:translate(${riderX}px, 146px)">` +
+      bagStack +
+      `<path d="M-18,-10 L10,-10 L16,-24 L22,-24" fill="none" stroke="#1c2a5e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<rect x="-14" y="-15" width="24" height="9" rx="4.5" fill="#ff7a59" stroke="#1c2a5e" stroke-width="2.2"/>` +
+      `<circle cx="4" cy="-28" r="7.5" fill="#5b8cff" stroke="#1c2a5e" stroke-width="2.2"/>` +
+      `<circle cx="-11" cy="-2" r="7" fill="#1c2a5e"/><circle cx="-11" cy="-2" r="2.6" fill="#fff"/>` +
+      `<circle cx="15" cy="-2" r="7" fill="#1c2a5e"/><circle cx="15" cy="-2" r="2.6" fill="#fff"/>` +
+    `</g>`;
+
+    return `<svg class="dlv-svg" viewBox="0 0 560 176" role="img" aria-label="Animated delivery street">` +
+      `<rect x="0" y="0" width="560" height="114" rx="12" fill="#e8f1ff"/>` +
+      `<circle cx="96" cy="24" r="11" fill="#fff" opacity="0.85"/><circle cx="110" cy="24" r="14" fill="#fff" opacity="0.85"/><circle cx="124" cy="26" r="10" fill="#fff" opacity="0.85"/>` +
+      `<circle cx="430" cy="22" r="10" fill="#fff" opacity="0.85"/><circle cx="444" cy="20" r="13" fill="#fff" opacity="0.85"/>` +
+      `<rect x="0" y="112" width="560" height="64" rx="10" fill="#2b3868"/>` +
+      `<line x1="16" y1="146" x2="544" y2="146" stroke="#ffcb3d" stroke-width="3" stroke-dasharray="14 12" opacity="0.7"/>` +
+      depot + housesSvg + rider +
+    `</svg>`;
+  }
+
+  function _dlvRender(p, pi, br) {
+    const st = br.explores[pi] || (br.explores[pi] = { sc: 0, step: 0, playing: false, seenSc: { 0: false }, done: false });
+    const trace = _dlvBuildTrace(p, st.sc);
+    st.step = Math.max(0, Math.min(trace.steps.length - 1, st.step));
+    const cur = trace.steps[st.step];
+
+    const scHtml = trace.scenarios.length > 1
+      ? `<div class="dlv-scs">${trace.scenarios.map((lb, si) =>
+          `<button type="button" class="dlv-sc${st.sc === si ? " on" : ""}" data-a="br:dlvsc:${pi}:${si}">${_esc(lb)}</button>`
+        ).join("")}</div>`
+      : "";
+
+    const gateHtml = cur.gate
+      ? `<span class="dlv-gate ${cur.gate.ok ? "ok" : "bad"}"><small>${_esc(cur.gate.label)}</small> <b>${_esc(cur.gate.txt)}</b></span>`
+      : "";
+
+    const hudHtml = `<div class="dlv-hud">` +
+      `<span class="dlv-chip">📦 BAG: <b>${cur.bag}</b></span>` +
+      `<span class="dlv-chip">🏠 DELIVERED: <b>${cur.delivered.length}</b></span>` +
+      gateHtml +
+    `</div>`;
+
+    const codeHtml = `<div class="dlv-code">${trace.code.map((ln, li) =>
+      `<div class="dlv-cl${cur.line === li ? " on" : ""}">${_esc(ln)}</div>`
+    ).join("")}</div>`;
+
+    const ctrlHtml = `<div class="stw-ctrl dlv-ctrl">` +
+      `<button type="button" class="stw-cbtn" data-a="br:dlv:${pi}:rst" aria-label="Reset">⏮</button>` +
+      `<button type="button" class="stw-cbtn pri" data-a="br:dlv:${pi}:play">${st.playing ? "❚❚ PAUSE" : (st.step >= trace.steps.length - 1 ? "↻ REPLAY" : "▶ PLAY")}</button>` +
+      `<button type="button" class="stw-cbtn" data-a="br:dlv:${pi}:next"${st.step >= trace.steps.length - 1 ? " disabled" : ""}>STEP ›</button>` +
+      `<span class="stw-cnt">${st.step + 1} / ${trace.steps.length}</span>` +
+    `</div>`;
+
+    return `${scHtml}${hudHtml}<div class="dlv-stage">${_dlvSvg(trace, st)}</div>` +
+      `<div class="ac-story dlv-msg">${_esc(cur.msg)}</div>` +
+      `${codeHtml}${ctrlHtml}`;
+  }
+
   /* ---------- Explorer Widgets ---------- */
   function _initExplore(p) {
     const w = p.widget || "complexity";
+    if (w === "delivery") {
+      return { sc: 0, step: 0, playing: false, seenSc: {}, done: false };
+    }
     if (w === "complexity") {
       return { n: p.initial != null ? Number(p.initial) : 8, done: false };
     }
@@ -135,6 +347,16 @@
 
   function _evalExploreDone(p, st) {
     const w = p.widget || "complexity";
+    if (w === "delivery") {
+      const tr = _dlvBuildTrace(p, st.sc || 0);
+      if (st.step >= tr.steps.length - 1) {
+        st.seenSc = st.seenSc || {};
+        st.seenSc[st.sc || 0] = true;
+      }
+      if (p.requireScenario != null) st.done = !!(st.seenSc && st.seenSc[p.requireScenario]);
+      else st.done = !!(st.seenSc && Object.keys(st.seenSc).some(k => st.seenSc[k]));
+      return;
+    }
     if (w === "complexity") {
       if (p.goalN != null) st.done = st.n >= Number(p.goalN);
       else if (p.goalRatio != null) {
@@ -221,7 +443,9 @@
     }
 
     let body = "";
-    if (w === "complexity") {
+    if (w === "delivery") {
+      body = _dlvRender(p, pi, br);
+    } else if (w === "complexity") {
       body = `<div class="br-exp-vis" id="br-vis-${pi}">${_expVisualHtml()}</div>` +
         `<div class="br-sl-row"><input type="range" class="ab-scrub" min="${p.min || 2}" max="${p.max || 64}" value="${st.n}" data-br-exp="${pi}" data-br-key="n" aria-label="Input size n"></div>`;
     } else if (w === "binary_bits") {
@@ -286,7 +510,7 @@
       : "";
 
     return `<div class="card br-beat br-exp" data-br-beat="${pi}">` +
-      `<div class="br-bhd"><span class="br-btag">INTERACTIVE EXPLORER</span>${p.title ? `<b>${_esc(p.title)}</b>` : ""}</div>` +
+      `<div class="br-bhd"><span class="br-btag">INTERACTIVE EXPLORER</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}</div>` +
       (p.prompt ? `<div class="br-btxt">${_md(p.prompt)}</div>` : "") +
       body +
       goalHtml +
@@ -336,7 +560,7 @@
   function _renderReveal(p, pi, br) {
     const open = !!br.reveals[pi];
     return `<div class="card br-beat br-rev${open ? " open" : ""}" data-br-beat="${pi}">` +
-      `<div class="br-bhd"><span class="br-btag t">PREDICT &amp; REVEAL</span>${p.title ? `<b>${_esc(p.title)}</b>` : ""}</div>` +
+      `<div class="br-bhd"><span class="br-btag t">PREDICT &amp; REVEAL</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}</div>` +
       (p.prompt ? `<div class="br-btxt">${_md(p.prompt)}</div>` : "") +
       (open
         ? `<div class="br-rev-body">${_md(p.body || "")}</div>`
@@ -368,7 +592,7 @@
 
     return `<div class="card br-beat br-cm" data-br-beat="${pi}">` +
       `<div class="stw-hd">` +
-        `<div class="stw-title"><span class="stw-badge">C MEMORY</span>${p.title ? `<b>${_esc(p.title)}</b>` : ""}</div>` +
+        `<div class="stw-title"><span class="stw-badge">C MEMORY</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}</div>` +
         `<div class="ab-tog">` +
           `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="br:cmmode:${pi}:hood">UNDER THE HOOD</button>` +
           `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="br:cmmode:${pi}:guided">GUIDED</button>` +
@@ -481,6 +705,66 @@
       const pi = +parts[1];
       br.reveals[pi] = true;
       _repaintBeat(pi, q, R);
+      return true;
+    }
+
+
+    if (cmd === "dlvsc") {
+      const pi = +parts[1], si = +parts[2];
+      const p = q.parts[pi];
+      if (!p) return true;
+      _dlvStop();
+      const st = br.explores[pi] || (br.explores[pi] = _initExplore(p));
+      st.sc = si;
+      st.step = 0;
+      st.playing = false;
+      _evalExploreDone(p, st);
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+
+    if (cmd === "dlv") {
+      const pi = +parts[1], act = parts[2];
+      const p = q.parts[pi];
+      if (!p) return true;
+      const st = br.explores[pi] || (br.explores[pi] = _initExplore(p));
+      const tr = _dlvBuildTrace(p, st.sc || 0);
+      if (act === "rst") {
+        _dlvStop(); st.playing = false; st.step = 0;
+        _repaintBeat(pi, q, R);
+        return true;
+      }
+      if (act === "next") {
+        _dlvStop(); st.playing = false;
+        st.step = Math.min(tr.steps.length - 1, st.step + 1);
+        _evalExploreDone(p, st);
+        _repaintBeat(pi, q, R);
+        return true;
+      }
+      if (act === "play") {
+        if (st.playing) {
+          _dlvStop(); st.playing = false; _repaintBeat(pi, q, R);
+          return true;
+        }
+        if (st.step >= tr.steps.length - 1) st.step = 0;
+        st.playing = true;
+        _repaintBeat(pi, q, R);
+        _dlvTimer = setInterval(() => {
+          const curS = _appS();
+          if (!curS || curS.scr !== "q" || curS.run !== R) { _dlvStop(); st.playing = false; return; }
+          const trNow = _dlvBuildTrace(p, st.sc || 0);
+          if (st.step >= trNow.steps.length - 1) {
+            _dlvStop(); st.playing = false;
+            _evalExploreDone(p, st);
+            _repaintBeat(pi, q, R);
+            return;
+          }
+          st.step++;
+          _evalExploreDone(p, st);
+          _repaintBeat(pi, q, R);
+        }, 820);
+        return true;
+      }
       return true;
     }
 
