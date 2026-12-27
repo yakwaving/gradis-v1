@@ -124,17 +124,29 @@ function _cmLabCurStep() {
 }
 
 function _cmLabCodeHtml(cur) {
+  const lines = cmLab.code.split("\n");
   if (cmLab.editMode) {
-    const lines = cmLab.code.split("\n");
     const gut = lines.map((_, i) => i + 1).join("\n");
-    return `<div class="cd-edit cm-edit"><div class="cd-gut" id="cmgut">${gut}</div><textarea id="cmed" spellcheck="false" autocomplete="off" autocapitalize="off">${esc(cmLab.code)}</textarea></div>`;
+    return `<div class="lcp-panel cm-lcode">` +
+      `<div class="lcp-bar">` +
+        `<span class="lcp-lbl">${LSVG.code}<span>C Source</span></span>` +
+        `<div class="lcp-r"><button type="button" class="lcp-tbtn on" data-cml="edit">${LSVG.check}<span>Done</span></button></div>` +
+      `</div>` +
+      `<div class="cd-edit cm-edit lcp-edit"><div class="cd-gut" id="cmgut">${gut}</div><textarea id="cmed" spellcheck="false" autocomplete="off" autocapitalize="off">${esc(cmLab.code)}</textarea></div>` +
+    `</div>`;
   }
   const curL = cur ? cur.l : 0;
-  const rows = cmLab.code.split("\n").map((ln, i) => {
+  const rows = lines.map((ln, i) => {
     const n = i + 1;
-    return `<div class="cl${n === curL ? " sel" : ""}"><i class="ln">${n}</i><span class="cc">${CMem.highlight(ln) || " "}</span></div>`;
+    return `<div class="cd-ln${n === curL ? " on" : ""}"><i>${n}</i><code>${CMem.highlight(ln) || " "}</code></div>`;
   }).join("");
-  return `<div class="codebox stw-code cm-lcode"><div class="chd">C SOURCE${curL ? " · LINE " + curL : ""}</div><div class="csc"><div class="cp">${rows}</div></div></div>`;
+  return `<div class="lcp-panel cm-lcode">` +
+    `<div class="lcp-bar">` +
+      `<span class="lcp-lbl">${LSVG.code}<span>C Source</span></span>` +
+      `<div class="lcp-r">${curL ? `<span class="lcp-badge is-live">Line ${curL}</span>` : `<span class="lcp-meta">${lines.length} lines</span>`}<button type="button" class="lcp-tbtn" data-cml="edit">${LSVG.edit}<span>Edit</span></button></div>` +
+    `</div>` +
+    `<div class="cd-code ps-code lcp-body csc">${rows}</div>` +
+  `</div>`;
 }
 
 function _cmLabPaper() {
@@ -144,14 +156,14 @@ function _cmLabPaper() {
 
   const topBar = `<div class="cm-ltop">` +
     `<div class="ab-tog" role="group" aria-label="View detail level">` +
-      `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-cml="vmode" data-m="hood">UNDER THE HOOD</button>` +
-      `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-cml="vmode" data-m="guided">GUIDED</button>` +
+      `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-cml="vmode" data-m="hood">Under the Hood</button>` +
+      `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-cml="vmode" data-m="guided">Guided</button>` +
     `</div>` +
-    `<button type="button" class="lb-dk cm-edbtn${cmLab.editMode ? " on" : ""}" data-cml="edit">${cmLab.editMode ? "✓ DONE EDITING" : "✎ EDIT C CODE"}</button>` +
+    `<button type="button" class="lb-dk cm-edbtn${cmLab.editMode ? " on" : ""}" data-cml="edit">${cmLab.editMode ? LSVG.check + "<span>Done</span>" : LSVG.edit + "<span>Edit C Code</span>"}</button>` +
   `</div>`;
 
   const errHtml = cmLab.res && cmLab.res.err
-    ? `<div class="cm-err">✗ ${esc(cmLab.res.err)}</div>`
+    ? `<div class="cm-err">${LSVG.x}<span>${esc(cmLab.res.err)}</span></div>`
     : "";
 
   const stageHost = `<div id="cml-stage">${CMem.stageHtml(cur, { mode: cmLab.viewMode })}</div>`;
@@ -167,15 +179,15 @@ function _cmLabDocks() {
   const total = cmLab.res ? cmLab.res.steps.length : 0;
   if (cmLab.editMode) {
     return [`<div class="cd-bt">` +
-      `<button type="button" class="lb-add cd-go pri" data-cml="watch">▶ WATCH STEP BY STEP</button>` +
-      `<button type="button" class="lb-add cd-go sec" data-cml="run">⚡ RUN TO END</button>` +
+      `<button type="button" class="lb-add cd-go pri" data-cml="watch">${LSVG.eye}<span>Watch Step by Step</span></button>` +
+      `<button type="button" class="lb-dk cd-run-sec" data-cml="run">${LSVG.play}<span>Run to End</span></button>` +
     `</div>`];
   }
   return [`<div class="cd-bt">` +
-    `<button type="button" class="lb-dk" data-cml="rst" aria-label="Restart">⏮</button>` +
-    `<button type="button" class="lb-dk" data-cml="prev"${cmLab.step <= 0 ? " disabled" : ""}>‹ STEP</button>` +
-    `<button type="button" class="lb-add cd-go pri" data-cml="play">${cmLab.play ? "❚❚ PAUSE" : (total && cmLab.step >= total - 1 ? "↻ REPLAY" : "▶ PLAY")}</button>` +
-    `<button type="button" class="lb-dk" data-cml="next"${cmLab.step >= total - 1 ? " disabled" : ""}>STEP ›</button>` +
+    `<button type="button" class="lb-dk icon-only" data-cml="rst" aria-label="Restart" title="Restart">${LSVG.reset}</button>` +
+    `<button type="button" class="lb-dk" data-cml="prev"${cmLab.step <= 0 ? " disabled" : ""}>${LSVG.prev}<span>Step</span></button>` +
+    `<button type="button" class="lb-add cd-go pri" data-cml="play">${cmLab.play ? LSVG.pause + "<span>Pause</span>" : (total && cmLab.step >= total - 1 ? LSVG.reset + "<span>Replay</span>" : LSVG.play + "<span>Play</span>")}</button>` +
+    `<button type="button" class="lb-dk" data-cml="next"${cmLab.step >= total - 1 ? " disabled" : ""}><span>Step</span>${LSVG.next}</button>` +
     `<button type="button" class="lb-dk" data-cml="spd">${CM_LAB_SPEEDS[cmLab.sp].label}</button>` +
   `</div>`];
 }
@@ -227,7 +239,7 @@ SCR.labc = () => {
     const host = $("cml-stage");
     if (host && cur) CMem.drawArrows(host, cur);
     const csc = document.querySelector(".cm-lcode .csc");
-    const sel = csc && csc.querySelector(".cl.sel");
+    const sel = csc && csc.querySelector(".cd-ln.on");
     if (csc && sel) {
       const top = sel.offsetTop - Math.max(0, (csc.clientHeight - sel.offsetHeight) / 2);
       csc.scrollTop = Math.max(0, top);

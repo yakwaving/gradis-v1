@@ -1,3 +1,23 @@
+/* Shared Brilliant-style inline SVG icons for all labs (v2.6.14) */
+const LSVG = {
+  play:    `<svg class="lsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2L12.8 8l-8.3 4.8V3.2z"/></svg>`,
+  pause:   `<svg class="lsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.8" y="3" width="3" height="10" rx="1"/><rect x="9.2" y="3" width="3" height="10" rx="1"/></svg>`,
+  eye:     `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8c1.7-3 4-4.5 6.2-4.5S12.5 5 14.2 8c-1.7 3-4 4.5-6.2 4.5S3.5 11 1.8 8z"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>`,
+  edit:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.6a1.5 1.5 0 0 1 2.2 2.2L5.6 12.6l-3 .8.8-3 7.8-7.8z"/></svg>`,
+  check:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>`,
+  x:       `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>`,
+  prev:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>`,
+  next:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>`,
+  reset:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2L3 6.5"/><path d="M3 3.2v3.3h3.3"/></svg>`,
+  bolt:    `<svg class="lsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.2 1.8L3.6 9h4l-.8 5.2L12.4 7h-4l.8-5.2z"/></svg>`,
+  back:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5L6 8l4.5 4.5"/></svg>`,
+  swap:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h10M10.2 3L13 5.5 10.2 8"/><path d="M13 10.5H3M5.8 8L3 10.5 5.8 13"/></svg>`,
+  shuffle: `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3h2.5v2.5M2.5 12.5l10.5-9.5M11 13h2.5v-2.5M2.5 3.5l3.5 3.2M9.8 9.8l3.2 3.2"/></svg>`,
+  table:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.8" width="12" height="10.4" rx="1.8"/><path d="M2 6.3h12M6.2 6.3v6.9"/></svg>`,
+  schema:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2.5" width="4.5" height="4.2" rx="1"/><rect x="9.7" y="9.3" width="4.5" height="4.2" rx="1"/><path d="M6.3 4.6h2.2a1.2 1.2 0 0 1 1.2 1.2v5.6"/></svg>`,
+  code:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.2L2 8l3.5 3.8M10.5 4.2L14 8l-3.5 3.8"/></svg>`
+};
+
 /* v2.6.2 shared frame & zero-flicker in-place patcher for all 14 builder/physics labs.
    Updates only changed dock/readout/panel/paper nodes without tearing down .scr, .vbcv,
    live <svg>/<canvas> elements, or active pointer captures. */
@@ -25,7 +45,7 @@ function lkFrame(o){const op=LK.open[o.id]||(LK.open[o.id]=Object.assign({},o.op
  const sec=(k,t,ic,col,h)=>`<div class="gsec${op[k]?" open":""}" style="--c:${col}"><button class="gsh" data-lk="sec" data-l="${o.id}" data-s="${k}"><span class="lb-ic">${ic}</span><span>${t}</span><i class="gsv"></i></button><div class="gsb"><div class="gsbi"><div class="lb-pad">${h}</div></div></div></div>`;
  const left=o.paper!=null?`<div class="lk-paper" id="lkpaper">${o.paper}</div>`:`<div class="gpfit" id="gpfit"><div class="vbcv">${o.canvas}</div></div>`;
  return `<div class="scr"><div class="ph"><h2>${o.name}</h2></div><div class="body lab2b"><div class="lab2"><div class="gpl${o.paper!=null?" lk-pl":""}">${left}${(o.docks||[]).map((d,i)=>`<div class="lb-dock"${i?' style="margin-top:8px"':""}>${d}</div>`).join("")}<div class="lb-read" id="${o.read}"></div></div>
- <div class="gpp card"><div class="gpt"><button class="lb-back" data-lk="back">‹ ALL LABS</button><span class="lb-pt">${o.name}</span></div><div class="gpsc" id="gpsc">${o.secs.map(s=>sec(...s)).join("")}</div></div></div></div></div>`}
+ <div class="gpp card"><div class="gpt"><button class="lb-back" data-lk="back">${LSVG.back}<span>All Labs</span></button><span class="lb-pt">${o.name}</span></div><div class="gpsc" id="gpsc">${o.secs.map(s=>sec(...s)).join("")}</div></div></div></div></div>`}
 function _lkCanvasSig(el){
  if(!el)return"";
  if(el.id==="lkpaper")return"paper";

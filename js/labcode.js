@@ -209,21 +209,27 @@ function cdExplain(line){const{T,L}=cdLines(cd.code),ts=(L[line-1]||[]).filter(t
   return`<div class="cd-xr"><span class="cd-xt cd-${t.t}"${c?` style="color:${c};border-color:${c}"`:""}>${esc(t.s)}</span><span>${d}</span></div>`};
  return`<div class="cd-xl"><b>Line ${line}</b> <code class="cd-src">${(L[line-1]||[]).map(t=>cdTokHtml(t)).join("")}</code></div>`+(sum?`<div class="qy-help cd-sum">${sum}</div>`:"")+ts.map(row).join("")}
 /* ---------- html pieces ---------- */
-function cdCodeHtml(){const{L}=cdLines(cd.code),s=cdCurStep(),cur=s?s.l:0;
- let h='<div class="cd-code">';const raw=cd.code.split("\n");
+function cdCodeHtml(){const{L}=cdLines(cd.code),s=cdCurStep(),cur=s?s.l:0,raw=cd.code.split("\n");
+ const badge=cur?`<span class="lcp-badge is-live">Line ${cur}</span>`:`<span class="lcp-meta">${raw.length} lines</span>`;
+ let h=`<div class="lcp-panel"><div class="lcp-bar"><span class="lcp-lbl">${LSVG.code}<span>JavaScript</span></span><div class="lcp-r">${badge}<button type="button" class="lcp-tbtn" data-cd="edit">${LSVG.edit}<span>Edit</span></button></div></div><div class="cd-code lcp-body">`;
  raw.forEach((ln,i)=>{const n=i+1,on=n===cur,sel=n===cd.sel&&!on;
   h+=`<div class="cd-ln${on?" on":""}${sel?" sel":""}" data-cd="line" data-l="${n}"><i>${n}</i><code>${L[i].map(t=>cdTokHtml(t)).join("")||" "}</code></div>`;
   if(on&&s)h+=cdNoteHtml(s)});
- return h+"</div>"+(cd.err?`<div class="qy-err" style="margin-top:10px">${esc(cd.err)}</div>`:"")+(cd.notice?`<div class="lb-hint" style="margin-top:8px">${esc(cd.notice)}</div>`:"")}
+ h+=`</div></div>`;
+ return h+(cd.err?`<div class="qy-err" style="margin-top:10px">${esc(cd.err)}</div>`:"")+(cd.notice?`<div class="lb-hint" style="margin-top:8px">${esc(cd.notice)}</div>`:"")}
 function cdNoteHtml(s){const w=s.w;let h='<div class="cd-note">';
- if(s.ev)h+=`<span class="cd-ev">🖱 ${esc(s.ev)}: its handler runs</span> `;
- if(w&&w.k==="cond")h+=`<code>${esc(w.text)}</code> <b class="${w.ok?"cd-t":"cd-f"}">${w.ok?"✔ true":"✖ false"}</b>`;
+ if(s.ev)h+=`<span class="cd-ev">${LSVG.bolt}<span>${esc(s.ev)}</span></span> `;
+ if(w&&w.k==="cond")h+=`<code>${esc(w.text)}</code> <b class="${w.ok?"cd-t":"cd-f"}">${w.ok?LSVG.check+"<span>true</span>":LSVG.x+"<span>false</span>"}</b>`;
  else if(w)h+=`<code>${esc(w.text)}</code>`;
- else if(s.c!==undefined)h+=`<code>${esc(s.t)}</code> <b class="${s.c?"cd-t":"cd-f"}">${s.c?"✔ true":"✖ false"}</b>`;
+ else if(s.c!==undefined)h+=`<code>${esc(s.t)}</code> <b class="${s.c?"cd-t":"cd-f"}">${s.c?LSVG.check+"<span>true</span>":LSVG.x+"<span>false</span>"}</b>`;
  else h+=`<span class="cd-dm">Line ${s.l} runs.</span>`;
- if(s.p&&s.p.length)h+=` <span class="cd-pr">▸ prints ${esc(s.p.join(" "))}</span>`;
+ if(s.p&&s.p.length)h+=` <span class="cd-pr">prints ${esc(s.p.join(" "))}</span>`;
  return h+"</div>"}
-function cdEditHtml(){const n=cd.code.split("\n").length;return`<div class="cd-edit"><div class="cd-gut">${Array.from({length:Math.max(n,12)},(_,i)=>i+1).join("\n")}</div><textarea id="cded" spellcheck="false" autocomplete="off" autocapitalize="off" data-cdin>${esc(cd.code)}</textarea></div><div class="lb-hint" style="margin-top:8px">Write JavaScript. Press RUN for the answer, or WATCH to see every line run. Ctrl+Enter also runs.</div>`}
+function cdEditHtml(){const n=cd.code.split("\n").length;
+ return `<div class="lcp-panel">`+
+  `<div class="lcp-bar"><span class="lcp-lbl">${LSVG.code}<span>JavaScript</span></span><div class="lcp-r"><span class="lcp-meta">Ctrl+Enter to run</span><button type="button" class="lcp-tbtn on" data-cd="edit">${LSVG.check}<span>Done</span></button></div></div>`+
+  `<div class="cd-edit lcp-edit"><div class="cd-gut">${Array.from({length:Math.max(n,12)},(_,i)=>i+1).join("\n")}</div><textarea id="cded" spellcheck="false" autocomplete="off" autocapitalize="off" data-cdin>${esc(cd.code)}</textarea></div>`+
+ `</div><div class="lb-hint" style="margin-top:8px">Write JavaScript. Press Run for the answer, or Watch to step through line by line.</div>`}
 function cdPaper(){return cd.mode==="edit"?cdEditHtml():cdCodeHtml()}
 const CD_PTRS=new Set(["i","j","k","l","r","lo","hi","low","mid","high","left","right","start","end","minidx","maxidx","pivot","pos","idx"]);
 function cdActiveSteps(){return cd&&cd.viewMode==="guided"&&!cd.live?(cd.guidedSteps||[]):((cd&&cd.steps)||[])}
@@ -244,10 +250,19 @@ function cdArrayStageHtml(){
  return Pseudo.structureStageHtml({step:{arr,arrName:cd.arr,hi:s.hi||[],chg:s.chg||[],found:[],kind:(s.swap||(s.chg&&s.chg.length>=2))?"swap":(s.chg&&s.chg.length)?"assign":"cond",ptrs,vars},mode:"hood",showScalars:true});
 }
 function cdDock(){const L=cdActiveSteps(),t=L.length,s=cd.step,isG=cd.viewMode==="guided";
- const mt=!cd.live?`<span class="ab-tog" role="group" aria-label="View detail level"><button type="button" class="ab-btn${!isG?" on":""}" data-cd="vmode" data-m="hood">UNDER THE HOOD</button><button type="button" class="ab-btn${isG?" on":""}" data-cd="vmode" data-m="guided">GUIDED</button></span>`:"";
+ const mt=!cd.live?`<span class="ab-tog" role="group" aria-label="View detail level"><button type="button" class="ab-btn${!isG?" on":""}" data-cd="vmode" data-m="hood">Under the Hood</button><button type="button" class="ab-btn${isG?" on":""}" data-cd="vmode" data-m="guided">Guided</button></span>`:"";
  const sc=t>1&&!cd.live?`<div class="ab-scrub-row"><input type="range" class="ab-scrub" min="0" max="${t-1}" value="${Math.max(0,s)}" data-cd-scrub="1" aria-label="Step scrubber"></div>`:"";
- return`<div class="cd-bt"><button class="lb-dk${cd.mode==="edit"?" on":""}" data-cd="edit">✎ ${cd.mode==="edit"?"Done editing":"Edit"}</button><button class="lb-add cd-go sec" data-cd="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button><button class="lb-add cd-go pri" data-cd="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.600 7 5c-2 3.400-4.400 5-7 5S3 9.400 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.200" fill="currentColor"/></svg></i>WATCH</button>`+mt+
- (t&&!cd.live?`<button class="lb-dk" data-cd="prev">◀</button><span class="qy-sn">${s+1} of ${t}</span><button class="lb-dk" data-cd="next">▶</button><button class="lb-dk${cd.play?" on":""}" data-cd="play">${cd.play?"❚❚":"▶ Play"}</button><span class="lb-seg" style="margin:0">${[["Slow",1500],["Normal",800],["Fast",250]].map(([l,v])=>`<button class="lb-sg${cd.speed===v?" on":""}" data-cd="spd" data-v="${v}">${l}</button>`).join("")}</span>`:"")+`</div>`+sc}
+ return`<div class="cd-bt">`+
+  `<button type="button" class="lb-add cd-go pri" data-cd="watch">${LSVG.eye}<span>Watch</span></button>`+
+  `<button type="button" class="lb-dk cd-run-sec" data-cd="run">${LSVG.play}<span>Run</span></button>`+
+  `<button type="button" class="lb-dk${cd.mode==="edit"?" on":""}" data-cd="edit">${cd.mode==="edit"?LSVG.check+"<span>Done</span>":LSVG.edit+"<span>Edit</span>"}</button>`+
+  mt+
+  (t&&!cd.live?`<button type="button" class="lb-dk icon-only" data-cd="prev" aria-label="Previous step">${LSVG.prev}</button>`+
+   `<span class="qy-sn">${s+1} / ${t}</span>`+
+   `<button type="button" class="lb-dk icon-only" data-cd="next" aria-label="Next step">${LSVG.next}</button>`+
+   `<button type="button" class="lb-dk${cd.play?" on":""}" data-cd="play">${cd.play?LSVG.pause+"<span>Pause</span>":LSVG.play+"<span>Play</span>"}</button>`+
+   `<span class="lb-seg" style="margin:0">${[["Slow",1500],["Normal",800],["Fast",250]].map(([l,v])=>`<button type="button" class="lb-sg${cd.speed===v?" on":""}" data-cd="spd" data-v="${v}">${l}</button>`).join("")}</span>`:"")+
+ `</div>`+sc}
 function cdWatchHtml(){const L=cdActiveSteps(),s=cdCurStep();if(!s)return`<div class="lb-hint">Press <b>WATCH</b> to see each line run. The variables and a picture of any list appear here.</div>`;
  const prev=cd.step>0?L[cd.step-1]:null,V=s.all||s.v||{},names=Object.keys(V).filter(k=>k!==cd.arr);
  let h="";

@@ -815,8 +815,8 @@
       const rmAct = pUid ? `br:blkrmc:${pi}:${pUid}:${node.uid}` : `br:blkrm:${pi}:${node.uid}`;
       return `<div class="blk-line${pUid ? " is-ind" : ""}">` +
         `<span class="blk-lno">${ln}</span>` +
-        `<div class="blk-pill act" data-blk-ref="${node.uid}">` +
-          `<span class="blk-ico act">${_actIcon(node.id)}</span>` +
+        `<div class="blk-pill is-act" data-blk-ref="${node.uid}">` +
+          `<span class="blk-ico is-act">${_actIcon(node.id)}</span>` +
           `<span class="blk-verb">${_esc(node.kw)}</span>` +
           `<span class="blk-arg">${_esc(node.label)}</span>` +
           `<button type="button" class="blk-rm" data-a="${rmAct}" aria-label="Remove block">${_BSVG.x}</button>` +
@@ -889,7 +889,7 @@
           ).join("")}</div>`
         : "") +
       `<div class="blk-bank-row"><span class="blk-bgrp">Actions</span>${actBank.map(({ bk, i }) =>
-        `<button type="button" class="blk-pick act" data-a="br:blkadd:${pi}:${i}">${_actIcon(bk.id)}<span class="blk-verb">${_esc(bk.kw)}</span><span class="blk-arg">${_esc(bk.label)}</span></button>`
+        `<button type="button" class="blk-pick is-act" data-a="br:blkadd:${pi}:${i}">${_actIcon(bk.id)}<span class="blk-verb">${_esc(bk.kw)}</span><span class="blk-arg">${_esc(bk.label)}</span></button>`
       ).join("")}</div>`;
 
     /* Top-left of map: Case Switcher (if multiple cases) OR clean district label */

@@ -190,8 +190,16 @@ function psLabCodeHtml() {
   const steps = psLabActiveSteps();
   const s = psLabCurStep();
   const cur = s ? s.l : 0;
+  const badge = cur
+    ? `<span class="lcp-badge is-live">Line ${cur}</span>`
+    : `<span class="lcp-meta">${lines.length} lines</span>`;
 
-  let h = '<div class="cd-code ps-code">';
+  let h = `<div class="lcp-panel">` +
+    `<div class="lcp-bar">` +
+      `<span class="lcp-lbl">${LSVG.code}<span>Pseudocode</span></span>` +
+      `<div class="lcp-r">${badge}<button type="button" class="lcp-tbtn" data-psl="edit">${LSVG.edit}<span>Edit</span></button></div>` +
+    `</div>` +
+    `<div class="cd-code ps-code lcp-body">`;
   lines.forEach((ln, idx) => {
     const n = idx + 1;
     const on = n === cur;
@@ -199,19 +207,19 @@ function psLabCodeHtml() {
     const hl = typeof pseudoHighlight === "function" ? pseudoHighlight(ln) : esc(ln);
     h += `<div class="cd-ln${on ? " on" : ""}${sel ? " sel" : ""}" data-psl="line" data-l="${n}"><i>${n}</i><code>${hl || " "}</code></div>`;
     if (on && s) {
-      const badge = s.kind === "cond"
-        ? `<b class="${s.ok ? "cd-t" : "cd-f"}">${s.ok ? "✔ TRUE" : "✖ FALSE"}</b>`
+      const badgeHtml = s.kind === "cond"
+        ? `<b class="${s.ok ? "cd-t" : "cd-f"}">${s.ok ? LSVG.check + "<span>true</span>" : LSVG.x + "<span>false</span>"}</b>`
         : s.kind === "swap"
-          ? `<span class="cd-ev">⇄ SWAP</span>`
+          ? `<span class="cd-ev">${LSVG.swap}<span>swap</span></span>`
           : s.kind === "call"
-            ? `<span class="cd-pr">↳ CALL</span>`
+            ? `<span class="cd-pr">call</span>`
             : s.kind === "return"
-              ? `<span class="cd-t">↵ RETURN</span>`
+              ? `<span class="cd-t">return</span>`
               : "";
-      h += `<div class="cd-note">${badge ? badge + " " : ""}<code>${esc(s.note)}</code></div>`;
+      h += `<div class="cd-note">${badgeHtml ? badgeHtml + " " : ""}<code>${esc(s.note)}</code></div>`;
     }
   });
-  h += "</div>";
+  h += `</div></div>`;
   if (psLab.res && psLab.res.err) {
     h += `<div class="qy-err" style="margin-top:10px">${esc(psLab.res.err)}</div>`;
   }
@@ -223,12 +231,18 @@ function psLabCodeHtml() {
 
 function psLabEditHtml() {
   const n = Math.max(12, psLab.code.split("\n").length);
-  return `<div class="cd-edit">` +
-      `<div class="cd-gut">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</div>` +
-      `<textarea id="psed" spellcheck="false" autocomplete="off" autocapitalize="off">${esc(psLab.code)}</textarea>` +
+  return `<div class="lcp-panel">` +
+      `<div class="lcp-bar">` +
+        `<span class="lcp-lbl">${LSVG.code}<span>Pseudocode</span></span>` +
+        `<div class="lcp-r"><span class="lcp-meta">Ctrl+Enter to run</span><button type="button" class="lcp-tbtn on" data-psl="edit">${LSVG.check}<span>Done</span></button></div>` +
+      `</div>` +
+      `<div class="cd-edit lcp-edit">` +
+        `<div class="cd-gut">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</div>` +
+        `<textarea id="psed" spellcheck="false" autocomplete="off" autocapitalize="off">${esc(psLab.code)}</textarea>` +
+      `</div>` +
+      `<div class="lcp-tray"><div class="sqk" style="padding:0">${PSL_KEYS.map(k => `<button type="button" class="sqc" data-psl="ins" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>` +
     `</div>` +
-    `<div class="sqk" style="margin-top:8px">${PSL_KEYS.map(k => `<button type="button" class="sqc" data-psl="ins" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>` +
-    `<div class="lb-hint" style="margin-top:4px">Language-neutral pseudocode: use <code>←</code> (or <code>&lt;-</code>), <code>IF…THEN…END IF</code>, <code>FOR…TO…END FOR</code>, <code>WHILE…DO…END WHILE</code>, <code>SWAP</code>, and <code>FUNCTION</code>. Ctrl+Enter runs.</div>`;
+    `<div class="lb-hint" style="margin-top:6px">Use <code>←</code> (or <code>&lt;-</code>), <code>IF…THEN…END IF</code>, <code>FOR…TO…END FOR</code>, <code>WHILE…DO…END WHILE</code>, <code>SWAP</code>, and <code>FUNCTION</code>.</div>`;
 }
 
 function psLabPaper() {
@@ -248,21 +262,21 @@ function psLabDock() {
   const s = psLab.step;
   const isG = psLab.viewMode === "guided";
   const modeToggle = `<span class="ab-tog" role="group" aria-label="View detail level">` +
-    `<button type="button" class="ab-btn${!isG ? " on" : ""}" data-psl="vmode" data-m="hood">UNDER THE HOOD</button>` +
-    `<button type="button" class="ab-btn${isG ? " on" : ""}" data-psl="vmode" data-m="guided">GUIDED</button>` +
+    `<button type="button" class="ab-btn${!isG ? " on" : ""}" data-psl="vmode" data-m="hood">Under the Hood</button>` +
+    `<button type="button" class="ab-btn${isG ? " on" : ""}" data-psl="vmode" data-m="guided">Guided</button>` +
   `</span>`;
   const scrub = t > 1
     ? `<div class="ab-scrub-row"><input type="range" class="ab-scrub" min="0" max="${t - 1}" value="${Math.max(0, s)}" data-psl-scrub="1" aria-label="Step scrubber"></div>`
     : "";
   return `<div class="cd-bt">` +
-    `<button type="button" class="lb-dk${psLab.mode === "edit" ? " on" : ""}" data-psl="edit">✎ ${psLab.mode === "edit" ? "Done editing" : "Edit"}</button>` +
-    `<button type="button" class="lb-add cd-go sec" data-psl="run"><i><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 1.2v9.6L10.5 6z" fill="currentColor"/></svg></i>RUN</button>` +
-    `<button type="button" class="lb-add cd-go pri" data-psl="watch"><i><svg viewBox="0 0 16 12" width="15" height="11"><path d="M1 6c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5S3 9.4 1 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="6" r="2.2" fill="currentColor"/></svg></i>WATCH</button>` +
+    `<button type="button" class="lb-add cd-go pri" data-psl="watch">${LSVG.eye}<span>Watch</span></button>` +
+    `<button type="button" class="lb-dk cd-run-sec" data-psl="run">${LSVG.play}<span>Run</span></button>` +
+    `<button type="button" class="lb-dk${psLab.mode === "edit" ? " on" : ""}" data-psl="edit">${psLab.mode === "edit" ? LSVG.check + "<span>Done</span>" : LSVG.edit + "<span>Edit</span>"}</button>` +
     modeToggle +
-    (t ? `<button type="button" class="lb-dk" data-psl="prev">◀</button>` +
-      `<span class="qy-sn">${s + 1} of ${t}</span>` +
-      `<button type="button" class="lb-dk" data-psl="next">▶</button>` +
-      `<button type="button" class="lb-dk${psLab.play ? " on" : ""}" data-psl="play">${psLab.play ? "❚❚" : "▶ Play"}</button>` +
+    (t ? `<button type="button" class="lb-dk icon-only" data-psl="prev" aria-label="Previous step">${LSVG.prev}</button>` +
+      `<span class="qy-sn">${s + 1} / ${t}</span>` +
+      `<button type="button" class="lb-dk icon-only" data-psl="next" aria-label="Next step">${LSVG.next}</button>` +
+      `<button type="button" class="lb-dk${psLab.play ? " on" : ""}" data-psl="play">${psLab.play ? LSVG.pause + "<span>Pause</span>" : LSVG.play + "<span>Play</span>"}</button>` +
       `<span class="lb-seg" style="margin:0">${[["Slow", 1300], ["Normal", 750], ["Fast", 260]].map(([l, v]) => `<button type="button" class="lb-sg${psLab.speed === v ? " on" : ""}" data-psl="spd" data-v="${v}">${l}</button>`).join("")}</span>`
       : "") +
   `</div>` + scrub;

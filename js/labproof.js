@@ -168,14 +168,14 @@ function _prfLabDocks() {
   const p = prfLab.preset;
   if (p.mode === "proof") {
     return [`<div class="cd-bt">` +
-      `<button type="button" class="lb-add cd-go pri" data-prfl="check">✓ CHECK PROOF</button>` +
-      `<button type="button" class="lb-dk" data-prfl="shuffle">↻ SHUFFLE</button>` +
-      `<button type="button" class="lb-dk" data-prfl="solve">◉ REVEAL</button>` +
+      `<button type="button" class="lb-add cd-go pri" data-prfl="check">${LSVG.check}<span>Check Proof</span></button>` +
+      `<button type="button" class="lb-dk" data-prfl="shuffle">${LSVG.shuffle}<span>Shuffle</span></button>` +
+      `<button type="button" class="lb-dk" data-prfl="solve">${LSVG.eye}<span>Reveal</span></button>` +
     `</div>`];
   }
   return [`<div class="cd-bt">` +
-    `<button type="button" class="lb-add cd-go pri" data-prfl="test">⚡ TEST CANDIDATE</button>` +
-    `<button type="button" class="lb-dk" data-prfl="reset">↻ CLEAR</button>` +
+    `<button type="button" class="lb-add cd-go pri" data-prfl="test">${LSVG.bolt}<span>Test Candidate</span></button>` +
+    `<button type="button" class="lb-dk" data-prfl="reset">${LSVG.reset}<span>Clear</span></button>` +
   `</div>`];
 }
 
