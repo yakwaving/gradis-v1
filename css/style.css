@@ -13745,3 +13745,493 @@ button.segs-btn {
   .cm-tab em{font-size:10.5px;padding:2px 6px}
   .cm-id-pill{max-width:112px;padding:0 10px;font-size:11.5px}
 }
+
+
+/* ==========================================================================
+   v2.6.24 - Universal Brilliant White Coding Panel, Red Package-Lost Burst,
+             Card-Stacking Repeat Merge, Slower Falling Blocks & Gradis Cups
+   ========================================================================== */
+
+/* ---------- 1. Replace Old Dark .codebox with Brilliant White Coding Panel ---------- */
+.codebox {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  margin: 2px 0 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.codebox .chd {
+  height: 40px;
+  padding: 0 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #edf2f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 800 11px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  text-transform: uppercase;
+}
+.codebox .csc {
+  padding: 8px 0;
+  background: #ffffff;
+}
+.codebox .cp {
+  color: #0f172a;
+}
+.codebox .cl {
+  color: #0f172a;
+  border-left: 3px solid transparent;
+  box-shadow: none;
+}
+.codebox .cl .ln {
+  color: #94a3b8;
+  font-weight: 600;
+}
+.codebox button.cl.sl:hover {
+  background: #f8fafc;
+}
+.codebox button.cl.sl:active {
+  background: #eff6ff;
+}
+.codebox .cl.sel {
+  background: #fef9c3;
+  border-left-color: #eab308;
+  box-shadow: none;
+}
+.codebox .cl.sel .ln { color: #a16207; font-weight: 800; }
+.codebox .cl.ok {
+  background: #dcfce7;
+  border-left-color: #16a34a;
+  box-shadow: none;
+}
+.codebox .cl.ok .ln { color: #15803d; font-weight: 800; }
+.codebox .cl.bad {
+  background: #fee2e2;
+  border-left-color: #dc2626;
+  box-shadow: none;
+}
+.codebox .cl.bad .ln { color: #b91c1c; font-weight: 800; }
+.codebox .cl.miss {
+  background: repeating-linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0 8px, rgba(16, 185, 129, 0.05) 8px 16px);
+  border-left-color: #10b981;
+  box-shadow: none;
+}
+.codebox .cl.ok::after { color: #15803d; }
+.codebox .cl.bad::after { color: #b91c1c; }
+.codebox .cl.miss::after { color: #15803d; }
+
+/* Light-surface syntax highlighting inside Brilliant white .codebox */
+.codebox .tk-k { color: #7c3aed; font-weight: 800; }
+.codebox .tk-i { color: #0f766e; font-weight: 800; }
+.codebox .tk-t { color: #6d28d9; font-weight: 700; }
+.codebox .tk-f { color: #b45309; font-weight: 700; }
+.codebox .tk-n { color: #2563eb; font-weight: 700; }
+.codebox .tk-s { color: #15803d; }
+.codebox .tk-c { color: #64748b; font-style: italic; }
+.codebox .tk-o { color: #334155; font-weight: 700; }
+
+/* Code-blocks gap buttons (.cg) styled crisply on white surface */
+.codebox .cg {
+  border: 2px dashed #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.codebox .cg.sel {
+  border-style: solid;
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1e3a8a;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
+}
+.codebox .cg.f {
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 0 #e2e8f0;
+}
+.codebox .cg.f.ok {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #14532d;
+  box-shadow: none;
+}
+.codebox .cg.bad,
+.codebox .cg.f.bad {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #7f1d1d;
+  box-shadow: none;
+}
+
+/* Editable Pseudocode & JavaScript editors (.exz) on Brilliant white panel */
+.codebox .exz {
+  background: #ffffff;
+}
+.codebox .exh {
+  color: #0f172a;
+}
+.codebox .exe {
+  caret-color: #0f172a;
+}
+.codebox .exe::selection {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+/* qflow.js sticky value tag & line bar on white panel */
+.fw .flbar {
+  background: rgba(234, 179, 8, 0.2);
+  box-shadow: inset 3px 0 0 #eab308;
+}
+.fw .fltg {
+  color: #0f766e;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #ffffff 22px);
+}
+.ps-tnote {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  color: #1e293b;
+}
+
+/* Dark theme parity for universal Brilliant coding panel */
+:root[data-theme="dark"] .codebox,
+:root[data-theme="dark"] .codebox .chd,
+:root[data-theme="dark"] .codebox .csc,
+:root[data-theme="dark"] .codebox .exz {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+:root[data-theme="dark"] .codebox .cp,
+:root[data-theme="dark"] .codebox .cl,
+:root[data-theme="dark"] .codebox .exh {
+  color: var(--navy);
+}
+:root[data-theme="dark"] .codebox .exe {
+  caret-color: #eef3ff;
+}
+:root[data-theme="dark"] .codebox button.cl.sl:hover { background: var(--surf2); }
+:root[data-theme="dark"] .codebox .cl.sel { background: #3d3416; }
+:root[data-theme="dark"] .codebox .cl.ok { background: #143838; }
+:root[data-theme="dark"] .codebox .cl.bad { background: #3d1f21; }
+:root[data-theme="dark"] .codebox .tk-k { color: #c9a8ff; }
+:root[data-theme="dark"] .codebox .tk-i { color: #7fe0d0; }
+:root[data-theme="dark"] .codebox .tk-t { color: #d8b4fe; }
+:root[data-theme="dark"] .codebox .tk-f { color: #ffd166; }
+:root[data-theme="dark"] .codebox .tk-n { color: #8fc1ff; }
+:root[data-theme="dark"] .codebox .tk-s { color: #a6e8a0; }
+:root[data-theme="dark"] .codebox .tk-c { color: #8fa3cf; }
+:root[data-theme="dark"] .codebox .tk-o { color: #cbd5e1; }
+:root[data-theme="dark"] .codebox .cg {
+  background: #1e2d57;
+  border-color: #60a5fa;
+  color: #bfdbfe;
+}
+:root[data-theme="dark"] .codebox .cg.f {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--navy);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .fw .fltg {
+  color: #5eead4;
+  background: linear-gradient(90deg, rgba(26, 35, 64, 0), var(--surf) 22px);
+}
+:root[data-theme="dark"] .ps-tnote {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
+
+/* ---------- 2. Slower, Complete Falling Blocks Animation ---------- */
+.blk-canvas.is-falling .blk-line {
+  animation: blk-fall 680ms cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+  animation-delay: calc(var(--fi, 0) * 75ms);
+  transform-origin: center;
+}
+@keyframes blk-fall {
+  0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+  22%  { opacity: 1; transform: translateY(10px) rotate(-3deg); }
+  100% { opacity: 0; transform: translateY(155px) rotate(11deg); }
+}
+
+/* ---------- 3. Multi-Depth Indentation + if / else Branch Pill Styling ---------- */
+.blk-line.is-ind .blk-pill,
+.blk-line.is-ind .blk-drop-slot {
+  margin-left: calc(var(--ind, 1) * 18px);
+}
+.blk-pill.ctrl.is-branch {
+  border-color: #ddd6fe;
+  box-shadow: 0 2px 0 #ede9fe;
+}
+.blk-pill.ctrl.is-branch .blk-ico.ctrl,
+.blk-pill.ctrl.is-branch .blk-ckw,
+.blk-pick.ctrl.is-branch .bsvg,
+.blk-pick.ctrl.is-branch .blk-ckw {
+  color: #7c3aed;
+}
+.blk-pick.ctrl.is-branch {
+  border-color: #ddd6fe;
+}
+.blk-group.is-if.is-target .blk-pill.ctrl.is-branch:not(.is-tgt-pill),
+.blk-pill.ctrl.is-tgt-pill {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+}
+.blk-group.is-if.is-target .blk-rail::before,
+.blk-rail.is-tgt-rail::before {
+  background: #8b5cf6;
+}
+:root[data-theme="dark"] .blk-pill.ctrl.is-branch .blk-ckw,
+:root[data-theme="dark"] .blk-pick.ctrl.is-branch .blk-ckw {
+  color: #c4b5fd;
+}
+
+/* ---------- 4. Red "Package lost!" Drop Burst Animation on Delivery Map ---------- */
+.dlv2-lost-burst {
+  animation: dlv2-lost-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dlv2-lost-ring {
+  animation: dlv2-lost-pulse 1.3s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dlv2-lost-pill {
+  animation: dlv2-lost-pill-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes dlv2-lost-pop {
+  0%   { opacity: 0; transform: scale(0.45); }
+  65%  { opacity: 1; transform: scale(1.14); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes dlv2-lost-pulse {
+  0%   { transform: scale(0.8); opacity: 0.4; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes dlv2-lost-pill-in {
+  0%   { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 5. Choreographed 3-Phase Card-Stacking Repeat Merge Animation ---------- */
+.mrg-deck-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  margin-bottom: 12px;
+  overflow: hidden;
+  min-height: 210px;
+  justify-content: center;
+}
+.mrg-cards-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease, max-height 480ms ease, margin 480ms ease;
+  max-height: 150px;
+}
+.mrg-card {
+  position: relative;
+  width: 126px;
+  flex: 0 0 auto;
+  padding: 9px 10px 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 4px 0 #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: calc(10 - var(--si, 0));
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+.mrg-chead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mrg-chead small {
+  font: 800 10.5px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.mrg-cbody {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mrg-deck-badge {
+  position: absolute;
+  top: -10px;
+  left: calc(50% + 46px);
+  z-index: 20;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #10b981;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 0 #059669;
+  font: 800 13px/1 'DM Sans', sans-serif;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 260ms ease, transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.mrg-drop-arrow {
+  font: 800 20px/1 'DM Sans', sans-serif;
+  color: #10b981;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 280ms ease, transform 320ms ease;
+}
+.mrg-loop-wrap {
+  opacity: 0;
+  transform: translateY(16px) scale(0.88);
+  max-height: 0;
+  overflow: visible;
+  transition: opacity 420ms ease, transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1), max-height 440ms ease;
+}
+.mrg-xbadge {
+  margin-left: auto;
+  font-style: normal;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  font: 800 11px/1 'DM Sans', sans-serif;
+}
+
+/* Phase 1: Cards slide horizontally on top of each other like stacked playing cards */
+.mrg-deck-stage.is-ph-stacking .mrg-card,
+.mrg-deck-stage.is-ph-wrapping .mrg-card,
+.mrg-deck-stage.is-ph-merged .mrg-card {
+  transform: translateX(calc((var(--mid, 1) - var(--si, 0)) * 138px)) translateY(calc((var(--si, 0) - var(--mid, 1)) * -5px)) rotate(calc((var(--si, 0) - var(--mid, 1)) * 2.4deg));
+  border-color: #10b981;
+  box-shadow: 0 5px 0 #a7f3d0;
+}
+.mrg-deck-stage.is-ph-stacking .mrg-deck-badge,
+.mrg-deck-stage.is-ph-wrapping .mrg-deck-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Phase 2: Repeat 3 loop opens up and the stacked deck glides down inside it */
+.mrg-deck-stage.is-ph-wrapping .mrg-cards-row {
+  transform: translateY(26px) scale(0.88);
+  opacity: 0.45;
+}
+.mrg-deck-stage.is-ph-wrapping .mrg-drop-arrow {
+  opacity: 1;
+  transform: translateY(2px);
+}
+.mrg-deck-stage.is-ph-wrapping .mrg-loop-wrap {
+  opacity: 1;
+  max-height: 160px;
+  transform: translateY(0) scale(1);
+}
+
+/* Phase 3: Settled inside repeat 3 */
+.mrg-deck-stage.is-ph-merged .mrg-cards-row {
+  opacity: 0;
+  max-height: 0;
+  transform: translateY(48px) scale(0.7);
+  pointer-events: none;
+}
+.mrg-deck-stage.is-ph-merged .mrg-drop-arrow {
+  display: none;
+}
+.mrg-deck-stage.is-ph-merged .mrg-loop-wrap {
+  opacity: 1;
+  max-height: 180px;
+  transform: translateY(0) scale(1.04);
+}
+@media (max-width: 480px) {
+  .mrg-card { width: 102px; padding: 7px 7px 8px; }
+  .mrg-deck-stage.is-ph-stacking .mrg-card,
+  .mrg-deck-stage.is-ph-wrapping .mrg-card,
+  .mrg-deck-stage.is-ph-merged .mrg-card {
+    transform: translateX(calc((var(--mid, 1) - var(--si, 0)) * 112px)) translateY(calc((var(--si, 0) - var(--mid, 1)) * -4px));
+  }
+}
+:root[data-theme="dark"] .mrg-deck-stage {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+:root[data-theme="dark"] .mrg-card {
+  background: var(--surf);
+  border-color: var(--bdr);
+  box-shadow: 0 4px 0 #0a0f1f;
+}
+
+/* ---------- 6. Gradis-Styled Code-Block Two-Cup Swap ---------- */
+.cup-grid .cup-stage {
+  border: 0;
+  border-radius: 0;
+  margin-bottom: 0;
+  padding: 10px 8px 4px;
+  background: #f8fafc;
+}
+.cup-grid .cup-mboxes {
+  padding: 8px 10px 10px;
+  margin-bottom: 0;
+  background: #ffffff;
+  border-top: 1px solid #edf2f7;
+}
+.cup-mbox.is-lost {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+.cup-pour-arc path {
+  animation: cup-flow 650ms linear infinite;
+}
+@keyframes cup-flow {
+  to { stroke-dashoffset: -24; }
+}
+.cup-lost-pop {
+  animation: dlv2-lost-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+:root[data-theme="dark"] .cup-grid .cup-stage {
+  background: var(--surf2);
+}
+:root[data-theme="dark"] .cup-grid .cup-mboxes {
+  background: var(--surf);
+  border-top-color: var(--bdr);
+}
+:root[data-theme="dark"] .cup-mbox {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+:root[data-theme="dark"] .cup-mname { color: var(--ink2); }
+:root[data-theme="dark"] .cup-mval { color: var(--navy); }
+:root[data-theme="dark"] .cup-mbox.is-lost {
+  background: #3d1f21;
+  border-color: #f87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlv2-lost-burst,
+  .dlv2-lost-ring,
+  .dlv2-lost-pill,
+  .cup-pour-arc path,
+  .cup-lost-pop,
+  .mrg-card,
+  .mrg-cards-row,
+  .mrg-loop-wrap {
+    animation: none !important;
+    transition: none !important;
+  }
+}

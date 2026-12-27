@@ -2135,7 +2135,7 @@
     }
 
     return `${exs ? `<div class="exs">${exs}</div>` : ""}` +
-      `<div class="codebox exb"><div class="chd">PSEUDOCODE${q.fn ? " · FUNCTION " + _esc(q.fn) : ""}</div><div class="exz"><pre class="exh" id="psh" aria-hidden="true">${pseudoHighlight(code)}\n</pre><textarea class="exe" id="pse" spellcheck="false" autocomplete="off" autocapitalize="off" ${ch ? "readonly" : ""}>${_esc(code)}</textarea></div></div>` +
+      `<div class="codebox lcp-panel exb"><div class="chd lcp-bar"><span class="lcp-lbl">${typeof _CP_ICO !== "undefined" ? _CP_ICO : ""}<span>Pseudocode${q.fn ? " · " + _esc(q.fn) : ""}</span></span><span class="lcp-meta">Editor</span></div><div class="exz"><pre class="exh" id="psh" aria-hidden="true">${pseudoHighlight(code)}\n</pre><textarea class="exe" id="pse" spellcheck="false" autocomplete="off" autocapitalize="off" ${ch ? "readonly" : ""}>${_esc(code)}</textarea></div></div>` +
       keypad +
       `<div class="ps-act-row">` +
         `<button type="button" class="btn w sqr" data-a="ps:run">▶ RUN TESTS</button>` +
@@ -2197,12 +2197,13 @@
     if (typeof global.codePanel === "function" && !global.codePanel._psHook) {
       const origCP = global.codePanel;
       const wrappedCP = function (code, opts) {
-        if (opts && isPseudoLang(opts.lang)) {
-          const lines = String(code || "").split("\n");
+        if (opts && isPseudoLang(opts.lang) && !opts.gap && !opts.line) {
+          const lines = String(code || "").replace(/\n$/, "").split("\n");
           const rows = lines.map((ln, idx) =>
             `<div class="cl"><i class="ln">${idx + 1}</i><span class="cc">${pseudoHighlight(ln)}</span></div>`
           ).join("");
-          return `<div class="codebox"><div class="chd">PSEUDOCODE</div><div class="csc"><div class="cp">${rows}</div></div></div>`;
+          const ico = typeof _CP_ICO !== "undefined" ? _CP_ICO : "";
+          return `<div class="codebox lcp-panel"><div class="chd lcp-bar"><span class="lcp-lbl">${ico}<span>Pseudocode</span></span><span class="lcp-meta">${lines.length} line${lines.length === 1 ? "" : "s"}</span></div><div class="csc"><div class="cp">${rows}</div></div></div>`;
         }
         return origCP.apply(this, arguments);
       };
@@ -2290,6 +2291,14 @@
     fmtVal: _fmtVal,
     arrayCardsHtml,
     structureStageHtml,
+    isSearchSort: function (text) {
+      const s = String(text || "");
+      if (/\b(bubble|selection|insertion|merge|quick|heap|radix|shell|counting)?\s*sort\b/i.test(s)) return true;
+      if (/\b(binary|linear|sequential)\s*search\b/i.test(s)) return true;
+      if (/\bSWAP\b/.test(s) && /\[.*\]/.test(s)) return true;
+      if (/\blow\b/.test(s) && /\bhigh\b/.test(s) && /\bmid\b/.test(s)) return true;
+      return false;
+    },
     buildGuidedSteps,
     mapRawToGuided,
     mapGuidedToRaw,

@@ -153,6 +153,14 @@ function psLabNew() {
   };
 }
 
+function _psAllowGuided() {
+  if (!psLab) return false;
+  const title = PSEX[psLab.ex] ? PSEX[psLab.ex][0] : "";
+  const blob = title + "\n" + (psLab.code || "");
+  if (typeof Pseudo !== "undefined" && typeof Pseudo.isSearchSort === "function") return Pseudo.isSearchSort(blob);
+  return /\b(sort|search)\b/i.test(blob);
+}
+
 function psLabActiveSteps() {
   if (!psLab || !psLab.res) return [];
   return psLab.viewMode === "guided" ? (psLab.guidedSteps || []) : (psLab.res.steps || []);
@@ -262,11 +270,15 @@ function psLabDock() {
   const list = psLabActiveSteps();
   const t = list.length;
   const s = psLab.step;
-  const isG = psLab.viewMode === "guided";
-  const modeToggle = `<span class="ab-tog" role="group" aria-label="View detail level">` +
-    `<button type="button" class="ab-btn${!isG ? " on" : ""}" data-psl="vmode" data-m="hood">Under the Hood</button>` +
-    `<button type="button" class="ab-btn${isG ? " on" : ""}" data-psl="vmode" data-m="guided">Guided</button>` +
-  `</span>`;
+  const canG = _psAllowGuided();
+  if (!canG && psLab.viewMode === "guided") psLab.viewMode = "hood";
+  const isG = canG && psLab.viewMode === "guided";
+  const modeToggle = canG
+    ? `<span class="ab-tog" role="group" aria-label="View detail level">` +
+        `<button type="button" class="ab-btn${!isG ? " on" : ""}" data-psl="vmode" data-m="hood">Under the Hood</button>` +
+        `<button type="button" class="ab-btn${isG ? " on" : ""}" data-psl="vmode" data-m="guided">Guided</button>` +
+      `</span>`
+    : "";
   const scrub = t > 1
     ? `<div class="ab-scrub-row"><input type="range" class="ab-scrub" min="0" max="${t - 1}" value="${Math.max(0, s)}" data-psl-scrub="1" aria-label="Step scrubber"></div>`
     : "";
@@ -571,6 +583,7 @@ document.addEventListener("click", e => {
     psLab.ex = +t.dataset.i;
     psLab.code = PSEX[psLab.ex][1];
     psLab.mode = "view";
+    if (!_psAllowGuided()) psLab.viewMode = "hood";
     psLab.res = null;
     psLab.guidedSteps = [];
     psLab.prevStep = null;

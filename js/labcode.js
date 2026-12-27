@@ -234,6 +234,7 @@ function cdEditHtml(){const n=cd.code.split("\n").length;
  `</div><div class="lb-hint" style="margin-top:8px">Write JavaScript. Press Run for the answer, or Watch to step through line by line.</div>`}
 function cdPaper(){return cd.mode==="edit"?cdEditHtml():cdCodeHtml()}
 const CD_PTRS=new Set(["i","j","k","l","r","lo","hi","low","mid","high","left","right","start","end","minidx","maxidx","pivot","pos","idx"]);
+function _cdAllowGuided(){if(!cd||cd.live)return false;const t=CDEX[cd.ex]?CDEX[cd.ex][0]:"";const blob=t+"\n"+(cd.code||"");if(typeof Pseudo!=="undefined"&&typeof Pseudo.isSearchSort==="function")return Pseudo.isSearchSort(blob);return /\b(sort|search)\b/i.test(blob)}
 function cdActiveSteps(){return cd&&cd.viewMode==="guided"&&!cd.live?(cd.guidedSteps||[]):((cd&&cd.steps)||[])}
 function cdCurStep(){const L=cdActiveSteps();return cd&&cd.step>=0&&L[cd.step]?L[cd.step]:null}
 function cdArrayStageHtml(){
@@ -251,8 +252,8 @@ function cdArrayStageHtml(){
  });
  return Pseudo.structureStageHtml({step:{arr,arrName:cd.arr,hi:s.hi||[],chg:s.chg||[],found:[],kind:(s.swap||(s.chg&&s.chg.length>=2))?"swap":(s.chg&&s.chg.length)?"assign":"cond",ptrs,vars},mode:"hood",showScalars:true});
 }
-function cdDock(){const L=cdActiveSteps(),t=L.length,s=cd.step,isG=cd.viewMode==="guided";
- const mt=!cd.live?`<span class="ab-tog" role="group" aria-label="View detail level"><button type="button" class="ab-btn${!isG?" on":""}" data-cd="vmode" data-m="hood">Under the Hood</button><button type="button" class="ab-btn${isG?" on":""}" data-cd="vmode" data-m="guided">Guided</button></span>`:"";
+function cdDock(){const canG=_cdAllowGuided();if(!canG&&cd.viewMode==="guided")cd.viewMode="hood";const L=cdActiveSteps(),t=L.length,s=cd.step,isG=canG&&cd.viewMode==="guided";
+ const mt=canG?`<span class="ab-tog" role="group" aria-label="View detail level"><button type="button" class="ab-btn${!isG?" on":""}" data-cd="vmode" data-m="hood">Under the Hood</button><button type="button" class="ab-btn${isG?" on":""}" data-cd="vmode" data-m="guided">Guided</button></span>`:"";
  const sc=t>1&&!cd.live?`<div class="ab-scrub-row"><input type="range" class="ab-scrub" min="0" max="${t-1}" value="${Math.max(0,s)}" data-cd-scrub="1" aria-label="Step scrubber"></div>`:"";
  return`<div class="cd-bt">`+
   `<button type="button" class="lb-add cd-go pri" data-cd="watch">${LSVG.eye}<span>Watch</span></button>`+
@@ -295,7 +296,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  if(a==="prev"||a==="next"){const L=cdActiveSteps();if(!L.length)return;cdPlay(false);cd.prevStep=L[cd.step]||null;cd.step=Math.max(0,Math.min(L.length-1,cd.step+(a==="next"?1:-1)));cd.sel=L[cd.step].l;cdPaint(a==="next"?"anim":undefined);return}
  if(a==="play"){const L=cdActiveSteps();if(cd.play){cdPlay(false);cdPaint();return}if(L.length&&cd.step>=L.length-1)cd.step=0;cdPlay(true);cdPaint();return}
  if(a==="spd"){cd.speed=+t.dataset.v;if(cd.play)cdPlay(true);cdPaint();return}
- if(a==="ex"){const el=$("cded");cdPlay(false);cd.ex=+t.dataset.i;cd.code=CDEX[cd.ex][1];cd.mode="view";cd.steps=[];cd.guidedSteps=[];cd.prevStep=null;cd.step=-1;cd.live=false;cd.dom=false;cd.srcdoc="";cd.err="";cd.notice="";cd.sel=0;cd.arr=null;cd.outAll=[];cd.tot=null;lkRefresh("labcd");return}});
+ if(a==="ex"){const el=$("cded");cdPlay(false);cd.ex=+t.dataset.i;cd.code=CDEX[cd.ex][1];if(!_cdAllowGuided())cd.viewMode="hood";cd.mode="view";cd.steps=[];cd.guidedSteps=[];cd.prevStep=null;cd.step=-1;cd.live=false;cd.dom=false;cd.srcdoc="";cd.err="";cd.notice="";cd.sel=0;cd.arr=null;cd.outAll=[];cd.tot=null;lkRefresh("labcd");return}});
 function cdOpen(){if(cd&&cd.play)clearInterval(cd.play);cd=cdNew();S.tab="labs";scr("labcd")}
 
 document.addEventListener("input",e=>{const el=e.target;if(!el||!el.dataset||!el.dataset.cdScrub||!cd)return;const L=cdActiveSteps();if(!L.length)return;cdPlay(false);cd.step=Math.max(0,Math.min(L.length-1,+el.value));cd.prevStep=L[cd.step]||null;if(cd.prevStep)cd.sel=cd.prevStep.l;cdPaint()});

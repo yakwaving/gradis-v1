@@ -79,7 +79,7 @@ function execUI(q,a,ch,R){
  const ui=R.ui,text=a==null?"":a,sh=q.show==null?2:q.show;
  const ex=q.tests.slice(0,sh).map(t=>`<div class="exx"><code>${esc(exLabel(q,t))}</code> <b>→</b> ${t.out?`prints <code>${esc(t.out.join(" ⏎ "))}</code>`:`<code>${esc(exFmt(t.expect))}</code>`}</div>`).join("");
  let out=`<div class="tbh">Examples</div><div class="exs">${ex}${q.tests.length>sh?`<div class="exn">${q.tests.length-sh} more test${q.tests.length-sh>1?"s are":" is"} hidden until you press Check.</div>`:""}</div>`;
- out+=`<div class="codebox exb"><div class="chd">JavaScript</div><div class="exz"><pre class="exh" id="exh" aria-hidden="true">${exHtml(text)}</pre><textarea id="exe" class="exe" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your code" ${ch?"readonly":""}>${esc(text)}</textarea></div></div>`;
+ out+=`<div class="codebox lcp-panel exb"><div class="chd lcp-bar"><span class="lcp-lbl">${typeof _CP_ICO!=="undefined"?_CP_ICO:""}<span>JavaScript</span></span><span class="lcp-meta">Editor</span></div><div class="exz"><pre class="exh" id="exh" aria-hidden="true">${exHtml(text)}</pre><textarea id="exe" class="exe" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your code" ${ch?"readonly":""}>${esc(text)}</textarea></div></div>`;
  if(!ch)out+=`<div class="sqk">${EXKEYS.map(w=>`<button type="button" class="sqc" data-a="exk:${esc(w)}">${w==="TAB"?"⇥":esc(w)}</button>`).join("")}</div><div class="sqk n">${EXWORDS.map(w=>`<button type="button" class="sqc" data-a="exk:${esc(w)}">${esc(w)}</button>`).join("")}</div>`;
  let shown=null,stale=false;
  if(ch)shown=EXCACHE.get(exKey(q,text));

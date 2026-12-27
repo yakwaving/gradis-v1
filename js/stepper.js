@@ -75,6 +75,15 @@
     st.askFb = "";
   }
 
+  function _stAllowGuided(cfg) {
+    if (!cfg) return false;
+    if (cfg.guided === false) return false;
+    if (cfg.guided === true) return true;
+    const blob = String(cfg.title || "") + "\n" + String(cfg.code || "");
+    if (typeof Pseudo !== "undefined" && typeof Pseudo.isSearchSort === "function") return Pseudo.isSearchSort(blob);
+    return /\b(sort|search)\b/i.test(blob);
+  }
+
   function _stEnsure(q, R) {
     const cfg = _stCfg(q);
     if (!cfg) return null;
@@ -82,9 +91,11 @@
     if (!R.ui.st || R.ui.st.key !== key) {
       _stStopTimer();
       _stPrevStep = null;
-      const initMode = cfg.mode === "guided" ? "guided" : "hood";
+      const allowG = _stAllowGuided(cfg);
+      const initMode = allowG && cfg.mode === "guided" ? "guided" : "hood";
       R.ui.st = {
         key,
+        allowGuided: allowG,
         mode: initMode,
         preset: 0,
         sp: 1,
@@ -216,12 +227,16 @@
       ? `${_STSVG.pause}<span>Pause</span>`
       : (total && st.step >= total - 1 ? `${_STSVG.reset}<span>Replay</span>` : `${_STSVG.play}<span>Play</span>`);
 
-    return `<div class="stw-hd">` +
-        `<div class="stw-title"><span class="stw-badge">${esc(cfg.badge || "STEPPER")}</span>${cfg.title ? `<b>${esc(cfg.title)}</b>` : ""}</div>` +
-        `<div class="ab-tog" role="group" aria-label="View detail level">` +
+    const showTog = _stAllowGuided(cfg);
+    const togHtml = showTog
+      ? `<div class="ab-tog" role="group" aria-label="View detail level">` +
           `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="st:mode:hood">Under the Hood</button>` +
           `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="st:mode:guided">Guided</button>` +
-        `</div>` +
+        `</div>`
+      : "";
+    return `<div class="stw-hd">` +
+        `<div class="stw-title"><span class="stw-badge">${esc(cfg.badge || "STEPPER")}</span>${cfg.title ? `<b>${esc(cfg.title)}</b>` : ""}</div>` +
+        togHtml +
       `</div>` +
       presets +
       `<div class="stw-stage" id="stw-stage">${stageHtml}</div>` +
@@ -393,6 +408,7 @@
       return;
     }
     if (v.startsWith("mode:")) {
+      if (!_stAllowGuided(cfg)) return true;
       const nextMode = v.slice(5) === "guided" ? "guided" : "hood";
       if (nextMode === st.mode) return;
       _stStopTimer();

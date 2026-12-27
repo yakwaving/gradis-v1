@@ -150,11 +150,7 @@ function _cmLabPaper() {
   const total = cmLab.res ? cmLab.res.steps.length : 0;
   const isGuided = cmLab.viewMode === "guided";
 
-  const topBar = `<div class="cm-ltop">` +
-    `<div class="ab-tog" role="group" aria-label="View detail level">` +
-      `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-cml="vmode" data-m="hood">Under the Hood</button>` +
-      `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-cml="vmode" data-m="guided">Guided</button>` +
-    `</div>` +
+  const topBar = `<div class="cm-ltop" style="justify-content:flex-end">` +
     `<button type="button" class="lb-dk cm-edbtn${cmLab.editMode ? " on" : ""}" data-cml="edit">${cmLab.editMode ? LSVG.check + "<span>Done</span>" : LSVG.edit + "<span>Edit C Code</span>"}</button>` +
   `</div>`;
 

@@ -1125,7 +1125,7 @@
       R.ui.cm = {
         key,
         run,
-        mode: q.mode === "guided" ? "guided" : "hood",
+        mode: "hood",
         step: run.steps.length ? (q.startStep != null ? Math.min(run.steps.length - 1, q.startStep) : 0) : 0,
         sp: 1,
         playing: false
@@ -1161,10 +1161,6 @@
     const stepperHtml = `<div class="card br-construct-card stw-box" id="cm-box">` +
       `<div class="stw-hd">` +
         `<div class="stw-title"><span class="stw-badge">C MEMORY</span>${q.title ? `<b>${_esc(q.title)}</b>` : ""}</div>` +
-        `<div class="ab-tog" role="group" aria-label="View detail level">` +
-          `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="cm:mode:hood">Under the Hood</button>` +
-          `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="cm:mode:guided">Guided</button>` +
-        `</div>` +
       `</div>` +
       `<div class="dlv2-grid cm-split">` +
         `<div class="dlv2-col-map" id="cm-stage-host">${stageHtml(cur, { mode: st.mode })}</div>` +

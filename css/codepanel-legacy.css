@@ -1,0 +1,20 @@
+/* ==========================================================================
+   LEGACY DARK CODING PANEL (Quarantined in v2.6.24)
+   Not linked in index.html by default. Link this stylesheet if you ever want
+   to re-enable or A/B test the classic dark #14204a coding panel with users.
+   ========================================================================== */
+.codebox{background:#14204a;border:0;border-radius:16px;margin:2px 0 14px;overflow:hidden;box-shadow:1px 1px 0 #0d1636,2px 2px 0 #0d1636,3px 3px 0 #0d1636,4px 4px 0 #0d1636}
+.codebox .chd{padding:7px 14px;height:auto;background:#0f1a3d;border-bottom:0;font:800 10px 'DM Sans';letter-spacing:.14em;color:#8fa3df;text-transform:uppercase}
+.codebox .cp{color:#e8eeff}
+.codebox .cl .ln{color:#5f74b8}
+.codebox .tk-k{color:#ff9d85;font-weight:800}
+.codebox .tk-i{color:#7fe0d0;font-weight:800}
+.codebox .tk-t{color:#c9a8ff}
+.codebox .tk-f{color:#ffd166}
+.codebox .tk-n{color:#8fc1ff}
+.codebox .tk-s{color:#a6e8a0}
+.codebox .tk-c{color:#7d8cc0;font-style:italic}
+.codebox .tk-o{color:#b8c6f5}
+.codebox .exz{background:#14204a}
+.codebox .exh{color:#e8eeff}
+.codebox .exe{caret-color:#fff}

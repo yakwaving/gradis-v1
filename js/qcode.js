@@ -49,12 +49,16 @@ function hlLines(text,lang){
  return lines}
 const hl=(t,lang)=>hlLines(t,lang).join("\n");
 /* o.lang: label · o.gap(n): html for a {{n}} gap · o.line(n): {cls, attr} makes line n tappable */
+const _CP_ICO=`<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.2L2 8l3.5 3.8M10.5 4.2L14 8l-3.5 3.8"/></svg>`;
 function codePanel(text,o){o=o||{};
- const rows=hlLines(String(text).replace(/\n$/,""),o.lang).map((ln,i)=>{
+ const lines=hlLines(String(text).replace(/\n$/,""),o.lang);
+ const rows=lines.map((ln,i)=>{
   const body=ln.replace(/\{\{(\d+)\}\}/g,(_,n)=>o.gap?o.gap(+n):"{{"+n+"}}")||"&nbsp;";
   const L=o.line?o.line(i+1):null,num=`<i class="ln">${i+1}</i>`,cc=`<span class="cc">${body}</span>`;
   return L&&L.attr?`<button type="button" class="cl sl ${L.cls||""}" ${L.attr}>${num}${cc}</button>`:`<div class="cl ${L&&L.cls||""}">${num}${cc}</div>`}).join("");
- return `<div class="codebox"><div class="chd">${esc(o.lang||"Code")}</div><div class="csc"><div class="cp">${rows}</div></div></div>`}
+ const lbl=esc(o.lang||"Code");
+ const cnt=`<span class="lcp-meta">${lines.length} line${lines.length===1?"":"s"}</span>`;
+ return `<div class="codebox lcp-panel"><div class="chd lcp-bar"><span class="lcp-lbl">${_CP_ICO}<span>${lbl}</span></span>${cnt}</div><div class="csc"><div class="cp">${rows}</div></div></div>`}
 const FSHAPES={terminator:"Start / End",process:"Process",decision:"Decision",io:"Input / Output"};
 const FDEF={terminator:[34,12],process:[34,13],decision:[40,19],io:[36,13]};
 const fcn=s=>norm(s).replace(/\s+/g,"");            /* typed flowchart text: capitals and spaces don't matter */
