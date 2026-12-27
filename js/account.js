@@ -18,7 +18,15 @@ function acDrop(){AC.ses=null;AC.devs=null;acPut(K_SES,null);toast("SIGNED OUT")
 /* ---------- start-up ---------- */
 function acInit(){AC.ses=acGet(K_SES);AC.seq=0;AC.cfg=acGet(K_CFG);
  fetch((window.API_BASE||"")+"/api/config").then(r=>r.ok?r.json():null).then(c=>{if(c&&typeof c.google==="string"){AC.cfg={google:c.google};acPut(K_CFG,AC.cfg);if(!S.run&&(S.scr==="home"||S.scr==="hist"))render()}}).catch(()=>{});
- if(AC.ses)syncNow()}
+ if(AC.ses){
+  syncNow();
+  api("/api/me").then(r=>{
+   if(!AC.ses||!r)return;
+   AC.ses=Object.assign({},AC.ses,{id:r.id||AC.ses.id,memberId:r.memberId||AC.ses.memberId,username:r.username||AC.ses.username,displayName:r.displayName||AC.ses.displayName,google:r.google||AC.ses.google,role:r.role==="admin"?"admin":"user",isAdmin:r.role==="admin"||!!r.isAdmin});
+   acPut(K_SES,AC.ses);
+   if(S.scr==="acct"||S.scr==="community")render();
+  }).catch(()=>{});
+ }}
 /* ---------- results: merge and sync ---------- */
 function legacyId(h){let x=0;const s=String(h.q||"")+"|"+h.p+"|"+h.got;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return "l"+h.ts.toString(36)+x.toString(36)}
 const plain=h=>{const{ago,d,sy,...r}=h;return r};
@@ -36,7 +44,7 @@ async function syncNow(){
  finally{AC.syncing=false}
  if(AC.ses&&!S.run&&(changed||S.scr==="acct")&&!document.querySelector(".modal")&&["home","hist","subjects","subres","list","acct"].includes(S.scr))render()}
 function acEnter(r){ /* a sign-in succeeded */
- AC.ses={token:r.token,username:r.username||null,google:r.google||null};acPut(K_SES,AC.ses);AC.seq=0;AC.devs=null;
+ AC.ses={token:r.token,id:r.id||null,memberId:r.memberId||(r.id?"u:"+r.id:null),username:r.username||null,displayName:r.displayName||r.username||null,google:r.google||null,role:r.role==="admin"?"admin":"user",isAdmin:r.role==="admin"||!!r.isAdmin};acPut(K_SES,AC.ses);AC.seq=0;AC.devs=null;
  const who=r.username||r.google||"account",owner=acGet(K_OWNER);
  const go=()=>{acPut(K_OWNER,who);syncNow()};
  if(owner&&owner!==who&&HIST.length){if(S.scr==="acct")render();modal(`<h3>Results from another account</h3><p>This device still has results saved from "${esc(owner)}". Add them to "${esc(who)}", or remove them from this device first?</p><button class="btn" data-a="own:merge">ADD TO THIS ACCOUNT</button><button class="btn w" data-a="own:drop" style="margin-bottom:0">REMOVE FROM THIS DEVICE</button>`);AC.pendingGo=go;return}
@@ -69,7 +77,8 @@ function acBody(){const v=AC.view,s=AC.ses;
   <button class="lnk c" data-a="acv:usepair">I HAVE A CODE FROM ANOTHER DEVICE</button><button class="lnk c" data-a="privacy">WHAT WE STORE</button>`;
  const st=AC.syncing?"Syncing…":AC.err?"Couldn't sync: "+AC.err:AC.last?"Synced "+acAgo(AC.last):"Not synced yet";
  const devs=AC.devs?AC.devs.map(d=>`<div class="card dev"><div><b>${esc(d.device)}${d.current?' <span class="chip b">THIS DEVICE</span>':""}</b><small>Last used ${acAgo(d.last)}</small></div>${d.current?"":`<button class="lnk" data-a="revoke:${esc(d.id)}">SIGN OUT</button>`}</div>`).join(""):`<div class="hint">Loading…</div>`;
- return `<div class="card acin"><div class="who"><div class="av">${esc((s.username||s.google||"?")[0].toUpperCase())}</div><div><b>${esc(s.username||s.google)}</b><small>${s.google&&s.username?"Google linked":s.google?"Signed in with Google":"Username account"}</small></div></div>
+ const dname=s.displayName||s.username||s.google||"Account";
+ return `<div class="card acin"><div class="who"><div class="av">${esc(dname[0].toUpperCase())}</div><div style="flex:1;min-width:0"><b style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${esc(dname)}${s.isAdmin||s.role==="admin"?'<span class="chip y cm-adm-chip">ADMIN</span>':""}</b><small>${s.username?"@"+esc(s.username)+" · ":""}${s.google&&s.username?"Google linked":s.google?"Signed in with Google":"Username account"}</small></div><button type="button" class="lnk" data-a="chname">EDIT NAME</button></div>
   <div class="sync"><span class="dot${AC.err?" er":AC.syncing?" sp":""}"></span><span>${esc(st)} · ${HIST.length} result${HIST.length===1?"":"s"}</span><button class="lnk" data-a="acsync">SYNC NOW</button></div></div>
   <div class="sec">LINK A NEW DEVICE</div><button class="btn w" data-a="pairnew">SHOW A 6-DIGIT CODE</button>
   <div class="sec">BACKUP</div>
@@ -90,25 +99,26 @@ async function acGoogle(credential){
  try{const r=await api("/api/google",{credential,device:devLabel()});
   if(r.linked){AC.ses.google=r.google;acPut(K_SES,AC.ses);toast("GOOGLE LINKED");if(S.scr==="acct")render()}else{AC.view="main";acEnter(r)}}catch(e){toast(e.message.slice(0,38))}}
 /* ---------- actions ---------- */
-const AC_KEYS=new Set(["account","acback","acv","showpw","copykey","sharekey","keychk","keydone","acsync","pairnew","pairclose","newkey","chpw","addcred","signout","signout1","signout2","signoutall","signoutall2","revoke","acdelete","privacy","own"]);
+const AC_KEYS=new Set(["account","acback","acv","showpw","copykey","sharekey","keychk","keydone","acsync","pairnew","pairclose","newkey","chpw","chname","addcred","signout","signout1","signout2","signoutall","signoutall2","revoke","acdelete","privacy","own"]);
 function acAction(k,v,el){if(!AC_KEYS.has(k))return false;
  switch(k){
  case"account":AC.view="main";AC.devs=null;if(S.scr!=="acct")AC.back=S.scr;closeModal();scr("acct");if(AC.ses)syncNow();return true;
  case"acback":if(AC.view==="key"&&!AC.keyOk){toast("TICK THE BOX WHEN YOU HAVE SAVED IT");return true}
   if(AC.view!=="main"&&AC.view!=="key"){AC.view="main";render();return true}
-  AC.view="main";{const b=["home","hist","subjects"].includes(AC.back)?AC.back:"home";S.tab=b==="hist"?"results":b;scr(b)}return true;
+  AC.view="main";{const b=["home","hist","subjects","study","community"].includes(AC.back)?AC.back:"home";S.tab=b==="hist"?"results":b;scr(b)}return true;
  case"acv":AC.view=v;render();return true;
  case"showpw":{const i=$(v);if(i){const t=i.type==="password";i.type=t?"text":"password";el.textContent=t?"HIDE":"SHOW"}return true}
  case"copykey":copyText(AC.key);return true;
  case"sharekey":navigator.share({title:"Gradis recovery key",text:"My Gradis recovery key: "+AC.key}).catch(()=>{});return true;
  case"keychk":AC.keyOk=!AC.keyOk;document.querySelector(".chk").classList.toggle("on",AC.keyOk);document.querySelector('[data-a="keydone"]').classList.toggle("off",!AC.keyOk);return true;
- case"keydone":if(!AC.keyOk)return true;AC.key=null;AC.keyOk=false;AC.view="main";AC.devs=null;closeModal();scr("acct");return true;
+ case"keydone":if(!AC.keyOk)return true;AC.key=null;AC.keyOk=false;AC.view="main";AC.devs=null;closeModal();if(AC.back==="community"){S.tab="community";scr("community")}else scr("acct");return true;
  case"acsync":if(!navigator.onLine){toast("YOU ARE OFFLINE");return true}syncNow();render();return true;
  case"pairnew":busy(el,async()=>{const r=await api("/api/pair/new",{});AC.pair={code:r.code,exp:Date.now()+r.seconds*1000};
    modal(`<h3>Link a new device</h3><p>On the other device, open Gradis, tap Account → Sign in → "Use a code from another device", and type:</p><div class="pcode" id="pcode">${r.code.slice(0,3)} ${r.code.slice(3)}</div><p id="pleft" style="margin-top:0">Expires in 5:00</p><button class="btn w" data-a="pairclose" style="margin-bottom:0">DONE</button>`);
    const tm=setInterval(()=>{const e=$("pleft");if(!e){clearInterval(tm);return}const s=Math.max(0,Math.round((AC.pair.exp-Date.now())/1000));e.textContent=s?"Expires in "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"Expired. Close this and make a new one.";if(!s){clearInterval(tm);const c=$("pcode");if(c)c.style.opacity=.3}},1000)});return true;
  case"pairclose":AC.pair=null;closeModal();return true;
  case"newkey":modal(`<h3>New recovery key</h3><p>The old key will stop working. Enter your password to make a new one.</p><form data-f="newkey" class="fm">${pwFld("p","PASSWORD","current-password")}${ferrBox}<button class="btn" type="submit">MAKE NEW KEY</button><button type="button" class="btn w" data-a="pairclose" style="margin-bottom:0">CANCEL</button></form>`);return true;
+ case"chname":modal(`<h3>Change display name</h3><p>This name appears in Community chat and automatically updates every @mention referencing you.</p><form data-f="chname" class="fm">${fld("n","DISPLAY NAME","text",'maxlength="28" value="'+esc((AC.ses&&(AC.ses.displayName||AC.ses.username))||"")+'"')}${ferrBox}<button class="btn" type="submit">SAVE NAME</button><button type="button" class="btn w" data-a="pairclose" style="margin-bottom:0">CANCEL</button></form>`);return true;
  case"chpw":modal(`<h3>Change password</h3><p>Your other devices will be signed out.</p><form data-f="chpw" class="fm">${pwFld("o","CURRENT PASSWORD","current-password")}${pwFld("p","NEW PASSWORD","new-password")}${ferrBox}<button class="btn" type="submit">CHANGE PASSWORD</button><button type="button" class="btn w" data-a="pairclose" style="margin-bottom:0">CANCEL</button></form>`);return true;
  case"addcred":modal(`<h3>Add a username</h3><p>Then you can sign in with a username and password too, and get a recovery key.</p><form data-f="addcred" class="fm">${fld("u","USERNAME","text",'autocomplete="username" maxlength="24"')}${pwFld("p","PASSWORD","new-password")}${ferrBox}<button class="btn" type="submit">SAVE</button><button type="button" class="btn w" data-a="pairclose" style="margin-bottom:0">CANCEL</button></form>`);return true;
  case"signout":modal(`<h3>Sign out?</h3><p>Your results can stay on this device, or be removed from it. They remain safe in your account either way.</p><button class="btn" data-a="signout1">SIGN OUT, KEEP RESULTS HERE</button><button class="btn w" data-a="signout2">SIGN OUT AND REMOVE RESULTS</button><button class="btn w" data-a="pairclose" style="margin-bottom:0">CANCEL</button>`);return true;
@@ -126,13 +136,14 @@ function acAction(k,v,el){if(!AC_KEYS.has(k))return false;
 document.addEventListener("submit",e=>{const f=e.target.closest&&e.target.closest("form[data-f]");if(!f)return;e.preventDefault();
  const v=id=>{const i=f.querySelector("#"+id);return i?i.value:""},btn=f.querySelector('button[type="submit"]'),dev=devLabel();
  switch(f.dataset.f){
- case"signup":return busy(btn,async()=>{const r=await api("/api/signup",{username:v("u"),password:v("p"),device:dev});AC.key=r.recovery;AC.keyOk=false;AC.view="key";acEnter(r)});
+ case"signup":return busy(btn,async()=>{const r=await api("/api/signup",{username:v("u"),password:v("p"),device:dev});AC.key=r.recovery;AC.keyOk=false;AC.view="key";acEnter(r);if(r.isAdmin)toast("ADMIN ACCESS ACTIVATED")});
  case"signin":return busy(btn,async()=>{const r=await api("/api/login",{username:v("u"),password:v("p"),device:dev});AC.view="main";acEnter(r)});
  case"recover":return busy(btn,async()=>{const r=await api("/api/recover",{username:v("u"),key:v("k"),password:v("p"),device:dev});AC.key=r.recovery;AC.keyOk=false;AC.view="key";acEnter(r)});
  case"usepair":return busy(btn,async()=>{const r=await api("/api/pair/use",{code:v("c"),device:dev});AC.view="main";acEnter(r)});
  case"chpw":return busy(btn,async()=>{await api("/api/password",{old:v("o"),password:v("p")});closeModal();toast("PASSWORD CHANGED");AC.devs=null;render()});
  case"newkey":return busy(btn,async()=>{const r=await api("/api/recovery-new",{password:v("p")});closeModal();AC.key=r.recovery;AC.keyOk=false;AC.view="key";render()});
- case"addcred":return busy(btn,async()=>{const r=await api("/api/credentials",{username:v("u"),password:v("p")});AC.ses.username=r.username;acPut(K_SES,AC.ses);closeModal();AC.key=r.recovery;AC.keyOk=false;AC.view="key";render()});
+ case"chname":return busy(btn,async()=>{const r=await api("/api/profile/name",{displayName:v("n")});if(AC.ses){AC.ses.displayName=r.displayName;AC.ses.role=r.role;AC.ses.isAdmin=!!r.isAdmin;acPut(K_SES,AC.ses)}closeModal();toast("DISPLAY NAME UPDATED");if(typeof commRefresh==="function"&&S.scr==="community")commRefresh(true);else render()});
+ case"addcred":return busy(btn,async()=>{const r=await api("/api/credentials",{username:v("u"),password:v("p")});AC.ses.username=r.username;if(r.displayName)AC.ses.displayName=r.displayName;if(r.role){AC.ses.role=r.role;AC.ses.isAdmin=!!r.isAdmin}acPut(K_SES,AC.ses);closeModal();AC.key=r.recovery;AC.keyOk=false;AC.view="key";render()});
  case"delete":return busy(btn,async()=>{await api("/api/delete",{confirm:v("c").trim(),password:v("p")});AC.ses=null;AC.devs=null;acPut(K_SES,null);acPut(K_OWNER,null);AC.seq=0;HIST.forEach(h=>delete h.sy);saveHist();closeModal();AC.view="main";toast("ACCOUNT DELETED");render()});
  }});
 addEventListener("online",()=>{syncNow()});

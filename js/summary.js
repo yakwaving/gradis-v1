@@ -7,7 +7,7 @@ function normSummary(raw,name,file){
  const blocks=Array.isArray(raw.blocks)?raw.blocks:[];
  const ok=b=>b&&b.kind!=="text"&&SBK[b.kind]&&(typeof b.body==="string"||(Array.isArray(b.items)&&b.items.length));
  if(!raw.title||!blocks.length||!blocks.every(ok)){console.warn(name+"/"+file,"summary needs a title and blocks (kind + body or items); kinds:",Object.keys(SBK).join(", "));return null}
- return{summary:true,id:name+"/"+file,title:String(ttl),intro:raw.intro||"",builds:raw.builds||"",chapter:raw.chapter||"",at:Math.max(1,parseInt(raw.at)||1),blocks}}
+ return{summary:true,id:name+"/"+file,title:String(raw.title),intro:raw.intro||"",builds:raw.builds||"",chapter:raw.chapter||"",at:Math.max(1,parseInt(raw.at)||1),blocks}}
 /* Lesson pages ("teach") sit inside a quiz's question list, between the questions they prepare. They are taken out of the list when the quiz is loaded
    (see normQuiz) and put back by runQuiz in Study mode only. Parts, in order: a block (remember, formula, dont, hint, format, example, text),
    { kind:"steps", items:[{say}] } revealed one step at a time, { kind:"flow", flow:{...} } an animated example (same format as q.flow). */
@@ -24,7 +24,7 @@ function normTeach(raw,qid,n,fallbackTitle){
  if(flows>1)bad.push("only one flow per page");
  if(bad.length){console.warn(qid,"lesson page",n+1,bad.join("; "));return null}
  const fp=parts.find(p=>p.kind==="flow");
- return{kind:"teach",id:qid+"/t"+n,title:String(raw.title),intro:raw.intro||"",interactive:!!raw.interactive,parts,flow:fp?fp.flow:null,at:1}}
+ return{kind:"teach",id:qid+"/t"+n,title:String(ttl),intro:raw.intro||"",interactive:!!raw.interactive,parts,flow:fp?fp.flow:null,at:1}}
 /* steps now play by themselves, one after another (tpAnimate); a tap on the screen skips the one that is typing */
 const teachMore=(q,R)=>typeof Brilliant!=="undefined"&&Brilliant.isBrilliantPage(q)?Brilliant.more(q,R):false;
 function teachBody(q,R){if(typeof Brilliant!=="undefined"&&Brilliant.isBrilliantPage(q))return Brilliant.body(q,R);let h=`<div class="card sumh"><h2>${md(q.title)}</h2>${q.intro?`<p>${md(q.intro)}</p>`:""}</div>`;

@@ -1,5 +1,5 @@
 /* Gradis service worker: fast install + background batched offline warm-up. */
-const VERSION = "gradis-2.6.20";
+const VERSION = "gradis-2.6.21";
 const OFFLINE_CACHE = "gradis-offline-v1";
 const CORE_SHELL=[
   "./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css",
@@ -19,7 +19,7 @@ const CORE_SHELL=[
   "js/labchart.js", "js/labsql.js", "js/labcode.js", "js/pseudo.js", "js/labpseudo.js", "js/stepper.js", "js/proof.js", "js/labproof.js", "js/cmem.js", "js/labc.js", "js/brilliant.js", "js/qsim.js", "js/qlaw.js",
   "js/qdiagram.js", "js/qdraw.js", "js/qtable.js", "js/qsql.js", "js/qgrowth.js",
   "js/qexec.js", "js/qflow.js", "js/qtrace.js", "js/qcalc.js",
-  "js/summary.js", "js/quiz.js", "js/account.js", "js/events.js", "js/main.js"
+  "js/summary.js", "js/quiz.js", "js/account.js", "js/community.js", "js/events.js", "js/main.js"
 ];
 const EXTRA_SHELL=[
   "vendor/sqljs/sql-wasm.js", "vendor/sqljs/sql-wasm.wasm", "vendor/acorn/acorn.min.js",

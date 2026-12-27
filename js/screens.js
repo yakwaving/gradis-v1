@@ -1,5 +1,5 @@
 function scr(n){S.scr=n;render()}
-const DEPTH={boot:-1,home:0,error:0,subjects:1,study:1,labs:1,hist:1,subres:2,list:2,decks:2,logbook:2,labv:2,labp:2,labc:2,labm:2,labo:2,labw:2,labdg:2,lablg:2,labpb:2,labac:2,labnw:2,labcht:2,labqy:2,labcd:2,labps:2,sheet:3,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","study","hist"];
+const DEPTH={boot:-1,home:0,error:0,subjects:1,study:1,labs:1,hist:1,community:1,subres:2,list:2,decks:2,logbook:2,labv:2,labp:2,labc:2,labm:2,labo:2,labw:2,labdg:2,lablg:2,labpb:2,labac:2,labnw:2,labcht:2,labqy:2,labcd:2,labps:2,sheet:3,landing:3,q:4,flash:4,focus:4,done:5,result:5,review:6,acct:1},TABS=["home","subjects","study","hist","community"];
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* page transition: the old screen is copied, slides out and fades; the new one slides in. fwd=true goes deeper, false goes back. */
 function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())return;
@@ -7,7 +7,7 @@ function slideIn(A,old,fwd){const nu=A.firstElementChild;if(!nu||!old||calm())re
  c.style.setProperty("--ox",fwd?"-26px":"26px");nu.style.setProperty("--dx",fwd?"38px":"-38px");nu.classList.add("an");A.insertBefore(c,nu);setTimeout(()=>c.remove(),340)}
 function render(){document.querySelectorAll(".modal").forEach(m=>m.remove());const A=$("app"),old=A.firstElementChild,prev=S.shown;A.innerHTML=SCR[S.scr]();
  if(prev&&prev!==S.scr){const a=DEPTH[prev]==null?0:DEPTH[prev],b=DEPTH[S.scr]==null?0:DEPTH[S.scr];slideIn(A,old,b!==a?b>a:TABS.indexOf(S.scr)>=TABS.indexOf(prev))}
- S.shown=S.scr;bind();if(S.scr!=="q"&&typeof CALC!=="undefined"&&CALC.open){CALC.open=false;calcRender()}if(S.scr!=="q"&&S.scr!=="flash"&&typeof scratchClose==="function")scratchClose(true);if(S.scr!=="focus"&&typeof buddyFocusPause==="function")buddyFocusPause();if(S.scr==="acct")acPost();if(S.scr==="q"&&typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();if(S.scr==="q")wkFit()}if(typeof v26SbarUpgrade==="function")v26SbarUpgrade();}
+ S.shown=S.scr;bind();if(S.scr!=="q"&&typeof CALC!=="undefined"&&CALC.open){CALC.open=false;calcRender()}if(S.scr!=="q"&&S.scr!=="flash"&&typeof scratchClose==="function")scratchClose(true);if(S.scr!=="focus"&&typeof buddyFocusPause==="function")buddyFocusPause();if(S.scr!=="community"&&typeof commStopPoll==="function")commStopPoll();if(S.scr==="acct")acPost();if(S.scr==="q"&&typeof tpAnimate==="function")tpAnimate();if(typeof sbarSync==="function"){sbarSync();if(S.scr==="q")wkFit()}if(typeof v26SbarUpgrade==="function")v26SbarUpgrade();}
 const SCR={};
 const stat=n=>{const h=HIST.filter(x=>x.s===n);return{done:new Set(h.map(x=>x.q)).size,avg:h.length?Math.round(h.reduce((a,x)=>a+x.p,0)/h.length):null}};
 const sh=(d,k)=>Array.from({length:k},(_,i)=>`${i+1}px ${i+1}px 0 ${d}`).join(",");
@@ -270,8 +270,8 @@ SCR.subjects=()=>{
 };
 function navHtml(){
  const dueN = typeof dueMistakes === "function" ? dueMistakes().length : 0;
- const T = [["home","TODAY",icoHome],["subjects","SUBJECTS",icoBook],["study","STUDY",icoStudy],["results","STATS",icoChart]];
- return `<div class="nav nav4">${T.map(([k,t,i])=>{
+ const T = [["home","TODAY",icoHome],["subjects","SUBJECTS",icoBook],["study","STUDY",icoStudy],["results","STATS",icoChart],["community","CHAT",icoComm]];
+ return `<div class="nav nav4 nav5">${T.map(([k,t,i])=>{
   const dot = k==="study" && dueN>0 ? `<i class="nav-dot" aria-hidden="true"></i>` : "";
   return `<button type="button" class="${S.tab===k?"on":""}" data-a="tab:${k}" aria-current="${S.tab===k?"page":"false"}"><span class="nav-ic">${i}${dot}</span><span class="nav-lb">${t}</span></button>`;
  }).join("")}</div>`;
@@ -910,3 +910,5 @@ SCR.home=()=>{
 <div class="body bleed td-body"><div class="td-wrap"><div class="hi td-hi"><h1>${has?"Welcome back":"Welcome"}</h1><p>${has?(sk?sk+"-day streak. One calm step at a time.":"Pick up right where you left off."):"Pick a subject and take your first quiz."}</p></div>${resumeCard}<div class="today-grid"><div class="today-col">${bdCard}${nextCard}${acctCard}</div><div class="today-col">${rightCol}</div></div></div></div>${navHtml()}</div>`;
 };
 SCR.error=()=>`<div class="scr"><div class="boot">${LOGO.badge(84)}<div>Couldn't load the quizzes</div><div style="font:600 14px 'DM Sans';letter-spacing:0;padding:0 30px">${(S.err&&S.err.message)||"Check your connection and try again."}</div><button class="btn" data-a="retry">TRY AGAIN</button></div></div>`;
+
+SCR.community=()=>typeof commScreen==="function"?commScreen():SCR.home();

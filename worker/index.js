@@ -1,8 +1,10 @@
-/* Gradis accounts + sync API (Cloudflare Worker + D1).
+/* Gradis accounts + sync + Community API (Cloudflare Worker + D1).
    Static files are served by Cloudflare; only /api/* reaches this code. */
 const enc = new TextEncoder();
 const NOW = () => Date.now();
 const SESSION_DAYS = 180, PAIR_MS = 5 * 60 * 1000, MAX_RESULTS = 3000, BATCH = 500, ITER = 100000;
+const ALLOWED_REACTIONS = new Set(["👍", "❤️", "🔥", "🎉", "👏"]);
+const ALLOWED_STATUSES = new Set(["not_seen", "seen", "started", "implemented"]);
 
 /* ---------- small helpers ---------- */
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -28,7 +30,50 @@ const normKey = s => String(s || "").toLowerCase().replace(/[^a-z]/g, "");
 
 const userName = s => { s = String(s || "").trim().toLowerCase(); if (!/^[a-z0-9_.]{3,24}$/.test(s)) bad("Username: 3 to 24 letters, numbers, dots or underscores."); return s; };
 const passWord = s => { s = String(s || ""); if (s.length < 8) bad("Password must be at least 8 characters."); if (s.length > 200) bad("Password is too long."); return s; };
+const cleanDisplayName = s => {
+  s = String(s || "").replace(/[\r\n\t<>]/g, "").replace(/\s+/g, " ").trim();
+  if (s.length < 2 || s.length > 28) bad("Name must be 2 to 28 characters.");
+  return s;
+};
+const cleanGuestId = s => {
+  s = String(s || "").trim();
+  if (!/^[a-zA-Z0-9_-]{8,48}$/.test(s)) bad("Invalid guest id.");
+  return s;
+};
 const devName = s => String(s || "Unknown device").replace(/[<>]/g, "").slice(0, 60);
+
+/* Admin activation: if the signup password contains the configured secret word, the account becomes an admin. */
+function isAdminPassword(env, pw) {
+  const word = String(env.ADMIN_PASS_WORD || "").trim();
+  return !!(word && String(pw || "").includes(word));
+}
+
+/* ---------- auto-migration for Community + Admin columns (runs once per Worker isolate) ---------- */
+let _schemaReady = false;
+async function ensureSchema(env) {
+  if (_schemaReady) return;
+  try {
+    const cols = await env.DB.prepare("PRAGMA table_info(users)").all();
+    const names = new Set((cols.results || []).map(c => c.name));
+    if (!names.has("role")) {
+      try { await env.DB.prepare("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'").run(); } catch (_) {}
+    }
+    if (!names.has("display_name")) {
+      try { await env.DB.prepare("ALTER TABLE users ADD COLUMN display_name TEXT").run(); } catch (_) {}
+    }
+  } catch (_) {}
+
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS comm_members (member_id TEXT PRIMARY KEY, display_name TEXT NOT NULL, username TEXT, role TEXT NOT NULL DEFAULT 'user', updated INTEGER NOT NULL)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS comm_messages (id TEXT PRIMARY KEY, channel TEXT NOT NULL, author_id TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_comm_msg_chan ON comm_messages(channel, created)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS comm_reactions (msg_id TEXT NOT NULL, reactor_id TEXT NOT NULL, emoji TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (msg_id, reactor_id, emoji))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS comm_feedback (id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, author_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'not_seen', admin_note TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_comm_fb_upd ON comm_feedback(updated)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS comm_votes (item_id TEXT NOT NULL, voter_id TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (item_id, voter_id))")
+  ]);
+  _schemaReady = true;
+}
 
 /* ---------- rate limiting (per key, in D1) ---------- */
 async function limit(env, key, max, windowSec) {
@@ -40,23 +85,73 @@ async function limit(env, key, max, windowSec) {
 }
 const clearLimit = (env, key) => env.DB.prepare("DELETE FROM rl WHERE k=?").bind(key).run();
 
-/* ---------- sessions ---------- */
+/* ---------- sessions & members ---------- */
 async function newSession(env, userId, device) {
   const t = token(), now = NOW();
   await env.DB.prepare("INSERT INTO sessions(id,user_id,device,created,last_seen) VALUES(?,?,?,?,?)").bind(await sha(t), userId, devName(device), now, now).run();
   return t;
 }
-async function auth(env, req) {
-  const h = req.headers.get("authorization") || ""; const t = h.startsWith("Bearer ") ? h.slice(7) : "";
-  if (!t) bad("Please sign in.", 401);
+async function authOptional(env, req) {
+  const h = req.headers.get("authorization") || "";
+  const t = h.startsWith("Bearer ") ? h.slice(7) : "";
+  if (!t) return null;
   const id = await sha(t), now = NOW();
   const s = await env.DB.prepare("SELECT s.id sid, s.last_seen ls, u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=?").bind(id).first();
-  if (!s || s.ls < now - SESSION_DAYS * 864e5) bad("Your session ended. Please sign in again.", 401);
+  if (!s || s.ls < now - SESSION_DAYS * 864e5) return null;
   if (now - s.ls > 36e5) await env.DB.prepare("UPDATE sessions SET last_seen=? WHERE id=?").bind(now, id).run();
   return s;
 }
+async function auth(env, req) {
+  const s = await authOptional(env, req);
+  if (!s) bad("Your session ended. Please sign in again.", 401);
+  return s;
+}
 const ip = req => req.headers.get("cf-connecting-ip") || "local";
-const me = u => ({ username: u.username, google: u.google_email || null, hasPassword: !!u.pw_hash });
+const userDisplayName = u => (u && (u.display_name || u.username || (u.google_email ? String(u.google_email).split("@")[0] : ""))) || "Student";
+const me = u => ({
+  id: u.id,
+  memberId: "u:" + u.id,
+  username: u.username,
+  displayName: userDisplayName(u),
+  google: u.google_email || null,
+  hasPassword: !!u.pw_hash,
+  role: u.role === "admin" ? "admin" : "user",
+  isAdmin: u.role === "admin"
+});
+
+async function syncUserMember(env, u) {
+  if (!u || !u.id) return;
+  const mid = "u:" + u.id;
+  const name = userDisplayName(u);
+  const role = u.role === "admin" ? "admin" : "user";
+  await env.DB.prepare(
+    "INSERT INTO comm_members(member_id,display_name,username,role,updated) VALUES(?,?,?,?,?) " +
+    "ON CONFLICT(member_id) DO UPDATE SET display_name=excluded.display_name, username=excluded.username, role=excluded.role, updated=excluded.updated"
+  ).bind(mid, name, u.username || null, role, NOW()).run();
+}
+
+async function resolveActor(env, req, b, requireName) {
+  const u = await authOptional(env, req);
+  if (u) {
+    await syncUserMember(env, u);
+    return { memberId: "u:" + u.id, name: userDisplayName(u), role: u.role === "admin" ? "admin" : "user", isAdmin: u.role === "admin", user: u };
+  }
+  const gid = cleanGuestId(b && b.guestId);
+  const mid = "g:" + gid;
+  let name = b && b.guestName ? cleanDisplayName(b.guestName) : "";
+  if (name) {
+    await env.DB.prepare(
+      "INSERT INTO comm_members(member_id,display_name,username,role,updated) VALUES(?,?,?,?,?) " +
+      "ON CONFLICT(member_id) DO UPDATE SET display_name=excluded.display_name, updated=excluded.updated"
+    ).bind(mid, name, null, "guest", NOW()).run();
+  } else {
+    const existing = await env.DB.prepare("SELECT display_name FROM comm_members WHERE member_id=?").bind(mid).first();
+    name = existing ? existing.display_name : "";
+    if (requireName && !name) bad("Please sign in or enter a name first.");
+  }
+  return { memberId: mid, name: name || "Guest", role: "guest", isAdmin: false, user: null };
+}
+
 async function setPassword(env, id, pw) {
   const salt = b64u(rand(16)); await env.DB.prepare("UPDATE users SET pw_hash=?, pw_salt=? WHERE id=?").bind(await pbkdf2(pw, salt), salt, id).run();
 }
@@ -97,28 +192,36 @@ function cleanResult(r) {
 
 /* ---------- routes ---------- */
 const routes = {
-  "GET /api/config": async (env) => json({ google: env.GOOGLE_CLIENT_ID || "" }),
+  "GET /api/config": async (env) => json({ google: env.GOOGLE_CLIENT_ID || "", community: true }),
 
   "POST /api/signup": async (env, req, b) => {
+    await ensureSchema(env);
     await limit(env, "signup:" + ip(req), 10, 3600);
     const username = userName(b.username), pw = passWord(b.password);
     if (await env.DB.prepare("SELECT 1 x FROM users WHERE username=?").bind(username).first()) bad("That username is taken.", 409);
     const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO users(id,username,created) VALUES(?,?,?)").bind(id, username, NOW()).run();
-    await setPassword(env, id, pw); const recovery = await setRecovery(env, id);
-    return json({ token: await newSession(env, id, b.device), username, recovery });
+    const role = isAdminPassword(env, pw) ? "admin" : "user";
+    await env.DB.prepare("INSERT INTO users(id,username,display_name,role,created) VALUES(?,?,?,?,?)").bind(id, username, username, role, NOW()).run();
+    await setPassword(env, id, pw);
+    const recovery = await setRecovery(env, id);
+    const u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(id).first();
+    await syncUserMember(env, u);
+    return json({ token: await newSession(env, id, b.device), ...me(u), recovery });
   },
 
   "POST /api/login": async (env, req, b) => {
+    await ensureSchema(env);
     const username = String(b.username || "").trim().toLowerCase();
     await limit(env, "login:ip:" + ip(req), 30, 600); await limit(env, "login:u:" + username, 8, 900);
     const u = await env.DB.prepare("SELECT * FROM users WHERE username=?").bind(username).first();
     if (!(await checkPassword(u, b.password))) bad("Wrong username or password.", 401);
     await clearLimit(env, "login:u:" + username);
+    await syncUserMember(env, u);
     return json({ token: await newSession(env, u.id, b.device), ...me(u) });
   },
 
   "POST /api/recover": async (env, req, b) => {
+    await ensureSchema(env);
     const username = String(b.username || "").trim().toLowerCase();
     await limit(env, "rec:ip:" + ip(req), 10, 3600); await limit(env, "rec:u:" + username, 5, 3600);
     const u = await env.DB.prepare("SELECT * FROM users WHERE username=?").bind(username).first();
@@ -131,8 +234,8 @@ const routes = {
     return json({ token: await newSession(env, u.id, b.device), ...me(u), recovery });
   },
 
-  /* Google: signs in, creates an account, or (when already signed in) links Google to this account */
   "POST /api/google": async (env, req, b) => {
+    await ensureSchema(env);
     await limit(env, "google:" + ip(req), 30, 600);
     const g = await googleUser(env, b.credential);
     const hasAuth = (req.headers.get("authorization") || "").startsWith("Bearer ");
@@ -146,13 +249,31 @@ const routes = {
     let u = owner;
     if (!u) {
       const id = crypto.randomUUID();
-      await env.DB.prepare("INSERT INTO users(id,google_sub,google_email,created) VALUES(?,?,?,?)").bind(id, g.sub, g.email, NOW()).run();
+      const dname = (g.email ? g.email.split("@")[0] : "Student").slice(0, 28);
+      await env.DB.prepare("INSERT INTO users(id,google_sub,google_email,display_name,role,created) VALUES(?,?,?,?,?,?)").bind(id, g.sub, g.email, dname, "user", NOW()).run();
       u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(id).first();
     }
+    await syncUserMember(env, u);
     return json({ token: await newSession(env, u.id, b.device), ...me(u), isNew: !owner });
   },
 
-  "GET /api/me": async (env, req) => { const u = await auth(env, req); return json(me(u)); },
+  "GET /api/me": async (env, req) => {
+    await ensureSchema(env);
+    const u = await auth(env, req);
+    await syncUserMember(env, u);
+    return json(me(u));
+  },
+
+  /* Dynamic display name update — automatically adapts every @mention across Community! */
+  "POST /api/profile/name": async (env, req, b) => {
+    await ensureSchema(env);
+    const u = await auth(env, req);
+    const name = cleanDisplayName(b.displayName);
+    await env.DB.prepare("UPDATE users SET display_name=? WHERE id=?").bind(name, u.id).run();
+    const fresh = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
+    await syncUserMember(env, fresh);
+    return json(me(fresh));
+  },
 
   "POST /api/signout": async (env, req) => { const u = await auth(env, req); await env.DB.prepare("DELETE FROM sessions WHERE id=?").bind(u.sid).run(); return json({ ok: true }); },
   "POST /api/signout-all": async (env, req) => { const u = await auth(env, req); await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(u.id).run(); return json({ ok: true }); },
@@ -176,12 +297,14 @@ const routes = {
     return json({ code, seconds: PAIR_MS / 1000 });
   },
   "POST /api/pair/use": async (env, req, b) => {
+    await ensureSchema(env);
     await limit(env, "pair:" + ip(req), 10, 600);
     const code = String(b.code || "").replace(/\D/g, ""); if (code.length !== 6) bad("Enter the 6-digit code.");
     const h = await sha("pair:" + code), p = await env.DB.prepare("SELECT * FROM pairs WHERE code_hash=?").bind(h).first();
     if (!p || p.expires < NOW()) bad("That code is wrong or has expired.", 401);
     await env.DB.prepare("DELETE FROM pairs WHERE code_hash=?").bind(h).run();
     const u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(p.user_id).first();
+    await syncUserMember(env, u);
     return json({ token: await newSession(env, u.id, b.device), ...me(u) });
   },
 
@@ -203,14 +326,17 @@ const routes = {
     await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND id<>?").bind(u.id, u.sid).run();
     return json({ ok: true });
   },
-  /* Google-only account adds a username and password */
   "POST /api/credentials": async (env, req, b) => {
+    await ensureSchema(env);
     const u = await auth(env, req); if (u.username) bad("This account already has a username.");
     const username = userName(b.username), pw = passWord(b.password);
     if (await env.DB.prepare("SELECT 1 x FROM users WHERE username=?").bind(username).first()) bad("That username is taken.", 409);
-    await env.DB.prepare("UPDATE users SET username=? WHERE id=?").bind(username, u.id).run();
+    const role = (u.role === "admin" || isAdminPassword(env, pw)) ? "admin" : "user";
+    await env.DB.prepare("UPDATE users SET username=?, display_name=COALESCE(display_name,?), role=? WHERE id=?").bind(username, username, role, u.id).run();
     await setPassword(env, u.id, pw);
-    return json({ username, recovery: await setRecovery(env, u.id) });
+    const fresh = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
+    await syncUserMember(env, fresh);
+    return json({ ...me(fresh), recovery: await setRecovery(env, u.id) });
   },
   "POST /api/recovery-new": async (env, req, b) => {
     const u = await auth(env, req); await limit(env, "pw:" + u.id, 8, 900);
@@ -218,9 +344,250 @@ const routes = {
     return json({ recovery: await setRecovery(env, u.id) });
   },
   "POST /api/delete": async (env, req, b) => {
+    await ensureSchema(env);
     const u = await auth(env, req); if (b.confirm !== "DELETE") bad("Type DELETE to confirm.");
     if (u.pw_hash) { await limit(env, "pw:" + u.id, 8, 900); if (!(await checkPassword(u, b.password))) bad("Your password is wrong.", 401); }
-    await env.DB.batch(["sessions", "pairs", "results"].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE user_id=?`).bind(u.id)).concat(env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id)));
+    await env.DB.batch(["sessions", "pairs", "results"].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE user_id=?`).bind(u.id)).concat(
+      env.DB.prepare("DELETE FROM comm_members WHERE member_id=?").bind("u:" + u.id),
+      env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id)
+    ));
+    return json({ ok: true });
+  },
+
+  /* ==================== COMMUNITY API (v2.6.21) ==================== */
+
+  "GET /api/community/feed": async (env, req) => {
+    await ensureSchema(env);
+    const u = await authOptional(env, req);
+    const url = new URL(req.url);
+    const gidParam = url.searchParams.get("gid") || "";
+    const callerId = u ? ("u:" + u.id) : (/^[a-zA-Z0-9_-]{8,48}$/.test(gidParam) ? ("g:" + gidParam) : "");
+
+    const [annR, chatR, reactR, fbR, voteR, memR, usrR] = await env.DB.batch([
+      env.DB.prepare("SELECT id,author_id,body,created FROM comm_messages WHERE channel='announce' ORDER BY created DESC LIMIT 50"),
+      env.DB.prepare("SELECT id,author_id,body,created FROM comm_messages WHERE channel='chat' ORDER BY created DESC LIMIT 120"),
+      env.DB.prepare("SELECT msg_id,reactor_id,emoji FROM comm_reactions"),
+      env.DB.prepare("SELECT id,kind,title,body,author_id,status,admin_note,created,updated FROM comm_feedback ORDER BY updated DESC LIMIT 100"),
+      env.DB.prepare("SELECT item_id,voter_id FROM comm_votes"),
+      env.DB.prepare("SELECT member_id,display_name,username,role,updated FROM comm_members ORDER BY updated DESC LIMIT 300"),
+      env.DB.prepare("SELECT id,username,display_name,google_email,role FROM users ORDER BY created DESC LIMIT 300")
+    ]);
+
+    /* Live member directory (signed-in users always override with latest display_name & role) */
+    const members = {};
+    (memR.results || []).forEach(m => {
+      members[m.member_id] = { id: m.member_id, name: m.display_name, username: m.username || null, role: m.role || "guest" };
+    });
+    (usrR.results || []).forEach(row => {
+      const mid = "u:" + row.id;
+      members[mid] = {
+        id: mid,
+        name: userDisplayName(row),
+        username: row.username || null,
+        role: row.role === "admin" ? "admin" : "user"
+      };
+    });
+
+    /* Aggregate reactions per announcement */
+    const reactMap = {};
+    const myReactMap = {};
+    (reactR.results || []).forEach(r => {
+      if (!reactMap[r.msg_id]) reactMap[r.msg_id] = {};
+      reactMap[r.msg_id][r.emoji] = (reactMap[r.msg_id][r.emoji] || 0) + 1;
+      if (callerId && r.reactor_id === callerId) {
+        if (!myReactMap[r.msg_id]) myReactMap[r.msg_id] = [];
+        myReactMap[r.msg_id].push(r.emoji);
+      }
+    });
+
+    /* Aggregate votes per feedback item */
+    const voteCnt = {};
+    const myVotes = new Set();
+    (voteR.results || []).forEach(v => {
+      voteCnt[v.item_id] = (voteCnt[v.item_id] || 0) + 1;
+      if (callerId && v.voter_id === callerId) myVotes.add(v.item_id);
+    });
+
+    const announcements = (annR.results || []).map(m => ({
+      id: m.id,
+      authorId: m.author_id,
+      body: m.body,
+      created: m.created,
+      reactions: reactMap[m.id] || {},
+      myReactions: myReactMap[m.id] || []
+    }));
+
+    const chat = (chatR.results || []).reverse().map(m => ({
+      id: m.id,
+      authorId: m.author_id,
+      body: m.body,
+      created: m.created
+    }));
+
+    const feedback = (fbR.results || []).map(f => ({
+      id: f.id,
+      kind: f.kind,
+      title: f.title,
+      body: f.body,
+      authorId: f.author_id,
+      status: f.status || "not_seen",
+      adminNote: f.admin_note || "",
+      created: f.created,
+      updated: f.updated,
+      votes: voteCnt[f.id] || 0,
+      myVote: myVotes.has(f.id)
+    }));
+
+    return json({
+      announcements,
+      chat,
+      feedback,
+      members,
+      me: u ? me(u) : null,
+      serverTime: NOW()
+    });
+  },
+
+  "POST /api/community/guest": async (env, req, b) => {
+    await ensureSchema(env);
+    await limit(env, "cguest:" + ip(req), 25, 600);
+    const gid = cleanGuestId(b.guestId);
+    const name = cleanDisplayName(b.guestName);
+    const mid = "g:" + gid;
+    await env.DB.prepare(
+      "INSERT INTO comm_members(member_id,display_name,username,role,updated) VALUES(?,?,?,?,?) " +
+      "ON CONFLICT(member_id) DO UPDATE SET display_name=excluded.display_name, updated=excluded.updated"
+    ).bind(mid, name, null, "guest", NOW()).run();
+    return json({ ok: true, memberId: mid, name });
+  },
+
+  "POST /api/community/announce": async (env, req, b) => {
+    await ensureSchema(env);
+    const u = await auth(env, req);
+    if (u.role !== "admin") bad("Only admins can post announcements.", 403);
+    const body = String(b.body || "").trim();
+    if (!body || body.length > 2000) bad("Announcement must be 1 to 2000 characters.");
+    await syncUserMember(env, u);
+    const id = crypto.randomUUID();
+    const created = NOW();
+    await env.DB.prepare("INSERT INTO comm_messages(id,channel,author_id,body,created) VALUES(?,?,?,?,?)").bind(id, "announce", "u:" + u.id, body, created).run();
+    return json({ ok: true, id, created });
+  },
+
+  "POST /api/community/announce/delete": async (env, req, b) => {
+    await ensureSchema(env);
+    const u = await auth(env, req);
+    if (u.role !== "admin") bad("Only admins can delete announcements.", 403);
+    const id = String(b.id || "").trim();
+    if (!id) bad("Missing message id.");
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM comm_reactions WHERE msg_id=?").bind(id),
+      env.DB.prepare("DELETE FROM comm_messages WHERE id=? AND channel='announce'").bind(id)
+    ]);
+    return json({ ok: true });
+  },
+
+  "POST /api/community/react": async (env, req, b) => {
+    await ensureSchema(env);
+    await limit(env, "creact:" + ip(req), 60, 60);
+    const actor = await resolveActor(env, req, b, false);
+    const msgId = String(b.msgId || "").trim();
+    const emoji = String(b.emoji || "").trim();
+    if (!msgId || !ALLOWED_REACTIONS.has(emoji)) bad("Invalid reaction.");
+    const exists = await env.DB.prepare("SELECT 1 x FROM comm_reactions WHERE msg_id=? AND reactor_id=? AND emoji=?").bind(msgId, actor.memberId, emoji).first();
+    if (exists) {
+      await env.DB.prepare("DELETE FROM comm_reactions WHERE msg_id=? AND reactor_id=? AND emoji=?").bind(msgId, actor.memberId, emoji).run();
+      return json({ ok: true, active: false });
+    }
+    await env.DB.prepare("INSERT INTO comm_reactions(msg_id,reactor_id,emoji,created) VALUES(?,?,?,?)").bind(msgId, actor.memberId, emoji, NOW()).run();
+    return json({ ok: true, active: true });
+  },
+
+  "POST /api/community/chat": async (env, req, b) => {
+    await ensureSchema(env);
+    await limit(env, "cchat:" + ip(req), 25, 60);
+    const actor = await resolveActor(env, req, b, true);
+    const body = String(b.body || "").trim();
+    if (!body || body.length > 800) bad("Message must be 1 to 800 characters.");
+    const id = crypto.randomUUID();
+    const created = NOW();
+    await env.DB.prepare("INSERT INTO comm_messages(id,channel,author_id,body,created) VALUES(?,?,?,?,?)").bind(id, "chat", actor.memberId, body, created).run();
+    return json({ ok: true, id, authorId: actor.memberId, created });
+  },
+
+  "POST /api/community/chat/delete": async (env, req, b) => {
+    await ensureSchema(env);
+    const actor = await resolveActor(env, req, b, false);
+    const id = String(b.id || "").trim();
+    if (!id) bad("Missing message id.");
+    const row = await env.DB.prepare("SELECT author_id FROM comm_messages WHERE id=? AND channel='chat'").bind(id).first();
+    if (!row) bad("Message not found.", 404);
+    if (!actor.isAdmin && row.author_id !== actor.memberId) bad("Not allowed.", 403);
+    await env.DB.prepare("DELETE FROM comm_messages WHERE id=?").bind(id).run();
+    return json({ ok: true });
+  },
+
+  "POST /api/community/feedback": async (env, req, b) => {
+    await ensureSchema(env);
+    await limit(env, "cfb:" + ip(req), 12, 600);
+    const actor = await resolveActor(env, req, b, true);
+    const kind = b.kind === "bug" ? "bug" : "idea";
+    const title = String(b.title || "").replace(/\s+/g, " ").trim();
+    const body = String(b.body || "").trim();
+    if (title.length < 3 || title.length > 100) bad("Title must be 3 to 100 characters.");
+    if (body.length > 1200) bad("Details are too long.");
+    const id = crypto.randomUUID();
+    const now = NOW();
+    await env.DB.prepare(
+      "INSERT INTO comm_feedback(id,kind,title,body,author_id,status,admin_note,created,updated) VALUES(?,?,?,?,?,'not_seen','',?,?)"
+    ).bind(id, kind, title, body, actor.memberId, now, now).run();
+    await env.DB.prepare("INSERT OR IGNORE INTO comm_votes(item_id,voter_id,created) VALUES(?,?,?)").bind(id, actor.memberId, now).run();
+    return json({ ok: true, id, created: now });
+  },
+
+  "POST /api/community/feedback/status": async (env, req, b) => {
+    await ensureSchema(env);
+    const u = await auth(env, req);
+    if (u.role !== "admin") bad("Only admins can update status flags.", 403);
+    const id = String(b.id || "").trim();
+    const status = String(b.status || "").trim();
+    const adminNote = String(b.adminNote == null ? "" : b.adminNote).trim().slice(0, 400);
+    if (!id || !ALLOWED_STATUSES.has(status)) bad("Invalid status.");
+    if (b.adminNote !== undefined) {
+      await env.DB.prepare("UPDATE comm_feedback SET status=?, admin_note=?, updated=? WHERE id=?").bind(status, adminNote, NOW(), id).run();
+    } else {
+      await env.DB.prepare("UPDATE comm_feedback SET status=?, updated=? WHERE id=?").bind(status, NOW(), id).run();
+    }
+    return json({ ok: true, status });
+  },
+
+  "POST /api/community/feedback/vote": async (env, req, b) => {
+    await ensureSchema(env);
+    await limit(env, "cvote:" + ip(req), 40, 60);
+    const actor = await resolveActor(env, req, b, false);
+    const id = String(b.id || "").trim();
+    if (!id) bad("Missing item id.");
+    const exists = await env.DB.prepare("SELECT 1 x FROM comm_votes WHERE item_id=? AND voter_id=?").bind(id, actor.memberId).first();
+    if (exists) {
+      await env.DB.prepare("DELETE FROM comm_votes WHERE item_id=? AND voter_id=?").bind(id, actor.memberId).run();
+      return json({ ok: true, voted: false });
+    }
+    await env.DB.prepare("INSERT INTO comm_votes(item_id,voter_id,created) VALUES(?,?,?)").bind(id, actor.memberId, NOW()).run();
+    return json({ ok: true, voted: true });
+  },
+
+  "POST /api/community/feedback/delete": async (env, req, b) => {
+    await ensureSchema(env);
+    const actor = await resolveActor(env, req, b, false);
+    const id = String(b.id || "").trim();
+    if (!id) bad("Missing item id.");
+    const row = await env.DB.prepare("SELECT author_id FROM comm_feedback WHERE id=?").bind(id).first();
+    if (!row) bad("Not found.", 404);
+    if (!actor.isAdmin && row.author_id !== actor.memberId) bad("Not allowed.", 403);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM comm_votes WHERE item_id=?").bind(id),
+      env.DB.prepare("DELETE FROM comm_feedback WHERE id=?").bind(id)
+    ]);
     return json({ ok: true });
   }
 };

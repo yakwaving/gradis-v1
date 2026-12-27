@@ -47,7 +47,7 @@ function goBack(){
  if(S.scr==="q"){quitModal();return true}
  const b=document.querySelector('[data-a="backlist"],[data-a="back-list"],[data-a="backres"],[data-a="acback"],[data-a="bookback"]');if(b){b.click();return true}
  if(S.scr==="review"){scr("result");return true}
- if(["result","done","subjects","hist","subres","list","landing","error"].includes(S.scr)){S.tab="home";scr("home");return true}
+ if(["result","done","subjects","study","community","hist","subres","list","landing","error"].includes(S.scr)){S.tab="home";scr("home");return true}
  return false}
 function nativeBack(){const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(!isNative()||!A)return;A.addListener("backButton",()=>{if(!goBack())A.exitApp()})}
 nativeBack();

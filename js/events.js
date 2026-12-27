@@ -48,6 +48,7 @@ function refreshBtn(){const R=S.run,q=curQ(),b=$("main");if(!b)return;const conf
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const [k,...r]=b.dataset.a.split(":"),v=r.join(":"),R=S.run;
  if(typeof acAction==="function"&&acAction(k,v,b))return;
  if(typeof bookAction==="function"&&bookAction(k,v,b))return;
+ if(typeof commAction==="function"&&commAction(k,v,b))return;
  switch(k){
  case"toast":return toast(v);
  case"tkflip":{const t=b.querySelector(".tk"),n=t.children.length,i=Math.round(t.scrollLeft/t.clientWidth);t.scrollTo({left:((i+1)%n)*t.clientWidth,behavior:calm()?"auto":"smooth"});return}
@@ -1508,12 +1509,14 @@ function _v26BtnKey(btn) {
   if (a === "tab:study" || a === "study") return "study";
   if (a === "tab:results" || a === "results" || a === "hist") return "results";
   if (a === "tab:labs" || a === "labs") return "labs";
+  if (a === "tab:community" || a === "community") return "community";
   const txt = (btn.textContent || "").replace(/\d+/g, "").trim().toUpperCase();
   if (txt === "HOME" || txt === "TODAY") return "home";
   if (txt === "SUBJECTS") return "subjects";
   if (txt === "STUDY") return "study";
   if (txt === "RESULTS" || txt === "STATS") return "results";
   if (txt === "LABS") return "labs";
+  if (txt === "COMMUNITY" || txt === "CHAT") return "community";
   return "";
 }
 
@@ -1534,6 +1537,7 @@ function v26SbarUpgrade() {
       (sc === "study" || sc === "decks" || sc === "logbook" || sc === "focus") ? "study" :
       (sc === "labs" || /^lab[a-z]+$/.test(sc)) ? "labs" :
       (sc === "hist" || sc === "subres") ? "results" :
+      (sc === "community") ? "community" :
       (typeof S !== "undefined" && S.tab) || "home";
 
     const byKey = {};
@@ -1584,8 +1588,25 @@ function v26SbarUpgrade() {
       studyBtn.insertAdjacentElement("afterend", labsBtn);
     }
 
-    /* Sync active .on highlight cleanly across all 5 desktop tabs */
-    ["home", "subjects", "study", "labs", "results"].forEach(k => {
+    /* Insert COMMUNITY as the last desktop sidebar tab (after STATS) */
+    let commBtn = byKey.community;
+    const commAnchor = byKey.results || byKey.labs || byKey.study || byKey.subjects || byKey.home;
+    if (!commBtn && commAnchor) {
+      commBtn = document.createElement("button");
+      commBtn.type = "button";
+      commBtn.className = "sbn";
+      commBtn.dataset.a = "tab:community";
+      commAnchor.insertAdjacentElement("afterend", commBtn);
+      byKey.community = commBtn;
+    }
+    if (commBtn) {
+      if (!commBtn.dataset.a) commBtn.dataset.a = "tab:community";
+      const cmHtml = `${typeof icoComm !== "undefined" ? icoComm : ""}<span>COMMUNITY</span>`;
+      if (commBtn.innerHTML !== cmHtml) commBtn.innerHTML = cmHtml;
+    }
+
+    /* Sync active .on highlight cleanly across all 6 desktop tabs */
+    ["home", "subjects", "study", "labs", "results", "community"].forEach(k => {
       const btn = byKey[k];
       if (!btn) return;
       const isOn = k === activeTab;
