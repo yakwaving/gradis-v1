@@ -2,7 +2,7 @@
   "title": "Delivery Algorithm Lesson (Blocks)",
   "kind": "lesson",
   "chapter": "Computer science",
-  "description": "Learn basic control elements first, see why a simpler structure has drawbacks as routes grow, and construct Linear, REPEAT, WHILE, and REPEAT-UNTIL algorithms from blocks.",
+  "description": "Master Linear, REPEAT, WHILE, and REPEAT-UNTIL by first using each simpler structure, experiencing its redundancy or drawback firsthand, and upgrading to a smarter control block.",
   "difficulty": "easy",
   "level": "Level 1",
   "topic": "Algorithm Control Structures",
@@ -13,24 +13,24 @@
       "type": "teach",
       "interactive": true,
       "title": "Building a Delivery Algorithm",
-      "intro": "First the basic elements, then construct each algorithm from blocks on a top-down street grid. If you get stuck, use **Show step-by-step solution**.",
       "parts": [
         {
           "kind": "remember",
-          "title": "Basic Elements (Top-Down Grid)",
+          "title": "1. Meet the Courier — Basic Building Blocks",
           "items": [
-            "**Actions (children):** `MOVE RIGHT`, `MOVE DOWN`, `DROP` — placed inside/below control blocks.",
-            "**Sequence (linear):** runs once from top to bottom.",
-            "**REPEAT N (counted):** repeats a known number of times.",
-            "**WHILE (pre-test):** checks before running (can run 0 times).",
-            "**REPEAT ... UNTIL (post-test):** runs at least once, then checks."
+            "**Top-Down Street Grid:** Start at Depot **`D`**. Deliver packages to numbered pins (**`1`**, **`2`**, **`3`**) or a marked express house (**`★`**).",
+            "**Action Blocks (Children):** `MOVE right`, `MOVE down`, and `DELIVER package` — each runs one concrete step.",
+            "**Control Blocks (Parents):** `REPEAT N`, `WHILE`, and `REPEAT … UNTIL` wrap Action blocks inside a C-shaped bracket to control *how many times* they run.",
+            "In each step ahead, you will **first use the structure you already know**, see its drawback as the problem grows, and then upgrade!"
           ]
         },
         {
           "kind": "construct",
           "struct": "linear",
-          "title": "1. Linear Sequence: 1 House",
-          "prompt": "Deliver **1 package** from Depot `(0,0)` to House #1 at `(2,0)` using **linear blocks**.",
+          "title": "Linear Sequence — 1 House",
+          "prompt": "Deliver **1 package** from Depot **`D`** to House **`1`** using a simple **Linear Sequence** (blocks run top-to-bottom once).",
+          "hintBanner": "Tap Action blocks below in exact order, then press ▶ RUN.",
+          "successNote": "✓ Clean & simple! A linear sequence works great for 1 house ({blocks} blocks).",
           "gridSize": 4,
           "depot": [
             0,
@@ -46,33 +46,88 @@
           "required": true,
           "bank": [
             {
+              "kind": "act",
               "id": "move_r",
-              "kw": "DO",
-              "label": "MOVE RIGHT (1 cell)"
+              "kw": "MOVE",
+              "label": "right"
             },
             {
+              "kind": "act",
               "id": "move_d",
-              "kw": "DO",
-              "label": "MOVE DOWN (1 cell)"
+              "kw": "MOVE",
+              "label": "down"
             },
             {
+              "kind": "act",
               "id": "drop",
-              "kw": "DO",
-              "label": "DROP package"
+              "kw": "DELIVER",
+              "label": "package"
             }
           ],
           "solution": [
-            "DO MOVE RIGHT (1 cell)",
-            "DO MOVE RIGHT (1 cell)",
-            "DO DROP package"
+            "MOVE right",
+            "MOVE right",
+            "DELIVER package"
+          ]
+        },
+        {
+          "kind": "construct",
+          "struct": "linear",
+          "title": "Try Linear on 3 Houses (Spot the Redundancy!)",
+          "prompt": "Now deliver to **3 houses in a row** using the **Linear** blocks you already learned. Notice how repetitive it gets!",
+          "hintBanner": "Build the full linear route for Houses 1, 2, and 3 to see how many blocks it takes.",
+          "successNote": "✓ Delivered all 3 — BUT look at the drawback: {blocks} blocks repeating the exact same 2 steps 3×! Imagine 50 houses (100 blocks!). Let's optimize next.",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "targets": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "bag": 3,
+          "required": true,
+          "bank": [
+            {
+              "kind": "act",
+              "id": "move_r",
+              "kw": "MOVE",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "MOVE right",
+            "DELIVER package",
+            "MOVE right",
+            "DELIVER package",
+            "MOVE right",
+            "DELIVER package"
           ]
         },
         {
           "kind": "construct",
           "struct": "repeat",
-          "title": "2. Drawback of Linear → REPEAT N (3 Houses)",
-          "prompt": "Now deliver to **3 houses** at `(1,0)`, `(2,0)`, `(3,0)`. A linear chain needs 6 separate blocks and repeats itself. Construct it with a **REPEAT 3** parent block and indented child blocks.",
-          "drawback": "**Drawback check:** Writing `MOVE RIGHT` + `DROP` three times manually duplicates logic and breaks easily if the street grows to 50 houses.",
+          "title": "Optimize Redundancy → REPEAT 3 (Counted Loop)",
+          "prompt": "Same 3 houses! Replace those **6 repetitive linear blocks** with a **`REPEAT 3`** parent block containing just **2 nested child actions**.",
+          "hintBanner": "1) Tap REPEAT 3 first. 2) Tap MOVE right & DELIVER to nest them inside the bracket.",
+          "successNote": "✓ Optimized! Same 3 deliveries in just {blocks} blocks instead of 6 — and changing 3 → 50 scales effortlessly!",
           "gridSize": 4,
           "depot": [
             0,
@@ -96,135 +151,203 @@
           "required": true,
           "bank": [
             {
-              "id": "rep3",
-              "kw": "REPEAT 3",
-              "label": "times",
+              "kind": "ctrl",
+              "ctrl": "repeat",
               "times": 3,
-              "parent": false
+              "kw": "REPEAT 3",
+              "label": "times"
             },
             {
+              "kind": "act",
               "id": "move_r",
               "kw": "MOVE",
-              "label": "RIGHT (1 cell)",
-              "parent": true
+              "label": "right"
             },
             {
+              "kind": "act",
               "id": "drop",
-              "kw": "DROP",
-              "label": "package",
-              "parent": true
+              "kw": "DELIVER",
+              "label": "package"
             }
           ],
           "solution": [
             "REPEAT 3 times (parent)",
-            "  ↳ MOVE RIGHT (1 cell) (child)",
-            "  ↳ DROP package (child)"
+            "  ↳ MOVE right (child)",
+            "  ↳ DELIVER package (child)"
           ]
         },
         {
           "kind": "construct",
           "struct": "while",
-          "title": "3. Drawback of REPEAT → WHILE (Bag > 0)",
-          "prompt": "`REPEAT N` fails if you do not know how many packages are in the bag beforehand. Construct a **WHILE (bag > 0)** parent block with child delivery blocks.",
-          "drawback": "**Drawback check:** Because `WHILE` tests `bag > 0` *before* moving, an empty bag runs **0 times** instead of crashing.",
-          "gridSize": 4,
-          "depot": [
-            0,
-            0
-          ],
-          "targets": [
-            [
-              1,
-              0
-            ],
-            [
-              2,
-              0
-            ],
-            [
-              3,
-              0
-            ]
-          ],
-          "bag": 3,
+          "title": "Drawback of REPEAT → WHILE (bag > 0)",
+          "prompt": "What if the bag starts **empty (0 packages)**? Click **⚡ Watch REPEAT 3 fail** to see why fixed counts break — then build **`WHILE (bag > 0)`** so one algorithm passes **both** cases!",
+          "hintBanner": "Try ⚡ Watch REPEAT 3 fail on Empty Bag first, then clear and build WHILE (bag > 0)!",
+          "successNote": "✓ Passed BOTH 3 Packages AND Empty Bag (0 moves, zero crashes) in {blocks} blocks! Pre-test WHILE checks before moving.",
           "required": true,
+          "cases": [
+            {
+              "label": "3 Packages",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "targets": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              "bag": 3
+            },
+            {
+              "label": "Empty Bag (0)",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "targets": [],
+              "bag": 0
+            }
+          ],
+          "demoDrawback": {
+            "label": "Watch REPEAT 3 fail",
+            "caseIdx": 1,
+            "blocks": [
+              {
+                "kind": "ctrl",
+                "ctrl": "repeat",
+                "times": 3,
+                "kw": "REPEAT 3",
+                "label": "times",
+                "children": [
+                  {
+                    "kind": "act",
+                    "id": "move_r",
+                    "kw": "MOVE",
+                    "label": "right"
+                  },
+                  {
+                    "kind": "act",
+                    "id": "drop",
+                    "kw": "DELIVER",
+                    "label": "package"
+                  }
+                ]
+              }
+            ]
+          },
           "bank": [
             {
-              "id": "whl",
+              "kind": "ctrl",
+              "ctrl": "while",
+              "cond": "bag_gt_0",
               "kw": "WHILE",
-              "label": "bag > 0",
-              "parent": false
+              "label": "bag > 0"
             },
             {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "REPEAT 3",
+              "label": "times"
+            },
+            {
+              "kind": "act",
               "id": "move_r",
               "kw": "MOVE",
-              "label": "RIGHT (1 cell)",
-              "parent": true
+              "label": "right"
             },
             {
+              "kind": "act",
               "id": "drop",
-              "kw": "DROP",
-              "label": "package",
-              "parent": true
+              "kw": "DELIVER",
+              "label": "package"
             }
           ],
           "solution": [
             "WHILE bag > 0 (parent)",
-            "  ↳ MOVE RIGHT (1 cell) (child)",
-            "  ↳ DROP package (child)"
+            "  ↳ MOVE right (child)",
+            "  ↳ DELIVER package (child)"
           ]
         },
         {
           "kind": "construct",
           "struct": "until",
-          "title": "4. Post-Test Loop: REPEAT ... UNTIL",
-          "prompt": "Construct a **REPEAT ... UNTIL (done)** route that executes at least once before checking the exit condition.",
-          "drawback": "**Contrast:** Unlike `WHILE`, `REPEAT ... UNTIL` always runs its children once before checking whether to stop.",
-          "gridSize": 4,
-          "depot": [
-            0,
-            0
-          ],
-          "targets": [
-            [
-              1,
-              0
-            ],
-            [
-              2,
-              0
-            ],
-            [
-              3,
-              0
-            ]
-          ],
-          "bag": 3,
+          "title": "Post-Test Search → REPEAT … UNTIL (at ★)",
+          "prompt": "Now you have **1 express package** for a marked house **`★`** somewhere ahead. Nest **`MOVE right`** inside **`REPEAT … UNTIL (at ★)`**, then tap **+ AFTER loop** and add **`DELIVER`**!",
+          "hintBanner": "REPEAT … UNTIL always moves at least once, checks (at ★) at the bottom, then delivers after exiting.",
+          "successNote": "✓ Mastered post-test loops! Works whether ★ is 3 blocks away or right at House #1 ({blocks} blocks).",
           "required": true,
+          "cases": [
+            {
+              "label": "★ at House 3",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "targets": [
+                [
+                  3,
+                  0
+                ]
+              ],
+              "bag": 1,
+              "starTarget": true
+            },
+            {
+              "label": "★ at House 1",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "targets": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "bag": 1,
+              "starTarget": true
+            }
+          ],
           "bank": [
             {
-              "id": "unt",
-              "kw": "UNTIL",
-              "label": "all delivered",
-              "parent": false
+              "kind": "ctrl",
+              "ctrl": "until",
+              "cond": "at_target",
+              "kw": "REPEAT",
+              "label": "",
+              "footer": "UNTIL at target ★"
             },
             {
+              "kind": "act",
               "id": "move_r",
               "kw": "MOVE",
-              "label": "RIGHT (1 cell)",
-              "parent": true
+              "label": "right"
             },
             {
+              "kind": "act",
               "id": "drop",
-              "kw": "DROP",
-              "label": "package",
-              "parent": true
+              "kw": "DELIVER",
+              "label": "package"
             }
           ],
           "solution": [
-            "UNTIL all delivered (parent)",
-            "  ↳ MOVE RIGHT (1 cell) (child)",
-            "  ↳ DROP package (child)"
+            "REPEAT … UNTIL at target ★ (parent)",
+            "  ↳ MOVE right (inside loop)",
+            "DELIVER package (after loop)"
           ]
         }
       ]

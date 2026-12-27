@@ -309,137 +309,274 @@
   }
 
 
-  /* ---------- Brilliant-Style Block Constructor + Top-Down Street Map (v2.6.10 redone) ---------- */
+  /* ---------- Brilliant-Style C-Bracket Block Constructor + Smooth Glowing Top-Down Map (v2.6.11) ---------- */
   let _blkTimer = null;
+  let _blkUid = 1;
   function _blkStop() { if (_blkTimer) { clearInterval(_blkTimer); _blkTimer = null; } }
+  function _newUid() { return "b" + (_blkUid++); }
+
+  function _blkCases(p) {
+    if (Array.isArray(p.cases) && p.cases.length) return p.cases;
+    return [{
+      label: p.caseLabel || "Street",
+      gridSize: Number(p.gridSize) || 4,
+      depot: p.depot || [0, 0],
+      targets: Array.isArray(p.targets) ? p.targets : [[2, 0]],
+      bag: p.bag != null ? Number(p.bag) : (Array.isArray(p.targets) ? p.targets.length : 1),
+      starTarget: !!p.starTarget
+    }];
+  }
 
   function _blkInit(p) {
     return {
-      blocks: [],       /* [{ id, kw, label, parent, times }] */
+      blocks: [],       /* tree: [{ uid, kind:"act"|"ctrl", ... children?:[] }] */
+      targetUid: null,  /* uid of parent ctrl receiving new action blocks, or null for root */
+      sc: 0,            /* active test case index */
       showSol: false,
-      sim: null,        /* { steps, idx, ok, msg } */
+      sim: null,        /* { steps, idx, ok, caseOk, allCasesOk, msg, trailLens } */
       playing: false,
       done: false,
-      tries: 0
+      prevTrailLen: 0
     };
   }
 
-  function _blkSimulate(p, blocks) {
-    const gridN = Number(p.gridSize) || 4;
-    const depot = p.depot || [0, 0];
-    const targets = Array.isArray(p.targets) ? p.targets : [[2, 0]];
-    const bagInit = Number(p.bag) || targets.length;
-    const maxOps = Number(p.maxOps) || 24;
-    const kind = p.struct || "linear";
+  function _blkCountNodes(blocks) {
+    let n = 0;
+    (blocks || []).forEach(b => {
+      n++;
+      if (b.kind === "ctrl" && Array.isArray(b.children)) n += b.children.length;
+    });
+    return n;
+  }
 
-    let x = depot[0], y = depot[1], bag = bagInit, dir = 0; /* dir: 0=right, 90=down, 180=left, 270=up */
+  function _blkRunCase(p, blocks, cObj) {
+    const gridN = Number(cObj.gridSize || p.gridSize) || 4;
+    const depot = cObj.depot || p.depot || [0, 0];
+    const targets = Array.isArray(cObj.targets) ? cObj.targets : [];
+    const bagInit = cObj.bag != null ? Number(cObj.bag) : targets.length;
+    const maxOps = Number(p.maxOps) || 36;
+
+    let x = depot[0], y = depot[1], bag = bagInit, dir = 0;
     const delivered = new Set();
     const trail = [[x, y]];
-    const steps = [{ x, y, dir, bag, del: [], trail: trail.slice(), line: -1, msg: `Ready at Depot (${x},${y}) with ${bag} package${bag === 1 ? "" : "s"}.` }];
+    const steps = [{
+      x, y, dir, bag,
+      del: [],
+      trail: [[x, y]],
+      ref: null, part: null,
+      gate: null,
+      msg: `Start at Depot (${x},${y}) · Bag: ${bag}`
+    }];
     let ops = 0;
-
-    const move = (dx, dy, line) => {
-      if (ops >= maxOps) return false;
-      const nx = Math.max(0, Math.min(gridN - 1, x + dx));
-      const ny = Math.max(0, Math.min(gridN - 1, y + dy));
-      dir = dx > 0 ? 0 : dx < 0 ? 180 : dy > 0 ? 90 : 270;
-      if (nx === x && ny === y) {
-        steps.push({ x, y, dir, bag, del: [...delivered], trail: trail.slice(), line, bad: true, msg: `Blocked at grid edge (${x},${y}).` });
-        return false;
-      }
-      x = nx; y = ny;
-      trail.push([x, y]);
-      ops++;
-      steps.push({ x, y, dir, bag, del: [...delivered], trail: trail.slice(), line, msg: `Moved to (${x},${y}).` });
-      return true;
-    };
-
-    const drop = (line) => {
-      if (ops >= maxOps) return false;
-      const hitIdx = targets.findIndex(([tx, ty]) => tx === x && ty === y);
-      if (bag <= 0) {
-        steps.push({ x, y, dir, bag, del: [...delivered], trail: trail.slice(), line, bad: true, msg: `Tried to drop at (${x},${y}), but bag is empty!` });
-        return false;
-      }
-      if (hitIdx < 0) {
-        steps.push({ x, y, dir, bag, del: [...delivered], trail: trail.slice(), line, bad: true, msg: `Dropped at (${x},${y}) — no delivery pin here!` });
-        return false;
-      }
-      bag--;
-      delivered.add(hitIdx);
-      ops++;
-      steps.push({ x, y, dir, bag, del: [...delivered], trail: trail.slice(), line, msg: `Delivered to House #${hitIdx + 1}!` });
-      return true;
-    };
-
-    /* Expand parent blocks with their child blocks */
-    const expanded = [];
-    for (let i = 0; i < blocks.length; i++) {
-      const b = blocks[i];
-      if (b.kw && (b.kw.startsWith("REPEAT") || b.kw === "WHILE" || b.kw === "UNTIL")) {
-        const isRep = b.kw.startsWith("REPEAT");
-        const isWhile = b.kw === "WHILE";
-        const children = [];
-        while (i + 1 < blocks.length && blocks[i + 1].parent) {
-          i++;
-          children.push({ ...blocks[i], line: i });
-        }
-        if (!children.length) continue;
-        if (isRep) {
-          const times = Number(b.times) || targets.length;
-          for (let t = 0; t < times; t++) children.forEach(c => expanded.push(c));
-        } else if (isWhile) {
-          let guard = 0;
-          while (bag > 0 && guard++ < 6) children.forEach(c => expanded.push(c));
-        } else {
-          /* UNTIL */
-          let guard = 0;
-          do {
-            children.forEach(c => expanded.push(c));
-          } while (delivered.size < targets.length && guard++ < 6);
-        }
-      } else {
-        expanded.push({ ...b, line: i });
-      }
-    }
-
-    if (!expanded.length) {
-      return { ok: false, steps, msg: "Tap blocks from the bank below to build your algorithm." };
-    }
-
     let ok = true;
-    for (const c of expanded) {
-      if (c.id === "move_r") ok = move(1, 0, c.line);
-      else if (c.id === "move_d") ok = move(0, 1, c.line);
-      else if (c.id === "drop") ok = drop(c.line);
-      if (!ok) break;
+    let failMsg = "";
+
+    const pushStep = (ref, part, msg, gate, bad) => {
+      steps.push({
+        x, y, dir, bag,
+        del: [...delivered],
+        trail: trail.map(pt => [pt[0], pt[1]]),
+        ref, part, gate: gate || null,
+        bad: !!bad,
+        msg
+      });
+    };
+
+    const evalCond = (cond) => {
+      if (cond === "bag_gt_0") {
+        const res = bag > 0;
+        return { ok: res, txt: res ? `bag (${bag}) > 0 · TRUE` : `bag (0) > 0 · FALSE` };
+      }
+      if (cond === "at_target") {
+        const res = targets.some(([tx, ty]) => tx === x && ty === y);
+        return { ok: res, txt: res ? `at ★ · TRUE (exit)` : `not at ★ · FALSE` };
+      }
+      if (cond === "all_delivered") {
+        const res = delivered.size >= targets.length;
+        return { ok: res, txt: res ? `all done · TRUE (exit)` : `${delivered.size}/${targets.length} · FALSE` };
+      }
+      return { ok: false, txt: "FALSE" };
+    };
+
+    const execAction = (node) => {
+      if (!ok) return false;
+      if (ops >= maxOps) {
+        ok = false; failMsg = "Loop ran too many steps — check your stop condition!";
+        pushStep(node.uid, "body", failMsg, { ok: false, txt: "LIMIT" }, true);
+        return false;
+      }
+      if (node.id === "move_r" || node.id === "move_l" || node.id === "move_d" || node.id === "move_u") {
+        const dx = node.id === "move_r" ? 1 : node.id === "move_l" ? -1 : 0;
+        const dy = node.id === "move_d" ? 1 : node.id === "move_u" ? -1 : 0;
+        dir = dx > 0 ? 0 : dx < 0 ? 180 : dy > 0 ? 90 : 270;
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || nx >= gridN || ny < 0 || ny >= gridN) {
+          ok = false; failMsg = `Hit the edge of the street at (${x},${y})!`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "EDGE ✗" }, true);
+          return false;
+        }
+        x = nx; y = ny;
+        trail.push([x, y]);
+        ops++;
+        pushStep(node.uid, "body", `Drove to (${x},${y}).`, { ok: true, txt: `MOVE → (${x},${y})` }, false);
+        return true;
+      }
+      if (node.id === "drop") {
+        if (bag <= 0) {
+          ok = false; failMsg = `Bag is empty (0)! Cannot deliver at (${x},${y}).`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "EMPTY BAG ✗" }, true);
+          return false;
+        }
+        const hitIdx = targets.findIndex(([tx, ty]) => tx === x && ty === y);
+        if (hitIdx < 0) {
+          ok = false; failMsg = `No delivery pin at (${x},${y})!`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "NO PIN ✗" }, true);
+          return false;
+        }
+        if (delivered.has(hitIdx)) {
+          ok = false; failMsg = `Already delivered to House #${hitIdx + 1}!`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "DUPLICATE ✗" }, true);
+          return false;
+        }
+        bag--;
+        delivered.add(hitIdx);
+        ops++;
+        pushStep(node.uid, "body", `Delivered to ${cObj.starTarget ? "★ Target" : "House #" + (hitIdx + 1)}!`, { ok: true, txt: "DELIVERED ✓" }, false);
+        return true;
+      }
+      return true;
+    };
+
+    const execList = (list) => {
+      for (let i = 0; i < list.length && ok; i++) {
+        const node = list[i];
+        if (node.kind === "act") {
+          execAction(node);
+        } else if (node.kind === "ctrl") {
+          const kids = Array.isArray(node.children) ? node.children : [];
+          if (!kids.length) {
+            ok = false; failMsg = `Your ${node.kw} loop is empty — tap an action block to nest inside it!`;
+            pushStep(node.uid, "head", failMsg, { ok: false, txt: "EMPTY LOOP" }, true);
+            return;
+          }
+          if (node.ctrl === "repeat") {
+            const times = Number(node.times) || 3;
+            for (let t = 1; t <= times && ok; t++) {
+              pushStep(node.uid, "head", `REPEAT pass ${t} of ${times}`, { ok: true, txt: `PASS ${t} / ${times}` }, false);
+              execList(kids);
+            }
+          } else if (node.ctrl === "while") {
+            let guard = 0;
+            while (ok && guard++ < 10) {
+              const ev = evalCond(node.cond || "bag_gt_0");
+              pushStep(node.uid, "head", `Pre-test WHILE: ${ev.txt}`, { ok: ev.ok, txt: ev.txt }, false);
+              if (!ev.ok) break;
+              execList(kids);
+            }
+          } else if (node.ctrl === "until") {
+            let guard = 0;
+            while (ok && guard++ < 10) {
+              pushStep(node.uid, "head", `Enter REPEAT body (pass ${guard})`, { ok: true, txt: `PASS ${guard}` }, false);
+              execList(kids);
+              if (!ok) break;
+              const ev = evalCond(node.cond || "at_target");
+              pushStep(node.uid, "foot", `Post-test UNTIL: ${ev.txt}`, { ok: ev.ok, txt: ev.txt }, false);
+              if (ev.ok) break;
+            }
+          }
+        }
+      }
+    };
+
+    if (!blocks || !blocks.length) {
+      return { ok: false, deliveredCount: 0, targetCount: targets.length, steps, msg: "Tap blocks from the bank to build your algorithm." };
     }
 
-    const allDone = ok && delivered.size === targets.length;
-    /* Fix: linear passes whenever all deliveries complete cleanly without error */
-    const neededKw = kind === "repeat" ? "REPEAT" : kind === "while" ? "WHILE" : kind === "until" ? "UNTIL" : null;
-    const structureOk = !neededKw || blocks.some(b => b.kw && b.kw.startsWith(neededKw));
+    execList(blocks);
 
-    const finalOk = allDone && structureOk;
-    const msg = finalOk
-      ? `✓ Correct! All ${targets.length} delivery target${targets.length > 1 ? "s" : ""} completed.`
-      : (allDone && !structureOk
-          ? `Delivered! Now wrap the repeated steps inside a ${neededKw} parent block.`
-          : `Delivered ${delivered.size}/${targets.length}. Adjust your blocks or check the step-by-step solution.`);
-    return { ok: finalOk, steps, msg };
+    const caseOk = ok && delivered.size === targets.length;
+    const msg = caseOk
+      ? (targets.length === 0 ? "✓ Safe! Ran 0 deliveries on empty bag with no error." : `✓ Delivered ${delivered.size}/${targets.length} cleanly!`)
+      : (failMsg || `Delivered ${delivered.size}/${targets.length}. Adjust your blocks and try again.`);
+    return { ok: caseOk, deliveredCount: delivered.size, targetCount: targets.length, steps, msg };
   }
 
-  function _dlv2Svg(p, sim, idx) {
-    const n = Number(p.gridSize) || 4;
-    const depot = p.depot || [0, 0];
-    const targets = Array.isArray(p.targets) ? p.targets : [[2, 0]];
-    const cur = (sim && sim.steps[idx]) || { x: depot[0], y: depot[1], dir: 0, del: [], trail: [[depot[0], depot[1]]] };
+  function _blkSimulate(p, blocks, scIdx) {
+    const cases = _blkCases(p);
+    const activeCase = cases[scIdx] || cases[0];
+    const mainRes = _blkRunCase(p, blocks, activeCase);
+
+    /* Check required structure */
+    const req = p.struct || "linear";
+    const hasCtrl = (kind) => (blocks || []).some(b => b.kind === "ctrl" && b.ctrl === kind && b.children && b.children.length > 0);
+    let structOk = true;
+    let structHint = "";
+    if (req === "repeat" && !hasCtrl("repeat")) {
+      structOk = false;
+      structHint = "Wrap the repeated actions inside a REPEAT parent block so it stays concise!";
+    } else if (req === "while" && !hasCtrl("while")) {
+      structOk = false;
+      structHint = "Use a WHILE (bag > 0) parent block so it works for ANY bag size (even 0)!";
+    } else if (req === "until" && !hasCtrl("until")) {
+      structOk = false;
+      structHint = "Use a REPEAT … UNTIL parent block so it moves first and checks at the bottom!";
+    }
+
+    /* Evaluate all test cases silently */
+    let failedOther = null;
+    if (mainRes.ok && cases.length > 1) {
+      for (let i = 0; i < cases.length; i++) {
+        if (i === scIdx) continue;
+        const r = _blkRunCase(p, blocks, cases[i]);
+        if (!r.ok) { failedOther = { idx: i, label: cases[i].label, msg: r.msg }; break; }
+      }
+    }
+
+    const totalBlocks = _blkCountNodes(blocks);
+    const allOk = mainRes.ok && structOk && !failedOther;
+    let finalMsg = mainRes.msg;
+    if (allOk) {
+      if (p.successNote) finalMsg = p.successNote.replace("{blocks}", String(totalBlocks));
+      else if (cases.length > 1) finalMsg = `✓ Passed all ${cases.length} test cases (${totalBlocks} blocks)!`;
+      else finalMsg = `✓ Spot on! Completed in ${totalBlocks} blocks.`;
+    } else if (mainRes.ok && failedOther) {
+      finalMsg = `Passed "${activeCase.label}", but FAILED on "${failedOther.label}": ${failedOther.msg} Switch tabs to see it fail!`;
+    } else if (mainRes.ok && !structOk) {
+      finalMsg = structHint;
+    }
+
+    return {
+      ok: allOk,
+      caseOk: mainRes.ok,
+      steps: mainRes.steps,
+      msg: finalMsg
+    };
+  }
+
+  function _dlv2Coords(n, pt) {
+    const cell = 64, pad = 38;
+    return [pad + pt[0] * cell, pad + pt[1] * cell];
+  }
+
+  function _dlv2TrailPath(n, trail) {
+    if (!trail || trail.length < 2) return "";
+    return trail.map((pt, i) => {
+      const [x, y] = _dlv2Coords(n, pt);
+      return (i === 0 ? "M" : "L") + x + " " + y;
+    }).join(" ");
+  }
+
+  function _dlv2Svg(p, pi, cObj, cur) {
+    const n = Number(cObj.gridSize || p.gridSize) || 4;
+    const depot = cObj.depot || [0, 0];
+    const targets = Array.isArray(cObj.targets) ? cObj.targets : [];
+    cur = cur || { x: depot[0], y: depot[1], dir: 0, del: [], trail: [[depot[0], depot[1]]] };
     const delSet = new Set(cur.del || []);
     const cell = 64, pad = 38;
     const W = pad * 2 + (n - 1) * cell;
     const H = pad * 2 + (n - 1) * cell;
 
-    /* Minimalist top-down city blocks & green park patches */
+    /* Minimalist top-down city blocks & green parks */
     let blocksBg = "";
     for (let r = 0; r < n - 1; r++) {
       for (let c = 0; c < n - 1; c++) {
@@ -459,113 +596,290 @@
       }
     }
 
-    /* Asphalt roads: dark border + road surface + dashed lane divider */
+    /* Clean top-down asphalt streets + lane markings */
     let roadOuter = "", roadInner = "", laneDash = "";
     for (let r = 0; r < n; r++) {
       const y = pad + r * cell;
       roadOuter += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#7f91b0" stroke-width="16" stroke-linecap="round"/>`;
-      roadInner += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#aab8cf" stroke-width="12" stroke-linecap="round"/>`;
-      laneDash  += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#eef3fc" stroke-width="1.6" stroke-dasharray="6 6" opacity="0.85"/>`;
+      roadInner += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#aebcd3" stroke-width="12" stroke-linecap="round"/>`;
+      laneDash  += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#eef3fc" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.82"/>`;
     }
     for (let c = 0; c < n; c++) {
       const x = pad + c * cell;
       roadOuter += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#7f91b0" stroke-width="16" stroke-linecap="round"/>`;
-      roadInner += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#aab8cf" stroke-width="12" stroke-linecap="round"/>`;
-      laneDash  += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#eef3fc" stroke-width="1.6" stroke-dasharray="6 6" opacity="0.85"/>`;
+      roadInner += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#aebcd3" stroke-width="12" stroke-linecap="round"/>`;
+      laneDash  += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#eef3fc" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.82"/>`;
     }
 
-    /* Clean intersection markers */
     let joints = "";
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
-        joints += `<circle cx="${pad + c * cell}" cy="${pad + r * cell}" r="3" fill="#8fa0bd"/>`;
+        joints += `<circle cx="${pad + c * cell}" cy="${pad + r * cell}" r="2.8" fill="#8d9fbb"/>`;
       }
     }
 
-    /* Highlighted driven trail */
-    const trPts = (cur.trail || []).map(([tx, ty]) => `${pad + tx * cell},${pad + ty * cell}`).join(" ");
-    const trailSvg = (cur.trail && cur.trail.length > 1)
-      ? `<polyline points="${trPts}" fill="none" stroke="#2fb5a3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`
-      : "";
+    /* Luminous glowing translucent trail line */
+    const dStr = _dlv2TrailPath(n, cur.trail);
+    const trailSvg = `<g class="dlv2-trail-grp">` +
+      `<path class="dlv2-trail-aura" d="${dStr}" fill="none" stroke="#2fb5a3" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.30" filter="url(#dlv2-glow-${pi})"/>` +
+      `<path class="dlv2-trail-core" d="${dStr}" fill="none" stroke="#1fd4bc" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.76"/>` +
+    `</g>`;
 
-    /* Depot marker */
-    const depotSvg = `<g transform="translate(${pad + depot[0] * cell}, ${pad + depot[1] * cell})">` +
+    const [dx, dy] = _dlv2Coords(n, depot);
+    const depotSvg = `<g transform="translate(${dx}, ${dy})">` +
       `<rect x="-14" y="-14" width="28" height="28" rx="8" fill="#1c2a5e" stroke="#fff" stroke-width="2"/>` +
       `<text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffcb3d">D</text>` +
     `</g>`;
 
-    /* Target delivery pins */
     const housesSvg = targets.map(([tx, ty], ti) => {
       const done = delSet.has(ti);
-      return `<g transform="translate(${pad + tx * cell}, ${pad + ty * cell})">` +
-        `<circle cx="0" cy="0" r="14" fill="${done ? "#1d8174" : "#fff"}" stroke="${done ? "#fff" : "#3a5fc4"}" stroke-width="3"/>` +
-        `<text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${done ? "#fff" : "#1c2a5e"}">${done ? "✓" : (ti + 1)}</text>` +
+      const [hx, hy] = _dlv2Coords(n, [tx, ty]);
+      const lbl = cObj.starTarget ? "★" : String(ti + 1);
+      return `<g class="dlv2-pin${done ? " is-done" : ""}" data-pin="${ti}" transform="translate(${hx}, ${hy})">` +
+        `<circle class="dlv2-pin-ring" cx="0" cy="0" r="17" fill="none" stroke="#2fb5a3" stroke-width="2.5" opacity="${done ? "0.45" : "0"}"/>` +
+        `<circle class="dlv2-pin-bg" cx="0" cy="0" r="13.5" fill="${done ? "#1d8174" : "#fff"}" stroke="${done ? "#fff" : (cObj.starTarget ? "#ff7a59" : "#3a5fc4")}" stroke-width="2.8"/>` +
+        `<text class="dlv2-pin-txt" x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${done ? "#fff" : "#1c2a5e"}">${done ? "✓" : lbl}</text>` +
       `</g>`;
     }).join("");
 
-    /* Minimalist courier directional badge */
-    const mx = pad + cur.x * cell, my = pad + cur.y * cell;
+    const [mx, my] = _dlv2Coords(n, [cur.x, cur.y]);
     const rot = Number(cur.dir) || 0;
     const moverSvg = `<g class="dlv2-mover" style="transform:translate(${mx}px,${my}px)">` +
-      `<circle cx="0" cy="0" r="12" fill="#fff" stroke="#1c2a5e" stroke-width="2.5"/>` +
-      `<g transform="rotate(${rot})"><polygon points="-4,-5 7,0 -4,5 -1.5,0" fill="#1c2a5e"/></g>` +
+      `<circle cx="0" cy="0" r="12.5" fill="#fff" stroke="#1c2a5e" stroke-width="2.5"/>` +
+      `<g class="dlv2-arrow" style="transform:rotate(${rot}deg)"><polygon points="-4,-5 7.5,0 -4,5 -1.5,0" fill="#1c2a5e"/></g>` +
     `</g>`;
 
-    return `<svg class="dlv2-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Top-down delivery street map">` +
+    return `<svg class="dlv2-svg" id="dlv2-svg-${pi}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Top-down delivery street map">` +
+      `<defs><filter id="dlv2-glow-${pi}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.6"/></filter></defs>` +
       `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="#f7f9fc"/>` +
       `${blocksBg}${roadOuter}${roadInner}${laneDash}${joints}${trailSvg}${depotSvg}${housesSvg}${moverSvg}` +
     `</svg>`;
   }
 
+  /* Smooth in-place DOM/SVG animation update (ZERO outerHTML flicker!) */
+  function _blkUpdateLive(pi, p, st, R) {
+    const card = document.querySelector(`[data-br-beat="${pi}"]`);
+    const svg = document.getElementById(`dlv2-svg-${pi}`);
+    if (!card || !svg || !st.sim) return;
+    const cases = _blkCases(p);
+    const cObj = cases[st.sc] || cases[0];
+    const n = Number(cObj.gridSize || p.gridSize) || 4;
+    const steps = st.sim.steps || [];
+    const idx = Math.min(steps.length - 1, st.idx || 0);
+    const cur = steps[idx];
+    const isEnd = idx >= steps.length - 1;
+
+    /* 1. Smoothly glide courier & rotate arrow */
+    const mover = svg.querySelector(".dlv2-mover");
+    const arrow = svg.querySelector(".dlv2-arrow");
+    if (mover) {
+      const [mx, my] = _dlv2Coords(n, [cur.x, cur.y]);
+      mover.style.transform = `translate(${mx}px,${my}px)`;
+    }
+    if (arrow) {
+      arrow.style.transform = `rotate(${Number(cur.dir) || 0}deg)`;
+    }
+
+    /* 2. Smoothly animate glowing translucent trail line */
+    const dStr = _dlv2TrailPath(n, cur.trail);
+    const aura = svg.querySelector(".dlv2-trail-aura");
+    const core = svg.querySelector(".dlv2-trail-core");
+    if (aura && core) {
+      const prevLen = st.prevTrailLen || 0;
+      aura.setAttribute("d", dStr);
+      core.setAttribute("d", dStr);
+      if (dStr) {
+        const totalLen = core.getTotalLength();
+        if (totalLen > prevLen + 1) {
+          [aura, core].forEach(el => {
+            el.style.transition = "none";
+            el.style.strokeDasharray = `${totalLen}`;
+            el.style.strokeDashoffset = `${totalLen - prevLen}`;
+          });
+          void core.getBoundingClientRect();
+          [aura, core].forEach(el => {
+            el.style.transition = "stroke-dashoffset 360ms cubic-bezier(0.22, 1, 0.36, 1)";
+            el.style.strokeDashoffset = "0";
+          });
+        }
+        st.prevTrailLen = totalLen;
+      } else {
+        st.prevTrailLen = 0;
+      }
+    }
+
+    /* 3. Update target pins in-place with spring pop */
+    const delSet = new Set(cur.del || []);
+    svg.querySelectorAll(".dlv2-pin").forEach(pinEl => {
+      const ti = Number(pinEl.dataset.pin);
+      const done = delSet.has(ti);
+      const wasDone = pinEl.classList.contains("is-done");
+      pinEl.classList.toggle("is-done", done);
+      if (done && !wasDone) {
+        pinEl.classList.remove("pop");
+        void pinEl.getBoundingClientRect();
+        pinEl.classList.add("pop");
+      }
+      const ring = pinEl.querySelector(".dlv2-pin-ring");
+      const bg = pinEl.querySelector(".dlv2-pin-bg");
+      const tx = pinEl.querySelector(".dlv2-pin-txt");
+      if (ring) ring.setAttribute("opacity", done ? "0.45" : "0");
+      if (bg) {
+        bg.setAttribute("fill", done ? "#1d8174" : "#fff");
+        bg.setAttribute("stroke", done ? "#fff" : (cObj.starTarget ? "#ff7a59" : "#3a5fc4"));
+      }
+      if (tx) {
+        tx.setAttribute("fill", done ? "#fff" : "#1c2a5e");
+        tx.textContent = done ? "✓" : (cObj.starTarget ? "★" : String(ti + 1));
+      }
+    });
+
+    /* 4. Update HUD pills & live message */
+    const bagEl = card.querySelector("[data-dlv-bag]");
+    const doneEl = card.querySelector("[data-dlv-done]");
+    const gateEl = card.querySelector("[data-dlv-gate]");
+    const msgEl = card.querySelector("[data-dlv-msg]");
+    if (bagEl) bagEl.textContent = String(cur.bag);
+    if (doneEl) doneEl.textContent = `${cur.del.length}/${(cObj.targets || []).length}`;
+    if (gateEl) {
+      if (cur.gate) {
+        gateEl.style.display = "";
+        gateEl.textContent = cur.gate.txt;
+        gateEl.className = `dlv2-pill ${cur.gate.ok ? "ok" : "bad"}`;
+      } else {
+        gateEl.style.display = "none";
+      }
+    }
+    if (msgEl) {
+      msgEl.textContent = isEnd ? st.sim.msg : cur.msg;
+      msgEl.className = "dlv2-msg" + (isEnd ? (st.sim.ok ? " ok" : " bad") : (cur.bad ? " bad" : ""));
+    }
+
+    /* 5. Highlight active block / C-bracket header or footer */
+    card.querySelectorAll("[data-blk-ref]").forEach(el => {
+      const refMatch = el.dataset.blkRef === cur.ref;
+      const partMatch = !el.dataset.blkPart || el.dataset.blkPart === cur.part;
+      el.classList.toggle("is-cur", refMatch && partMatch && !isEnd);
+    });
+
+    /* 6. Update final solved badge + Continue button */
+    if (isEnd) {
+      const runBtn = card.querySelector(`[data-a="br:blkrun:${pi}"]`);
+      if (runBtn) runBtn.textContent = "▶ RUN";
+      if (st.sim.ok) {
+        st.done = true;
+        card.classList.add("is-solved");
+        const hd = card.querySelector(".br-bhd");
+        if (hd && !hd.querySelector(".br-done-pill")) {
+          hd.insertAdjacentHTML("beforeend", `<span class="br-done-pill">✓ SOLVED</span>`);
+        }
+      }
+      const mainBtn = document.getElementById("main");
+      const q = _appCurQ();
+      if (mainBtn && q) mainBtn.classList.toggle("off", brilliantLocked(q, R));
+    }
+  }
+
   function _renderConstruct(p, pi, br) {
     const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+    const cases = _blkCases(p);
+    const cObj = cases[st.sc] || cases[0];
     const sim = st.sim;
     const idx = sim ? Math.min(sim.steps.length - 1, st.idx || 0) : 0;
     const cur = sim ? sim.steps[idx] : null;
-    const targets = Array.isArray(p.targets) ? p.targets : [[2, 0]];
+    const targets = Array.isArray(cObj.targets) ? cObj.targets : [];
+    const totalBlocks = _blkCountNodes(st.blocks);
+
+    /* Ensure targetUid still exists */
+    if (st.targetUid && !st.blocks.some(b => b.uid === st.targetUid)) st.targetUid = null;
+
+    /* Render nested C-bracket blocks */
+    const renderAct = (node, pUid) => {
+      const rmAct = pUid ? `br:blkrmc:${pi}:${pUid}:${node.uid}` : `br:blkrm:${pi}:${node.uid}`;
+      return `<div class="blk-act-node${pUid ? " in-loop" : ""}" data-blk-ref="${node.uid}">` +
+        `<div class="blk-node-main"><span class="blk-kw act">${_esc(node.kw)}</span><span>${_esc(node.label)}</span></div>` +
+        `<button type="button" class="blk-rm" data-a="${rmAct}" aria-label="Remove block">×</button>` +
+      `</div>`;
+    };
 
     const canvasHtml = st.blocks.length
-      ? st.blocks.map((b, bi) => {
-          const isCur = cur && cur.line === bi;
-          const cls = `blk-node${b.parent ? " is-child" : " is-parent"}${isCur ? " is-cur" : ""}${st.done ? " is-ok" : (sim && !sim.ok && idx === sim.steps.length - 1 ? " is-bad" : "")}`;
-          return `<div class="${cls}">` +
-            `<div class="blk-node-main"><span class="blk-kw">${_esc(b.kw)}</span><span>${_esc(b.label)}</span></div>` +
-            `<button type="button" class="blk-rm" data-a="br:blkrm:${pi}:${bi}" aria-label="Remove block">×</button>` +
+      ? st.blocks.map(b => {
+          if (b.kind === "act") return renderAct(b, null);
+          const isTgt = st.targetUid === b.uid;
+          const kidsHtml = b.children.length
+            ? b.children.map(ch => renderAct(ch, b.uid)).join("")
+            : `<div class="blk-drop-hint">Tap an Action below to nest inside this loop</div>`;
+          const footTxt = b.footer || (b.ctrl === "repeat" ? "END REPEAT" : "END WHILE");
+          return `<div class="blk-ctrl-wrap${isTgt ? " is-target" : ""}" data-a="br:blktgt:${pi}:${b.uid}">` +
+            `<div class="blk-ctrl-hd" data-blk-ref="${b.uid}" data-blk-part="head">` +
+              `<div class="blk-node-main"><span class="blk-kw ctrl">↻ ${_esc(b.kw)}</span><b>${_esc(b.label)}</b>${isTgt ? `<span class="blk-tgt-pill">NESTING HERE</span>` : ""}</div>` +
+              `<button type="button" class="blk-rm" data-a="br:blkrm:${pi}:${b.uid}" aria-label="Remove loop">×</button>` +
+            `</div>` +
+            `<div class="blk-nest">${kidsHtml}</div>` +
+            `<div class="blk-ctrl-ft${b.ctrl === "until" ? " is-until" : ""}" data-blk-ref="${b.uid}" data-blk-part="foot">${_esc(footTxt)}</div>` +
           `</div>`;
-        }).join("")
+        }).join("") +
+        (st.blocks.some(b => b.kind === "ctrl")
+          ? `<button type="button" class="blk-root-slot${st.targetUid == null ? " on" : ""}" data-a="br:blktgt:${pi}:root">${st.targetUid == null ? "● Adding AFTER loop (root)" : "+ Tap here to place next block AFTER loop"}</button>`
+          : "")
       : `<div class="lb-hint">Tap blocks below to construct your algorithm.</div>`;
 
-    const bankHtml = (p.bank || []).map((bk, bki) =>
-      `<button type="button" class="blk-pick${bk.parent ? " child" : " parent"}" data-a="br:blkadd:${pi}:${bki}">${bk.parent ? "↳ " : ""}${_esc(bk.kw)} ${_esc(bk.label)}</button>`
-    ).join("");
+    /* Split Block Bank cleanly into Control (Parent) & Action (Child) groups */
+    const ctrlBank = (p.bank || []).map((bk, i) => ({ bk, i })).filter(o => o.bk.kind === "ctrl");
+    const actBank  = (p.bank || []).map((bk, i) => ({ bk, i })).filter(o => o.bk.kind !== "ctrl");
+
+    const bankHtml =
+      (ctrlBank.length
+        ? `<div class="blk-bank-row"><span class="blk-bgrp">CONTROL</span>${ctrlBank.map(({ bk, i }) =>
+            `<button type="button" class="blk-pick ctrl" data-a="br:blkadd:${pi}:${i}">↻ ${_esc(bk.kw)}${bk.label ? " " + _esc(bk.label) : ""}</button>`
+          ).join("")}</div>`
+        : "") +
+      `<div class="blk-bank-row"><span class="blk-bgrp">ACTIONS</span>${actBank.map(({ bk, i }) =>
+        `<button type="button" class="blk-pick act" data-a="br:blkadd:${pi}:${i}">${_esc(bk.kw)} ${_esc(bk.label)}</button>`
+      ).join("")}</div>`;
+
+    /* Multi-case tabs (e.g., Normal 3 pkgs vs Empty Bag 0 pkgs) */
+    const casesHtml = cases.length > 1
+      ? `<div class="dlv2-cases">${cases.map((cs, si) =>
+          `<button type="button" class="dlv2-ctab${st.sc === si ? " on" : ""}" data-a="br:blksc:${pi}:${si}">${_esc(cs.label)}</button>`
+        ).join("")}</div>`
+      : "";
+
+    const demoBtn = p.demoDrawback
+      ? `<button type="button" class="blk-demo-btn" data-a="br:blkdemo:${pi}">⚡ ${_esc(p.demoDrawback.label || "Watch old loop fail")}</button>`
+      : "";
 
     const solHtml = st.showSol && Array.isArray(p.solution)
       ? `<div class="blk-sol-box"><b>Solution:</b> ${p.solution.map((s, si) => `${si + 1}. ${_esc(s)}`).join(" &nbsp;→&nbsp; ")}</div>`
       : "";
 
-    const msgHtml = sim
-      ? `<div class="dlv2-msg ${sim.ok ? "ok" : "bad"}">${_esc(sim.msg)}</div>`
-      : (p.drawback ? `<div class="dlv2-msg">${_md(p.drawback)}</div>` : "");
+    const msgText = sim ? (idx >= sim.steps.length - 1 ? sim.msg : cur.msg) : (p.hintBanner || "Build your blocks on the right, then press ▶ RUN.");
+    const msgCls = sim && idx >= sim.steps.length - 1 ? (sim.ok ? " ok" : " bad") : "";
 
-    return `<div class="card br-beat br-exp br-construct-card" data-br-beat="${pi}">` +
-      `<div class="br-bhd"><span class="br-btag">CONSTRUCT</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}${st.done ? `<span class="br-done-pill">✓ SOLVED</span>` : ""}</div>` +
+    return `<div class="card br-beat br-exp br-construct-card${st.done ? " is-solved" : ""}" data-br-beat="${pi}">` +
+      `<div class="br-bhd">` +
+        `<span class="br-btag">SECTION ${pi + 1}</span>` +
+        (p.title ? `<b>${_md(p.title)}</b>` : "") +
+        `<span class="blk-cnt-pill">${totalBlocks} block${totalBlocks === 1 ? "" : "s"}</span>` +
+        (st.done ? `<span class="br-done-pill">✓ SOLVED</span>` : "") +
+      `</div>` +
       (p.prompt ? `<div class="br-btxt br-c-prompt">${_md(p.prompt)}</div>` : "") +
       `<div class="dlv2-grid">` +
         `<div class="dlv2-col-map">` +
           `<div class="dlv2-top">` +
             `<div class="dlv2-pills">` +
-              `<span class="dlv2-pill">📦 BAG <b>${cur ? cur.bag : (p.bag || targets.length)}</b></span>` +
-              `<span class="dlv2-pill${st.done ? " ok" : ""}">🏠 DONE <b>${cur ? cur.del.length : 0}/${targets.length}</b></span>` +
+              `<span class="dlv2-pill">📦 BAG <b data-dlv-bag>${cur ? cur.bag : cObj.bag}</b></span>` +
+              `<span class="dlv2-pill${st.done ? " ok" : ""}">🏠 <b data-dlv-done>${cur ? cur.del.length : 0}/${targets.length}</b></span>` +
+              `<span class="dlv2-pill" data-dlv-gate style="display:none"></span>` +
             `</div>` +
-            `<span class="dlv2-pill">TOP-DOWN</span>` +
+            casesHtml +
           `</div>` +
-          `<div class="dlv2-map-wrap">${_dlv2Svg(p, sim, idx)}</div>` +
-          msgHtml +
+          `<div class="dlv2-map-wrap">${_dlv2Svg(p, pi, cObj, cur)}</div>` +
+          `<div class="dlv2-msg${msgCls}" data-dlv-msg>${_md(msgText)}</div>` +
         `</div>` +
         `<div class="dlv2-col-blk">` +
-          `<div class="blk-sec-lbl">YOUR ALGORITHM</div>` +
+          `<div class="blk-hd-row"><span class="blk-sec-lbl">YOUR ALGORITHM</span>${demoBtn}</div>` +
           `<div class="blk-canvas">${canvasHtml}</div>` +
-          `<div class="blk-sec-lbl">BLOCK BANK</div>` +
           `<div class="blk-bank">${bankHtml}</div>` +
           `<div class="blk-acts">` +
             `<button type="button" class="btn" data-a="br:blkrun:${pi}">${st.playing ? "❚❚ PAUSE" : "▶ RUN"}</button>` +
@@ -883,23 +1197,30 @@
     `</div>`;
   }
 
-  /* ---------- Main Lesson Page Renderer (1 section per screen, Exam-style!) ---------- */
+  /* ---------- Exam-Style Per-Section Segments & Single-Screen Body ---------- */
+  function brilliantSegs(q, R) {
+    if (!isBrilliantPage(q) || !R) return "";
+    const br = _brState(q, R);
+    const curIdx = Math.max(0, Math.min(q.parts.length - 1, br.shown - 1));
+    return q.parts.map((p, i) => {
+      let c = "";
+      if (i === curIdx) c = "cur";
+      else if (i < curIdx) c = "ok";
+      else if (!_isBeatLocked(p, i, br) && ((p.kind === "construct" || p.kind === "explore") && br.explores[i] && br.explores[i].done)) c = "ok";
+      return `<i class="${c}"></i>`;
+    }).join("");
+  }
+
+  function brilliantHasPrev(q, R) {
+    if (!isBrilliantPage(q) || !R) return false;
+    const br = _brState(q, R);
+    return br.shown > 1;
+  }
+
   function brilliantBody(q, R) {
     const br = _brState(q, R);
     const total = q.parts.length;
     const curIdx = Math.max(0, Math.min(total - 1, br.shown - 1));
-    const shown = curIdx + 1;
-    const pct = Math.round((shown / total) * 100);
-
-    const header = `<div class="br-hero-slim">` +
-      `<div class="br-prog-row">` +
-        `<span class="br-btag">SECTION ${shown} / ${total}</span>` +
-        `<b class="br-htitle">${_md(q.title)}</b>` +
-        (curIdx > 0 ? `<button type="button" class="br-prev-btn" data-a="br:prevstep">‹ PREV</button>` : "") +
-      `</div>` +
-      `<div class="br-pbar"><i style="width:${pct}%"></i></div>` +
-    `</div>`;
-
     const p = q.parts[curIdx];
     let inner = "";
     if (p.kind === "construct") inner = _renderConstruct(p, curIdx, br);
@@ -915,8 +1236,7 @@
     } else if (typeof sumBlock === "function") {
       inner = sumBlock(p);
     }
-
-    return `<div class="br-lesson br-single">${header}<div class="br-slot br-in">${inner}</div></div>`;
+    return `<div class="br-lesson br-single"><div class="br-slot br-in">${inner}</div></div>`;
   }
 
   /* ---------- Actions & Live Slider Handlers ---------- */
@@ -956,6 +1276,24 @@
       }
       return true;
     }
+    if (cmd === "blktgt") {
+      const pi = +parts[1], uid = parts[2];
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      st.targetUid = uid === "root" ? null : uid;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "blksc") {
+      const pi = +parts[1], si = +parts[2];
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      _blkStop();
+      st.sc = si;
+      st.sim = null; st.playing = false; st.prevTrailLen = 0;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
     if (cmd === "blkadd") {
       const pi = +parts[1], bki = +parts[2];
       const p = q.parts[pi];
@@ -963,26 +1301,49 @@
       if (!bk) return true;
       _blkStop();
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
-      st.blocks.push({ ...bk });
-      st.sim = null; st.playing = false;
+      if (bk.kind === "ctrl") {
+        const node = { uid: _newUid(), kind: "ctrl", ctrl: bk.ctrl, times: bk.times, cond: bk.cond, kw: bk.kw, label: bk.label || "", footer: bk.footer || "", children: [] };
+        st.blocks.push(node);
+        st.targetUid = node.uid;
+      } else {
+        const node = { uid: _newUid(), kind: "act", id: bk.id, kw: bk.kw, label: bk.label || "" };
+        const parent = st.targetUid ? st.blocks.find(b => b.kind === "ctrl" && b.uid === st.targetUid) : null;
+        if (parent) parent.children.push(node);
+        else st.blocks.push(node);
+      }
+      st.sim = null; st.playing = false; st.prevTrailLen = 0;
       _repaintBeat(pi, q, R);
       return true;
     }
     if (cmd === "blkrm") {
-      const pi = +parts[1], bi = +parts[2];
+      const pi = +parts[1], uid = parts[2];
       const p = q.parts[pi];
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
       _blkStop();
-      st.blocks.splice(bi, 1);
-      st.sim = null; st.playing = false;
+      st.blocks = st.blocks.filter(b => b.uid !== uid);
+      if (st.targetUid === uid) st.targetUid = null;
+      st.sim = null; st.playing = false; st.prevTrailLen = 0;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "blkrmc") {
+      const pi = +parts[1], pUid = parts[2], cUid = parts[3];
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      _blkStop();
+      const par = st.blocks.find(b => b.uid === pUid);
+      if (par && Array.isArray(par.children)) par.children = par.children.filter(c => c.uid !== cUid);
+      st.sim = null; st.playing = false; st.prevTrailLen = 0;
       _repaintBeat(pi, q, R);
       return true;
     }
     if (cmd === "blkclr") {
       const pi = +parts[1];
       const p = q.parts[pi];
+      const prevSc = br.explores[pi] ? br.explores[pi].sc : 0;
       _blkStop();
       br.explores[pi] = _blkInit(p);
+      br.explores[pi].sc = prevSc;
       _repaintBeat(pi, q, R);
       return true;
     }
@@ -994,28 +1355,56 @@
       _repaintBeat(pi, q, R);
       return true;
     }
+    if (cmd === "blkdemo") {
+      const pi = +parts[1];
+      const p = q.parts[pi];
+      if (!p || !p.demoDrawback) return true;
+      _blkStop();
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      st.sc = p.demoDrawback.caseIdx != null ? p.demoDrawback.caseIdx : 1;
+      const cloneNode = (b) => b.kind === "ctrl"
+        ? { uid: _newUid(), kind: "ctrl", ctrl: b.ctrl, times: b.times, cond: b.cond, kw: b.kw, label: b.label || "", footer: b.footer || "", children: (b.children || []).map(cloneNode) }
+        : { uid: _newUid(), kind: "act", id: b.id, kw: b.kw, label: b.label || "" };
+      st.blocks = (p.demoDrawback.blocks || []).map(cloneNode);
+      st.targetUid = null;
+      st.sim = null; st.playing = false; st.prevTrailLen = 0;
+      _repaintBeat(pi, q, R);
+      return brilliantAction(`blkrun:${pi}`);
+    }
     if (cmd === "blkrun") {
       const pi = +parts[1];
       const p = q.parts[pi];
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
-      if (st.playing) { _blkStop(); st.playing = false; _repaintBeat(pi, q, R); return true; }
-      const sim = _blkSimulate(p, st.blocks);
+      if (st.playing) {
+        _blkStop(); st.playing = false;
+        const btn = document.querySelector(`[data-a="br:blkrun:${pi}"]`);
+        if (btn) btn.textContent = "▶ RUN";
+        return true;
+      }
+      const sim = _blkSimulate(p, st.blocks, st.sc || 0);
       st.sim = sim;
       st.idx = 0;
+      st.prevTrailLen = 0;
       st.playing = true;
+      /* Reset SVG cleanly to step 0 once, then animate EVERY step in-place! */
       _repaintBeat(pi, q, R);
+      if (sim.steps.length <= 1) {
+        st.playing = false;
+        _blkUpdateLive(pi, p, st, R);
+        return true;
+      }
       _blkTimer = setInterval(() => {
         const curS = _appS();
         if (!curS || curS.scr !== "q" || curS.run !== R) { _blkStop(); st.playing = false; return; }
+        st.idx++;
         if (st.idx >= sim.steps.length - 1) {
+          st.idx = sim.steps.length - 1;
           _blkStop(); st.playing = false;
-          if (sim.ok) st.done = true;
-          _repaintBeat(pi, q, R);
+          _blkUpdateLive(pi, p, st, R);
           return;
         }
-        st.idx++;
-        _repaintBeat(pi, q, R);
-      }, 420);
+        _blkUpdateLive(pi, p, st, R);
+      }, 430);
       return true;
     }
 
@@ -1243,6 +1632,8 @@
     more: brilliantMore,
     locked: brilliantLocked,
     advance: brilliantAdvance,
+    segs: brilliantSegs,
+    hasPrev: brilliantHasPrev,
     body: brilliantBody,
     action: brilliantAction,
     check: brilliantCheck,
