@@ -74,25 +74,27 @@ function execCheck(q){
 const EXKEYS=["TAB","(",")","{","}","[","]",";","=","=>","===","!==","<",">","<=",">=","+","-","*","/","%","&&","||","!",'"',".",",",":"];
 const EXWORDS=["return","let","const","for","if","else","while","function","length","Math.floor","push","true","false"];
 function exHtml(code){return hlLines(String(code),"JavaScript").join("\n")+"\n "}
-function exSync(){const t=$("exe"),h=$("exh");if(t&&h)h.innerHTML=exHtml(t.value)}
+function _exGutterText(code){const n=Math.max(1,String(code||"").split("\n").length);return Array.from({length:n},(_,i)=>i+1).join("\n")}
+function exSync(){const t=$("exe"),h=$("exh"),g=$("ex-gut"),lc=$("ex-lcnt");if(t&&h)h.innerHTML=exHtml(t.value);if(t&&g)g.textContent=_exGutterText(t.value);if(t&&lc){const n=Math.max(1,t.value.split("\n").length);lc.textContent=n+" line"+(n===1?"":"s")}}
 function execUI(q,a,ch,R){
- const ui=R.ui,text=a==null?"":a,sh=q.show==null?2:q.show;
+ const ui=R.ui,text=a==null?"":a,sh=q.show==null?2:q.show,lc=Math.max(1,String(text).split("\n").length);
  const ex=q.tests.slice(0,sh).map(t=>`<div class="exx"><code>${esc(exLabel(q,t))}</code> <b>→</b> ${t.out?`prints <code>${esc(t.out.join(" ⏎ "))}</code>`:`<code>${esc(exFmt(t.expect))}</code>`}</div>`).join("");
- let out=`<div class="tbh">Examples</div><div class="exs">${ex}${q.tests.length>sh?`<div class="exn">${q.tests.length-sh} more test${q.tests.length-sh>1?"s are":" is"} hidden until you press Check.</div>`:""}</div>`;
- out+=`<div class="codebox lcp-panel exb"><div class="chd lcp-bar"><span class="lcp-lbl">${typeof _CP_ICO!=="undefined"?_CP_ICO:""}<span>JavaScript</span></span><span class="lcp-meta">Editor</span></div><div class="exz"><pre class="exh" id="exh" aria-hidden="true">${exHtml(text)}</pre><textarea id="exe" class="exe" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your code" ${ch?"readonly":""}>${esc(text)}</textarea></div></div>`;
- if(!ch)out+=`<div class="sqk">${EXKEYS.map(w=>`<button type="button" class="sqc" data-a="exk:${esc(w)}">${w==="TAB"?"⇥":esc(w)}</button>`).join("")}</div><div class="sqk n">${EXWORDS.map(w=>`<button type="button" class="sqc" data-a="exk:${esc(w)}">${esc(w)}</button>`).join("")}</div>`;
  let shown=null,stale=false;
  if(ch)shown=EXCACHE.get(exKey(q,text));
  else if(ui.exr!=null){shown=EXCACHE.get(exKey(q,ui.exr));stale=ui.exr!==text}
- if(!ch)out+=`<div class="sqb"><button class="btn w sqr" data-a="exr"${ui.busy?" disabled":""}>${ui.busy?"RUNNING…":"▶ RUN TESTS"}</button></div>`;
- out+=typeof trButton==="function"?trButton(q,R,ch):"";
+ let resOut="";
  if(shown){
-  if(shown.fatal)out+=`<div class="sqerr">${esc(shown.fatal)}</div>`;
+  if(shown.fatal)resOut+=`<div class="sqerr">${esc(shown.fatal)}</div>`;
   else{const all=shown.pass===shown.total;
-   out+=`<div class="exr ${all?"ok":"bad"}"><b>${shown.pass} / ${shown.total} tests passed</b>${stale?" · edited since this run":""}</div><div class="exl">`+shown.tests.map(t=>{
+   resOut+=`<div class="exr ${all?"ok":"bad"}"><b>${shown.pass} / ${shown.total} tests passed</b>${stale?" · edited since this run":""}</div><div class="exl">`+shown.tests.map(t=>{
     const vis=!t.hidden||ch,why=t.ok||!vis?"":t.note?t.note:t.printed?"printed "+JSON.stringify(t.got)+", expected "+JSON.stringify(t.exp):"got "+exFmt(t.got)+", expected "+exFmt(t.exp);
     return `<div class="ext ${t.ok?"ok":"bad"}"><i>${t.ok?"✓":"✗"}</i><div>${vis?`<code>${esc(t.label)}</code>`:"Hidden test"}${why?`<small>${esc(why)}</small>`:""}</div></div>`}).join("")+"</div>"}}
- return `<div class="note">${ch?"":q.verifyNote||"Write the function, tap Run to try it on the examples, then Check. Check also runs the hidden tests."}</div>${out}${typeof trUI==="function"?trUI(q,R):""}<div style="height:14px"></div>`}
+ const tray=ch?"":`<div class="blk-tray exb-tray"><div class="sqk">${EXKEYS.map(w=>`<button type="button" class="sqc" data-a="exk:${esc(w)}">${w==="TAB"?"⇥":esc(w)}</button>`).join("")}</div><div class="sqk n">${EXWORDS.map(w=>`<button type="button" class="sqc" data-a="exk:${esc(w)}">${esc(w)}</button>`).join("")}</div></div>`;
+ const playIco=`<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2L12.8 8l-8.3 4.8V3.2z"/></svg>`;
+ const acts=ch?"":`<div class="blk-acts exb-acts"><button type="button" class="btn blk-run-btn" data-a="exr"${ui.busy?" disabled":""}>${playIco}<span>${ui.busy?"Running…":"Run Tests"}</span></button>${typeof trButton==="function"?trButton(q,R,ch):""}</div>`;
+ const panel=`<div class="codebox lcp-panel exb"><div class="chd lcp-bar"><span class="lcp-lbl">${typeof _CP_ICO!=="undefined"?_CP_ICO:""}<span>JavaScript${q.fn?" · "+esc(q.fn):""}</span></span><span class="lcp-meta" id="ex-lcnt">${lc} line${lc===1?"":"s"}</span></div><div class="exz-wrap"><div class="exz-gut" id="ex-gut" aria-hidden="true">${_exGutterText(text)}</div><div class="exz"><pre class="exh" id="exh" aria-hidden="true">${exHtml(text)}</pre><textarea id="exe" class="exe" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your code" ${ch?"readonly":""}>${esc(text)}</textarea></div></div>${tray}${acts}</div>`;
+ const leftSlot=`<div class="ex-results-slot" data-move-left="1"><div class="note">${ch?"":q.verifyNote||"Write the function, tap Run Tests to try it on the examples, then Check."}</div><div class="tbh">Examples</div><div class="exs">${ex}${q.tests.length>sh?`<div class="exn">${q.tests.length-sh} more test${q.tests.length-sh>1?"s are":" is"} hidden until you press Check.</div>`:""}</div>${resOut}${typeof trUI==="function"?trUI(q,R):""}</div>`;
+ return panel+leftSlot+`<div style="height:10px"></div>`}
 
 /* ---------- editing helpers ---------- */
 function exInsert(t,s,back){const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+s+t.value.slice(b);const p=a+s.length-(back||0);t.setSelectionRange(p,p)}

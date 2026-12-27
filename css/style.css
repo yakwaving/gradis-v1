@@ -14295,3 +14295,216 @@ button.segs-btn {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   v2.6.27 - Comprehensive Visual & Layout Fixes
+   (Repeat Merge Fit, Instant/End Separation, Universal Brilliant Coding Editor,
+    48/52 Flowchart/Pseudo/Exec Split, Left-Pane Results & Coder Buddy Ribbon)
+   ========================================================================== */
+
+/* 1. Package-lost map viewport breathing room */
+.dlv2-map-inner {
+  overflow: visible !important;
+  padding: 10px 10px !important;
+}
+.dlv2-svg {
+  overflow: visible !important;
+  max-width: 280px !important;
+  max-height: 264px !important;
+}
+
+/* 2. Repeat-merge cards & encloser: generous width so "MOVE forward" never clips */
+.mrg-deck-stage {
+  --mrg-card-w: clamp(144px, calc((100% - 48px) / var(--mrg-n, 3) - 10px), 178px);
+  --mrg-spread: calc(var(--mrg-card-w) + 14px);
+  height: 224px;
+}
+.mrg-encloser {
+  width: calc(var(--mrg-card-w) + 34px);
+  min-width: 204px;
+  padding: 12px 14px 13px;
+}
+.mrg-card {
+  padding: 10px 11px 11px;
+}
+.mrg-pill {
+  width: 100%;
+  justify-content: center;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+@media (max-width: 560px) {
+  .mrg-deck-stage {
+    --mrg-card-w: clamp(114px, calc((100% - 20px) / var(--mrg-n, 3) - 6px), 146px);
+    --mrg-spread: calc(var(--mrg-card-w) + 8px);
+    height: 208px;
+  }
+  .mrg-encloser {
+    min-width: 174px;
+  }
+  .mrg-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
+
+/* 3. Clear separation between AT THE END and INSTANT on Exam landing */
+.seg3.mk {
+  gap: 16px !important;
+  margin-top: 10px !important;
+  margin-bottom: 24px !important;
+}
+.seg3.mk button {
+  padding: 14px 14px !important;
+}
+#st.wide .seg3.mk {
+  gap: 22px !important;
+}
+#st.wide .body.bleed > .lbl {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* 4. Universal Brilliant Coding Panel (Live Editor Gutter, Tray & Action Bar) */
+.exz-wrap {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  background: #ffffff;
+}
+.exz-gut {
+  padding: 12px 8px 12px 0;
+  text-align: right;
+  font: 600 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #94a3b8;
+  background: #f8fafc;
+  border-right: 1px solid #edf2f7;
+  white-space: pre;
+  user-select: none;
+}
+.codebox.lcp-panel .exz {
+  background: #ffffff;
+  min-width: 0;
+}
+.codebox.lcp-panel .exh,
+.codebox.lcp-panel .exe {
+  min-height: 210px;
+  padding: 12px 14px;
+  font: 600 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.55;
+}
+.codebox.lcp-panel .exh {
+  color: #0f172a;
+}
+.codebox.lcp-panel .exe {
+  caret-color: #0f172a;
+}
+.exb-tray {
+  padding: 8px 10px;
+}
+.exb-tray .sqk {
+  padding: 3px 0;
+  margin: 0;
+}
+.exb-tray .sqc {
+  height: 34px;
+  min-height: 34px;
+  min-width: 36px;
+  padding: 0 10px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1e293b;
+  font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  box-shadow: 0 2px 0 #e2e8f0;
+  cursor: pointer;
+}
+.exb-tray .sqc:hover {
+  border-color: #94a3b8;
+}
+.exb-tray .sqc:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.exb-acts {
+  padding: 9px 12px 10px;
+}
+.ex-results-slot {
+  margin-top: 10px;
+}
+.ex-results-slot .tbh {
+  margin-top: 4px;
+}
+
+/* Dark theme parity for Universal Brilliant Coding Editor */
+:root[data-theme="dark"] .exz-wrap,
+:root[data-theme="dark"] .codebox.lcp-panel .exz {
+  background: var(--surf);
+}
+:root[data-theme="dark"] .exz-gut {
+  background: var(--surf2);
+  border-right-color: var(--bdr);
+  color: #8fa3cf;
+}
+:root[data-theme="dark"] .exb-tray .sqc {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--navy);
+  box-shadow: none;
+}
+
+/* 5. Exact 48/52 Desktop Split for Flowchart, Pseudo, Exec & Split Questions */
+#st.wide .qpg.qpg-split.qpg-4852 {
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr) !important;
+  gap: 26px;
+}
+#st.wide .qpg.qpg-flow .fcb {
+  max-width: 470px;
+  margin: 0 auto 10px;
+}
+.fpal-box {
+  margin-top: 12px;
+}
+.fpal-lbl {
+  margin-bottom: 8px;
+}
+.fpal-box .fpal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.fpal-box .fps {
+  min-width: 0;
+  width: 100%;
+  flex: none;
+}
+#st.wide .qpg.qpg-split .qpl > .fb {
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+#st.wide .qpg.qpg-code .qpl .ex-results-slot {
+  margin-top: 10px;
+}
+
+/* 6. Coder Buddy Unlock Ribbon & Card Accent */
+.bd-card.has-unlock {
+  border-color: #10b981;
+}
+.bd-unlock-rib {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: #dcfce7;
+  color: #15803d;
+  font: 800 11px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+  align-self: flex-start;
+}
+:root[data-theme="dark"] .bd-unlock-rib {
+  background: #15403d;
+  color: #8cf0df;
+}

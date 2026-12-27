@@ -4,12 +4,13 @@
   ],
   "subjects": {
     "Algorithms": {
-      "description": "Systems-builder mastery \u00b7 Visual intuition to real code",
+      "description": "Systems-builder mastery · Visual intuition to real code",
       "color": "#2fb5a3",
       "dark": "#1d8174",
       "icon": "chip",
       "chapters": {
-        "Chapter 1": "Problem Decomposition, State & Execution Models"
+        "Chapter 1": "Problem Decomposition, State & Execution Models",
+        "Chapter 2": "Control Flow: Decisions & Loops"
       },
       "quizzes": [
         "c01l01",
@@ -18,11 +19,18 @@
         "c01l04",
         "c01q01",
         "c01q02",
-        "c01q03"
+        "c01q03",
+        "c02l01",
+        "c02l02",
+        "c02l03",
+        "c02l04",
+        "c02q01",
+        "c02q02",
+        "c02q03"
       ]
     },
     "FUNDAMENTALS OF ALGORITHMS": {
-      "description": "Fundamentals of Algorithms \u00b7 Software Engineering Level I",
+      "description": "Fundamentals of Algorithms · Software Engineering Level I",
       "color": "#2fb5a3",
       "dark": "#1d8174",
       "icon": "chip",
@@ -73,7 +81,7 @@
       "book": "subjects/FUNDAMENTALS OF ALGORITHMS/master-book.md"
     },
     "ANALYSIS 1": {
-      "description": "Mathematics \u00b7 Software Engineering Level I",
+      "description": "Mathematics · Software Engineering Level I",
       "color": "#ff7a59",
       "dark": "#c4492b",
       "icon": "calc",
@@ -134,7 +142,7 @@
       ]
     },
     "ENGLISH": {
-      "description": "English grammar \u00b7 tenses, comparatives and more",
+      "description": "English grammar · tenses, comparatives and more",
       "color": "#2fb5a3",
       "dark": "#1d8174",
       "icon": "book",
@@ -192,7 +200,7 @@
       ]
     },
     "CIVICS": {
-      "description": "Civics, Ethics and Moral Education \u00b7 TC, HND",
+      "description": "Civics, Ethics and Moral Education · TC, HND",
       "color": "#7a5cff",
       "dark": "#5238c4",
       "icon": "book",
@@ -266,7 +274,7 @@
       ]
     },
     "CREATION OF ENTERPRISE": {
-      "description": "Creation of Enterprise \u00b7 All HND",
+      "description": "Creation of Enterprise · All HND",
       "color": "#d9730d",
       "dark": "#a85408",
       "icon": "book",
@@ -336,7 +344,7 @@
       ]
     },
     "LAW ON COMMERCIAL COMPANIES 1": {
-      "description": "Law on Commercial Companies 1 \u00b7 OHADA \u00b7 HND",
+      "description": "Law on Commercial Companies 1 · OHADA · HND",
       "color": "#2f6fb3",
       "dark": "#1f4f86",
       "icon": "book",
@@ -432,7 +440,7 @@
       "archived": true
     },
     "GERMAN A1": {
-      "description": "German A1 \u00b7 Momente A1 revision",
+      "description": "German A1 · Momente A1 revision",
       "color": "#e0a526",
       "dark": "#a8761a",
       "icon": "book",

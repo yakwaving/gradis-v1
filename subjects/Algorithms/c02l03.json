@@ -1,0 +1,304 @@
+{
+  "title": "Condition Loops (WHILE vs REPEAT…UNTIL)",
+  "chapter": "Chapter 2",
+  "kind": "lesson",
+  "difficulty": "medium",
+  "duration": "5 min",
+  "tags": [
+    "WHILE",
+    "REPEAT UNTIL",
+    "Termination"
+  ],
+  "questions": [
+    {
+      "id": "alg-c02-l03",
+      "type": "teach",
+      "interactive": true,
+      "title": "Condition Loops (WHILE vs REPEAT…UNTIL)",
+      "parts": [
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "while",
+          "title": "1. Check Before You Move (while)",
+          "prompt": "Some shifts have **3 packages**, others have **0 packages**! Tap **Try fixed repeat 3** to see why a fixed count fails on an empty bag, then solve **both** shifts with **`while bag > 0`**.",
+          "cases": [
+            {
+              "label": "3 Packages",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              "bag": 3
+            },
+            {
+              "label": "Empty Bag (0)",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [],
+              "bag": 0
+            }
+          ],
+          "hintBanner": "Place `while bag > 0`, then nest `MOVE forward` and `DELIVER package` inside it.",
+          "demoDrawback": {
+            "label": "Try fixed repeat 3",
+            "caseIdx": 1,
+            "blocks": [
+              {
+                "kind": "ctrl",
+                "ctrl": "repeat",
+                "times": 3,
+                "kw": "repeat",
+                "label": "3 times",
+                "children": [
+                  {
+                    "kind": "act",
+                    "id": "move_f",
+                    "kw": "MOVE",
+                    "label": "forward"
+                  },
+                  {
+                    "kind": "act",
+                    "id": "drop",
+                    "kw": "DELIVER",
+                    "label": "package"
+                  }
+                ]
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "while",
+              "cond": "bag_gt_0",
+              "kw": "while",
+              "label": "bag > 0"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "while bag > 0 → MOVE forward, DELIVER package"
+          ],
+          "successNote": "Safe on every shift! Because `while` is a **pre-test** loop, it skips the body completely (0 runs) when the bag starts empty."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "until",
+          "title": "2. Move First, Check After (repeat … until)",
+          "prompt": "One glowing house sits at an **unknown distance** down the street (at least 1 block away). Use **`repeat … until at house`** to drive until you land on it, then deliver!",
+          "cases": [
+            {
+              "label": "Near House (1)",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "bag": 1
+            },
+            {
+              "label": "Far House (3)",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  3,
+                  0
+                ]
+              ],
+              "bag": 1
+            }
+          ],
+          "hintBanner": "Put `MOVE forward` inside `repeat … until at house`, then place `DELIVER package` outside the loop.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "until",
+              "cond": "at_target",
+              "kw": "repeat",
+              "label": "",
+              "footerCond": "at house"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "repeat → MOVE forward → until at house",
+            "(outside) DELIVER package"
+          ],
+          "successNote": "Clean post-test loop! `repeat … until` always steps at least once, then exits the moment `at house` turns **TRUE**."
+        },
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "3. Tracing WHILE & Avoiding Infinite Loops",
+            "badge": "PRE-TEST TRACE",
+            "mode": "hood",
+            "code": "n ← 3\nsteps ← 0\nWHILE n > 0 DO\n  steps ← steps + 1\n  n ← n - 1\nEND WHILE",
+            "presets": [
+              {
+                "label": "n = 3 (3 Passes)",
+                "code": "n ← 3\nsteps ← 0\nWHILE n > 0 DO\n  steps ← steps + 1\n  n ← n - 1\nEND WHILE"
+              },
+              {
+                "label": "n = 0 (0 Passes!)",
+                "code": "n ← 0\nsteps ← 0\nWHILE n > 0 DO\n  steps ← steps + 1\n  n ← n - 1\nEND WHILE"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "required": true,
+          "question": "**Real-World IT Bridge:** A bank ATM must always prompt a user for their PIN **at least once**, and keep asking until the PIN is valid. Which loop matches this rule best?",
+          "options": [
+            "`REPEAT ... UNTIL pinValid` (post-test: guaranteed to run at least once)",
+            "`FOR i ← 1 TO 10` (fixed count even if PIN is right on try 1)",
+            "`WHILE pinValid DO` (runs only while already valid)",
+            "No loop — just write `IF` once"
+          ],
+          "correct": 0,
+          "hint": "You can't validate a PIN before the user types it the first time!",
+          "explanation": "Input-validation menus are the classic use case for `REPEAT ... UNTIL` because the prompt must always appear **at least once**."
+        },
+        {
+          "kind": "remember",
+          "title": "The 3 Loop Golden Rules",
+          "body": "• **`FOR / REPEAT N`:** Use when you know the exact count ahead of time.\n• **`WHILE` (Pre-test):** Checks condition **first** — may run **0 times** (great for empty inputs).\n• **`REPEAT … UNTIL` (Post-test):** Checks condition **last** — always runs **at least 1 time** and stops when condition becomes **TRUE**.\n• **Termination rule:** Every condition loop MUST update its variable inside the body, or it loops forever!"
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "title": "Unpredictable Shift",
+          "prompt": "The dispatch center won't tell you how many packages are in your bag today — it could be **2** or **0**! Build one algorithm that handles **both** shifts cleanly. **No clues!**",
+          "cases": [
+            {
+              "label": "2-Pack Shift",
+              "gridSize": 4,
+              "depot": [
+                0,
+                1
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              "bag": 2
+            },
+            {
+              "label": "0-Pack Shift",
+              "gridSize": 4,
+              "depot": [
+                0,
+                1
+              ],
+              "startDir": 0,
+              "targets": [],
+              "bag": 0
+            }
+          ],
+          "optimalBlocks": 3,
+          "optimalStruct": "while",
+          "optimalNote": "100% Optimal! `while bag > 0` protects against the 0-pack shift while delivering every pack on the 2-pack shift in just 3 blocks!",
+          "optimizeHint": "Use `while bag > 0` with `MOVE forward` and `DELIVER package` inside (3 blocks total).",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "while",
+              "cond": "bag_gt_0",
+              "kw": "while",
+              "label": "bag > 0"
+            },
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 2,
+              "kw": "repeat",
+              "label": "2 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

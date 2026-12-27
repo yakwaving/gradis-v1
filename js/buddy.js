@@ -1341,13 +1341,15 @@ function loadBuddy() {
         lamp: raw.lamp === true ? true : raw.lamp === false ? false : null,
         expanded: !!raw.expanded,
         rain: !!raw.rain,
+        coderJustUnlocked: !!raw.coderJustUnlocked,
+        coderMode: raw.coderMode === false ? false : true,
         unlocked: Array.isArray(raw.unlocked) ? raw.unlocked : []
       };
     }
   } catch (e) {
     console.warn("Could not read Gradis Buddy state:", e);
   }
-  return { state: "sleeping", lastWake: 0, helps: 0, focus: 0, trophies: 0, lamp: null, expanded: false, rain: false, unlocked: [] };
+  return { state: "sleeping", lastWake: 0, helps: 0, focus: 0, trophies: 0, lamp: null, expanded: false, rain: false, coderJustUnlocked: false, coderMode: true, unlocked: [] };
 }
 
 function saveBuddy(b) {
@@ -1404,17 +1406,21 @@ function syncBuddyUnlocks(opts) {
   if (b.focus >= 3 || trophies >= 3 || sk.best >= 7) set.add("cat");
   const lessonsMap = typeof loadLessons === "function" ? loadLessons() : {};
   const hasAlgoLesson = Object.keys(lessonsMap).some(k => /^Algorithms[\/|]/i.test(k) || (lessonsMap[k] && /^Algorithms$/i.test(lessonsMap[k].s || "")));
+  let coderNew = false;
   if (hasAlgoLesson) {
-    if (!set.has("coder")) b.coderJustUnlocked = true;
+    if (!set.has("coder")) { b.coderJustUnlocked = true; b.coderMode = true; coderNew = true; }
     set.add("coder");
   }
 
   const next = [...set];
-  if (next.length !== (b.unlocked || []).length || trophies !== prevTrophies) {
+  if (next.length !== (b.unlocked || []).length || trophies !== prevTrophies || coderNew) {
     b.unlocked = next;
     b.trophies = trophies;
     saveBuddy(b);
-    if (opts && opts.notify && trophies > prevTrophies) {
+    if (opts && opts.notify && coderNew) {
+      if (typeof Sfx !== "undefined" && typeof Sfx.trophy === "function") Sfx.trophy();
+      if (typeof toast === "function") toast("CODER BUDDY UNLOCKED!");
+    } else if (opts && opts.notify && trophies > prevTrophies) {
       if (typeof Sfx !== "undefined" && typeof Sfx.trophy === "function") Sfx.trophy();
       if (typeof toast === "function") toast(`NEW TROPHY UNLOCKED! (${trophies}/6)`);
     }
@@ -1468,19 +1474,23 @@ function buddyHomeCard() {
       ? `${_BDSVG.bolt}<span>${mom.size}-Q Flow</span>`
       : `${_BDSVG.bolt}<span>${mom.size}-Q Drill</span>`;
 
+  const hasCoder = (b.unlocked || []).includes("coder") && b.coderMode !== false;
   const st = (dueCount > 0 && (baseSt === "awake" || baseSt === "studying"))
     ? "reviewing"
-    : (needsGoal && (baseSt === "awake" || baseSt === "studying"))
-      ? "planning"
-      : baseSt;
+    : (hasCoder && (baseSt === "awake" || baseSt === "studying"))
+      ? "coder"
+      : (needsGoal && (baseSt === "awake" || baseSt === "studying"))
+        ? "planning"
+        : baseSt;
 
-  const lines = BD_LINES[st] || BD_LINES.sleeping;
+  const lines = st === "coder" ? BD_CODER_QUIPS : (BD_LINES[st] || BD_LINES.sleeping);
   const msg = lines[(b.helps + (st === "awake" ? 0 : 1)) % lines.length];
   const labelMap = {
     sleeping: "ASLEEP AT DESK",
     distracted: "PLAYING GAMES",
     awake: "AWAKE & READY",
     studying: "READING NOTES",
+    coder: "CODER BUDDY",
     reviewing: "MISTAKE FIXER",
     planning: "EXAM PLANNER"
   };
@@ -1508,7 +1518,8 @@ function buddyHomeCard() {
     ? `<div class="bd-stage-rel">${svgHtml}${_bdRoomHotspots(b)}</div>`
     : svgHtml;
 
-  return `<div class="card bd-card st-${st}${hop}${expCls}" id="buddy-home">` +
+  const coderRib = (b.unlocked || []).includes("coder") && b.coderJustUnlocked ? `<div class="bd-unlock-rib" role="status">CODER BUDDY UNLOCKED</div>` : "";
+  return `<div class="card bd-card st-${st}${hop}${expCls}${coderRib ? " has-unlock" : ""}" id="buddy-home">${coderRib}` +
     `<div class="bd-win${expCls}" data-a="${winAct}">` +
       `${stageHtml}` +
       `<button type="button" class="bd-win-btn bd-l" data-a="buddy:lamp" aria-label="Toggle desk lamp">${lampLbl}</button>` +
@@ -1563,9 +1574,7 @@ function buddyResultCard(opts) {
       tag = "CODER BUDDY";
     }
     msg = BD_CODER_QUIPS[Math.floor(Math.random() * BD_CODER_QUIPS.length)];
-  }
-
-  if (kind === "exam") {
+  } else if (kind === "exam") {
     const pct = Number(opts && opts.pct) || 0;
     if (pct >= 75) {
       scene = "celebrating";
@@ -1668,7 +1677,10 @@ function buddyOpenRoom() {
   const b = syncBuddyUnlocks();
   const unlocked = new Set(b.unlocked || []);
   const studiedToday = typeof streakInfo === "function" && streakInfo().today;
-  const previewScene = studiedToday ? "teabreak" : buddyState();
+  const hasCoder = unlocked.has("coder");
+  const coderOn = hasCoder && b.coderMode !== false;
+  if (b.coderJustUnlocked) { b.coderJustUnlocked = false; saveBuddy(b); }
+  const previewScene = coderOn ? "coder" : (studiedToday ? "teabreak" : buddyState());
   const lampText = b.lamp === true ? "LAMP: ON" : b.lamp === false ? "LAMP: OFF" : "LAMP: AUTO";
   const nextTrophyGoal = b.trophies < 6 ? BD_TROPHY_MILESTONES[b.trophies] : "Full 2-tier trophy case unlocked!";
 
@@ -1690,7 +1702,9 @@ function buddyOpenRoom() {
       `<div class="bdr-tbox" data-a="buddy:trophies" role="button" tabindex="0"><b class="bd-inline">${_BDSVG.trophy}<span>Evolving Trophy Shelf (${b.trophies}/6)</span></b><small>${esc(nextTrophyGoal)}</small></div>` +
       `<div class="bdr-acts">` +
         `<button type="button" class="btn w bdr-sm" data-a="buddy:lampmodal">${lampText}</button>` +
-        `<button type="button" class="btn bdr-sm" data-a="buddy:focus">⏱ FOCUS TIMER</button>` +
+        (hasCoder
+          ? `<button type="button" class="btn ${coderOn ? "" : "w "}bdr-sm" data-a="buddy:codermode">CODER DESK: ${coderOn ? "ON" : "OFF"}</button>`
+          : `<button type="button" class="btn bdr-sm" data-a="buddy:focus">⏱ FOCUS TIMER</button>`) +
       `</div>` +
       `<div class="bdr-list">${rows}</div>` +
       `<button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
@@ -2004,6 +2018,17 @@ function buddyAction(v) {
     buddyOpenRoom();
     return true;
   }
+  if (v === "codermode") {
+    const b = loadBuddy();
+    b.coderMode = b.coderMode === false ? true : false;
+    b.coderJustUnlocked = false;
+    saveBuddy(b);
+    if (typeof buzz === "function") buzz(6);
+    buddyOpenRoom();
+    const el = document.getElementById("buddy-home");
+    if (el) el.outerHTML = buddyHomeCard();
+    return true;
+  }
   if (v === "lampfocus") {
     _bdCycleLamp();
     if (typeof scr === "function") scr("focus");
@@ -2273,6 +2298,8 @@ function buddyOnQuizFinish() {
 }
 
 function buddyQuizBar() {
+  const _b = loadBuddy();
+  const _coderActive = (_b.unlocked || []).includes("coder") && _b.coderMode !== false && !_bdQuiz.exam && !_bdQuiz.mistakes && !_bdQuiz.mixed && !_bdQuiz.sprint;
   const sceneState =
     _bdQuiz.mood === "declic" ? "declic" :
     _bdQuiz.mood === "cheer" ? "cheer" :
@@ -2281,7 +2308,8 @@ function buddyQuizBar() {
     _bdQuiz.mistakes ? "searching" :
     _bdQuiz.exam ? "exammode" :
     _bdQuiz.mixed ? "planning" :
-    _bdQuiz.sprint ? "sprinting" : "studying";
+    _bdQuiz.sprint ? "sprinting" :
+    _coderActive ? "coder" : "studying";
 
   const tag =
     _bdQuiz.mood === "declic" ? "DÉCLIC EXPRESS" :
@@ -2292,7 +2320,8 @@ function buddyQuizBar() {
     _bdQuiz.mock ? "MOCK EXAM" :
     _bdQuiz.exam ? "EXAM MODE" :
     _bdQuiz.mixed ? "MIXED DRILL" :
-    _bdQuiz.sprint ? "2-MIN SPRINT" : "STUDY BUDDY";
+    _bdQuiz.sprint ? "2-MIN SPRINT" :
+    _coderActive ? "CODER BUDDY" : "STUDY BUDDY";
 
   const declicBtn = _bdQuiz.declicReady
     ? `<button class="bd-dcl-btn" data-a="buddy:declic">Déclic ›</button>`

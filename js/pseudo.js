@@ -2085,8 +2085,16 @@
     return res;
   }
 
+  const _PS_PLAY = `<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2L12.8 8l-8.3 4.8V3.2z"/></svg>`;
+  const _PS_TRACE = `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>`;
+  function _psGutterText(code) {
+    const n = Math.max(1, String(code || "").split("\n").length);
+    return Array.from({ length: n }, (_, i) => i + 1).join("\n");
+  }
+
   function pseudoUI(q, a, ch, R) {
     const code = typeof a === "string" ? a : (q.starter || "");
+    const lineCount = Math.max(1, code.split("\n").length);
     const res = R.ui.psRes || (ch ? _psEvalCache(q, code) : null);
     const watching = !!(R.ui.psWatch && res && res.trace && res.trace.steps && res.trace.steps.length);
     const stepIdx = watching ? Math.max(0, Math.min(res.trace.steps.length - 1, R.ui.psStep || 0)) : 0;
@@ -2095,7 +2103,7 @@
       `<div class="exx"><code>${_esc(t.label || (q.fn ? `${q.fn}(${(t.args || []).map(_fmtVal).join(", ")})` : "Input: " + (t.input || []).join(", ")))}</code> → <code>${_esc(t.expectedOutput != null ? t.expectedOutput.join(" / ") : _fmtVal(t.expected))}</code></div>`
     ).join("");
 
-    const keypad = ch ? "" : `<div class="sqk">${PS_KEYS.map(k => `<button type="button" class="sqc" data-a="ps:key:${_esc(k)}">${_esc(k)}</button>`).join("")}</div>`;
+    const keypad = ch ? "" : `<div class="blk-tray exb-tray"><div class="sqk">${PS_KEYS.map(k => `<button type="button" class="sqc" data-a="ps:key:${_esc(k)}">${_esc(k)}</button>`).join("")}</div></div>`;
 
     const resHtml = res
       ? `<div class="exr ${res.allPass ? "ok" : "bad"}">${res.err ? _esc(res.err) : `${res.passed} of ${res.total} test${res.total === 1 ? "" : "s"} passed`}</div>` +
@@ -2134,14 +2142,26 @@
       `</div>`;
     }
 
-    return `${exs ? `<div class="exs">${exs}</div>` : ""}` +
-      `<div class="codebox lcp-panel exb"><div class="chd lcp-bar"><span class="lcp-lbl">${typeof _CP_ICO !== "undefined" ? _CP_ICO : ""}<span>Pseudocode${q.fn ? " · " + _esc(q.fn) : ""}</span></span><span class="lcp-meta">Editor</span></div><div class="exz"><pre class="exh" id="psh" aria-hidden="true">${pseudoHighlight(code)}\n</pre><textarea class="exe" id="pse" spellcheck="false" autocomplete="off" autocapitalize="off" ${ch ? "readonly" : ""}>${_esc(code)}</textarea></div></div>` +
-      keypad +
-      `<div class="ps-act-row">` +
-        `<button type="button" class="btn w sqr" data-a="ps:run">▶ RUN TESTS</button>` +
-        `${res && res.trace && res.trace.steps && res.trace.steps.length ? `<button type="button" class="btn w ps-wbtn" data-a="ps:watch">${watching ? "HIDE TRACE" : "◉ WATCH TRACE"}</button>` : ""}` +
+    const leftSlot = (exs || traceHtml || resHtml)
+      ? `<div class="ex-results-slot" data-move-left="1">` +
+          (exs ? `<div class="tbh">Examples</div><div class="exs">${exs}</div>` : "") +
+          traceHtml +
+          resHtml +
+        `</div>`
+      : "";
+
+    const actsBar = `<div class="blk-acts exb-acts">` +
+      `<button type="button" class="btn blk-run-btn" data-a="ps:run">${_PS_PLAY}<span>Run Tests</span></button>` +
+      `${res && res.trace && res.trace.steps && res.trace.steps.length ? `<button type="button" class="blk-sol-btn" data-a="ps:watch">${_PS_TRACE}<span>${watching ? "Hide Trace" : "Watch Trace"}</span></button>` : ""}` +
+    `</div>`;
+
+    return `<div class="codebox lcp-panel exb">` +
+        `<div class="chd lcp-bar"><span class="lcp-lbl">${typeof _CP_ICO !== "undefined" ? _CP_ICO : ""}<span>Pseudocode${q.fn ? " · " + _esc(q.fn) : ""}</span></span><span class="lcp-meta" id="ps-lcnt">${lineCount} line${lineCount === 1 ? "" : "s"}</span></div>` +
+        `<div class="exz-wrap"><div class="exz-gut" id="ps-gut" aria-hidden="true">${_psGutterText(code)}</div><div class="exz"><pre class="exh" id="psh" aria-hidden="true">${pseudoHighlight(code)}\n</pre><textarea class="exe" id="pse" spellcheck="false" autocomplete="off" autocapitalize="off" ${ch ? "readonly" : ""}>${_esc(code)}</textarea></div></div>` +
+        keypad +
+        actsBar +
       `</div>` +
-      traceHtml + resHtml;
+      leftSlot;
   }
 
   function pseudoAction(v) {
@@ -2185,11 +2205,18 @@
   }
 
   /* Keep syntax overlay synced live while typing in #pse */
+  function _psSyncEditor(t) {
+    if (!t) return;
+    _psSyncEditor(t);
+    const g = document.getElementById("ps-gut");
+    if (g) g.textContent = _psGutterText(t.value);
+    const lc = document.getElementById("ps-lcnt");
+    if (lc) { const n = Math.max(1, t.value.split("\n").length); lc.textContent = n + " line" + (n === 1 ? "" : "s"); }
+  }
   document.addEventListener("input", e => {
     const t = e.target;
     if (!t || t.id !== "pse") return;
-    const h = document.getElementById("psh");
-    if (h) h.innerHTML = pseudoHighlight(t.value) + "\n";
+    _psSyncEditor(t);
   });
 
   /* ---------- 8. Non-Destructive Integration Hooks into Gradis ---------- */

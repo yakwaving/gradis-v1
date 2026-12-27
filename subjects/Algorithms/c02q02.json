@@ -1,0 +1,199 @@
+{
+  "title": "Chapter 2 Quiz 2: Loops & Trace Tables",
+  "description": "FOR accumulators, WHILE vs REPEAT…UNTIL guarantees, infinite-loop bugs, and loop coding.",
+  "chapter": "Chapter 2",
+  "level": "Control Flow",
+  "kind": "quiz",
+  "difficulty": "medium",
+  "totalTime": 480,
+  "timerType": "wholeQuiz",
+  "confidence": true,
+  "tags": [
+    "FOR Loop",
+    "WHILE",
+    "Trace Table"
+  ],
+  "instructions": [
+    "Trace every loop iteration carefully and verify loop termination.",
+    "Question 6 runs live pseudocode tests — press RUN TESTS to verify."
+  ],
+  "questions": [
+    {
+      "id": "alg-c02-q02-1",
+      "type": "table",
+      "marks": 4,
+      "language": "Pseudocode",
+      "question": "Dry-run this `FOR` accumulator loop. Fill in the missing values of `total` at the end of each pass.",
+      "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR",
+      "table": {
+        "cols": [
+          "Pass (i)",
+          "Calculation",
+          "total"
+        ],
+        "rows": [
+          [
+            "Start",
+            "—",
+            "0"
+          ],
+          [
+            "i = 1",
+            "0 + 1",
+            "{s1}"
+          ],
+          [
+            "i = 2",
+            "1 + 2",
+            "{s2}"
+          ],
+          [
+            "i = 3",
+            "3 + 3",
+            "{s3}"
+          ],
+          [
+            "i = 4",
+            "6 + 4",
+            "{s4}"
+          ]
+        ]
+      },
+      "slots": [
+        {
+          "id": "s1",
+          "mode": "type",
+          "answer": "1"
+        },
+        {
+          "id": "s2",
+          "mode": "type",
+          "answer": "3"
+        },
+        {
+          "id": "s3",
+          "mode": "type",
+          "answer": "6"
+        },
+        {
+          "id": "s4",
+          "mode": "type",
+          "answer": "10"
+        }
+      ],
+      "explanation": "Each pass adds `i` to the running `total`: `0 → 1 → 3 → 6 → 10`."
+    },
+    {
+      "id": "alg-c02-q02-2",
+      "type": "matching",
+      "marks": 3,
+      "question": "Match each loop structure to its exact execution guarantee.",
+      "left": [
+        "`FOR i ← 1 TO n DO`",
+        "`WHILE cond DO`",
+        "`REPEAT ... UNTIL cond`"
+      ],
+      "right": [
+        "Counted loop when exact iteration count is known",
+        "Pre-test loop: runs 0 or more times while TRUE",
+        "Post-test loop: runs at least 1 time, stops when TRUE"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "explanation": "`FOR` is count-controlled, `WHILE` is pre-test (0+ runs), and `REPEAT … UNTIL` is post-test (1+ runs)."
+    },
+    {
+      "id": "alg-c02-q02-3",
+      "type": "bugfix",
+      "marks": 2,
+      "language": "Pseudocode",
+      "question": "This countdown loop should stop at `0`, but it runs **forever** (infinite loop)! Tap the buggy line and choose the fix.",
+      "code": "n ← 5\nWHILE n > 0 DO\n  DISPLAY(n)\n  n ← n + 1\nEND WHILE",
+      "bug": 4,
+      "options": [
+        "n ← n - 1",
+        "n ← 5",
+        "n ← n * 2",
+        "WHILE n < 0 DO"
+      ],
+      "correct": 0,
+      "explanation": "Line 4 increases `n` (`5, 6, 7, ...`) so `n > 0` never becomes FALSE! Changing it to `n ← n - 1` guarantees termination at `0`."
+    },
+    {
+      "id": "alg-c02-q02-4",
+      "type": "numeric",
+      "marks": 2,
+      "question": "Trace this **doubling** `WHILE` loop below. What is the final value of `val` when the loop terminates?",
+      "stepper": {
+        "title": "Doubling Loop Trace",
+        "badge": "WHILE TRACE",
+        "mode": "hood",
+        "examVisible": true,
+        "code": "val ← 1\nWHILE val < 10 DO\n  val ← val * 2\nEND WHILE"
+      },
+      "correct": 16,
+      "tolerance": 0,
+      "hint": "Double `val` step by step: `1 → 2 → 4 → 8 → ...` and check `< 10` each time.",
+      "explanation": "`val` doubles `1 → 2 → 4 → 8 → 16`. Since `16 < 10` is FALSE, the loop stops with `val = 16`."
+    },
+    {
+      "id": "alg-c02-q02-5",
+      "type": "single",
+      "marks": 1,
+      "question": "How many times does the body of this loop execute?\n```pseudo\nx ← 5\nWHILE x > 10 DO\n  x ← x - 1\nEND WHILE\n```",
+      "options": [
+        "0 times",
+        "1 time",
+        "5 times",
+        "Infinitely many times"
+      ],
+      "correct": 0,
+      "explanation": "`WHILE` tests `x > 10` **before** entering. Since `5 > 10` is immediately FALSE, the body executes **0 times**."
+    },
+    {
+      "id": "alg-c02-q02-6",
+      "type": "pseudo",
+      "marks": 3,
+      "question": "Write `FUNCTION sumTo(n)` that returns the sum `1 + 2 + ... + n` using a `FOR` or `WHILE` loop (return `0` when `n <= 0`).",
+      "fn": "sumTo",
+      "starter": "FUNCTION sumTo(n)\n  total ← 0\n  // Loop from 1 to n and add each number to total\n  \n  RETURN total\nEND FUNCTION",
+      "solution": "FUNCTION sumTo(n)\n  total ← 0\n  FOR i ← 1 TO n DO\n    total ← total + i\n  END FOR\n  RETURN total\nEND FUNCTION",
+      "tests": [
+        {
+          "label": "sumTo(4)",
+          "args": [
+            4
+          ],
+          "expected": 10
+        },
+        {
+          "label": "sumTo(1)",
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "label": "sumTo(0)",
+          "args": [
+            0
+          ],
+          "expected": 0
+        }
+      ],
+      "explanation": "Initialize `total ← 0`, loop `i` from `1 TO n` adding `i` to `total`, and return `total`."
+    }
+  ]
+}

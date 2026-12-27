@@ -1,0 +1,278 @@
+{
+  "title": "Counted Loops (REPEAT & FOR)",
+  "chapter": "Chapter 2",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "5 min",
+  "tags": [
+    "REPEAT",
+    "FOR Loop",
+    "Accumulators"
+  ],
+  "questions": [
+    {
+      "id": "alg-c02-l02",
+      "type": "teach",
+      "interactive": true,
+      "title": "Counted Loops (REPEAT & FOR)",
+      "parts": [
+        {
+          "kind": "merge",
+          "required": true,
+          "title": "1. Spotting the Repeating Pattern",
+          "prompt": "When you know **exact how many times** a pattern repeats — like 4 stops along a street — copying blocks is slow and error-prone. Tap **Merge** to fold 4 identical copies (8 blocks) into one **`repeat 4`** loop!",
+          "stacks": [
+            [
+              "MOVE forward",
+              "DELIVER"
+            ],
+            [
+              "MOVE forward",
+              "DELIVER"
+            ],
+            [
+              "MOVE forward",
+              "DELIVER"
+            ],
+            [
+              "MOVE forward",
+              "DELIVER"
+            ]
+          ],
+          "mergedKw": "repeat 4",
+          "mergedBody": [
+            "MOVE forward",
+            "DELIVER"
+          ],
+          "button": "FOLD INTO REPEAT 4 ›",
+          "afterNote": "4 repeated pairs collapsed from 8 blocks into 3! Whenever the repeat count is known ahead of time, use a **counted loop** (`REPEAT` / `FOR`)."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "repeat",
+          "title": "2. Counted Street Sweep (repeat 3)",
+          "prompt": "Use **`repeat 3`** to deliver a package to all 3 houses along the street in just **3 blocks**.",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "startDir": 0,
+          "targets": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "bag": 3,
+          "caseLabel": "3-Stop Street",
+          "hintBanner": "Tap `repeat 3 times`, then tap `MOVE forward` and `DELIVER package` inside it.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            }
+          ],
+          "solution": [
+            "repeat 3 times → MOVE forward, DELIVER package"
+          ],
+          "successNote": "Clean! The loop body ran exactly 3 times from top to bottom."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "repeat",
+          "title": "3. Patrol a Square City Block (repeat 4)",
+          "prompt": "Deliver to **all 4 corners** of the 2×2 city block! Each side is identical: drive 2 blocks forward, deliver, and turn right. Fold the whole patrol inside **`repeat 4`**!",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "startDir": 0,
+          "targets": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "bag": 4,
+          "caseLabel": "City Square",
+          "hintBanner": "Inside `repeat 4 times`, put: MOVE forward, MOVE forward, DELIVER package, TURN right.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 4,
+              "kw": "repeat",
+              "label": "4 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "repeat 4 times → MOVE forward, MOVE forward, DELIVER package, TURN right"
+          ],
+          "successNote": "5 blocks instead of 16! Turning right at the end of each pass resets the courier cleanly for the next side."
+        },
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "4. Counting With a FOR Loop (Running Total)",
+            "badge": "FOR LOOP",
+            "mode": "hood",
+            "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR",
+            "presets": [
+              {
+                "label": "Sum 1 to 4",
+                "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR"
+              },
+              {
+                "label": "Step by 2 (Evens)",
+                "code": "total ← 0\nFOR i ← 2 TO 8 STEP 2 DO\n  total ← total + i\nEND FOR"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "required": true,
+          "question": "In pseudocode, `FOR i ← 1 TO 5 DO` includes **both** `1` and `5`. How many times does the loop body run?",
+          "options": [
+            "5 times (for i = 1, 2, 3, 4, 5)",
+            "4 times (stops before 5)",
+            "6 times (starts at 0)",
+            "1 time only"
+          ],
+          "correct": 0,
+          "hint": "Count the values: 1, 2, 3, 4, 5. The formula for inclusive bounds is `end - start + 1`.",
+          "explanation": "With inclusive `TO` bounds, `1 TO 5` executes for `1, 2, 3, 4, 5` — exactly **5 times** (`5 - 1 + 1`)."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "title": "Staircase Express Delivery",
+          "prompt": "Deliver to **all 3 diagonal houses** climbing down the staircase! Spot the repeating step-and-turn pattern and fold it into **`repeat 3`** for 100%.",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "startDir": 0,
+          "targets": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "bag": 3,
+          "caseLabel": "Staircase Grid",
+          "optimalBlocks": 6,
+          "optimalStruct": "repeat",
+          "optimalNote": "100% Optimal! One repeating staircase step inside `repeat 3` (6 blocks) replaced 14 manual blocks!",
+          "optimizeHint": "All 3 diagonal houses delivered! To hit 100%, fold one staircase step (`MOVE`, `TURN right`, `MOVE`, `DELIVER`, `TURN left`) inside `repeat 3` (6 blocks total).",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

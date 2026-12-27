@@ -1,0 +1,358 @@
+{
+  "title": "Branching Decisions (IF, ELSE & Boolean Logic)",
+  "chapter": "Chapter 2",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "5 min",
+  "tags": [
+    "IF / ELSE",
+    "Decisions",
+    "Boolean Logic"
+  ],
+  "questions": [
+    {
+      "id": "alg-c02-l01",
+      "type": "teach",
+      "interactive": true,
+      "title": "Branching Decisions (IF, ELSE & Boolean Logic)",
+      "parts": [
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "if",
+          "title": "1. One Fork, Two Worlds (if)",
+          "prompt": "A fixed list of moves breaks whenever conditions change! Tap **Try fixed move** first, then build one **`if road blocked`** algorithm that passes **both** street cases.",
+          "cases": [
+            {
+              "label": "Clear Road",
+              "gridSize": 4,
+              "depot": [
+                0,
+                1
+              ],
+              "startDir": 0,
+              "obstacles": [],
+              "targets": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            },
+            {
+              "label": "Blocked Road",
+              "gridSize": 4,
+              "depot": [
+                0,
+                1
+              ],
+              "startDir": 0,
+              "obstacles": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "targets": [
+                [
+                  0,
+                  2
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            }
+          ],
+          "hintBanner": "Place `if road blocked` → `TURN right`, then tap 'Place next block outside container' and add `MOVE forward`.",
+          "demoDrawback": {
+            "label": "Try fixed move",
+            "caseIdx": 1,
+            "blocks": [
+              {
+                "kind": "act",
+                "id": "move_f",
+                "kw": "MOVE",
+                "label": "forward"
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            }
+          ],
+          "solution": [
+            "if road blocked → TURN right",
+            "(outside if) MOVE forward"
+          ],
+          "successNote": "Clean branch! One 3-block `if` handled both the clear street and the blocked street."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "if",
+          "title": "2. Two Exclusive Paths (if / else)",
+          "prompt": "Now the courier faces **North**. If a cone blocks the street ahead, turn **right** (East); otherwise, turn **left** (West) — then move forward to the green goal!",
+          "cases": [
+            {
+              "label": "Blocked Ahead",
+              "gridSize": 4,
+              "depot": [
+                1,
+                1
+              ],
+              "startDir": 270,
+              "obstacles": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "targets": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            },
+            {
+              "label": "Clear Ahead",
+              "gridSize": 4,
+              "depot": [
+                1,
+                1
+              ],
+              "startDir": 270,
+              "obstacles": [],
+              "targets": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            }
+          ],
+          "hintBanner": "Add `if / else`, put `TURN right` inside `if`, tap `else` to add `TURN left`, then place `MOVE forward` outside.",
+          "demoDrawback": {
+            "label": "Watch missing else",
+            "caseIdx": 1,
+            "blocks": [
+              {
+                "kind": "ctrl",
+                "ctrl": "if",
+                "cond": "road_blocked",
+                "kw": "if",
+                "label": "road blocked",
+                "children": [
+                  {
+                    "kind": "act",
+                    "id": "turn_r",
+                    "kw": "TURN",
+                    "label": "right"
+                  }
+                ]
+              },
+              {
+                "kind": "act",
+                "id": "move_f",
+                "kw": "MOVE",
+                "label": "forward"
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if_else",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            }
+          ],
+          "solution": [
+            "if road blocked → TURN right",
+            "else → TURN left",
+            "(outside) MOVE forward"
+          ],
+          "successNote": "Spot on! With `if / else`, **exactly one** branch runs — never both, and never neither."
+        },
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "3. Chained Decisions (IF / ELSE IF / ELSE)",
+            "badge": "BRANCH TRACE",
+            "mode": "hood",
+            "code": "score ← 78\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF",
+            "presets": [
+              {
+                "label": "score = 78 (Pass)",
+                "code": "score ← 78\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF"
+              },
+              {
+                "label": "score = 92 (A)",
+                "code": "score ← 92\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF"
+              },
+              {
+                "label": "score = 35 (Fail)",
+                "code": "score ← 35\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "required": true,
+          "question": "**Real-World IT Bridge:** A bank app checks two-factor login with `IF pinOK AND otpOK THEN unlock()`. What security bug happens if a programmer accidentally writes **`OR`** instead of **`AND`**?",
+          "options": [
+            "An attacker with ONLY the PIN (or ONLY the SMS code) gets unlocked access",
+            "Nobody can ever log in, even when both codes are right",
+            "The app asks for the PIN twice before checking",
+            "Nothing changes because `AND` and `OR` evaluate identically"
+          ],
+          "correct": 0,
+          "hint": "`AND` requires **both** conditions to be TRUE; `OR` succeeds if **at least one** is TRUE.",
+          "explanation": "`OR` returns `TRUE` when either side is `TRUE`, bypassing two-factor protection. Security gates require `AND`."
+        },
+        {
+          "kind": "reveal",
+          "required": true,
+          "title": "5. Real-World IT Bridge: Branch Order Matters!",
+          "prompt": "Why did we test `score >= 80` **before** `score >= 50` in the grading ladder above? What breaks if you swap those two lines?",
+          "button": "REVEAL THE TIER TRAP ›",
+          "body": "In an `IF / ELSE IF` chain, the computer stops at the **first** `TRUE` condition and skips the rest. If `score >= 50` comes first, a score of **95** matches `>= 50` immediately and gets `\"Pass\"` — the `>= 80` branch becomes **unreachable dead code**!"
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "title": "Smart Intersection Delivery",
+          "prompt": "Deliver the package cleanly in **both** cases! If the road ahead is blocked, turn right and drive 1 block South; if clear, drive 2 blocks East. **No clues** — factor out repeated steps for 100%!",
+          "cases": [
+            {
+              "label": "Road Blocked",
+              "gridSize": 4,
+              "depot": [
+                1,
+                1
+              ],
+              "startDir": 0,
+              "obstacles": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "targets": [
+                [
+                  1,
+                  2
+                ]
+              ],
+              "bag": 1
+            },
+            {
+              "label": "Road Clear",
+              "gridSize": 4,
+              "depot": [
+                1,
+                1
+              ],
+              "startDir": 0,
+              "obstacles": [],
+              "targets": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "bag": 1
+            }
+          ],
+          "optimalBlocks": 6,
+          "optimalStruct": "if_else",
+          "optimalNote": "100% Optimal! Placing `DELIVER package` once outside the `if / else` solves both routes in just 6 blocks!",
+          "optimizeHint": "Both routes pass! To hit 100%, move `DELIVER package` outside `if / else` so you only write it once (6 blocks total).",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if_else",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

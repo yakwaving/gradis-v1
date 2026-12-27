@@ -1679,3 +1679,103 @@ function openPrereqModal(title, pre) {
     `</div>`
   );
 }
+
+
+/* ---------- v2.6.27 Smart 48/52 Split (Flowchart, Pseudo, Exec) + Free-Space Left-Pane Results ---------- */
+(function _initV2627Layout() {
+  function applySmartSplit() {
+    const st = document.getElementById("st");
+    if (!st || !st.classList.contains("wide")) return;
+    if (typeof S === "undefined" || S.scr !== "q" || !S.run) return;
+    const q = typeof curQ === "function" ? curQ() : null;
+    if (!q || (typeof isPage === "function" && isPage(q))) return;
+
+    const qpg = document.querySelector("#app > :not(.out) .qpg");
+    if (!qpg) return;
+    const qpl = qpg.querySelector(":scope > .qpl");
+    const qpr = qpg.querySelector(":scope > .qpr");
+    if (!qpl || !qpr) return;
+
+    const isFlow = q.type === "flowchart";
+    const isCodeEd = q.type === "pseudo" || q.type === "exec";
+
+    if (isFlow || isCodeEd || qpg.classList.contains("qpg-split")) {
+      qpg.classList.add("qpg-4852");
+    }
+
+    /* 1. Flowchart: components + instructions on the left (48%), interactive diagram on the right (52%) */
+    if (isFlow) {
+      qpg.classList.add("qpg-flow");
+      const lbl = qpr.querySelector(":scope > .qpr-lbl");
+      if (lbl) lbl.textContent = "FLOWCHART DIAGRAM";
+      qpr.querySelectorAll('[data-fc-left="1"]').forEach(el => qpl.appendChild(el));
+    }
+
+    /* 2. Pseudo & Exec: examples, test results, trace on the left (48%), Brilliant coding panel on the right (52%) */
+    if (isCodeEd) {
+      qpg.classList.add("qpg-code");
+      const lbl = qpr.querySelector(":scope > .qpr-lbl");
+      if (lbl) lbl.textContent = q.type === "pseudo" ? "PSEUDOCODE EDITOR" : "CODE EDITOR";
+      qpr.querySelectorAll('[data-move-left="1"]').forEach(el => qpl.appendChild(el));
+    }
+
+    /* 3. Smart free-space detector: move feedback (.fb) & note widget to left pane whenever left pane has room */
+    const fbNodes = [...qpr.querySelectorAll(":scope > .fb, :scope > .qn-note, :scope > .qn-nadd")];
+    if (fbNodes.length && qpg.classList.contains("qpg-split")) {
+      if (isCodeEd || isFlow) {
+        fbNodes.forEach(el => qpl.appendChild(el));
+      } else {
+        const fbH = fbNodes.reduce((sum, el) => sum + el.offsetHeight + 10, 0);
+        const qplH = qpl.scrollHeight;
+        const qplAvail = qpl.clientHeight || 0;
+        const qprRestH = Math.max(0, qpr.scrollHeight - fbH);
+        const leftHasFreeSpace = (qplAvail > 0 && qplH + fbH <= qplAvail + 18) || (qplH + 40 < qprRestH);
+        if (leftHasFreeSpace) {
+          fbNodes.forEach(el => qpl.appendChild(el));
+        }
+      }
+    }
+  }
+
+  function install() {
+    if (typeof window.qLayoutMode === "function" && !window.qLayoutMode._v2627) {
+      const origLayout = window.qLayoutMode;
+      const wrappedLayout = function (q, R) {
+        if (q && (q.type === "flowchart" || q.type === "pseudo" || q.type === "exec")) {
+          return (R && R.lab) ? "lab" : "split";
+        }
+        return origLayout.apply(this, arguments);
+      };
+      wrappedLayout._v2627 = true;
+      window.qLayoutMode = wrappedLayout;
+    }
+
+    if (typeof window.renderQ === "function" && !window.renderQ._v2627) {
+      const origRenderQ = window.renderQ;
+      const wrappedRenderQ = function () {
+        const res = origRenderQ.apply(this, arguments);
+        applySmartSplit();
+        return res;
+      };
+      wrappedRenderQ._v2627 = true;
+      window.renderQ = wrappedRenderQ;
+    }
+
+    if (typeof window.render === "function" && !window.render._v2627) {
+      const origRender = window.render;
+      const wrappedRender = function () {
+        const res = origRender.apply(this, arguments);
+        applySmartSplit();
+        return res;
+      };
+      wrappedRender._v2627 = true;
+      window.render = wrappedRender;
+    }
+  }
+
+  install();
+  document.addEventListener("DOMContentLoaded", install);
+  window.addEventListener("load", install);
+  window.addEventListener("resize", () => requestAnimationFrame(applySmartSplit));
+  window._v2627ApplySmartSplit = applySmartSplit;
+})();

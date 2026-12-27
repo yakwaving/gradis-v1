@@ -816,19 +816,23 @@
 
   function _dlv2LostMarkup(n, W, H, lostDrop) {
     if (!lostDrop) return "";
-    const [lx, ly] = _dlv2Coords(n, [lostDrop.x, lostDrop.y]);
-    const pillW = 88, pillH = 22;
+    const [rawX, rawY] = _dlv2Coords(n, [lostDrop.x, lostDrop.y]);
+    const lx = Math.max(22, Math.min(W - 22, rawX));
+    const ly = Math.max(22, Math.min(H - 22, rawY));
+    const pillW = 92, pillH = 22;
     const px = Math.max(8, Math.min(W - pillW - 8, lx - pillW / 2));
-    const py = ly > 44 ? (ly - 42) : (ly + 20);
-    return `<g class="dlv2-lost-burst" transform="translate(${lx}, ${ly})">` +
-        `<circle class="dlv2-lost-ring" cx="0" cy="0" r="21" fill="#ef4444" opacity="0.22"/>` +
-        `<circle cx="0" cy="0" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2.4"/>` +
-        `<path d="M-5.5,-3 L0,-6 L5.5,-3 L5.5,3.4 L0,6.4 L-5.5,3.4 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.3" stroke-linejoin="round"/>` +
-        `<path d="M-5.5,-3 L0,0 L5.5,-3 M0,0 L0,6.4" fill="none" stroke="#fff" stroke-width="1.2"/>` +
-        `<path d="M-8,-8 L8,8" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>` +
+    const py = ly > H * 0.52 ? Math.max(8, ly - 40) : Math.min(H - pillH - 8, ly + 19);
+    return `<g transform="translate(${lx}, ${ly})">` +
+        `<g class="dlv2-lost-burst">` +
+          `<circle class="dlv2-lost-ring" cx="0" cy="0" r="19" fill="#ef4444" opacity="0.22"/>` +
+          `<circle cx="0" cy="0" r="13.5" fill="#fee2e2" stroke="#dc2626" stroke-width="2.3"/>` +
+          `<path d="M-5.2,-2.8 L0,-5.6 L5.2,-2.8 L5.2,3.2 L0,6 L-5.2,3.2 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2" stroke-linejoin="round"/>` +
+          `<path d="M-5.2,-2.8 L0,0 L5.2,-2.8 M0,0 L0,6" fill="none" stroke="#fff" stroke-width="1.15"/>` +
+          `<path d="M-7.8,-7.8 L7.8,7.8" stroke="#dc2626" stroke-width="2.3" stroke-linecap="round"/>` +
+        `</g>` +
       `</g>` +
       `<g class="dlv2-lost-pill">` +
-        `<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="11" fill="#dc2626" stroke="#fff" stroke-width="1.8"/>` +
+        `<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="11" fill="#dc2626" stroke="#fff" stroke-width="1.7"/>` +
         `<text x="${px + pillW / 2}" y="${py + 14.5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${_esc(lostDrop.label || "Package lost!")}</text>` +
       `</g>`;
   }
@@ -1528,32 +1532,48 @@
 
     const layout = an.hasTemp
       ? {
-          temp: { x: 142, y: 20,  w: 116, h: 86 },
-          a:    { x: 34,  y: 128, w: 132, h: 96 },
-          b:    { x: 234, y: 128, w: 132, h: 96 }
+          temp: { x: 146, y: 20,  w: 108, h: 86, inset: 14 },
+          a:    { x: 38,  y: 126, w: 124, h: 98, inset: 17 },
+          b:    { x: 238, y: 126, w: 124, h: 98, inset: 17 }
         }
       : {
-          a:    { x: 42,  y: 44,  w: 136, h: 116 },
-          b:    { x: 222, y: 44,  w: 136, h: 116 }
+          a:    { x: 46,  y: 40,  w: 128, h: 120, inset: 18 },
+          b:    { x: 226, y: 40,  w: 128, h: 120, inset: 18 }
         };
+
+    const traceCup = (ctx, x, y, w, h, inset) => {
+      const bx = x + inset;
+      const bw = w - inset * 2;
+      const br = 12;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 4);
+      ctx.quadraticCurveTo(x, y, x + 5, y);
+      ctx.lineTo(x + w - 5, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + 4);
+      ctx.lineTo(bx + bw, y + h - br);
+      ctx.quadraticCurveTo(bx + bw, y + h, bx + bw - br, y + h);
+      ctx.lineTo(bx + br, y + h);
+      ctx.quadraticCurveTo(bx, y + h, bx, y + h - br);
+      ctx.closePath();
+    };
 
     const drawCard = (key, isTemp) => {
       const box = layout[key];
       const sl = an.slots[key];
       const isLost = !!(an.lost && an.lost.cup === key);
       const sx = sl.shake > 0 ? Math.sin(sl.shake * 28) * 5 * sl.shake : 0;
-      const x = box.x + sx, y = box.y, w = box.w, h = box.h, r = 15;
+      const x = box.x + sx, y = box.y, w = box.w, h = box.h, inset = box.inset;
 
-      /* 1. Gradis 3D Hard Depth Extrusion */
+      /* 1. Gradis 3D Hard Depth Extrusion following the exact tapered cup shape */
       const depthCol = isLost ? (isDark ? "#7f1d1d" : "#fca5a5") : (isDark ? "#0a0f1f" : "#9db3df");
       for (let d = 5; d >= 1; d--) {
-        _rrect(ctx, x + d, y + d, w, h, r);
+        traceCup(ctx, x + d, y + d, w, h, inset);
         ctx.fillStyle = depthCol;
         ctx.fill();
       }
 
-      /* 2. Card Base Surface */
-      _rrect(ctx, x, y, w, h, r);
+      /* 2. Cup Glass Body */
+      traceCup(ctx, x, y, w, h, inset);
       ctx.fillStyle = isLost
         ? (isDark ? "#3d1f21" : "#fff5f5")
         : (isTemp && sl.level < 0.02
@@ -1561,38 +1581,38 @@
             : (isDark ? "#1e294a" : "#ffffff"));
       ctx.fill();
 
-      /* 3. Clipped Liquid Inside Card */
+      /* 3. Clipped Animated Liquid Inside Tapered Cup */
       if (sl.level > 0.01 && sl.col) {
         ctx.save();
-        _rrect(ctx, x + 2, y + 2, w - 4, h - 4, r - 2);
+        traceCup(ctx, x + 1.5, y + 1.5, w - 3, h - 3, Math.max(4, inset - 1));
         ctx.clip();
 
         const fillH = sl.level * (h * 0.78);
         const topY = y + h - fillH;
         const amp = reduced ? 0 : (1.8 + sl.slosh * 5.2);
 
-        /* Back wave layer for liquid depth */
+        /* Back depth wave */
         ctx.beginPath();
-        ctx.moveTo(x, y + h);
-        for (let px = 0; px <= w; px += 4) {
+        ctx.moveTo(x - 6, y + h + 2);
+        for (let px = 0; px <= w + 12; px += 4) {
           const wy = topY - 2 + Math.sin((px / w) * Math.PI * 2.2 - an.phase * 1.1 + 1.4) * (amp * 0.8);
-          ctx.lineTo(x + px, wy);
+          ctx.lineTo(x - 6 + px, wy);
         }
-        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x + w + 6, y + h + 2);
         ctx.closePath();
         ctx.fillStyle = sl.col.dark;
         ctx.globalAlpha = 0.34;
         ctx.fill();
         ctx.globalAlpha = 1;
 
-        /* Main liquid body with vertical depth gradient */
+        /* Primary liquid body with vertical gradient */
         ctx.beginPath();
-        ctx.moveTo(x, y + h);
-        for (let px = 0; px <= w; px += 4) {
+        ctx.moveTo(x - 6, y + h + 2);
+        for (let px = 0; px <= w + 12; px += 4) {
           const wy = topY + Math.sin((px / w) * Math.PI * 2.1 + an.phase) * amp;
-          ctx.lineTo(x + px, wy);
+          ctx.lineTo(x - 6 + px, wy);
         }
-        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x + w + 6, y + h + 2);
         ctx.closePath();
         const grad = ctx.createLinearGradient(0, topY, 0, y + h);
         grad.addColorStop(0, sl.col.hi);
@@ -1601,59 +1621,73 @@
         ctx.fillStyle = grad;
         ctx.fill();
 
-        /* Crisp surface highlight line */
+        /* Crisp white meniscus wave highlight */
         ctx.beginPath();
-        for (let px = 0; px <= w; px += 4) {
+        for (let px = 0; px <= w + 12; px += 4) {
           const wy = topY + Math.sin((px / w) * Math.PI * 2.1 + an.phase) * amp;
-          if (px === 0) ctx.moveTo(x + px, wy + 1);
-          else ctx.lineTo(x + px, wy + 1);
+          if (px === 0) ctx.moveTo(x - 6 + px, wy + 1);
+          else ctx.lineTo(x - 6 + px, wy + 1);
         }
-        ctx.strokeStyle = "rgba(255,255,255,0.58)";
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        /* Subtle vertical card glass highlight on left */
+        /* Sloped glass reflection streak along left cup wall */
+        ctx.beginPath();
+        ctx.moveTo(x + 11, y + 14);
+        ctx.lineTo(x + 17, y + 14);
+        ctx.lineTo(x + inset + 12, y + h - 10);
+        ctx.lineTo(x + inset + 6, y + h - 10);
+        ctx.closePath();
         ctx.fillStyle = "rgba(255,255,255,0.22)";
-        _rrect(ctx, x + 9, Math.max(y + 10, topY + 8), 6, Math.max(10, y + h - Math.max(y + 10, topY + 8) - 10), 3);
         ctx.fill();
 
         ctx.restore();
       }
 
-      /* 4. Crisp Card Outline */
+      /* 4. Crisp Cup Outline */
       ctx.save();
-      _rrect(ctx, x, y, w, h, r);
+      traceCup(ctx, x, y, w, h, inset);
       if (isTemp && sl.level < 0.02 && !isLost) ctx.setLineDash([6, 4]);
       ctx.strokeStyle = isLost ? "#dc2626" : (isDark ? "#6b98ff" : "#1c2a5e");
       ctx.lineWidth = 2.6;
+      ctx.lineJoin = "round";
       ctx.stroke();
       ctx.restore();
 
-      /* 5. Top Variable Label Pill inside Card */
+      /* 5. Clean Rounded Cup Rim Lip at Top */
+      _rrect(ctx, x - 4, y - 3, w + 8, 8.5, 4.25);
+      ctx.fillStyle = isLost ? "#fee2e2" : (isDark ? "#283866" : "#eef3ff");
+      ctx.fill();
+      ctx.strokeStyle = isLost ? "#dc2626" : (isDark ? "#6b98ff" : "#1c2a5e");
+      ctx.lineWidth = 2.3;
+      ctx.stroke();
+
+      /* 6. Variable Name Pill Centered Below Rim */
       const lbl = an.labels[key] || key;
-      ctx.font = "800 11px 'DM Sans', system-ui, sans-serif";
+      ctx.font = "800 10.5px 'DM Sans', system-ui, sans-serif";
       const tw = ctx.measureText(lbl).width;
-      const pw = tw + 14, ph = 20, px = x + 9, py = y + 8;
-      _rrect(ctx, px, py, pw, ph, 7);
-      ctx.fillStyle = isLost ? "#fee2e2" : (isDark ? "rgba(17,23,42,0.84)" : "rgba(255,255,255,0.92)");
+      const pw = tw + 12, ph = 18, px = x + w / 2 - pw / 2, py = y + 11;
+      _rrect(ctx, px, py, pw, ph, 6);
+      ctx.fillStyle = isLost ? "#fee2e2" : (isDark ? "rgba(17,23,42,0.88)" : "rgba(255,255,255,0.94)");
       ctx.fill();
       ctx.strokeStyle = isLost ? "#dc2626" : (isDark ? "#3b4b75" : "#cbd5e1");
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.1;
       ctx.stroke();
       ctx.fillStyle = isLost ? "#991b1b" : (isDark ? "#eef3ff" : "#1c2a5e");
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText(lbl, px + 7, py + ph / 2 + 0.5);
-
-      /* 6. Value Readout Inside Liquid / Empty Card */
-      const hasLiq = sl.level > 0.25 && sl.val;
-      const valTxt = sl.val ? String(sl.val) : "EMPTY";
-      ctx.font = hasLiq ? "800 15px 'DM Sans', system-ui, sans-serif" : "800 12px 'DM Sans', system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const vy = y + h * 0.65;
+      ctx.fillText(lbl, px + pw / 2, py + ph / 2 + 0.5);
+
+      /* 7. Value Readout Inside Cup Liquid */
+      const hasLiq = sl.level > 0.25 && sl.val;
+      const valTxt = sl.val ? String(sl.val) : "EMPTY";
+      ctx.font = hasLiq ? "800 14.5px 'DM Sans', system-ui, sans-serif" : "800 11.5px 'DM Sans', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const vy = y + h * 0.67;
       if (hasLiq) {
-        ctx.fillStyle = "rgba(20, 29, 61, 0.35)";
+        ctx.fillStyle = "rgba(20, 29, 61, 0.36)";
         ctx.fillText(valTxt, x + w / 2, vy + 1.5);
         ctx.fillStyle = "#ffffff";
         ctx.fillText(valTxt, x + w / 2, vy);
@@ -1662,11 +1696,11 @@
         ctx.fillText(valTxt, x + w / 2, vy);
       }
 
-      /* 7. DATA LOST! Red Pop Pill */
+      /* 8. DATA LOST! Red Pop Pill */
       if (isLost) {
         const bw = 90, bh = 22;
         const bx = Math.max(6, Math.min(W - bw - 6, x + w / 2 - bw / 2));
-        const by = Math.max(4, y - 13);
+        const by = Math.max(3, y - 16);
         _rrect(ctx, bx, by, bw, bh, 11);
         ctx.fillStyle = "#dc2626";
         ctx.fill();
@@ -1854,7 +1888,7 @@
     return `<div class="dlv2-grid cup-grid">` +
       `<div class="dlv2-col-map">` +
         `<div class="dlv2-map-card">` +
-          `<div class="dlv2-mbar"><span class="dlv2-district">${hasTemp ? "3 MEMORY CARDS" : "2 MEMORY CARDS"}</span><span class="blk-cnt-txt" data-cup-status>${cur.lost ? "Overwritten!" : (st.done ? "Complete" : "Live State")}</span></div>` +
+          `<div class="dlv2-mbar"><span class="dlv2-district">${hasTemp ? "3 CUPS (WITH TEMP)" : "2 CUPS"}</span><span class="blk-cnt-txt" data-cup-status>${cur.lost ? "Overwritten!" : (st.done ? "Complete" : "Live State")}</span></div>` +
           `<div class="cup-stage"><canvas class="cup-canvas" id="cup-cv-${pi}" width="400" height="${hasTemp ? 242 : 196}" aria-label="Variable memory cards with liquid"></canvas></div>` +
           `<div class="cup-mboxes" data-cup-mboxes>${_cupMboxesHtml(p, cur)}</div>` +
         `</div>` +
@@ -1925,7 +1959,7 @@
     return `<div class="card br-beat br-mrg${isMerged ? " is-merged" : ""}" data-br-beat="${pi}">` +
       `<div class="br-bhd"><span class="br-btag t">VISUAL UPGRADE</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}${st.done ? `<span class="br-done-pill">${_BSVG.check}<span>Folded</span></span>` : ""}</div>` +
       (p.prompt ? `<div class="br-btxt">${_md(p.prompt)}</div>` : "") +
-      `<div class="mrg-deck-stage${isMerged ? " is-merged" : ""}">` +
+      `<div class="mrg-deck-stage${isMerged ? " is-merged" : ""}" style="--mrg-n:${count}">` +
         encloserHtml +
         `<div class="mrg-cards-layer">${cardsHtml}</div>` +
       `</div>` +
@@ -2171,9 +2205,18 @@
     `</div>`;
   }
 
-  /* ---------- Inline Micro-Check Beat ---------- */
+  /* ---------- Inline Micro-Check Beat (Randomized Options per Session) ---------- */
+  function _chkShuffle(len) {
+    const arr = Array.from({ length: len }, (_, i) => i);
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
   function _renderCheck(p, pi, br) {
-    const st = br.checks[pi] || { pick: null, val: "", ok: false, tries: 0 };
+    const st = br.checks[pi] || (br.checks[pi] = { pick: null, val: "", ok: false, tries: 0, order: null });
     let inputHtml = "";
     if (p.checkType === "numeric") {
       const cls = st.tries ? (st.ok ? " ok" : " bad") : "";
@@ -2183,14 +2226,19 @@
       `</div>`;
     } else {
       const opts = Array.isArray(p.options) ? p.options : ["True", "False"];
-      inputHtml = `<div class="br-opts">${opts.map((o, oi) => {
-        const picked = st.pick === oi;
+      const isTF = opts.length === 2 && String(opts[0]).trim().toLowerCase() === "true" && String(opts[1]).trim().toLowerCase() === "false";
+      if (!Array.isArray(st.order) || st.order.length !== opts.length) {
+        st.order = isTF ? [0, 1] : _chkShuffle(opts.length);
+      }
+      inputHtml = `<div class="br-opts">${st.order.map((origIdx, dispIdx) => {
+        const o = opts[origIdx];
+        const picked = st.pick === origIdx;
         let cls = "";
-        if (st.ok && oi === p.correct) cls = " ok";
+        if (st.ok && origIdx === p.correct) cls = " ok";
         else if (picked && !st.ok && st.tries > 0) cls = " bad";
         else if (picked) cls = " sel";
-        return `<button type="button" class="br-opt${cls}" data-a="br:chkopt:${pi}:${oi}" ${st.ok ? "disabled" : ""}>` +
-          `<span class="br-ok">${"ABCD"[oi] || (oi + 1)}</span><span>${_md(o)}</span>` +
+        return `<button type="button" class="br-opt${cls}" data-a="br:chkopt:${pi}:${origIdx}" ${st.ok ? "disabled" : ""}>` +
+          `<span class="br-ok">${"ABCDEF"[dispIdx] || (dispIdx + 1)}</span><span>${_md(o)}</span>` +
         `</button>`;
       }).join("")}</div>`;
     }

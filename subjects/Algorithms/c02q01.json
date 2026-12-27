@@ -1,0 +1,151 @@
+{
+  "title": "Chapter 2 Quiz 1: Branching & Boolean Logic",
+  "description": "IF / ELSE IF / ELSE chains, Boolean gates (AND, OR, NOT), and dead-branch bugs.",
+  "chapter": "Chapter 2",
+  "level": "Control Flow",
+  "kind": "quiz",
+  "difficulty": "easy",
+  "totalTime": 420,
+  "timerType": "wholeQuiz",
+  "confidence": true,
+  "tags": [
+    "IF / ELSE",
+    "Boolean Logic",
+    "Branching"
+  ],
+  "instructions": [
+    "Trace every condition carefully from top to bottom.",
+    "Question 6 runs live pseudocode tests — press RUN TESTS to verify."
+  ],
+  "questions": [
+    {
+      "id": "alg-c02-q01-1",
+      "type": "single",
+      "marks": 2,
+      "question": "Trace this **shipping fee** ladder when `order ← 4500`:\n```pseudo\nIF order >= 10000 THEN\n  fee ← 0\nELSE IF order >= 3000 THEN\n  fee ← 500\nELSE\n  fee ← 1500\nEND IF\n```\nWhat value is stored in `fee`?",
+      "options": [
+        "500",
+        "0",
+        "1500",
+        "4500"
+      ],
+      "correct": 0,
+      "explanation": "`4500 >= 10000` is FALSE, so it checks `4500 >= 3000` (TRUE) and sets `fee ← 500`, skipping the `ELSE` branch."
+    },
+    {
+      "id": "alg-c02-q01-2",
+      "type": "matching",
+      "marks": 4,
+      "question": "Match each Boolean expression to the exact condition when it evaluates to **TRUE**.",
+      "left": [
+        "`A AND B`",
+        "`A OR B`",
+        "`NOT A`",
+        "`x >= 10 AND x <= 20`"
+      ],
+      "right": [
+        "Both A and B are TRUE",
+        "At least one of A or B is TRUE",
+        "A is FALSE",
+        "x lies between 10 and 20 (inclusive)"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "explanation": "`AND` requires both TRUE; `OR` requires at least one TRUE; `NOT` flips truth values; combining two comparisons checks an inclusive range."
+    },
+    {
+      "id": "alg-c02-q01-3",
+      "type": "bugline",
+      "marks": 2,
+      "language": "Pseudocode",
+      "question": "This grade script should award `\"Distinction\"` for scores `>= 80` and `\"Pass\"` for scores `>= 50`, but a student who scores **92** only gets `\"Pass\"`! Tap the **one line** whose broad condition swallows the Distinction tier.",
+      "code": "IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE IF score >= 80 THEN\n  grade ← \"Distinction\"\nELSE\n  grade ← \"Fail\"\nEND IF",
+      "bugs": [
+        1
+      ],
+      "hint": "Which line matches `92` first before line 3 ever gets checked?",
+      "explanation": "Line 1 checks `score >= 50` too early! Because `92 >= 50` is TRUE, the chain stops immediately and line 3 (`score >= 80`) is unreachable."
+    },
+    {
+      "id": "alg-c02-q01-4",
+      "type": "code",
+      "marks": 3,
+      "language": "Pseudocode",
+      "question": "Complete this ATM withdrawal check so money is deducted only when `balance` covers `amount`.",
+      "code": "IF balance {{1}} amount THEN\n  {{2}} ← balance - amount\n{{3}}\n  DISPLAY(\"Insufficient funds\")\nEND IF",
+      "blocks": [
+        ">=",
+        "balance",
+        "ELSE",
+        "<",
+        "amount"
+      ],
+      "answers": [
+        ">=",
+        "balance",
+        "ELSE"
+      ],
+      "explanation": "Use `>=` so withdrawing the exact balance is allowed, update `balance`, and use `ELSE` for the declined path."
+    },
+    {
+      "id": "alg-c02-q01-5",
+      "type": "truefalse",
+      "marks": 1,
+      "question": "In an `IF / ELSE IF / ELSE` chain, once one condition evaluates to **TRUE**, the remaining `ELSE IF` and `ELSE` branches are completely skipped.",
+      "correct": true,
+      "explanation": "True. An `IF / ELSE IF / ELSE` chain is mutually exclusive — at most one branch executes."
+    },
+    {
+      "id": "alg-c02-q01-6",
+      "type": "pseudo",
+      "marks": 3,
+      "question": "Write `FUNCTION maxOfTwo(a, b)` that returns the larger of `a` and `b` using an `IF / ELSE` decision.",
+      "fn": "maxOfTwo",
+      "starter": "FUNCTION maxOfTwo(a, b)\n  // Return a if a >= b, otherwise return b\n  \nEND FUNCTION",
+      "solution": "FUNCTION maxOfTwo(a, b)\n  IF a >= b THEN\n    RETURN a\n  ELSE\n    RETURN b\n  END IF\nEND FUNCTION",
+      "tests": [
+        {
+          "label": "maxOfTwo(12, 7)",
+          "args": [
+            12,
+            7
+          ],
+          "expected": 12
+        },
+        {
+          "label": "maxOfTwo(-4, 3)",
+          "args": [
+            -4,
+            3
+          ],
+          "expected": 3
+        },
+        {
+          "label": "maxOfTwo(5, 5)",
+          "args": [
+            5,
+            5
+          ],
+          "expected": 5
+        }
+      ],
+      "explanation": "Compare `a >= b`; return `a` in the `THEN` branch and `b` in the `ELSE` branch."
+    }
+  ]
+}
