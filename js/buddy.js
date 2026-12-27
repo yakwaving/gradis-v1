@@ -1403,7 +1403,7 @@ function syncBuddyUnlocks(opts) {
   if (b.focus >= 1 || quizzes >= 15) set.add("clock");
   if (b.focus >= 3 || trophies >= 3 || sk.best >= 7) set.add("cat");
   const lessonsMap = typeof loadLessons === "function" ? loadLessons() : {};
-  const hasAlgoLesson = Object.keys(lessonsMap).some(k => /^Algorithms\|/i.test(k) || /c01l0/i.test(k));
+  const hasAlgoLesson = Object.keys(lessonsMap).some(k => /^Algorithms[\/|]/i.test(k) || (lessonsMap[k] && /^Algorithms$/i.test(lessonsMap[k].s || "")));
   if (hasAlgoLesson) {
     if (!set.has("coder")) b.coderJustUnlocked = true;
     set.add("coder");

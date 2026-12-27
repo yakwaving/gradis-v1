@@ -31,7 +31,7 @@ function normQuiz(raw,name,file){
   const flat=[];(raw.questions||[]).forEach(q=>{if(q&&q.type==="structured"&&Array.isArray(q.parts)&&q.parts.length&&q.parts.every(p=>p&&p.type)){const sid=q.id||("s"+(flat.length+1)),ps=Array.isArray(q.parts)?q.parts:[];
     if(!q.question||!ps.length){S.warn++;console.warn(qz.qid,"structured question needs question and parts");return}
     ps.forEach((p,pi)=>{const lab=p.label||String.fromCharCode(97+pi);flat.push(Object.assign({},p,{id:sid+"."+lab,stem:q.question,sfig:{table:q.table,code:q.code,language:q.language,diagram:q.diagram,diagramType:q.diagramType,image:q.image},sid,pi,pn:ps.length,label:"Part ("+lab+")",calculator:p.calculator!=null?p.calculator:q.calculator,keep:q.keep,studyOnly:q.studyOnly,examOnly:q.examOnly}))})}else flat.push(q)});
-  const real=[],tch=[];flat.forEach(q=>{if(q&&q.type==="teach"){const t=normTeach(q,qz.qid,tch.length);if(t){t.at=real.length+1;tch.push(t)}else S.warn++}else real.push(q)});
+  const real=[],tch=[];flat.forEach(q=>{if(q&&q.type==="teach"){const t=normTeach(q,qz.qid,tch.length,qz.title);if(t){t.at=real.length+1;tch.push(t)}else S.warn++}else real.push(q)});
   const before=real.length;qz.teach=tch;
   qz.questions=real.map((q,i)=>normQ(q,i,qz.qid)).filter(Boolean);
   S.warn+=before-qz.questions.length;
@@ -205,6 +205,16 @@ function subjectStats(sub) {
   const name = sub.name || sub.n;
   const subHist = hist.filter(h => (h.sub || h.s || h.subject) === name);
   const doneFiles = new Set(subHist.map(h => h.file || h.quiz || (h.q && h.q.split("/").pop())).filter(Boolean));
+  if (typeof loadLessons === "function") {
+    const lmap = loadLessons();
+    Object.keys(lmap).forEach(qid => {
+      const rec = lmap[qid];
+      if ((rec && rec.s === name) || qid.startsWith(name + "/")) {
+        const stem = qid.split("/").pop();
+        if (stem) doneFiles.add(stem);
+      }
+    });
+  }
   const total = sub.loaded
     ? (sub.quizzes || []).length
     : (sub.quizCount != null ? sub.quizCount : sub.fileCount);

@@ -7,13 +7,14 @@ function normSummary(raw,name,file){
  const blocks=Array.isArray(raw.blocks)?raw.blocks:[];
  const ok=b=>b&&b.kind!=="text"&&SBK[b.kind]&&(typeof b.body==="string"||(Array.isArray(b.items)&&b.items.length));
  if(!raw.title||!blocks.length||!blocks.every(ok)){console.warn(name+"/"+file,"summary needs a title and blocks (kind + body or items); kinds:",Object.keys(SBK).join(", "));return null}
- return{summary:true,id:name+"/"+file,title:String(raw.title),intro:raw.intro||"",builds:raw.builds||"",chapter:raw.chapter||"",at:Math.max(1,parseInt(raw.at)||1),blocks}}
+ return{summary:true,id:name+"/"+file,title:String(ttl),intro:raw.intro||"",builds:raw.builds||"",chapter:raw.chapter||"",at:Math.max(1,parseInt(raw.at)||1),blocks}}
 /* Lesson pages ("teach") sit inside a quiz's question list, between the questions they prepare. They are taken out of the list when the quiz is loaded
    (see normQuiz) and put back by runQuiz in Study mode only. Parts, in order: a block (remember, formula, dont, hint, format, example, text),
    { kind:"steps", items:[{say}] } revealed one step at a time, { kind:"flow", flow:{...} } an animated example (same format as q.flow). */
-function normTeach(raw,qid,n){
+function normTeach(raw,qid,n,fallbackTitle){
  const parts=Array.isArray(raw.parts)?raw.parts:Array.isArray(raw.blocks)?raw.blocks:[],bad=[];let flows=0;
- if(!raw.title)bad.push("needs a title");if(!parts.length)bad.push("needs parts");
+ const ttl=raw.title||fallbackTitle||(parts[0]&&parts[0].title)||"Interactive Lesson";
+ if(!parts.length)bad.push("needs parts");
  parts.forEach((p,i)=>{if(!p||typeof p!=="object"){bad.push("part "+(i+1)+" is empty");return}
   if(p.kind==="steps"){if(!Array.isArray(p.items)||!p.items.length||p.items.some(x=>!x||typeof x.say!=="string"))bad.push("steps needs items, each with say")}
   else if(p.kind==="flow"){flows++;const m=p.flow?(typeof flowCheck==="function"?flowCheck(p.flow):null):"flow part needs a flow";if(m)bad.push("flow: "+m)}

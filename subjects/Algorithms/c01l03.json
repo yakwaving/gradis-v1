@@ -75,7 +75,8 @@
           "hint": "Track both boxes line by line: after line 3, points = 7. Now compute line 4 (`bonus`), then line 5 (`points`).",
           "explanation": "Line 1–2: `points=4, bonus=3`. Line 3: `points = 4+3 = 7`. Line 4: `bonus = 7*2 = 14`. Line 5: `points = 14-5 = 9`."
         }
-      ]
+      ],
+      "title": "Reading Like a Computer (Dry-Run Tracing)"
     }
   ]
 }

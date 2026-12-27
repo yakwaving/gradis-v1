@@ -1250,11 +1250,6 @@
   /* ---------- Explorer Widgets ---------- */
   function _initExplore(p) {
     const w = p.widget || "complexity";
-    if (w === "cupswap") {
-      if (p.mode === "break") st.done = !!st.lost;
-      else st.done = (st.a === st.initB && st.b === st.initA);
-      return;
-    }
     if (w === "delivery") {
       return { sc: 0, step: 0, playing: false, seenSc: {}, done: false };
     }
@@ -1307,6 +1302,11 @@
 
   function _evalExploreDone(p, st) {
     const w = p.widget || "complexity";
+    if (w === "cupswap") {
+      if (p.mode === "break") st.done = !!st.lost;
+      else st.done = (st.a === st.initB && st.b === st.initA);
+      return;
+    }
     if (w === "delivery") {
       const tr = _dlvBuildTrace(p, st.sc || 0);
       if (st.step >= tr.steps.length - 1) {

@@ -94,7 +94,8 @@
           "title": "The Golden Rule of State",
           "body": "A **variable** is a named box in computer memory holding one value at a time.\n• Updating a box (`x ← 9`) **overwrites** what was there before.\n• To **swap** two boxes (`A` and `B`), always park one value in a spare box first: `temp ← A`, then `A ← B`, then `B ← temp`."
         }
-      ]
+      ],
+      "title": "Memory Boxes & The Two-Cup Swap"
     }
   ]
 }
