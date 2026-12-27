@@ -13690,3 +13690,58 @@ button.segs-btn {
 :root[data-theme="dark"] .cm-ment.is-adm{background:#123d39;color:#7ae7d6}
 :root[data-theme="dark"] .cm-xbtn.thank{background:#47370f;border-color:#9e7715;color:#ffdf78}
 :root[data-theme="dark"] .cm-msg.mine .cm-bub{background:var(--blu);color:#fff}
+
+
+/* ==========================================================================
+   v2.6.22 - Compact Sidebar Account Profile Banner (with Streak & Combo)
+   ========================================================================== */
+#st.wide #sbar .sbt{margin-top:auto;padding-top:8px;display:block}
+.sb-prof{background:#fff;border-radius:16px;padding:10px;box-shadow:0 3px 0 var(--sh);border:1.5px solid #d9e2f8;display:flex;flex-direction:column;gap:8px}
+.sb-ptop{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;padding:2px 2px;text-align:left;cursor:pointer;color:var(--navy);border-radius:10px}
+.sb-ptop:hover{background:#f3f6ff}
+.sb-pav{width:34px;height:34px;border-radius:11px;background:#e3ebff;color:var(--navy);font:800 15px 'DM Sans',sans-serif;display:grid;place-items:center;flex:none}
+.sb-pav svg{width:19px;height:19px}
+.sb-pav.on{background:var(--blu);color:#fff}
+.sb-pav.adm{background:var(--navy);color:var(--y)}
+.sb-pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sb-pinfo b{font:800 13px/1.15 'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-pinfo small{font:600 11px/1.2 'DM Sans',sans-serif;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-padm{font-style:normal;font:800 8.5px/1 'DM Sans',sans-serif;letter-spacing:.06em;padding:2px 5px;border-radius:5px;background:var(--y);color:var(--navy);flex:none}
+.sb-parr{font:800 18px/1 'DM Sans',sans-serif;color:var(--ink2);opacity:.7;padding-right:2px}
+.sb-pstats{display:flex;align-items:center;gap:4px;width:100%;border:0;border-radius:11px;background:#f3f6ff;padding:7px 6px;cursor:pointer;color:var(--navy);transition:background .12s}
+.sb-pstats:hover{background:#e7eeff}
+.sb-pst{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px}
+.sb-pst .fx{width:17px;height:17px;flex:none}
+.sb-pst b{font:800 14.5px/1 'DM Sans',sans-serif}
+.sb-pst small{font:800 9px/1 'DM Sans',sans-serif;letter-spacing:.05em;color:var(--ink2)}
+.sb-pst.lit small{color:#115e53}
+.sb-pst.ice small{color:#145980}
+.sb-pst.warn small{color:#8a4500}
+.sb-psep{width:1.5px;height:18px;background:#d5def5;flex:none}
+
+:root[data-theme="dark"] .sb-prof{background:#182342;border-color:#2b3b68;box-shadow:0 3px 0 #0a0f1f}
+:root[data-theme="dark"] .sb-ptop{color:#eef3ff}
+:root[data-theme="dark"] .sb-ptop:hover{background:#212f57}
+:root[data-theme="dark"] .sb-pav{background:#22315a;color:#eef3ff}
+:root[data-theme="dark"] .sb-pav.adm{background:#0f1730;color:var(--y)}
+:root[data-theme="dark"] .sb-padm{background:var(--y);color:#141d3d}
+:root[data-theme="dark"] .sb-pstats{background:#1f2e56;color:#eef3ff}
+:root[data-theme="dark"] .sb-pstats:hover{background:#27396a}
+:root[data-theme="dark"] .sb-psep{background:#304275}
+:root[data-theme="dark"] .sb-pst.lit small{color:#8cf0df}
+:root[data-theme="dark"] .sb-pst.ice small{color:#8cd4ff}
+:root[data-theme="dark"] .sb-pst.warn small{color:#ffd38c}
+
+
+/* ==========================================================================
+   v2.6.23 - Community Mobile Polish (Sub-tabs, Textarea & Header Spacing)
+   ========================================================================== */
+.cm-tab{padding:0 6px;white-space:nowrap}
+.cm-tab em{flex:0 0 auto;min-width:20px;text-align:center}
+.cm-ta{font-size:14.5px;min-height:84px}
+@media (max-width:520px){
+  .cm-tabs{grid-template-columns:1fr .88fr 1.24fr;padding:0 12px 10px;gap:6px}
+  .cm-tab{font-size:11.5px;letter-spacing:.01em;gap:5px;padding:0 6px;height:40px}
+  .cm-tab em{font-size:10.5px;padding:2px 6px}
+  .cm-id-pill{max-width:112px;padding:0 10px;font-size:11.5px}
+}

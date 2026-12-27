@@ -436,7 +436,7 @@
           `<div class="cm-pc-hd"><span class="chip y cm-adm-chip">ADMIN POST</span><small>Tip: type <b>@</b> to mention a user dynamically</small></div>` +
           `<div class="cm-comp-wrap">` +
             `<div class="cm-mpick" hidden></div>` +
-            `<textarea class="fld cm-ta" id="cm-ann-in" rows="3" maxlength="2000" data-cm-mention="announce" placeholder="Share an update, release note, or thank a contributor with @…">${esc(COMM.drafts.announce || "")}</textarea>` +
+            `<textarea class="fld cm-ta" id="cm-ann-in" rows="3" maxlength="2000" data-cm-mention="announce" placeholder="Share an update or thank a user with @…">${esc(COMM.drafts.announce || "")}</textarea>` +
           `</div>` +
           `<div class="cm-pc-acts">` +
             `<button type="button" class="cm-at-btn" data-a="comm:at:announce">@ Mention</button>` +
@@ -668,7 +668,7 @@
     }, 0);
 
     return `<div class="scr">` +
-      `${topBar("community", `<div class="sub-hdr-acts">${idPill}<button type="button" class="iconb" data-a="comm:reload" aria-label="Refresh community" title="Refresh">↻</button></div>`)}` +
+      `${topBar("community", `<div class="sub-hdr-acts">${idPill}<button type="button" class="iconb" data-a="comm:reload" aria-label="Refresh community" title="Refresh"><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>`)}` +
       subTabs +
       `<div class="body cm-body${COMM.subtab === "chat" ? " is-chat" : ""}" id="cm-pane">${_commInnerHtml()}</div>` +
       `${navHtml()}` +
