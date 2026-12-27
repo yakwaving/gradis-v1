@@ -14229,6 +14229,13 @@ button.segs-btn {
 }
 
 /* ---------- 6. Gradis-Styled Code-Block Two-Cup Swap ---------- */
+.cup-canvas {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  margin: 0 auto;
+}
 .cup-grid .cup-stage {
   border: 0;
   border-radius: 0;

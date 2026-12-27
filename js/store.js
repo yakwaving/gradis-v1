@@ -1,7 +1,7 @@
 /* Data: subjects and quizzes are loaded from subjects-manifest.json and subjects/<Subject>/<quiz>.json */
 const DATA={},IMGS={},SUBJ=[],SUBS=SUBJ,ALL_SUBS=[],ARCHIVED_SUBS=[];
 let HIST=[];
-let S={scr:"home",dash:"day",from:"home",q:"",flt:"all",subj:null,quiz:null,mode:"study",mark:"overall",run:null,tab:"home",warn:0,chTab:{}};
+let S={scr:"home",dash:"day",from:"home",q:"",flt:"all",subj:null,quiz:null,mode:"exam",mark:"overall",run:null,tab:"home",warn:0,chTab:{}};
 const K_RES="gradis.v1.results",K_RUN="gradis.v1.run",K_STUDY="gradis.v1.study",K_LESSONS="gradis.v1.lessons",K_SHOW_ARCH="gradis.v1.showArchived";
 const PAL=[["#5b8cff","#3a5fc4"],["#2fb5a3","#1d8174"],["#ff7a59","#c4492b"],["#ffcb3d","#c98a00"],["#4cc46a","#2e8f48"],["#c58bff","#8f56d6"],["#2fa8e0","#1d79a8"],["#ff9f43","#c4701c"],["#ff6fa5","#c43d73"],["#6c7bd6","#4553a8"]];
 const SV=(p)=>`<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;

@@ -1297,7 +1297,14 @@
   }
 
 
-  /* ---------- Gradis-Styled Code-Block Two-Cup Variable Swap (v2.6.24) ---------- */
+  /* ---------- Canvas Card-With-Depth & Liquid Two-Cup Swap (v2.6.25b) ---------- */
+  const _cupAnims = {};
+  let _cupRaf = null;
+
+  function _cupStopAnim() {
+    if (_cupRaf) { cancelAnimationFrame(_cupRaf); _cupRaf = null; }
+  }
+
   function _cupColor(val) {
     if (!val) return null;
     const s = String(val).toLowerCase();
@@ -1356,7 +1363,6 @@
         break;
       }
 
-      /* In computer memory, assignment COPIES srcVal into dst, destroying dstPrev if dstPrev wasn't backed up elsewhere */
       const otherKeys = ["a", "b", "temp"].filter(k => k !== blk.to && (k !== "temp" || hasTemp));
       const backedUp = dstPrev != null && otherKeys.some(k => state[k] === dstPrev);
 
@@ -1364,7 +1370,7 @@
         lost = dstPrev;
         state[blk.to] = srcVal;
         if (hasTemp && blk.from === "temp") state.temp = null;
-        badMsg = `Data lost forever! Before line ${i + 1} ran, **${dstName}** held **${dstPrev}** and **${srcName}** held **${srcVal}**. Because a variable can only store **one value at a time**, running \`POUR ${srcName} → ${dstName}\` overwrote **${dstName}** with **${srcVal}** — permanently erasing **${dstPrev}**. There is no Undo in computer memory, so always save a value in a spare box (\`temp\`) before overwriting it!`;
+        badMsg = `Data lost forever! Before line ${i + 1} ran, **${dstName}** held **${dstPrev}** and **${srcName}** held **${srcVal}**. Because a variable can only store **one value at a time**, running \`POUR ${srcName} → ${dstName}\` overwrote **${dstName}** with **${srcVal}** — permanently erasing **${dstPrev}**. Always save a value in a spare box (\`temp\`) before overwriting it!`;
         steps.push({
           a: state.a, b: state.b, temp: state.temp,
           ref: blk.uid, pour: { from: blk.from, to: blk.to, col: _cupColor(srcVal), overwrite: true },
@@ -1407,65 +1413,402 @@
     return { ok: passed, lost, swapped, steps, msg: finalMsg };
   }
 
-  function _cupSvgHtml(p, pi, cur) {
-    const la = p.labelA || "cup_A", lb = p.labelB || "cup_B";
+  function _rrect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function _cupSyncAnim(pi, p, cur, animateChange) {
     const hasTemp = p.mode !== "break";
-    const pos = hasTemp
-      ? { a: [92, 136], b: [308, 136], temp: [200, 44] }
-      : { a: [118, 100], b: [282, 100] };
+    const la = p.labelA || "cup_A", lb = p.labelB || "cup_B";
+    let an = _cupAnims[pi];
+    if (!an || an.hasTemp !== hasTemp) {
+      an = _cupAnims[pi] = {
+        hasTemp,
+        labels: { a: la, b: lb, temp: "temp" },
+        phase: 0,
+        slots: {
+          a:    { level: cur.a ? 0.72 : 0, target: cur.a ? 0.72 : 0, val: cur.a, col: _cupColor(cur.a), slosh: 0, shake: 0 },
+          b:    { level: cur.b ? 0.72 : 0, target: cur.b ? 0.72 : 0, val: cur.b, col: _cupColor(cur.b), slosh: 0, shake: 0 },
+          temp: { level: cur.temp ? 0.72 : 0, target: cur.temp ? 0.72 : 0, val: cur.temp, col: _cupColor(cur.temp), slosh: 0, shake: 0 }
+        },
+        pour: null,
+        lost: cur.lost || null
+      };
+    } else {
+      an.labels = { a: la, b: lb, temp: "temp" };
+      ["a", "b", "temp"].forEach(k => {
+        const sl = an.slots[k];
+        const nv = cur[k];
+        const nextLvl = nv ? 0.72 : 0;
+        if (animateChange) {
+          if (sl.val !== nv) sl.slosh = 1;
+          sl.target = nextLvl;
+          if (!nv && sl.level > 0.05) {
+            /* keep previous color while draining out */
+          } else {
+            sl.col = _cupColor(nv);
+          }
+          sl.val = nv;
+        } else {
+          sl.level = nextLvl;
+          sl.target = nextLvl;
+          sl.val = nv;
+          sl.col = _cupColor(nv);
+          sl.slosh = 0;
+          sl.shake = 0;
+        }
+      });
+      if (animateChange && cur.pour) {
+        an.pour = { from: cur.pour.from, to: cur.pour.to, col: cur.pour.col, overwrite: !!cur.pour.overwrite, t: 0 };
+        if (an.slots[cur.pour.to]) an.slots[cur.pour.to].slosh = 1;
+      } else if (!cur.pour) {
+        an.pour = null;
+      }
+      an.lost = cur.lost || null;
+      if (animateChange && an.lost && an.slots[an.lost.cup]) {
+        an.slots[an.lost.cup].shake = 1;
+      }
+    }
+    _cupStartLoop();
+  }
 
-    const gradisCup = (key, label, val, isTemp) => {
-      const [cx, cy] = pos[key];
-      const col = _cupColor(val);
-      const isLostHere = cur && cur.lost && cur.lost.cup === key;
-      const strokeCol = isLostHere ? "#dc2626" : "#1c2a5e";
-      const liq = col
-        ? `<path d="M ${cx - 24} ${cy + 6} Q ${cx - 10} ${cy + 2} ${cx} ${cy + 6} T ${cx + 24} ${cy + 6} L ${cx + 19} ${cy + 46} Q ${cx} ${cy + 50} ${cx - 19} ${cy + 46} Z" fill="${col.fill}"/>` +
-          `<ellipse cx="${cx}" cy="${cy + 6}" rx="23.5" ry="4.5" fill="${col.hi}" opacity="0.88"/>` +
-          `<path d="M ${cx - 16} ${cy + 15} L ${cx - 13} ${cy + 39}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.55"/>`
-        : `<text x="${cx}" y="${cy + 28}" text-anchor="middle" font-size="11" font-weight="800" fill="#7d97d1">EMPTY</text>`;
-      const lostBadge = isLostHere
-        ? `<g class="cup-lost-pop">` +
-            `<rect x="${cx - 42}" y="${cy - 38}" width="84" height="22" rx="11" fill="#dc2626" stroke="#fff" stroke-width="1.8"/>` +
-            `<text x="${cx}" y="${cy - 23.5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">DATA LOST!</text>` +
-          `</g>`
-        : "";
-      return `<g class="cup-g${isLostHere ? " is-lost" : ""}">` +
-        /* Gradis 3D offset hard shadow */
-        `<path d="M ${cx - 27} ${cy - 8} L ${cx + 31} ${cy - 8} L ${cx + 25} ${cy + 52} Q ${cx + 4} ${cy + 56} ${cx - 19} ${cy + 52} Z" fill="${isLostHere ? "#fca5a5" : "#c7d6f5"}"/>` +
-        /* Cup body */
-        `<path d="M ${cx - 29} ${cy - 12} L ${cx + 29} ${cy - 12} L ${cx + 22} ${cy + 48} Q ${cx} ${cy + 52} ${cx - 22} ${cy + 48} Z" fill="${isTemp && !val ? "#f4f7ff" : "#ffffff"}" stroke="${strokeCol}" stroke-width="3" stroke-linejoin="round"${isTemp && !val ? ' stroke-dasharray="6 4"' : ""}/>` +
-        liq +
-        /* Crisp rim highlight */
-        `<ellipse cx="${cx}" cy="${cy - 12}" rx="29" ry="5.5" fill="#ffffff" stroke="${strokeCol}" stroke-width="3"/>` +
-        /* Value pill badge */
-        `<rect x="${cx - 34}" y="${cy + 58}" width="68" height="22" rx="8" fill="${isLostHere ? "#fee2e2" : "#eef3ff"}" stroke="${strokeCol}" stroke-width="1.8"/>` +
-        `<text x="${cx}" y="${cy + 73}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isLostHere ? "#991b1b" : "#1c2a5e"}">${_esc(label)}</text>` +
-        lostBadge +
-      `</g>`;
-    };
+  function _cupDrawOne(pi, dt) {
+    const cv = document.getElementById(`cup-cv-${pi}`);
+    const an = _cupAnims[pi];
+    if (!cv || !an) return false;
 
-    /* Animated pouring arc when a step runs */
-    let pourArc = "";
-    if (cur && cur.pour && pos[cur.pour.from] && pos[cur.pour.to]) {
-      const [fx, fy] = pos[cur.pour.from];
-      const [tx, ty] = pos[cur.pour.to];
-      const mx = (fx + tx) / 2;
-      const my = Math.min(fy, ty) - 42;
-      const arcCol = cur.pour.overwrite ? "#dc2626" : ((cur.pour.col && cur.pour.col.fill) || "#3b82f6");
-      pourArc = `<g class="cup-pour-arc">` +
-        `<path d="M ${fx} ${fy - 16} Q ${mx} ${my} ${tx} ${ty - 18}" fill="none" stroke="${arcCol}" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 5"/>` +
-        `<circle cx="${tx}" cy="${ty - 16}" r="5.5" fill="${arcCol}" stroke="#fff" stroke-width="1.8"/>` +
-      `</g>`;
+    const W = 400;
+    const H = an.hasTemp ? 242 : 196;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== W * dpr || cv.height !== H * dpr) {
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+    }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const isDark = document.documentElement.dataset.theme === "dark";
+    const reduced = typeof calm === "function" && calm();
+
+    /* Step animation physics */
+    if (!reduced) {
+      an.phase += dt * 3.1;
+      ["a", "b", "temp"].forEach(k => {
+        const sl = an.slots[k];
+        sl.level += (sl.target - sl.level) * Math.min(1, dt * 8.5);
+        if (Math.abs(sl.target - sl.level) < 0.004) sl.level = sl.target;
+        if (sl.level < 0.01 && !sl.val) sl.col = null;
+        sl.slosh = Math.max(0, sl.slosh - dt * 1.8);
+        sl.shake = Math.max(0, sl.shake - dt * 2.6);
+      });
+      if (an.pour) {
+        an.pour.t = Math.min(1, an.pour.t + dt * 1.85);
+      }
+    } else {
+      ["a", "b", "temp"].forEach(k => {
+        const sl = an.slots[k];
+        sl.level = sl.target;
+        sl.slosh = 0;
+        sl.shake = 0;
+      });
+      if (an.pour) an.pour.t = 1;
     }
 
-    const H = hasTemp ? 230 : 204;
-    return `<svg class="cup-svg" viewBox="0 0 400 ${H}" role="img" aria-label="Gradis variable memory cups">` +
-      (hasTemp ? gradisCup("temp", "temp", cur.temp, true) : "") +
-      gradisCup("a", la, cur.a, false) +
-      gradisCup("b", lb, cur.b, false) +
-      pourArc +
-    `</svg>`;
+    const layout = an.hasTemp
+      ? {
+          temp: { x: 142, y: 20,  w: 116, h: 86 },
+          a:    { x: 34,  y: 128, w: 132, h: 96 },
+          b:    { x: 234, y: 128, w: 132, h: 96 }
+        }
+      : {
+          a:    { x: 42,  y: 44,  w: 136, h: 116 },
+          b:    { x: 222, y: 44,  w: 136, h: 116 }
+        };
+
+    const drawCard = (key, isTemp) => {
+      const box = layout[key];
+      const sl = an.slots[key];
+      const isLost = !!(an.lost && an.lost.cup === key);
+      const sx = sl.shake > 0 ? Math.sin(sl.shake * 28) * 5 * sl.shake : 0;
+      const x = box.x + sx, y = box.y, w = box.w, h = box.h, r = 15;
+
+      /* 1. Gradis 3D Hard Depth Extrusion */
+      const depthCol = isLost ? (isDark ? "#7f1d1d" : "#fca5a5") : (isDark ? "#0a0f1f" : "#9db3df");
+      for (let d = 5; d >= 1; d--) {
+        _rrect(ctx, x + d, y + d, w, h, r);
+        ctx.fillStyle = depthCol;
+        ctx.fill();
+      }
+
+      /* 2. Card Base Surface */
+      _rrect(ctx, x, y, w, h, r);
+      ctx.fillStyle = isLost
+        ? (isDark ? "#3d1f21" : "#fff5f5")
+        : (isTemp && sl.level < 0.02
+            ? (isDark ? "#1a2340" : "#f4f7ff")
+            : (isDark ? "#1e294a" : "#ffffff"));
+      ctx.fill();
+
+      /* 3. Clipped Liquid Inside Card */
+      if (sl.level > 0.01 && sl.col) {
+        ctx.save();
+        _rrect(ctx, x + 2, y + 2, w - 4, h - 4, r - 2);
+        ctx.clip();
+
+        const fillH = sl.level * (h * 0.78);
+        const topY = y + h - fillH;
+        const amp = reduced ? 0 : (1.8 + sl.slosh * 5.2);
+
+        /* Back wave layer for liquid depth */
+        ctx.beginPath();
+        ctx.moveTo(x, y + h);
+        for (let px = 0; px <= w; px += 4) {
+          const wy = topY - 2 + Math.sin((px / w) * Math.PI * 2.2 - an.phase * 1.1 + 1.4) * (amp * 0.8);
+          ctx.lineTo(x + px, wy);
+        }
+        ctx.lineTo(x + w, y + h);
+        ctx.closePath();
+        ctx.fillStyle = sl.col.dark;
+        ctx.globalAlpha = 0.34;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        /* Main liquid body with vertical depth gradient */
+        ctx.beginPath();
+        ctx.moveTo(x, y + h);
+        for (let px = 0; px <= w; px += 4) {
+          const wy = topY + Math.sin((px / w) * Math.PI * 2.1 + an.phase) * amp;
+          ctx.lineTo(x + px, wy);
+        }
+        ctx.lineTo(x + w, y + h);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(0, topY, 0, y + h);
+        grad.addColorStop(0, sl.col.hi);
+        grad.addColorStop(0.22, sl.col.fill);
+        grad.addColorStop(1, sl.col.dark);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        /* Crisp surface highlight line */
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 4) {
+          const wy = topY + Math.sin((px / w) * Math.PI * 2.1 + an.phase) * amp;
+          if (px === 0) ctx.moveTo(x + px, wy + 1);
+          else ctx.lineTo(x + px, wy + 1);
+        }
+        ctx.strokeStyle = "rgba(255,255,255,0.58)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        /* Subtle vertical card glass highlight on left */
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        _rrect(ctx, x + 9, Math.max(y + 10, topY + 8), 6, Math.max(10, y + h - Math.max(y + 10, topY + 8) - 10), 3);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* 4. Crisp Card Outline */
+      ctx.save();
+      _rrect(ctx, x, y, w, h, r);
+      if (isTemp && sl.level < 0.02 && !isLost) ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = isLost ? "#dc2626" : (isDark ? "#6b98ff" : "#1c2a5e");
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.restore();
+
+      /* 5. Top Variable Label Pill inside Card */
+      const lbl = an.labels[key] || key;
+      ctx.font = "800 11px 'DM Sans', system-ui, sans-serif";
+      const tw = ctx.measureText(lbl).width;
+      const pw = tw + 14, ph = 20, px = x + 9, py = y + 8;
+      _rrect(ctx, px, py, pw, ph, 7);
+      ctx.fillStyle = isLost ? "#fee2e2" : (isDark ? "rgba(17,23,42,0.84)" : "rgba(255,255,255,0.92)");
+      ctx.fill();
+      ctx.strokeStyle = isLost ? "#dc2626" : (isDark ? "#3b4b75" : "#cbd5e1");
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = isLost ? "#991b1b" : (isDark ? "#eef3ff" : "#1c2a5e");
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(lbl, px + 7, py + ph / 2 + 0.5);
+
+      /* 6. Value Readout Inside Liquid / Empty Card */
+      const hasLiq = sl.level > 0.25 && sl.val;
+      const valTxt = sl.val ? String(sl.val) : "EMPTY";
+      ctx.font = hasLiq ? "800 15px 'DM Sans', system-ui, sans-serif" : "800 12px 'DM Sans', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const vy = y + h * 0.65;
+      if (hasLiq) {
+        ctx.fillStyle = "rgba(20, 29, 61, 0.35)";
+        ctx.fillText(valTxt, x + w / 2, vy + 1.5);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(valTxt, x + w / 2, vy);
+      } else {
+        ctx.fillStyle = isDark ? "#7d97d1" : "#94a3b8";
+        ctx.fillText(valTxt, x + w / 2, vy);
+      }
+
+      /* 7. DATA LOST! Red Pop Pill */
+      if (isLost) {
+        const bw = 90, bh = 22;
+        const bx = Math.max(6, Math.min(W - bw - 6, x + w / 2 - bw / 2));
+        const by = Math.max(4, y - 13);
+        _rrect(ctx, bx, by, bw, bh, 11);
+        ctx.fillStyle = "#dc2626";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.font = "800 10.5px 'DM Sans', system-ui, sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("DATA LOST!", bx + bw / 2, by + bh / 2 + 0.5);
+      }
+    };
+
+    if (an.hasTemp) drawCard("temp", true);
+    drawCard("a", false);
+    drawCard("b", false);
+
+    /* 8. Animated Pouring Liquid Stream Arc */
+    if (an.pour && layout[an.pour.from] && layout[an.pour.to]) {
+      const fb = layout[an.pour.from], tb = layout[an.pour.to];
+      const fx = fb.x + fb.w / 2, fy = fb.y + 4;
+      const tx = tb.x + tb.w / 2, ty = tb.y + 4;
+      const mx = (fx + tx) / 2;
+      const my = Math.min(fy, ty) - 34;
+      const streamCol = an.pour.overwrite ? "#dc2626" : ((an.pour.col && an.pour.col.fill) || "#3b82f6");
+      const t = an.pour.t;
+
+      ctx.save();
+      ctx.beginPath();
+      const segs = 28;
+      const maxS = Math.max(1, Math.round(segs * t));
+      for (let i = 0; i <= maxS; i++) {
+        const u = i / segs;
+        const iu = 1 - u;
+        const px = iu * iu * fx + 2 * iu * u * mx + u * u * tx;
+        const py = iu * iu * fy + 2 * iu * u * my + u * u * ty;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = streamCol;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = "round";
+      ctx.setLineDash([8, 5]);
+      ctx.lineDashOffset = -an.phase * 14;
+      ctx.stroke();
+
+      /* Droplet head at current tip */
+      const iu = 1 - t;
+      const hx = iu * iu * fx + 2 * iu * t * mx + t * t * tx;
+      const hy = iu * iu * fy + 2 * iu * t * my + t * t * ty;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = streamCol;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    return true;
+  }
+
+  let _cupLastTs = 0;
+  function _cupStartLoop() {
+    if (_cupRaf) return;
+    _cupLastTs = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.008, (now - _cupLastTs) / 1000));
+      _cupLastTs = now;
+      let anyAlive = false;
+      Object.keys(_cupAnims).forEach(k => {
+        if (_cupDrawOne(k, dt)) anyAlive = true;
+      });
+      if (anyAlive && !(typeof calm === "function" && calm())) {
+        _cupRaf = requestAnimationFrame(tick);
+      } else {
+        _cupRaf = null;
+      }
+    };
+    _cupRaf = requestAnimationFrame(tick);
+  }
+
+  function _cupMboxesHtml(p, cur) {
+    const la = p.labelA || "cup_A", lb = p.labelB || "cup_B";
+    const hasTemp = p.mode !== "break";
+    const memBox = (name, val, isLostHere) => {
+      const col = _cupColor(val);
+      return `<div class="cup-mbox${isLostHere ? " is-lost" : ""}">` +
+        `<i class="cup-mbar" style="background:${isLostHere ? "#dc2626" : (col ? col.fill : "#cbd5e1")}"></i>` +
+        `<span class="cup-mname">${_esc(name)}</span>` +
+        `<b class="cup-mval">${_esc(val || "empty")}</b>` +
+      `</div>`;
+    };
+    return memBox(la, cur.a, cur.lost && cur.lost.cup === "a") +
+      memBox(lb, cur.b, cur.lost && cur.lost.cup === "b") +
+      (hasTemp ? memBox("temp", cur.temp, cur.lost && cur.lost.cup === "temp") : "");
+  }
+
+  function _cupUpdateLive(pi, p, st, R, q) {
+    const card = document.querySelector(`[data-br-beat="${pi}"]`);
+    if (!card || !st.sim) { _repaintBeat(pi, q, R); return; }
+    const sim = st.sim;
+    const idx = Math.min(sim.steps.length - 1, st.idx || 0);
+    const cur = sim.steps[idx];
+    const isEnd = idx >= sim.steps.length - 1;
+
+    _cupSyncAnim(pi, p, cur, true);
+
+    const mb = card.querySelector("[data-cup-mboxes]");
+    if (mb) mb.innerHTML = _cupMboxesHtml(p, cur);
+
+    const stEl = card.querySelector("[data-cup-status]");
+    if (stEl) stEl.textContent = cur.lost ? "Overwritten!" : (st.done ? "Complete" : "Live State");
+
+    const msgEl = card.querySelector("[data-cup-msg]");
+    if (msgEl) {
+      const txt = isEnd ? sim.msg : cur.msg;
+      const cls = isEnd ? (sim.ok ? (p.mode === "break" ? " bad" : " ok") : " bad") : (cur.bad ? " bad" : "");
+      msgEl.className = "dlv2-msg" + cls;
+      msgEl.innerHTML = `<span>${_md(txt)}</span>`;
+    }
+
+    card.querySelectorAll("[data-cup-ref]").forEach(el => {
+      el.classList.toggle("is-cur", el.dataset.cupRef === cur.ref && !isEnd);
+    });
+
+    const runBtn = card.querySelector(`[data-a="br:cuprun:${pi}"]`);
+    if (runBtn) runBtn.innerHTML = st.playing ? (_BSVG.pause + "<span>Pause</span>") : (_BSVG.play + "<span>Run</span>");
+
+    if (isEnd && st.done) {
+      const goalEl = document.getElementById(`br-goal-${pi}`);
+      if (goalEl) {
+        goalEl.classList.add("ok");
+        const ic = goalEl.querySelector(".br-g-ic");
+        if (ic) { ic.classList.add("ok"); ic.innerHTML = `${_BSVG.check}<span>Discovered</span>`; }
+      }
+      const mainBtn = document.getElementById("main");
+      if (mainBtn && q) mainBtn.classList.toggle("off", brilliantLocked(q, R));
+    }
   }
 
   function _cupRender(p, pi, br) {
@@ -1477,15 +1820,6 @@
     const idx = sim ? Math.min(sim.steps.length - 1, st.idx || 0) : 0;
     const cur = sim ? sim.steps[idx] : { a: st.a, b: st.b, temp: st.temp, ref: null, pour: null, lost: null, bad: false };
     const isEnd = !!(sim && idx >= sim.steps.length - 1);
-
-    const memBox = (name, val, isLostHere) => {
-      const col = _cupColor(val);
-      return `<div class="cup-mbox${isLostHere ? " is-lost" : ""}">` +
-        `<i class="cup-mbar" style="background:${isLostHere ? "#dc2626" : (col ? col.fill : "#cbd5e1")}"></i>` +
-        `<span class="cup-mname">${_esc(name)}</span>` +
-        `<b class="cup-mval">${_esc(val || "empty")}</b>` +
-      `</div>`;
-    };
 
     const linesHtml = !st.blocks.length
       ? `<div class="blk-line"><span class="blk-lno">1</span><div class="blk-empty-slot">Tap POUR blocks below to build your swap code</div></div>`
@@ -1515,18 +1849,16 @@
       ? (isEnd ? (sim.ok ? (p.mode === "break" ? " bad" : " ok") : " bad") : (cur.bad ? " bad" : ""))
       : "";
 
+    requestAnimationFrame(() => _cupSyncAnim(pi, p, cur, false));
+
     return `<div class="dlv2-grid cup-grid">` +
       `<div class="dlv2-col-map">` +
         `<div class="dlv2-map-card">` +
-          `<div class="dlv2-mbar"><span class="dlv2-district">${hasTemp ? "3 MEMORY CUPS" : "2 MEMORY CUPS"}</span><span class="blk-cnt-txt">${cur.lost ? "Overwritten!" : (st.done ? "Complete" : "Live State")}</span></div>` +
-          `<div class="cup-stage">${_cupSvgHtml(p, pi, cur)}</div>` +
-          `<div class="cup-mboxes">` +
-            memBox(la, cur.a, cur.lost && cur.lost.cup === "a") +
-            memBox(lb, cur.b, cur.lost && cur.lost.cup === "b") +
-            (hasTemp ? memBox("temp", cur.temp, cur.lost && cur.lost.cup === "temp") : "") +
-          `</div>` +
+          `<div class="dlv2-mbar"><span class="dlv2-district">${hasTemp ? "3 MEMORY CARDS" : "2 MEMORY CARDS"}</span><span class="blk-cnt-txt" data-cup-status>${cur.lost ? "Overwritten!" : (st.done ? "Complete" : "Live State")}</span></div>` +
+          `<div class="cup-stage"><canvas class="cup-canvas" id="cup-cv-${pi}" width="400" height="${hasTemp ? 242 : 196}" aria-label="Variable memory cards with liquid"></canvas></div>` +
+          `<div class="cup-mboxes" data-cup-mboxes>${_cupMboxesHtml(p, cur)}</div>` +
         `</div>` +
-        `<div class="dlv2-msg${msgCls}"><span>${_md(msgTxt)}</span></div>` +
+        `<div class="dlv2-msg${msgCls}" data-cup-msg><span>${_md(msgTxt)}</span></div>` +
       `</div>` +
       `<div class="dlv2-col-blk">` +
         `<div class="blk-panel">` +
@@ -2013,7 +2345,7 @@
 
 
     if (cmd === "prevstep") {
-      _dlvStop(); _blkStop(); _cupStop(); _mrgStop(); _cmBeatStop();
+      _dlvStop(); _blkStop(); _cupStop(); _cupStopAnim(); _mrgStop(); _cmBeatStop();
       if (br.shown > 1) {
         br.shown--;
         if (typeof renderQ === "function") renderQ();
@@ -2208,18 +2540,21 @@
       const st = br.explores[pi] || (br.explores[pi] = _initExplore(p));
       if (st.playing) {
         _cupStop(); st.playing = false;
-        _repaintBeat(pi, q, R);
+        const btn = document.querySelector(`[data-a="br:cuprun:${pi}"]`);
+        if (btn) btn.innerHTML = _BSVG.play + "<span>Run</span>";
         return true;
       }
       const sim = _cupSimulate(p, st.blocks);
       st.sim = sim;
       st.idx = 0;
       st.playing = true;
-      _repaintBeat(pi, q, R);
+      /* Reset canvas smoothly to step 0 without destroying the canvas node */
+      _cupSyncAnim(pi, p, sim.steps[0], false);
+      _cupUpdateLive(pi, p, st, R, q);
       if (sim.steps.length <= 1) {
         st.playing = false;
         _evalExploreDone(p, st);
-        _repaintBeat(pi, q, R);
+        _cupUpdateLive(pi, p, st, R, q);
         return true;
       }
       _cupTimer = setInterval(() => {
@@ -2234,11 +2569,11 @@
           st.a = last.a; st.b = last.b; st.temp = last.temp;
           st.lost = sim.lost;
           _evalExploreDone(p, st);
-          _repaintBeat(pi, q, R);
+          _cupUpdateLive(pi, p, st, R, q);
           return;
         }
-        _repaintBeat(pi, q, R);
-      }, 760);
+        _cupUpdateLive(pi, p, st, R, q);
+      }, 820);
       return true;
     }
     if (cmd === "blkdemo") {

@@ -1,4 +1,4 @@
-const APP_VERSION = "2.6.24b";
+const APP_VERSION = "2.6.25b";
 /* true inside the Android app (Capacitor); false in a normal browser */
 const isNative=()=>{const C=window.Capacitor;return !!(C&&(C.isNativePlatform?C.isNativePlatform():(C.getPlatform&&C.getPlatform()!=="web")))};
 const loaderHtml=()=>'<div class="ldr" role="status" aria-label="Loading"><i class="ldp"></i><i class="ldq"></i></div>';
@@ -9,7 +9,7 @@ const PC=["#5b8cff","#ff7a59","#2fb5a3","#c58bff","#ffb400"];
 const MODES=[["study","STUDY","Learn as you go. Hints and retries, no marks."],["exam","EXAM","Timed test. No hints, marks at the end."]];
 /* pages in a Study run: summary pages and lesson (teach) pages are not questions */
 const isPage=q=>!!q&&(q.type==="summary"||q.type==="teach");
-const GRADES=[[85,"A*","Outstanding work!"],[75,"A","Excellent. You really know this."],[65,"B","Well done. Nearly there."],[50,"C","Good effort. Review the misses."],[35,"D","Keep practising, it is coming together."],[0,"E","Tough one. Try Study mode, then retry."]];
+const GRADES=[[85,"A*","Outstanding work!"],[75,"A","Excellent. You really know this."],[65,"B","Well done. Nearly there."],[50,"C","Good effort. Review the misses."],[35,"D","Keep practising, it is coming together."],[0,"E","Tough one. Review the lesson, then retry."]];
 const grade=p=>GRADES.find(g=>p>=g[0]);
 const icoX=gicon("close");
 const icoB=gicon("arrow_back");

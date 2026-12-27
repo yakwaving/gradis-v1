@@ -1,6 +1,8 @@
 {
   "title": "Chapter 1 Quiz 2: Variables, Swapping & Tracing",
+  "description": "Memory boxes, the 3-step temp swap, dry-run tracing, and live pseudocode.",
   "chapter": "Chapter 1",
+  "level": "Foundations",
   "kind": "quiz",
   "difficulty": "medium",
   "totalTime": 480,
@@ -12,7 +14,7 @@
     "Trace Table"
   ],
   "instructions": [
-    "Track every variable box carefully as each line executes.",
+    "Track every memory box carefully as each line executes.",
     "Question 6 runs live pseudocode tests — press RUN TESTS to verify before checking."
   ],
   "questions": [
@@ -108,11 +110,12 @@
       "id": "alg-c01-q02-3",
       "type": "numeric",
       "marks": 2,
-      "question": "Step through the **Taxi Fare** algorithm below (try both **Under the Hood** and **Guided**). What is the final value of `fare`?",
+      "question": "Trace the **Taxi Fare** algorithm below (watch the **Memory Boxes** update line by line if reviewing). What is the final value of `fare`?",
       "stepper": {
         "title": "Taxi Fare State Trace",
         "badge": "MEMORY BOXES",
         "mode": "hood",
+        "examVisible": true,
         "code": "base ← 300\nkm ← 4\nrate ← 150\nfare ← base + km * rate\nfare ← fare - 100"
       },
       "correct": 800,
@@ -132,7 +135,7 @@
         "7"
       ],
       "correct": 0,
-      "explanation": "Line 2 calculated `b ← 7 + 3 = 10`. Updating `a` to `20` on line 3 does **not** change `b`."
+      "explanation": "Line 2 calculated `b ← 7 + 3 = 10`. Updating `a` to `20` on line 3 does **not** retroactively change `b`."
     },
     {
       "id": "alg-c01-q02-5",

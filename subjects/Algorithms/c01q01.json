@@ -1,6 +1,8 @@
 {
   "title": "Chapter 1 Quiz 1: Order, Decomposition & IPO",
+  "description": "Exact execution order, breaking detours into steps, and Input-Process-Output.",
   "chapter": "Chapter 1",
+  "level": "Foundations",
   "kind": "quiz",
   "difficulty": "easy",
   "totalTime": 360,
@@ -81,26 +83,26 @@
       "question": "If an algorithm has the right ingredients (instructions) in the **wrong order**, a modern computer will automatically rearrange them to produce the right answer.",
       "correct": false,
       "hint": "Think about dropping a package before driving to the house.",
-      "explanation": "False. Computers execute instructions mechanically in the exact order written — they do not guess intent."
+      "explanation": "False. Computers execute instructions mechanically in the exact order written — they never guess your intent."
     },
     {
       "id": "alg-c01-q01-4",
       "type": "bugline",
       "marks": 2,
       "language": "Pseudocode",
-      "question": "This recipe-style checkout script should apply a **10% discount** and print the final price. Tap the **one line** that causes the wrong total to be printed.",
+      "question": "This checkout script should apply a **10% discount** and print the final price. Tap the **one line** that causes the wrong total to be printed.",
       "code": "price ← 2000\ndiscount ← price * 0.10\nDISPLAY(finalPrice)\nfinalPrice ← price - discount",
       "bugs": [
         3
       ],
       "hint": "Which variable is displayed BEFORE it has been calculated?",
-      "explanation": "Line 3 tries to display `finalPrice` before line 4 calculates it! Output must come after the calculation."
+      "explanation": "Line 3 tries to display `finalPrice` before line 4 calculates it! Output must always come after the calculation."
     },
     {
       "id": "alg-c01-q01-5",
       "type": "single",
       "marks": 1,
-      "question": "A delivery drone must cross a city with 12 streets and 4 drop-offs. Splitting this mission into smaller tasks (`takeOff`, `routeToHouse`, `dropParcel`, `returnHome`) is an example of:",
+      "question": "A delivery courier must navigate around 3 roadblocks and deliver 4 parcels. Splitting this mission into smaller sub-tasks (`planDetour`, `moveToHouse`, `dropParcel`, `returnToDepot`) is an example of:",
       "options": [
         "Problem decomposition",
         "Variable overwriting",
@@ -116,20 +118,20 @@
       "marks": 3,
       "language": "Pseudocode",
       "question": "Complete the IPO algorithm to read a rectangle's `length` and `width`, compute `area`, and display the result.",
-      "code": "READ({{1}})\nREAD(width)\narea ← {{2}} * width\n{{3}}(area)",
+      "code": "READ({{1}})\nREAD({{2}})\narea ← length * width\n{{3}}(area)",
       "blocks": [
         "length",
+        "width",
         "DISPLAY",
         "area",
-        "width",
         "READ"
       ],
       "answers": [
         "length",
-        "length",
+        "width",
         "DISPLAY"
       ],
-      "explanation": "First read `length` (Input), multiply `length * width` (Process), then `DISPLAY(area)` (Output)."
+      "explanation": "First read `length` and `width` (Input), multiply `length * width` (Process), then `DISPLAY(area)` (Output)."
     }
   ]
 }

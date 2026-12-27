@@ -14,13 +14,14 @@
       "id": "alg-c01-l03",
       "type": "teach",
       "interactive": true,
+      "title": "Reading Like a Computer (Dry-Run Tracing)",
       "parts": [
         {
           "kind": "stepper",
           "stepper": {
             "title": "1. Snack Vending Machine (Step Line by Line)",
             "badge": "DRY-RUN TRACE",
-            "mode": "guided",
+            "mode": "hood",
             "code": "coins ← 500\nprice ← 350\nchange ← coins - price\ncoins ← 0",
             "presets": [
               {
@@ -46,21 +47,35 @@
           ],
           "correct": 0,
           "hint": "Trace line 3 when `seats` is still 1. Does changing `seats` on line 4 go back in time?",
-          "explanation": "Code is NOT a spreadsheet formula! Line 3 froze `total = 200 * 1 = 200`. Changing `seats` later does not recalculate `total`."
+          "explanation": "Code is NOT a live spreadsheet formula! Line 3 froze `total = 200 * 1 = 200`. Changing `seats` later does not recalculate `total`."
         },
         {
           "kind": "stepper",
           "stepper": {
-            "title": "3. Bus Passenger Counter (Under the Hood)",
-            "badge": "TRACE TABLE",
+            "title": "3. Bus Passenger Counter (Self-Updating Box)",
+            "badge": "MEMORY BOXES",
             "mode": "hood",
             "code": "riders ← 2\nriders ← riders + 5\nriders ← riders - 3\nriders ← riders + 4"
           }
         },
         {
+          "kind": "check",
+          "required": true,
+          "question": "Trace this **game lives** snippet in your head:\n```pseudo\nlives ← 3\nlives ← lives - 1\nlives ← lives + 2\n```\nWhat value ends up inside `lives`?",
+          "options": [
+            "4",
+            "2",
+            "3",
+            "5"
+          ],
+          "correct": 0,
+          "hint": "Each line reads the current value on the right side, computes the result, and overwrites `lives` on the left.",
+          "explanation": "Line 1 sets `lives = 3`. Line 2 updates it to `3 - 1 = 2`. Line 3 updates it to `2 + 2 = 4`."
+        },
+        {
           "kind": "reveal",
           "required": true,
-          "title": "4. Real-World IT Bridge: Debugger Breakpoints",
+          "title": "5. Real-World IT Bridge: Debugger Breakpoints",
           "prompt": "When a real app like WhatsApp or a game has a mystery bug, programmers don't just stare at 1,000 lines of code and guess. What tool do they use?",
           "button": "REVEAL ENGINEER WORKFLOW ›",
           "body": "Engineers pause the program with a **breakpoint** and press **Step Over** one line at a time while watching every variable box in a **Watch Panel**. Doing a **dry-run trace** by hand trains the exact same skill in your head!"
@@ -73,10 +88,9 @@
           "correct": 9,
           "tolerance": 0,
           "hint": "Track both boxes line by line: after line 3, points = 7. Now compute line 4 (`bonus`), then line 5 (`points`).",
-          "explanation": "Line 1–2: `points=4, bonus=3`. Line 3: `points = 4+3 = 7`. Line 4: `bonus = 7*2 = 14`. Line 5: `points = 14-5 = 9`."
+          "explanation": "Lines 1–2: `points = 4, bonus = 3`. Line 3: `points = 4 + 3 = 7`. Line 4: `bonus = 7 * 2 = 14`. Line 5: `points = 14 - 5 = 9`."
         }
-      ],
-      "title": "Reading Like a Computer (Dry-Run Tracing)"
+      ]
     }
   ]
 }

@@ -1,6 +1,8 @@
 {
   "title": "Chapter 1 Quiz 3: Flowcharts & Execution Models",
+  "description": "Flowchart symbols, decision diamonds, finiteness, and writing a swap function.",
   "chapter": "Chapter 1",
+  "level": "Foundations",
   "kind": "quiz",
   "difficulty": "medium",
   "totalTime": 480,
@@ -9,10 +11,11 @@
   "tags": [
     "Flowcharts",
     "IPO",
+    "Decisions",
     "Pseudocode"
   ],
   "instructions": [
-    "Place the right flowchart shapes, fill missing decision/process labels, and write a short IPO function."
+    "Place the right flowchart shapes, fill missing decision/process labels, and write a short swap function."
   ],
   "questions": [
     {
@@ -244,6 +247,20 @@
       "id": "alg-c01-q03-4",
       "type": "single",
       "marks": 1,
+      "question": "A courier runs this decision:\n```pseudo\nIF road_blocked THEN\n  TURN right\nEND IF\nMOVE forward\n```\nThe courier starts facing **East**, and the street directly ahead is **clear** (no cone). What happens?",
+      "options": [
+        "It skips TURN right and moves 1 block East",
+        "It turns right to face South and moves 1 block South",
+        "It stops and never moves forward",
+        "It turns left instead of right"
+      ],
+      "correct": 0,
+      "explanation": "Because `road_blocked` is FALSE, the body of the `IF` block (`TURN right`) is skipped, and execution continues straight to `MOVE forward` (East)."
+    },
+    {
+      "id": "alg-c01-q03-5",
+      "type": "single",
+      "marks": 1,
       "question": "Which property MUST every valid algorithm satisfy so it never gets stuck forever?",
       "options": [
         "Finiteness — it must stop after a finite number of steps",
@@ -255,7 +272,7 @@
       "explanation": "An algorithm must be unambiguous and **finite** — it terminates after a finite number of steps."
     },
     {
-      "id": "alg-c01-q03-5",
+      "id": "alg-c01-q03-6",
       "type": "pseudo",
       "marks": 3,
       "question": "Write `FUNCTION swapPair(a, b)` that swaps `a` and `b` using a `temp` variable and returns the two values as an array `[a, b]`.",

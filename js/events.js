@@ -147,9 +147,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"finback":{const i=DATA[S.subj]?DATA[S.subj].indexOf(S.quiz):-1;scr("list");const el=i>=0&&document.querySelector('[data-a="quiz:'+i+'"]');if(el){const g=el.closest(".qg");if(g&&!g.classList.contains("open")){const h=g.querySelector("[data-a^=grp]");if(h)h.click()}const bd=document.querySelector(".body");el.scrollIntoView({block:"center"})}return}
  case"tab":if(v==="labs"&&typeof SCR.labs!=="function")return;S.tab=v;return scr(v==="results"?"hist":v);
  case"subjgo":{const j=v.lastIndexOf(":"),n=v.slice(0,j),f=v.slice(j+1);S.from=f;return openSubject(n)}
- case"quizgo":{const j=v.lastIndexOf(":"),n=v.slice(0,j),i=v.slice(j+1);S.from="home";return openQuizLazy(n,+i,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;S.mode="study";scr("landing")})}
- case"continue":{const nu=nextUpLazy();if(nu)return openQuizLazy(nu.sub,nu.quiz?nu.quiz.file:null,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;S.mode="study";scr("landing")});return scr("subjects")}
- case"weak":{const j=v.lastIndexOf(":"),n=decodeURIComponent(v.slice(0,j)),file=decodeURIComponent(v.slice(j+1));return openQuizLazy(n,file,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;S.mode="study";scr("landing")})}
+ case"quizgo":{const j=v.lastIndexOf(":"),n=v.slice(0,j),i=v.slice(j+1);S.from="home";return openQuizLazy(n,+i,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;if(typeof isLesson==="function"&&isLesson(quiz)){S.mode="study";return startRun()}S.mode="exam";scr("landing")})}
+ case"continue":{const nu=nextUpLazy();if(nu)return openQuizLazy(nu.sub,nu.quiz?nu.quiz.file:null,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;if(typeof isLesson==="function"&&isLesson(quiz)){S.mode="study";return startRun()}S.mode="exam";scr("landing")});return scr("subjects")}
+ case"weak":{const j=v.lastIndexOf(":"),n=decodeURIComponent(v.slice(0,j)),file=decodeURIComponent(v.slice(j+1));return openQuizLazy(n,file,(sub,quiz)=>{S.subj=sub.name||sub.n;S.quiz=quiz;if(typeof isLesson==="function"&&isLesson(quiz)){S.mode="study";return startRun()}S.mode="exam";scr("landing")})}
  case"backlist":S.tab=S.from;return scr(S.from==="subjects"?"subjects":"home");
  case"dtab":S.dash=v;$("dash").innerHTML=dashHtml();return;
  case"cmap":{
@@ -216,8 +216,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  case"landing":return scr("landing");
  case"resume":{const run=savedRun();if(run)return openQuizLazy(run.sub,run.file,()=>resumeRun());return resumeRun()}
  case"notes":return notesModal();
- case"mode":S.mode=v;return scr("landing");
- case"mark":S.mark=v;return scr("landing");
+ case"mode":S.mode="exam";return scr("landing");
+ case"mark":S.mark=v==="instant"?"instant":"overall";return scr("landing");
  case"start":return startRun();
  case"quit":return quitModal();
  case"keep":closeModal();return;
