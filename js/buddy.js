@@ -1038,6 +1038,63 @@ function _bdComposeFrame(scene, f, unlocked, trophies, expanded, lampOverride, p
     return;
   }
 
+  /* CODER BUDDY (Behind desktop monitor & keyboard, glowing lamp, steaming mug, floating code lines) */
+  if (scene === "coder") {
+    const typing = f === 1 || f === 3;
+    const headBob = f === 2 ? 1 : 0;
+    const gazeX = -1;
+    const eyeStyle = f === 3 ? "happy" : "normal";
+    const tuftMode = f === 1 ? "up" : (f === 2 ? "flat" : "normal");
+
+    _bdFloorAndChair(cx + 5, f === 0, f === 2);
+    _bdTorso(cx + 5, 20 + headBob, f === 2 ? "squash" : "normal");
+    _bdHead(cx + 5, 10 + headBob, "normal", eyeStyle, gazeX, 0, f >= 2, "smile");
+    _bdHairTuft(cx + 5, 10 + headBob, tuftMode);
+
+    _bdDeskTable();
+    _bdDeskLamp(true, f, lampOverride);
+
+    /* Desktop Monitor on left-center of desk */
+    _bdRect(18, 13, 15, 10, "#");
+    _bdRect(19, 14, 13, 8, "~");
+    _bdRect(20, 15, 11, 6, "=");
+    /* Monitor stand */
+    _bdRect(24, 23, 3, 3, "#");
+    _bdRect(22, 25, 7, 1, "#");
+
+    /* Keyboard in front of Buddy */
+    _bdRect(33, 25, 11, 2, "#");
+    for (let kx = 34; kx <= 42; kx += 2) _bdPx(kx, 25, "=");
+
+    /* Animated typing hands */
+    const lhY = typing ? 23 : 24;
+    const rhY = typing ? 24 : 23;
+    _bdRect(34, lhY, 3, 2, "#"); _bdPx(35, lhY, "=");
+    _bdRect(39, rhY, 3, 2, "#"); _bdPx(40, rhY, "=");
+
+    /* Steaming mug on right */
+    _bdRect(46, 21, 5, 5, "#");
+    _bdRect(47, 22, 3, 3, "=");
+    _bdPx(51, 22, "#"); _bdPx(51, 24, "#"); _bdPx(52, 23, "#");
+    const stOff = f % 2;
+    _bdPx(47, 19 - stOff, "~");
+    _bdPx(49, 18 - (1 - stOff), "~");
+
+    /* Floating blue & yellow code lines + pixel sparkles above monitor */
+    const shift = f % 2;
+    _bdRect(21 + shift, 5, 5, 1, "p");
+    _bdRect(20, 7, 8, 1, "p");
+    _bdRect(22, 9, 4, 1, "*");
+    _bdRect(27, 9, 3, 1, "p");
+    _bdRect(21, 11, 6, 1, "*");
+    _bdPx(16, 7 + shift, "*");
+    _bdPx(15, 8 + shift, "*"); _bdPx(17, 8 + shift, "*");
+    _bdPx(16, 9 + shift, "*");
+    _bdPx(31, 4 + (1 - shift), "p");
+    _bdPx(30, 5 + (1 - shift), "p"); _bdPx(32, 5 + (1 - shift), "p");
+    return;
+  }
+
   /* SLEEPING */
   const inhale = f === 1 || f === 2;
   const exhale = f === 3;
@@ -1086,6 +1143,7 @@ function _bdSceneFor(state) {
   if (state === "planning" || state === "planner" || state === "mixed") return "planning";
   if (state === "searching" || state === "search") return "searching";
   if (state === "flashcards" || state === "flash") return "flashcards";
+  if (state === "coder" || state === "coding") return "coder";
   if (state === "exammode" || state === "exam" || state === "mock") return "exammode";
   if (state === "sprinting" || state === "sprint") return "sprinting";
   if (state === "declic") return "declic";
@@ -1155,7 +1213,8 @@ const BD_ROOM_ITEMS = [
   { id: "books2", name: "Tall Book Tower",    goal: "Finish 10 quizzes or complete 2 chapters" },
   { id: "poster", name: "Star Wall Poster",   goal: "Reach a 5-day streak or complete 2 chapters" },
   { id: "clock",  name: "Ticking Wall Clock", goal: "Complete 1 Focus Timer session or 15 quizzes" },
-  { id: "cat",    name: "Cozy Sleeping Cat",  goal: "Complete 3 Focus sessions, earn 3 trophies, or 7-day streak" }
+  { id: "cat",    name: "Cozy Sleeping Cat",  goal: "Complete 3 Focus sessions, earn 3 trophies, or 7-day streak" },
+  { id: "coder",  name: "Coder Buddy",        goal: "Complete 1 full Algorithms lesson" }
 ];
 
 const BD_TROPHY_MILESTONES = [
@@ -1343,6 +1402,12 @@ function syncBuddyUnlocks(opts) {
   if (sk.best >= 5 || chDone >= 2) set.add("poster");
   if (b.focus >= 1 || quizzes >= 15) set.add("clock");
   if (b.focus >= 3 || trophies >= 3 || sk.best >= 7) set.add("cat");
+  const lessonsMap = typeof loadLessons === "function" ? loadLessons() : {};
+  const hasAlgoLesson = Object.keys(lessonsMap).some(k => /^Algorithms\|/i.test(k) || /c01l0/i.test(k));
+  if (hasAlgoLesson) {
+    if (!set.has("coder")) b.coderJustUnlocked = true;
+    set.add("coder");
+  }
 
   const next = [...set];
   if (next.length !== (b.unlocked || []).length || trophies !== prevTrophies) {
@@ -1468,12 +1533,37 @@ function buddyHomeCard() {
   `</div>`;
 }
 
+const BD_CODER_QUIPS = [
+  "Algorithms unlocked! Buddy's already typing up your next challenge.",
+  "Clean logic! You're thinking like a real systems builder now.",
+  "Lesson shipped with zero bugs! Buddy's compiling the next chapter.",
+  "Look at that flow! Every step in the right place.",
+  "Level up! That's real algorithmic reasoning in action.",
+  "Code-ready mind! Buddy's keeping the terminal warm for you."
+];
+
 function buddyResultCard(opts) {
   const b = syncBuddyUnlocks();
   const kind = (opts && opts.kind) || "study";
+  const subName = String((opts && opts.sub) || "");
   let scene = "teabreak";
   let tag = "TEA BREAK";
   let msg = "Session done! Take a breath - you earned this warm break.";
+  let unlockBanner = "";
+
+  if (kind === "lesson" && (/^Algorithms$/i.test(subName) || (b.unlocked || []).includes("coder"))) {
+    scene = "coder";
+    const justUnlocked = !!b.coderJustUnlocked;
+    if (justUnlocked) {
+      b.coderJustUnlocked = false;
+      saveBuddy(b);
+      unlockBanner = `<div class="bd-unlock-rib" role="status">CODER BUDDY UNLOCKED</div>`;
+      tag = "NEW BUDDY STATE!";
+    } else {
+      tag = "CODER BUDDY";
+    }
+    msg = BD_CODER_QUIPS[Math.floor(Math.random() * BD_CODER_QUIPS.length)];
+  }
 
   if (kind === "exam") {
     const pct = Number(opts && opts.pct) || 0;
@@ -1560,7 +1650,7 @@ function buddyResultCard(opts) {
     }
   }
 
-  return `<div class="card bd-card bd-res st-${scene}">` +
+  return `<div class="card bd-card bd-res st-${scene}${unlockBanner ? " has-unlock" : ""}">${unlockBanner}` +
     `<div class="bd-win" data-a="buddy:room">${buddySvg(scene, { expanded: false, lamp: b.lamp })}</div>` +
     `<div class="bd-row">` +
       `<div class="bd-info">` +

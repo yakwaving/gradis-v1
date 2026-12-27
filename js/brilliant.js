@@ -365,6 +365,39 @@
     }];
   }
 
+  const _BR_PRAISE = [
+    "Nice! Clean logic.",
+    "Spot on! Every step clicked.",
+    "Smooth execution — zero bugs.",
+    "Sharp thinking! Runs cleanly.",
+    "Nailed it! Works like a charm.",
+    "Solid flow! Cleanly built."
+  ];
+  function _pickPraise(pi) {
+    return _BR_PRAISE[(pi + Math.floor(Math.random() * _BR_PRAISE.length)) % _BR_PRAISE.length];
+  }
+  const _FIREWORK_SVG = `<svg class="blk-fw-svg" viewBox="0 0 180 96" aria-hidden="true">` +
+    `<g class="blk-fw-rays">` +
+      `<line x1="90" y1="48" x2="90" y2="8" stroke="#ffcb3d" stroke-width="3" stroke-linecap="round"/>` +
+      `<line x1="90" y1="48" x2="128" y2="16" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<line x1="90" y1="48" x2="156" y2="38" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<line x1="90" y1="48" x2="148" y2="70" stroke="#ff7a59" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<line x1="90" y1="48" x2="112" y2="86" stroke="#ffcb3d" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<line x1="90" y1="48" x2="68" y2="86" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<line x1="90" y1="48" x2="32" y2="70" stroke="#3b82f6" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<line x1="90" y1="48" x2="24" y2="38" stroke="#ff7a59" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<line x1="90" y1="48" x2="52" y2="16" stroke="#ffcb3d" stroke-width="2.8" stroke-linecap="round"/>` +
+    `</g>` +
+    `<g class="blk-fw-dots">` +
+      `<circle cx="38" cy="22" r="3.2" fill="#3b82f6"/>` +
+      `<circle cx="144" cy="22" r="3.4" fill="#ffcb3d"/>` +
+      `<circle cx="164" cy="54" r="3" fill="#10b981"/>` +
+      `<circle cx="16" cy="54" r="3" fill="#ff7a59"/>` +
+      `<circle cx="56" cy="84" r="2.8" fill="#ffcb3d"/>` +
+      `<circle cx="126" cy="84" r="2.8" fill="#3b82f6"/>` +
+    `</g>` +
+  `</svg>`;
+
   function _blkInit(p) {
     return {
       blocks: [],
@@ -852,17 +885,31 @@
       if (runBtn) runBtn.innerHTML = `${_BSVG.play}<span>Run</span>`;
       if (st.sim.ok) {
         st.done = true;
+        st.praise = _pickPraise(pi);
+        st.hideChallengeCard = false;
         card.classList.add("is-solved");
         const hd = card.querySelector(".br-bhd");
         if (hd && !hd.querySelector(".br-done-pill")) {
           hd.insertAdjacentHTML("beforeend", `<span class="br-done-pill">${_BSVG.check}<span>${st.sim.challenge ? st.sim.optPct + "% Best" : "Solved"}</span></span>`);
         }
-        if (st.sim.challenge) {
-          st.hideChallengeCard = false;
-          const qObj = _appCurQ();
-          if (qObj) _repaintBeat(pi, qObj, R);
+        const mainBtn = document.getElementById("main");
+        const qObj = _appCurQ();
+        if (mainBtn && qObj) mainBtn.classList.toggle("off", brilliantLocked(qObj, R));
+        const canvas = card.querySelector(".blk-canvas");
+        const reduced = typeof calm === "function" && calm();
+        if (canvas && !reduced) {
+          canvas.querySelectorAll(".blk-line").forEach((ln, li) => {
+            ln.style.setProperty("--fi", String(li));
+          });
+          canvas.classList.add("is-falling");
+          setTimeout(() => {
+            const qNow = _appCurQ();
+            if (qNow) _repaintBeat(pi, qNow, R);
+          }, 340);
           return;
         }
+        if (qObj) _repaintBeat(pi, qObj, R);
+        return;
       }
       const mainBtn = document.getElementById("main");
       const q = _appCurQ();
@@ -989,16 +1036,23 @@
       ? `<div class="blk-sol-box"><b>Step-by-step:</b> ${p.solution.map((s, si) => `${si + 1}. ${_esc(s)}`).join(" · ")}</div>`
       : "";
 
-    const showChalResult = isChal && sim && !st.playing && idx >= sim.steps.length - 1 && sim.ok && !st.hideChallengeCard;
+    const showChalResult = !!(sim && !st.playing && idx >= sim.steps.length - 1 && sim.ok && !st.hideChallengeCard);
     const optPct = (sim && sim.optPct) || 100;
+    const praiseTxt = st.praise || _BR_PRAISE[pi % _BR_PRAISE.length];
     const chalRightHtml = `<div class="blk-panel blk-chal-panel">` +
       `<div class="blk-chal-body">` +
-        `<div class="blk-chal-badge">${_BSVG.check}<span>Correct</span></div>` +
-        `<div class="blk-chal-bar"><i class="${optPct >= 100 ? "is-opt" : ""}" style="width:${optPct}%"></i></div>` +
-        `<div class="blk-chal-pct"><b>${optPct}% of Best Approach</b></div>` +
-        `<p class="blk-chal-note">${_md(sim ? sim.optHint : "")}</p>` +
+        `<div class="blk-done-stage">` +
+          `${_FIREWORK_SVG}` +
+          `<div class="blk-chal-badge blk-done-pop">${_BSVG.check}<span>DONE</span></div>` +
+        `</div>` +
+        `<div class="blk-praise-title">${_esc(praiseTxt)}</div>` +
+        (isChal
+          ? `<div class="blk-chal-bar"><i class="${optPct >= 100 ? "is-opt" : ""}" style="width:${optPct}%"></i></div>` +
+            `<div class="blk-chal-pct"><b>${optPct}% of Best Approach</b></div>`
+          : "") +
+        `<p class="blk-chal-note">${_md(sim ? (isChal ? sim.optHint : sim.msg) : "")}</p>` +
         `<div class="blk-chal-acts">` +
-          `<button type="button" class="blk-chal-btn opt" data-a="br:blkopt:${pi}">OPTIMIZE</button>` +
+          `<button type="button" class="blk-chal-btn opt" data-a="br:blkopt:${pi}">${isChal ? "OPTIMIZE" : "BLOCKS"}</button>` +
           `<button type="button" class="blk-chal-btn go" data-a="main">CONTINUE</button>` +
         `</div>` +
       `</div>` +
