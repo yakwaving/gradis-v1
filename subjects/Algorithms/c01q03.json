@@ -1,0 +1,303 @@
+{
+  "title": "Chapter 1 Quiz 3: Flowcharts & Execution Models",
+  "chapter": "Chapter 1",
+  "kind": "quiz",
+  "difficulty": "medium",
+  "totalTime": 480,
+  "timerType": "wholeQuiz",
+  "confidence": true,
+  "tags": [
+    "Flowcharts",
+    "IPO",
+    "Pseudocode"
+  ],
+  "instructions": [
+    "Place the right flowchart shapes, fill missing decision/process labels, and write a short IPO function."
+  ],
+  "questions": [
+    {
+      "id": "alg-c01-q03-1",
+      "type": "flowchart",
+      "marks": 3,
+      "question": "This flowchart converts **hours** into **minutes**. Place the correct standard shape on each dashed slot.",
+      "nodes": [
+        {
+          "id": "s",
+          "shape": "terminator",
+          "text": "Start",
+          "x": 50,
+          "y": 8
+        },
+        {
+          "id": "i",
+          "shape": "io",
+          "text": "Input hours",
+          "x": 50,
+          "y": 26,
+          "ask": [
+            "shape"
+          ]
+        },
+        {
+          "id": "p",
+          "shape": "process",
+          "text": "mins = hours × 60",
+          "x": 50,
+          "y": 46,
+          "w": 44,
+          "ask": [
+            "shape"
+          ]
+        },
+        {
+          "id": "o",
+          "shape": "io",
+          "text": "Output mins",
+          "x": 50,
+          "y": 66,
+          "ask": [
+            "shape"
+          ]
+        },
+        {
+          "id": "e",
+          "shape": "terminator",
+          "text": "End",
+          "x": 50,
+          "y": 84
+        }
+      ],
+      "edges": [
+        {
+          "from": "s",
+          "to": "i"
+        },
+        {
+          "from": "i",
+          "to": "p"
+        },
+        {
+          "from": "p",
+          "to": "o"
+        },
+        {
+          "from": "o",
+          "to": "e"
+        }
+      ],
+      "explanation": "Input and Output use the slanted **Parallelogram**; calculations use the **Process Rectangle**."
+    },
+    {
+      "id": "alg-c01-q03-2",
+      "type": "flowchart",
+      "marks": 3,
+      "question": "This flowchart checks if a student's `score` is at least **50** to pass. Type the missing text inside each numbered box.",
+      "nodes": [
+        {
+          "id": "s",
+          "shape": "terminator",
+          "text": "Start",
+          "x": 50,
+          "y": 8
+        },
+        {
+          "id": "i",
+          "shape": "io",
+          "text": "Input score",
+          "x": 50,
+          "y": 25
+        },
+        {
+          "id": "d",
+          "shape": "decision",
+          "x": 50,
+          "y": 45,
+          "ask": [
+            "text"
+          ],
+          "accepted": [
+            "score >= 50",
+            "score >= 50?",
+            "score>=50",
+            "score ≥ 50",
+            "score ≥ 50?"
+          ]
+        },
+        {
+          "id": "p1",
+          "shape": "io",
+          "x": 22,
+          "y": 70,
+          "ask": [
+            "text"
+          ],
+          "accepted": [
+            "output pass",
+            "print pass",
+            "display pass",
+            "pass"
+          ]
+        },
+        {
+          "id": "p2",
+          "shape": "io",
+          "x": 78,
+          "y": 70,
+          "ask": [
+            "text"
+          ],
+          "accepted": [
+            "output fail",
+            "print fail",
+            "display fail",
+            "fail"
+          ]
+        },
+        {
+          "id": "e",
+          "shape": "terminator",
+          "text": "End",
+          "x": 50,
+          "y": 90
+        }
+      ],
+      "edges": [
+        {
+          "from": "s",
+          "to": "i"
+        },
+        {
+          "from": "i",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "p1",
+          "label": "Yes",
+          "via": [
+            [
+              22,
+              45
+            ]
+          ]
+        },
+        {
+          "from": "d",
+          "to": "p2",
+          "label": "No",
+          "via": [
+            [
+              78,
+              45
+            ]
+          ]
+        },
+        {
+          "from": "p1",
+          "to": "e"
+        },
+        {
+          "from": "p2",
+          "to": "e"
+        }
+      ],
+      "explanation": "The decision diamond checks `score >= 50`. The Yes branch outputs Pass, and the No branch outputs Fail."
+    },
+    {
+      "id": "alg-c01-q03-3",
+      "type": "matching",
+      "marks": 4,
+      "question": "Match each flowchart symbol to its exact meaning.",
+      "left": [
+        "Oval",
+        "Parallelogram",
+        "Rectangle",
+        "Diamond"
+      ],
+      "right": [
+        "Start or End of the algorithm",
+        "Read Input or Display Output",
+        "Calculation or assignment step",
+        "Yes / No branching question"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "explanation": "Oval = Start/End, Parallelogram = I/O, Rectangle = Process, Diamond = Decision."
+    },
+    {
+      "id": "alg-c01-q03-4",
+      "type": "single",
+      "marks": 1,
+      "question": "Which property MUST every valid algorithm satisfy so it never gets stuck forever?",
+      "options": [
+        "Finiteness — it must stop after a finite number of steps",
+        "It must be written in Python or C",
+        "It must always use at least one loop",
+        "It must contain at least 10 lines of code"
+      ],
+      "correct": 0,
+      "explanation": "An algorithm must be unambiguous and **finite** — it terminates after a finite number of steps."
+    },
+    {
+      "id": "alg-c01-q03-5",
+      "type": "pseudo",
+      "marks": 3,
+      "question": "Write `FUNCTION swapPair(a, b)` that swaps `a` and `b` using a `temp` variable and returns the two values as an array `[a, b]`.",
+      "fn": "swapPair",
+      "starter": "FUNCTION swapPair(a, b)\n  // Swap a and b using temp, then return [a, b]\n  \n  RETURN [a, b]\nEND FUNCTION",
+      "solution": "FUNCTION swapPair(a, b)\n  temp ← a\n  a ← b\n  b ← temp\n  RETURN [a, b]\nEND FUNCTION",
+      "tests": [
+        {
+          "label": "swapPair(10, 25)",
+          "args": [
+            10,
+            25
+          ],
+          "expected": [
+            25,
+            10
+          ]
+        },
+        {
+          "label": "swapPair(1, 99)",
+          "args": [
+            1,
+            99
+          ],
+          "expected": [
+            99,
+            1
+          ]
+        },
+        {
+          "label": "swapPair(-5, 0)",
+          "args": [
+            -5,
+            0
+          ],
+          "expected": [
+            0,
+            -5
+          ]
+        }
+      ],
+      "explanation": "Park `a` in `temp`, overwrite `a` with `b`, restore `temp` into `b`, and return `[a, b]`."
+    }
+  ]
+}

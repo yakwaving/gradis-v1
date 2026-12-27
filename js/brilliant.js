@@ -24,7 +24,7 @@
   const _appS = () => (typeof S !== "undefined" ? S : null);
   const _appCurQ = () => (typeof curQ === "function" ? curQ() : null);
 
-  const BR_KINDS = new Set(["check", "explore", "reveal", "cmem", "construct"]);
+  const BR_KINDS = new Set(["check", "explore", "reveal", "cmem", "construct", "merge"]);
 
   function isBrilliantPage(q) {
     if (!q || q.type !== "teach" || !Array.isArray(q.parts)) return false;
@@ -59,6 +59,10 @@
       return !(st && st.done);
     }
     if (p.kind === "construct" && p.required) {
+      const st = br.explores[pi];
+      return !(st && st.done);
+    }
+    if (p.kind === "merge" && p.required) {
       const st = br.explores[pi];
       return !(st && st.done);
     }
@@ -319,6 +323,8 @@
   const _BSVG = {
     loop:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 6.5A4.7 4.7 0 0 0 4 4.8L2.5 6.3"/><path d="M2.5 3.3v3h3"/><path d="M3.5 9.5a4.7 4.7 0 0 0 8.5 1.7l1.5-1.5"/><path d="M13.5 12.7v-3h-3"/></svg>`,
     right: `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5"/><path d="M8.8 4.2L12.8 8l-4 3.8"/></svg>`,
+    left:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5"/><path d="M7.2 4.2L3.2 8l4 3.8"/></svg>`,
+    up:    `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3.5"/><path d="M4.2 7.2L8 3.2l3.8 4"/></svg>`,
     down:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v9.5"/><path d="M4.2 8.8L8 12.8l3.8-4"/></svg>`,
     drop:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l5 2.7v6.2L8 13.8l-5-2.7V4.9L8 2.2z"/><path d="M3 4.9L8 7.6l5-2.7"/><path d="M8 7.6v6.2"/></svg>`,
     play:  `<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2L12.8 8l-8.3 4.8V3.2z"/></svg>`,
@@ -337,6 +343,8 @@
   };
 
   function _actIcon(id) {
+    if (id === "move_u") return _BSVG.up;
+    if (id === "move_l") return _BSVG.left;
     if (id === "move_d") return _BSVG.down;
     if (id === "drop") return _BSVG.drop;
     return _BSVG.right;
@@ -348,7 +356,10 @@
       label: p.caseLabel || "Street Grid",
       gridSize: Number(p.gridSize) || 4,
       depot: p.depot || [0, 0],
+      startDir: p.startDir != null ? Number(p.startDir) : 0,
       targets: Array.isArray(p.targets) ? p.targets : [[2, 0]],
+      obstacles: Array.isArray(p.obstacles) ? p.obstacles : [],
+      reachGoal: !!p.reachGoal,
       bag: p.bag != null ? Number(p.bag) : (Array.isArray(p.targets) ? p.targets.length : 1),
       starTarget: !!p.starTarget
     }];
@@ -360,6 +371,7 @@
       targetUid: null,
       sc: 0,
       showSol: false,
+      hideChallengeCard: false,
       sim: null,
       playing: false,
       done: false,
@@ -380,10 +392,12 @@
     const gridN = Number(cObj.gridSize || p.gridSize) || 4;
     const depot = cObj.depot || p.depot || [0, 0];
     const targets = Array.isArray(cObj.targets) ? cObj.targets : [];
+    const obstacles = Array.isArray(cObj.obstacles) ? cObj.obstacles : (Array.isArray(p.obstacles) ? p.obstacles : []);
+    const reachGoal = !!(cObj.reachGoal || p.reachGoal);
     const bagInit = cObj.bag != null ? Number(cObj.bag) : targets.length;
     const maxOps = Number(p.maxOps) || 36;
 
-    let x = depot[0], y = depot[1], bag = bagInit, dir = 0;
+    let x = depot[0], y = depot[1], bag = bagInit, dir = cObj.startDir != null ? Number(cObj.startDir) : (p.startDir != null ? Number(p.startDir) : 0);
     const delivered = new Set();
     const trail = [[x, y]];
     const remNow = () => Math.max(0, targets.length - delivered.size);
@@ -442,12 +456,25 @@
         const nx = x + dx, ny = y + dy;
         if (nx < 0 || nx >= gridN || ny < 0 || ny >= gridN) {
           ok = false; failMsg = `Reached the edge of the street at (${x},${y}).`;
-          pushStep(node.uid, "body", failMsg, { ok: false, txt: "BLOCKED" }, true);
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "EDGE" }, true);
+          return false;
+        }
+        if (obstacles.some(([ox, oy]) => ox === nx && oy === ny)) {
+          ok = false; failMsg = `Road blocked by a cone at (${nx},${ny})! Take a detour around it.`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "ROADBLOCK" }, true);
           return false;
         }
         x = nx; y = ny;
         trail.push([x, y]);
         ops++;
+        if (reachGoal) {
+          const hitIdx = targets.findIndex(([tx, ty]) => tx === x && ty === y);
+          if (hitIdx >= 0 && !delivered.has(hitIdx)) {
+            delivered.add(hitIdx);
+            pushStep(node.uid, "body", `Reached the destination at (${x},${y})!`, { ok: true, txt: "ARRIVED" }, false);
+            return true;
+          }
+        }
         pushStep(node.uid, "body", `Drove to (${x},${y}).`, null, false);
         return true;
       }
@@ -561,10 +588,31 @@
     }
 
     const totalBlocks = _blkCountNodes(blocks);
-    const allOk = mainRes.ok && structOk && !failedOther;
+    const isChallenge = !!p.challenge;
+    const allOk = isChallenge ? (mainRes.ok && !failedOther) : (mainRes.ok && structOk && !failedOther);
+
+    let optPct = 100;
+    let optHint = "";
+    if (isChallenge && allOk) {
+      const optBlocks = Number(p.optimalBlocks) || totalBlocks;
+      const optStruct = p.optimalStruct || null;
+      const usedOptStruct = !optStruct || hasCtrl(optStruct);
+      let rawPct = totalBlocks <= optBlocks ? 100 : Math.round((optBlocks / Math.max(1, totalBlocks)) * 100);
+      if (!usedOptStruct) rawPct = Math.min(rawPct, 60);
+      optPct = Math.max(25, Math.min(100, rawPct));
+      if (optPct === 100) {
+        optHint = p.optimalNote || `Cleanest possible route in ${totalBlocks} block${totalBlocks === 1 ? "" : "s"}!`;
+      } else if (!usedOptStruct) {
+        optHint = p.optimizeHint || `It works! To hit 100%, try merging repeated steps with a ${optStruct} block.`;
+      } else {
+        optHint = p.optimizeHint || `It works in ${totalBlocks} blocks — you can trim it down to ${optBlocks} blocks for 100%.`;
+      }
+    }
+
     let finalMsg = mainRes.msg;
     if (allOk) {
-      if (p.successNote) finalMsg = p.successNote.replace("{blocks}", String(totalBlocks));
+      if (isChallenge) finalMsg = optHint;
+      else if (p.successNote) finalMsg = p.successNote.replace("{blocks}", String(totalBlocks));
       else if (cases.length > 1) finalMsg = `Passed all ${cases.length} cases in ${totalBlocks} blocks!`;
       else finalMsg = `Spot on! Completed in ${totalBlocks} blocks.`;
     } else if (mainRes.ok && failedOther) {
@@ -573,7 +621,7 @@
       finalMsg = structHint;
     }
 
-    return { ok: allOk, caseOk: mainRes.ok, steps: mainRes.steps, msg: finalMsg };
+    return { ok: allOk, caseOk: mainRes.ok, steps: mainRes.steps, msg: finalMsg, challenge: isChallenge, optPct, optHint, totalBlocks };
   }
 
   function _dlv2Coords(n, pt) {
@@ -648,6 +696,23 @@
       `<path class="dlv2-trail-core" d="${dStr}" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>` +
     `</g>`;
 
+    /* Orange-and-white striped roadblock cones */
+    const obstacles = Array.isArray(cObj.obstacles) ? cObj.obstacles : (Array.isArray(p.obstacles) ? p.obstacles : []);
+    const conesSvg = obstacles.map(([ox, oy]) => {
+      const [cx, cy] = _dlv2Coords(n, [ox, oy]);
+      return `<g class="dlv2-cone" transform="translate(${cx}, ${cy})">` +
+        `<circle cx="0" cy="0" r="15" fill="#ff7a59" opacity="0.16"/>` +
+        `<line x1="-15" y1="-6" x2="-11" y2="-4" stroke="#ff7a59" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<line x1="15" y1="-6" x2="11" y2="-4" stroke="#ff7a59" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<line x1="-16" y1="2" x2="-12" y2="2" stroke="#ff7a59" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<line x1="16" y1="2" x2="12" y2="2" stroke="#ff7a59" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<rect x="-11" y="7" width="22" height="4.2" rx="2" fill="#ff7a59" stroke="#1e293b" stroke-width="1.6"/>` +
+        `<polygon points="-7.5,7 -3,-11 3,-11 7.5,7" fill="#ff7a59" stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round"/>` +
+        `<polygon points="-5.4,-1 5.4,-1 4.4,-5.2 -4.4,-5.2" fill="#ffffff"/>` +
+        `<polygon points="-6.5,4.2 6.5,4.2 5.9,1.4 -5.9,1.4" fill="#ffffff"/>` +
+      `</g>`;
+    }).join("");
+
     /* Minimalist Depot node */
     const [dx, dy] = _dlv2Coords(n, depot);
     const depotSvg = `<g transform="translate(${dx}, ${dy})">` +
@@ -679,7 +744,7 @@
     return `<svg class="dlv2-svg" id="dlv2-svg-${pi}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Top-down delivery street map">` +
       `<defs><filter id="dlv2-glow-${pi}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"/></filter></defs>` +
       `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="10" fill="#f8fafc"/>` +
-      `${blocksBg}${roadOuter}${roadInner}${laneDash}${joints}${trailSvg}${depotSvg}${housesSvg}${moverSvg}` +
+      `${blocksBg}${roadOuter}${roadInner}${laneDash}${joints}${trailSvg}${depotSvg}${conesSvg}${housesSvg}${moverSvg}` +
     `</svg>`;
   }
 
@@ -790,7 +855,13 @@
         card.classList.add("is-solved");
         const hd = card.querySelector(".br-bhd");
         if (hd && !hd.querySelector(".br-done-pill")) {
-          hd.insertAdjacentHTML("beforeend", `<span class="br-done-pill">${_BSVG.check}<span>Solved</span></span>`);
+          hd.insertAdjacentHTML("beforeend", `<span class="br-done-pill">${_BSVG.check}<span>${st.sim.challenge ? st.sim.optPct + "% Best" : "Solved"}</span></span>`);
+        }
+        if (st.sim.challenge) {
+          st.hideChallengeCard = false;
+          const qObj = _appCurQ();
+          if (qObj) _repaintBeat(pi, qObj, R);
+          return;
         }
       }
       const mainBtn = document.getElementById("main");
@@ -913,17 +984,49 @@
       ? `<button type="button" class="blk-demo-btn" data-a="br:blkdemo:${pi}">${_BSVG.bolt}<span>${_esc(p.demoDrawback.label || "Watch old loop fail")}</span></button>`
       : `<span class="blk-cnt-txt">${totalBlocks} block${totalBlocks === 1 ? "" : "s"}</span>`;
 
-    const solHtml = st.showSol && Array.isArray(p.solution)
+    const isChal = !!p.challenge;
+    const solHtml = !isChal && st.showSol && Array.isArray(p.solution)
       ? `<div class="blk-sol-box"><b>Step-by-step:</b> ${p.solution.map((s, si) => `${si + 1}. ${_esc(s)}`).join(" · ")}</div>`
       : "";
 
-    const msgText = sim ? (idx >= sim.steps.length - 1 ? sim.msg : cur.msg) : (p.hintBanner || "Build your algorithm on the right, then press Run.");
+    const showChalResult = isChal && sim && !st.playing && idx >= sim.steps.length - 1 && sim.ok && !st.hideChallengeCard;
+    const optPct = (sim && sim.optPct) || 100;
+    const chalRightHtml = `<div class="blk-panel blk-chal-panel">` +
+      `<div class="blk-chal-body">` +
+        `<div class="blk-chal-badge">${_BSVG.check}<span>Correct</span></div>` +
+        `<div class="blk-chal-bar"><i class="${optPct >= 100 ? "is-opt" : ""}" style="width:${optPct}%"></i></div>` +
+        `<div class="blk-chal-pct"><b>${optPct}% of Best Approach</b></div>` +
+        `<p class="blk-chal-note">${_md(sim ? sim.optHint : "")}</p>` +
+        `<div class="blk-chal-acts">` +
+          `<button type="button" class="blk-chal-btn opt" data-a="br:blkopt:${pi}">OPTIMIZE</button>` +
+          `<button type="button" class="blk-chal-btn go" data-a="main">CONTINUE</button>` +
+        `</div>` +
+      `</div>` +
+    `</div>`;
+
+    const editorRightHtml = `<div class="blk-panel">` +
+      `<div class="blk-pbar">` +
+        `<span class="blk-sec-lbl">${isChal ? "Your Solution" : "Algorithm"}</span>` +
+        demoBtn +
+      `</div>` +
+      `<div class="blk-canvas">${canvasHtml}</div>` +
+      `<div class="blk-tray">${bankHtml}</div>` +
+      `<div class="blk-acts">` +
+        `<button type="button" class="btn blk-run-btn" data-a="br:blkrun:${pi}">${st.playing ? _BSVG.pause + "<span>Pause</span>" : _BSVG.play + "<span>Run</span>"}</button>` +
+        (!isChal && Array.isArray(p.solution) ? `<button type="button" class="blk-sol-btn" data-a="br:blksol:${pi}">${_BSVG.bulb}<span>${st.showSol ? "Hide" : "Solution"}</span></button>` : "") +
+        `<button type="button" class="blk-sol-btn icon-only" data-a="br:blkclr:${pi}" aria-label="Clear blocks" title="Clear">${_BSVG.reset}</button>` +
+      `</div>` +
+      solHtml +
+    `</div>`;
+
+    const msgText = sim ? (idx >= sim.steps.length - 1 ? sim.msg : cur.msg) : (p.hintBanner || (isChal ? "No clues — solve it your way, then press Run." : "Build your algorithm on the right, then press Run."));
     const msgCls = sim && idx >= sim.steps.length - 1 ? (sim.ok ? " ok" : " bad") : "";
 
     return `<div class="card br-beat br-exp br-construct-card${st.done ? " is-solved" : ""}" data-br-beat="${pi}">` +
       `<div class="br-bhd">` +
+        (isChal ? `<span class="br-btag y">FINAL CHALLENGE</span>` : "") +
         (p.title ? `<b class="br-ctitle">${_md(p.title)}</b>` : "") +
-        (st.done ? `<span class="br-done-pill">${_BSVG.check}<span>Solved</span></span>` : "") +
+        (st.done ? `<span class="br-done-pill">${_BSVG.check}<span>${isChal && sim ? sim.optPct + "% Best" : "Solved"}</span></span>` : "") +
       `</div>` +
       (p.prompt ? `<div class="br-btxt br-c-prompt">${_md(p.prompt)}</div>` : "") +
       `<div class="dlv2-grid">` +
@@ -934,31 +1037,184 @@
           `</div>` +
           `<div class="dlv2-msg${msgCls}" data-dlv-msg><span>${_md(msgText)}</span></div>` +
         `</div>` +
-        `<div class="dlv2-col-blk">` +
-          `<div class="blk-panel">` +
-            `<div class="blk-pbar">` +
-              `<span class="blk-sec-lbl">Algorithm</span>` +
-              demoBtn +
-            `</div>` +
-            `<div class="blk-canvas">${canvasHtml}</div>` +
-            `<div class="blk-tray">${bankHtml}</div>` +
-            `<div class="blk-acts">` +
-              `<button type="button" class="btn blk-run-btn" data-a="br:blkrun:${pi}">${st.playing ? _BSVG.pause + "<span>Pause</span>" : _BSVG.play + "<span>Run</span>"}</button>` +
-              `<button type="button" class="blk-sol-btn" data-a="br:blksol:${pi}">${_BSVG.bulb}<span>${st.showSol ? "Hide" : "Solution"}</span></button>` +
-              `<button type="button" class="blk-sol-btn icon-only" data-a="br:blkclr:${pi}" aria-label="Clear blocks" title="Clear">${_BSVG.reset}</button>` +
-            `</div>` +
-            solHtml +
-          `</div>` +
-        `</div>` +
+        `<div class="dlv2-col-blk">${showChalResult ? chalRightHtml : editorRightHtml}</div>` +
       `</div>` +
+    `</div>`;
+  }
+
+
+  /* ---------- Interactive Two-Cup Variable Swap Explorer (v2.6.18) ---------- */
+  function _cupColor(val) {
+    if (!val) return "none";
+    const s = String(val).toLowerCase();
+    if (s.includes("orange") || s.includes("mango") || s === "a" || s === "10" || s === "red") return "#ff7a59";
+    if (s.includes("purple") || s.includes("grape") || s.includes("berry") || s === "b" || s === "25" || s === "blue") return "#8b5cf6";
+    if (s.includes("green") || s.includes("lime") || s.includes("mint") || s === "c" || s === "50") return "#10b981";
+    return "#3b82f6";
+  }
+
+  function _cupRender(p, pi, br) {
+    const st = br.explores[pi] || (br.explores[pi] = _initExplore(p));
+    const hasTemp = p.mode !== "break";
+    const aCol = _cupColor(st.a);
+    const bCol = _cupColor(st.b);
+    const tCol = _cupColor(st.temp);
+    const last = st.hist && st.hist.length ? st.hist[st.hist.length - 1] : null;
+
+    const glassSvg = (cx, cy, val, label, dashed) => {
+      const col = _cupColor(val);
+      const fillRect = val
+        ? `<polygon points="${cx - 21},${cy + 2} ${cx + 21},${cy + 2} ${cx + 17},${cy + 42} ${cx - 17},${cy + 42}" fill="${col}" opacity="0.92"/>`
+        : "";
+      return `<g class="cup-g">` +
+        `<polygon points="${cx - 25},${cy - 14} ${cx + 25},${cy - 14} ${cx + 20},${cy + 46} ${cx - 20},${cy + 46}" fill="${dashed && !val ? "#f8fafc" : "#f1f5f9"}" stroke="${dashed ? "#94a3b8" : "#1e293b"}" stroke-width="2.6" stroke-linejoin="round"${dashed ? ' stroke-dasharray="6 4"' : ""}/>` +
+        fillRect +
+        `<text x="${cx}" y="${cy + 64}" text-anchor="middle" font-size="13" font-weight="800" fill="#1e293b">${_esc(label)}</text>` +
+      `</g>`;
+    };
+
+    const arrow1 = hasTemp
+      ? `<g class="cup-arr${last === "a2t" ? " is-act" : ""}">` +
+          `<path d="M 142 104 Q 166 56 218 52" fill="none" stroke="${aCol !== "none" ? aCol : "#ff7a59"}" stroke-width="3" stroke-linecap="round" marker-end="url(#cup-ah-${pi})"/>` +
+          `<circle cx="176" cy="70" r="12" fill="#fff" stroke="#ff7a59" stroke-width="2.2"/><text x="176" y="74.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">1</text>` +
+        `</g>`
+      : "";
+    const arrow2 = `<g class="cup-arr${last === "b2a" ? " is-act" : ""}">` +
+      `<path d="M 332 146 Q 250 176 168 146" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round" marker-end="url(#cup-ahp-${pi})"/>` +
+      `<circle cx="250" cy="161" r="12" fill="#fff" stroke="#8b5cf6" stroke-width="2.2"/><text x="250" y="165.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">${hasTemp ? "2" : "!"}</text>` +
+    `</g>`;
+    const arrow3 = hasTemp
+      ? `<g class="cup-arr${last === "t2b" ? " is-act" : ""}">` +
+          `<path d="M 282 52 Q 334 56 358 104" fill="none" stroke="#ff7a59" stroke-width="3" stroke-linecap="round" marker-end="url(#cup-ah-${pi})"/>` +
+          `<circle cx="324" cy="70" r="12" fill="#fff" stroke="#ff7a59" stroke-width="2.2"/><text x="324" y="74.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">3</text>` +
+        `</g>`
+      : "";
+
+    const svg = `<svg class="cup-svg" viewBox="0 0 500 202" role="img" aria-label="Variable cup swap diagram">` +
+      `<defs>` +
+        `<marker id="cup-ah-${pi}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#ff7a59"/></marker>` +
+        `<marker id="cup-ahp-${pi}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>` +
+      `</defs>` +
+      (hasTemp ? glassSvg(250, 32, st.temp, "temp", true) : "") +
+      glassSvg(124, 118, st.a, p.labelA || "cup_A", false) +
+      glassSvg(376, 118, st.b, p.labelB || "cup_B", false) +
+      (p.showHints !== false ? arrow1 + arrow2 + arrow3 : "") +
+    `</svg>`;
+
+    const memBox = (name, val) => {
+      const col = _cupColor(val);
+      return `<div class="cup-mbox">` +
+        `<i class="cup-mbar" style="background:${val ? col : "#cbd5e1"}"></i>` +
+        `<span class="cup-mname">${_esc(name)}</span>` +
+        `<b class="cup-mval">${_esc(val || "empty")}</b>` +
+      `</div>`;
+    };
+
+    const actions = hasTemp
+      ? [
+          ["a2t", `${p.labelA || "cup_A"} → temp`],
+          ["b2a", `${p.labelB || "cup_B"} → ${p.labelA || "cup_A"}`],
+          ["t2b", `temp → ${p.labelB || "cup_B"}`],
+          ["a2b", `${p.labelA || "cup_A"} → ${p.labelB || "cup_B"}`],
+          ["rst", "Reset"]
+        ]
+      : [
+          ["b2a", `Pour ${p.labelB || "cup_B"} into ${p.labelA || "cup_A"}`],
+          ["a2b", `Pour ${p.labelA || "cup_A"} into ${p.labelB || "cup_B"}`],
+          ["rst", "Reset"]
+        ];
+
+    const btnHtml = `<div class="cup-btns">${actions.map(([act, lbl]) =>
+      `<button type="button" class="cup-btn${act === "rst" ? " rst" : ""}" data-a="br:cup:${pi}:${act}">${_esc(lbl)}</button>`
+    ).join("")}</div>`;
+
+    const statusHtml = st.lost
+      ? `<div class="dlv2-msg bad"><span><b>Data lost!</b> Both boxes now hold <b>${_esc(st.a)}</b> — <b>${_esc(st.lost)}</b> was overwritten and is gone forever!${hasTemp ? " Tap Reset and park one drink in temp first." : ""}</span></div>`
+      : st.done
+        ? `<div class="dlv2-msg ok"><span><b>Swapped cleanly!</b> ${_esc(p.labelA || "cup_A")} = ${_esc(st.a)}, ${_esc(p.labelB || "cup_B")} = ${_esc(st.b)} in ${st.hist.length} step${st.hist.length === 1 ? "" : "s"}.</span></div>`
+        : `<div class="dlv2-msg"><span>${_esc(p.statusHint || (hasTemp ? "Tap the pour buttons in the right order so neither drink disappears." : "Try pouring one cup straight into the other and watch what happens."))}</span></div>`;
+
+    return `<div class="cup-stage">${svg}</div>` +
+      `<div class="cup-mboxes">${memBox(p.labelA || "cup_A", st.a)}${memBox(p.labelB || "cup_B", st.b)}${hasTemp ? memBox("temp", st.temp) : ""}</div>` +
+      btnHtml +
+      statusHtml;
+  }
+
+  /* ---------- Visual Stack-Merge Transition Beat (kind: "merge") ---------- */
+  function _renderMerge(p, pi, br) {
+    const st = br.explores[pi] || (br.explores[pi] = { merged: false, done: !p.required });
+    const stacks = Array.isArray(p.stacks) ? p.stacks : [
+      ["MOVE right", "DELIVER"],
+      ["MOVE right", "DELIVER"],
+      ["MOVE right", "DELIVER"]
+    ];
+    const targetKw = p.mergedKw || `repeat ${stacks.length}`;
+    const targetBody = Array.isArray(p.mergedBody) ? p.mergedBody : stacks[0];
+
+    const stacksHtml = stacks.map((items, si) =>
+      `<div class="mrg-stack" style="--si:${si}">` +
+        `<span class="mrg-snum">${si + 1}</span>` +
+        items.map(it => {
+          const isDrop = /deliver|drop/i.test(it);
+          return `<div class="mrg-pill">${isDrop ? _BSVG.drop : _BSVG.right}<span>${_esc(it)}</span></div>`;
+        }).join("") +
+      `</div>`
+    ).join("");
+
+    const mergedHtml = `<div class="mrg-result">` +
+      `<div class="mrg-bracket">` +
+        `<div class="mrg-bhead">${_BSVG.loop}<span>${_esc(targetKw)}</span></div>` +
+        `<div class="mrg-bbody">${targetBody.map(it => {
+          const isDrop = /deliver|drop/i.test(it);
+          return `<div class="mrg-pill">${isDrop ? _BSVG.drop : _BSVG.right}<span>${_esc(it)}</span></div>`;
+        }).join("")}</div>` +
+      `</div>` +
+    `</div>`;
+
+    const arrowSvg = `<svg class="mrg-arrows" viewBox="0 0 110 74" aria-hidden="true">` +
+      `<path d="M4,12 C52,10 70,35 98,37" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M4,37 C46,37 68,37 98,37" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M4,62 C52,64 70,39 98,37" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>` +
+      `<polygon points="94,30 108,37 94,44" fill="#10b981"/>` +
+    `</svg>`;
+
+    return `<div class="card br-beat br-mrg${st.merged ? " is-merged" : ""}" data-br-beat="${pi}">` +
+      `<div class="br-bhd"><span class="br-btag t">VISUAL UPGRADE</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}${st.merged ? `<span class="br-done-pill">${_BSVG.check}<span>Merged</span></span>` : ""}</div>` +
+      (p.prompt ? `<div class="br-btxt">${_md(p.prompt)}</div>` : "") +
+      `<div class="mrg-stage${st.merged ? " is-merged" : ""}">` +
+        `<div class="mrg-left">${stacksHtml}</div>` +
+        arrowSvg +
+        mergedHtml +
+      `</div>` +
+      `<div class="mrg-acts">` +
+        `<button type="button" class="btn mrg-btn" data-a="br:mrg:${pi}">${st.merged ? "SPLIT STACKS BACK" : (p.button || "MERGE INTO ONE STACK ›")}</button>` +
+      `</div>` +
+      (st.merged && p.afterNote ? `<div class="dlv2-msg ok" style="margin-top:10px"><span>${_md(p.afterNote)}</span></div>` : "") +
     `</div>`;
   }
 
   /* ---------- Explorer Widgets ---------- */
   function _initExplore(p) {
     const w = p.widget || "complexity";
+    if (w === "cupswap") {
+      if (p.mode === "break") st.done = !!st.lost;
+      else st.done = (st.a === st.initB && st.b === st.initA);
+      return;
+    }
     if (w === "delivery") {
       return { sc: 0, step: 0, playing: false, seenSc: {}, done: false };
+    }
+    if (w === "cupswap") {
+      return {
+        a: p.a || "Orange",
+        b: p.b || "Purple",
+        temp: null,
+        initA: p.a || "Orange",
+        initB: p.b || "Purple",
+        hist: [],
+        lost: null,
+        done: false
+      };
     }
     if (w === "complexity") {
       return { n: p.initial != null ? Number(p.initial) : 8, done: false };
@@ -1095,6 +1351,8 @@
     let body = "";
     if (w === "delivery") {
       body = _dlvRender(p, pi, br);
+    } else if (w === "cupswap") {
+      body = _cupRender(p, pi, br);
     } else if (w === "complexity") {
       body = `<div class="br-exp-vis" id="br-vis-${pi}">${_expVisualHtml()}</div>` +
         `<div class="br-sl-row"><input type="range" class="ab-scrub" min="${p.min || 2}" max="${p.max || 64}" value="${st.n}" data-br-exp="${pi}" data-br-key="n" aria-label="Input size n"></div>`;
@@ -1298,6 +1556,7 @@
     const p = q.parts[curIdx];
     let inner = "";
     if (p.kind === "construct") inner = _renderConstruct(p, curIdx, br);
+    else if (p.kind === "merge") inner = _renderMerge(p, curIdx, br);
     else if (p.kind === "explore") inner = _renderExplore(p, curIdx, br);
     else if (p.kind === "check") inner = _renderCheck(p, curIdx, br);
     else if (p.kind === "reveal") inner = _renderReveal(p, curIdx, br);
@@ -1323,6 +1582,7 @@
       return;
     }
     if (p.kind === "construct") el.outerHTML = _renderConstruct(p, pi, br);
+    else if (p.kind === "merge") el.outerHTML = _renderMerge(p, pi, br);
     else if (p.kind === "explore") el.outerHTML = _renderExplore(p, pi, br);
     else if (p.kind === "check") el.outerHTML = _renderCheck(p, pi, br);
     else if (p.kind === "reveal") el.outerHTML = _renderReveal(p, pi, br);
@@ -1430,6 +1690,55 @@
       const p = q.parts[pi];
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
       st.showSol = !st.showSol;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "blkopt") {
+      const pi = +parts[1];
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      st.hideChallengeCard = true;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "mrg") {
+      const pi = +parts[1];
+      const st = br.explores[pi] || (br.explores[pi] = { merged: false, done: false });
+      st.merged = !st.merged;
+      if (st.merged) st.done = true;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "cup") {
+      const pi = +parts[1], act = parts[2];
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = _initExplore(p));
+      if (act === "rst") {
+        br.explores[pi] = _initExplore(p);
+        _repaintBeat(pi, q, R);
+        return true;
+      }
+      const prevA = st.a, prevB = st.b, prevT = st.temp;
+      if (act === "a2t" && p.mode !== "break") {
+        if (!st.a) { if (typeof toast === "function") toast("CUP_A IS EMPTY"); return true; }
+        st.temp = st.a; st.a = null;
+      } else if (act === "b2a") {
+        if (!st.b) { if (typeof toast === "function") toast("CUP_B IS EMPTY"); return true; }
+        if (st.a && st.a !== st.b && st.temp !== st.a) st.lost = st.a;
+        st.a = st.b;
+        if (p.mode !== "break") st.b = null;
+      } else if (act === "a2b") {
+        if (!st.a) { if (typeof toast === "function") toast("CUP_A IS EMPTY"); return true; }
+        if (st.b && st.b !== st.a && st.temp !== st.b) st.lost = st.b;
+        st.b = st.a;
+        if (p.mode !== "break") st.a = null;
+      } else if (act === "t2b" && p.mode !== "break") {
+        if (!st.temp) { if (typeof toast === "function") toast("TEMP IS EMPTY — POUR INTO TEMP FIRST"); return true; }
+        if (st.b && st.b !== st.temp && st.a !== st.b) st.lost = st.b;
+        st.b = st.temp; st.temp = null;
+      }
+      if (st.a !== prevA || st.b !== prevB || st.temp !== prevT) st.hist.push(act);
+      _evalExploreDone(p, st);
       _repaintBeat(pi, q, R);
       return true;
     }

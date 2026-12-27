@@ -1,0 +1,131 @@
+{
+  "title": "Drawing the Map (IPO & Flowcharts)",
+  "chapter": "Chapter 1",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "4 min",
+  "tags": [
+    "IPO",
+    "Flowcharts",
+    "Planning"
+  ],
+  "questions": [
+    {
+      "id": "alg-c01-l04",
+      "type": "teach",
+      "interactive": true,
+      "parts": [
+        {
+          "kind": "reveal",
+          "required": true,
+          "title": "1. Every Machine Has 3 Parts (Juice Blender)",
+          "prompt": "Think of a kitchen **mango blender**. Before we touch any software jargon, what are the 3 stages of making mango juice?",
+          "button": "SHOW THE 3 STAGES ›",
+          "body": "1. **Input** (what goes in): Fresh mangoes + cold water.\n2. **Process** (the work done): Spin the blades for 30 seconds.\n3. **Output** (what comes out): A cup of smooth mango juice.\n\nEvery algorithm in computer science follows this exact **Input → Process → Output (IPO)** pattern."
+        },
+        {
+          "kind": "check",
+          "required": true,
+          "question": "**Real-World IT Bridge:** Inside a bank **ATM**, which step is the **Process**?",
+          "options": [
+            "Checking if your account balance covers the withdrawal and subtracting the amount",
+            "Typing your PIN on the keypad",
+            "Handing out the paper cash bills",
+            "Inserting your bank card into the slot"
+          ],
+          "correct": 0,
+          "hint": "Card & PIN go IN (Input). Cash comes OUT (Output). What happens inside the ATM's brain?",
+          "explanation": "Card & PIN are **Inputs**, cash is the **Output**, and checking/subtracting the balance is the **Process**."
+        },
+        {
+          "kind": "check",
+          "required": true,
+          "question": "A plain numbered list works great for straight lines, but gets messy the moment a road **forks** (`Yes` go straight vs. `No` take a detour). In a **flowchart**, which shape asks a Yes/No question?",
+          "options": [
+            "Diamond (Decision)",
+            "Oval (Start / End)",
+            "Rectangle (Process)",
+            "Parallelogram (Input / Output)"
+          ],
+          "correct": 0,
+          "hint": "Its pointed corners naturally send a Yes arrow one way and a No arrow the other way!",
+          "explanation": "A **Diamond** represents a Decision with branches (Yes/No or True/False) — which is what we'll automate with `IF` and loops in Chapter 2!"
+        },
+        {
+          "kind": "remember",
+          "title": "The 4 Standard Flowchart Shapes",
+          "body": "• **Oval (Terminator):** `Start` and `End` of the map.\n• **Parallelogram (I/O):** `Input` (Read) or `Output` (Display).\n• **Rectangle (Process):** Math, assignments, or actions (`total ← a + b`).\n• **Diamond (Decision):** A Yes/No question that splits the path (`balance ≥ amount ?`)."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "title": "Double Roadblock Detour",
+          "prompt": "Two roadblock cones block the neighborhood! Navigate from **D** to the green destination. **No clues** — find the cleanest path!",
+          "gridSize": 4,
+          "depot": [
+            0,
+            2
+          ],
+          "startDir": 0,
+          "obstacles": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "targets": [
+            [
+              3,
+              2
+            ]
+          ],
+          "reachGoal": true,
+          "starTarget": true,
+          "caseLabel": "Detour Maze",
+          "optimalBlocks": 4,
+          "optimalStruct": "repeat",
+          "optimalNote": "100% Optimal! Going south and folding the 3 right moves into `repeat 3` solves the maze in just 4 blocks!",
+          "optimizeHint": "Nice detour — you reached the goal! Can you take the shorter bottom route and fold the 3 right steps with `repeat 3` for 100%?",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_r",
+              "kw": "MOVE",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "move_u",
+              "kw": "MOVE",
+              "label": "up"
+            },
+            {
+              "kind": "act",
+              "id": "move_d",
+              "kw": "MOVE",
+              "label": "down"
+            },
+            {
+              "kind": "act",
+              "id": "move_l",
+              "kw": "MOVE",
+              "label": "left"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

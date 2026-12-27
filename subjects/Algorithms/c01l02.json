@@ -1,0 +1,100 @@
+{
+  "title": "Memory Boxes & The Two-Cup Swap",
+  "chapter": "Chapter 1",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "4 min",
+  "tags": [
+    "Variables",
+    "State",
+    "Swap"
+  ],
+  "questions": [
+    {
+      "id": "alg-c01-l02",
+      "type": "teach",
+      "interactive": true,
+      "parts": [
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "1. A Variable Is a Labeled Box (Game Score)",
+            "badge": "MEMORY BOXES",
+            "mode": "guided",
+            "code": "score ← 0\nscore ← score + 10\nscore ← score + 5\nscore ← 0",
+            "presets": [
+              {
+                "label": "Start at 0",
+                "code": "score ← 0\nscore ← score + 10\nscore ← score + 5\nscore ← 0"
+              },
+              {
+                "label": "Bonus Round",
+                "code": "score ← 50\nbonus ← 20\nscore ← score + bonus"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "explore",
+          "widget": "cupswap",
+          "mode": "break",
+          "required": true,
+          "title": "2. Try Swapping Without a Spare Cup",
+          "prompt": "A box can only hold **one thing at a time**. `cup_A` holds **Orange** and `cup_B` holds **Purple**. Try pouring one straight into the other and watch what happens!",
+          "labelA": "cup_A",
+          "labelB": "cup_B",
+          "a": "Orange",
+          "b": "Purple",
+          "goal": "Pour one cup into the other to see why a direct swap destroys data."
+        },
+        {
+          "kind": "explore",
+          "widget": "cupswap",
+          "mode": "solve",
+          "required": true,
+          "title": "3. Unlock the Spare Cup (temp)",
+          "prompt": "To swap without losing Orange, grab a **3rd empty glass** named `temp`. Follow arrows **1 → 2 → 3** and watch the Memory Boxes below!",
+          "labelA": "cup_A",
+          "labelB": "cup_B",
+          "a": "Orange",
+          "b": "Purple",
+          "goal": "Swap the cups so `cup_A` holds Purple and `cup_B` holds Orange."
+        },
+        {
+          "kind": "check",
+          "required": true,
+          "question": "**Real-World IT Bridge:** A mobile money app stores `balance ← 5000` and `fee ← 200`, then runs `balance ← balance - fee`. What happens to the old value `5000`?",
+          "options": [
+            "It is overwritten and replaced by 4800 inside the same memory box",
+            "Both 5000 and 4800 stay inside `balance` at the same time",
+            "The variable `fee` changes to 4800 instead",
+            "The app crashes because `balance` already had a number"
+          ],
+          "correct": 0,
+          "hint": "Just like pouring new juice into a cup replaces what was inside, assignment overwrites the old value.",
+          "explanation": "A variable holds only its **latest** value. After `balance ← balance - fee`, the box holds `4800`."
+        },
+        {
+          "kind": "explore",
+          "widget": "cupswap",
+          "mode": "solve",
+          "showHints": false,
+          "required": true,
+          "title": "Final Challenge: Swap Two Numbers (No Clues)",
+          "prompt": "The guide arrows are gone! Swap `box_X` (**10**) and `box_Y` (**25**) without losing either number.",
+          "labelA": "box_X",
+          "labelB": "box_Y",
+          "a": "10",
+          "b": "25",
+          "statusHint": "No arrows this time — decide which box goes into temp first!",
+          "goal": "End with `box_X = 25` and `box_Y = 10`."
+        },
+        {
+          "kind": "remember",
+          "title": "The Golden Rule of State",
+          "body": "A **variable** is a named box in computer memory holding one value at a time.\n• Updating a box (`x ← 9`) **overwrites** what was there before.\n• To **swap** two boxes (`A` and `B`), always park one value in a spare box first: `temp ← A`, then `A ← B`, then `B ← temp`."
+        }
+      ]
+    }
+  ]
+}

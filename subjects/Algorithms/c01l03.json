@@ -1,0 +1,81 @@
+{
+  "title": "Reading Like a Computer (Dry-Run Tracing)",
+  "chapter": "Chapter 1",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "4 min",
+  "tags": [
+    "Tracing",
+    "Debugging",
+    "State"
+  ],
+  "questions": [
+    {
+      "id": "alg-c01-l03",
+      "type": "teach",
+      "interactive": true,
+      "parts": [
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "1. Snack Vending Machine (Step Line by Line)",
+            "badge": "DRY-RUN TRACE",
+            "mode": "guided",
+            "code": "coins ← 500\nprice ← 350\nchange ← coins - price\ncoins ← 0",
+            "presets": [
+              {
+                "label": "500 FCFA Snack",
+                "code": "coins ← 500\nprice ← 350\nchange ← coins - price\ncoins ← 0"
+              },
+              {
+                "label": "1000 FCFA Drink",
+                "code": "coins ← 1000\nprice ← 600\nchange ← coins - price\ncoins ← 0"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "required": true,
+          "question": "A student wrote this bus ticket script:\n```pseudo\nprice ← 200\nseats ← 1\ntotal ← price * seats\nseats ← 4\n```\nAt the end, what is inside `total`?",
+          "options": [
+            "200 (line 3 used `seats = 1` before line 4 changed it to 4!)",
+            "800 (line 3 automatically updates when `seats` becomes 4)",
+            "4 (the last number written)",
+            "0 (because `seats` changed twice)"
+          ],
+          "correct": 0,
+          "hint": "Trace line 3 when `seats` is still 1. Does changing `seats` on line 4 go back in time?",
+          "explanation": "Code is NOT a spreadsheet formula! Line 3 froze `total = 200 * 1 = 200`. Changing `seats` later does not recalculate `total`."
+        },
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "3. Bus Passenger Counter (Under the Hood)",
+            "badge": "TRACE TABLE",
+            "mode": "hood",
+            "code": "riders ← 2\nriders ← riders + 5\nriders ← riders - 3\nriders ← riders + 4"
+          }
+        },
+        {
+          "kind": "reveal",
+          "required": true,
+          "title": "4. Real-World IT Bridge: Debugger Breakpoints",
+          "prompt": "When a real app like WhatsApp or a game has a mystery bug, programmers don't just stare at 1,000 lines of code and guess. What tool do they use?",
+          "button": "REVEAL ENGINEER WORKFLOW ›",
+          "body": "Engineers pause the program with a **breakpoint** and press **Step Over** one line at a time while watching every variable box in a **Watch Panel**. Doing a **dry-run trace** by hand trains the exact same skill in your head!"
+        },
+        {
+          "kind": "check",
+          "checkType": "numeric",
+          "required": true,
+          "question": "**Final Challenge (No Clues):** Trace every line in order on paper or in your head. What is the **final value of `points`**?\n```pseudo\npoints ← 4\nbonus ← 3\npoints ← points + bonus\nbonus ← points * 2\npoints ← bonus - 5\n```",
+          "correct": 9,
+          "tolerance": 0,
+          "hint": "Track both boxes line by line: after line 3, points = 7. Now compute line 4 (`bonus`), then line 5 (`points`).",
+          "explanation": "Line 1–2: `points=4, bonus=3`. Line 3: `points = 4+3 = 7`. Line 4: `bonus = 7*2 = 14`. Line 5: `points = 14-5 = 9`."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "title": "Exact Order & Breaking Big Tasks Down",
+  "chapter": "Chapter 1",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "4 min",
+  "tags": [
+    "Sequence",
+    "Decomposition",
+    "Order"
+  ],
+  "questions": [
+    {
+      "id": "alg-c01-l01",
+      "type": "teach",
+      "interactive": true,
+      "parts": [
+        {
+          "kind": "construct",
+          "required": true,
+          "title": "1. One Step at a Time",
+          "prompt": "A computer is like a friendly robot that follows your list **in exact order**. Guide the courier **2 blocks right** and deliver the package.",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "targets": [
+            [
+              2,
+              0
+            ]
+          ],
+          "bag": 1,
+          "caseLabel": "Sunny Street",
+          "hintBanner": "Tap MOVE right twice, then DELIVER, then press Run.",
+          "bank": [
+            {
+              "kind": "act",
+              "id": "move_r",
+              "kw": "MOVE",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "move_d",
+              "kw": "MOVE",
+              "label": "down"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "MOVE right",
+            "MOVE right",
+            "DELIVER package"
+          ],
+          "successNote": "Nice! The robot followed all {blocks} steps from top to bottom."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "title": "2. Why Order Matters",
+          "prompt": "First tap **Watch wrong order** to see what happens when `DELIVER` comes too early. Then fix the steps to reach the house at the corner.",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "targets": [
+            [
+              1,
+              1
+            ]
+          ],
+          "bag": 1,
+          "caseLabel": "Corner House",
+          "demoDrawback": {
+            "label": "Watch wrong order",
+            "caseIdx": 0,
+            "blocks": [
+              {
+                "kind": "act",
+                "id": "drop",
+                "kw": "DELIVER",
+                "label": "package"
+              },
+              {
+                "kind": "act",
+                "id": "move_r",
+                "kw": "MOVE",
+                "label": "right"
+              },
+              {
+                "kind": "act",
+                "id": "move_d",
+                "kw": "MOVE",
+                "label": "down"
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "act",
+              "id": "move_r",
+              "kw": "MOVE",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "move_d",
+              "kw": "MOVE",
+              "label": "down"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "MOVE right",
+            "MOVE down",
+            "DELIVER package"
+          ],
+          "successNote": "Exact order works! Just like opening a jar BEFORE scooping jam, moving must happen before delivering."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "title": "3. Break a Big Detour into Small Steps",
+          "prompt": "An orange **roadblock cone** blocks the straight street! Break the detour into small, clear moves to reach the green target.",
+          "gridSize": 4,
+          "depot": [
+            1,
+            2
+          ],
+          "startDir": 270,
+          "obstacles": [
+            [
+              1,
+              1
+            ]
+          ],
+          "targets": [
+            [
+              1,
+              0
+            ]
+          ],
+          "reachGoal": true,
+          "starTarget": true,
+          "caseLabel": "Blocked Road",
+          "demoDrawback": {
+            "label": "Try going straight",
+            "caseIdx": 0,
+            "blocks": [
+              {
+                "kind": "act",
+                "id": "move_u",
+                "kw": "MOVE",
+                "label": "up"
+              },
+              {
+                "kind": "act",
+                "id": "move_u",
+                "kw": "MOVE",
+                "label": "up"
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "act",
+              "id": "move_u",
+              "kw": "MOVE",
+              "label": "up"
+            },
+            {
+              "kind": "act",
+              "id": "move_r",
+              "kw": "MOVE",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "move_l",
+              "kw": "MOVE",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "move_d",
+              "kw": "MOVE",
+              "label": "down"
+            }
+          ],
+          "solution": [
+            "MOVE right",
+            "MOVE up",
+            "MOVE up",
+            "MOVE left"
+          ],
+          "successNote": "Clean detour! Splitting a tricky goal into tiny, obvious steps is called **decomposition**."
+        },
+        {
+          "kind": "merge",
+          "required": true,
+          "title": "4. Folding Repeated Steps Together",
+          "prompt": "If you had to deliver to **3 houses in a row**, writing `MOVE right` + `DELIVER` three times creates 6 blocks. Tap **Merge** to watch those 3 identical stacks fold into **one smart loop**!",
+          "stacks": [
+            [
+              "MOVE right",
+              "DELIVER"
+            ],
+            [
+              "MOVE right",
+              "DELIVER"
+            ],
+            [
+              "MOVE right",
+              "DELIVER"
+            ]
+          ],
+          "mergedKw": "repeat 3",
+          "mergedBody": [
+            "MOVE right",
+            "DELIVER"
+          ],
+          "button": "MERGE INTO ONE STACK ›",
+          "afterNote": "3 stacks of 2 blocks (6 total) folded into 1 clean `repeat 3` block (3 total). You'll master loops in Chapter 2 — and you can already try it in the final challenge!"
+        },
+        {
+          "kind": "check",
+          "required": true,
+          "question": "**Real-World IT Bridge:** When you pay for sneakers online, the app runs 3 steps: **(A)** Check card balance, **(B)** Deduct money, **(C)** Send 'Order Confirmed' email. What breaks if a programmer puts **(C)** before **(A)**?",
+          "options": [
+            "The user gets an 'Order Confirmed' email even if their card has no money",
+            "The computer automatically reorders the steps to fix the mistake",
+            "The email sends twice as fast with no side effects",
+            "Nothing breaks because all three steps still run"
+          ],
+          "correct": 0,
+          "hint": "Computers never guess your intention — they blindly run line 1, then line 2, then line 3.",
+          "explanation": "Spot on! Computers never fix bad order for you. Sending confirmation before verifying payment is a real-world software bug."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "title": "3-House Express Route",
+          "prompt": "Deliver a package to **all 3 glowing houses** along the top street. **No clues** — solve it any way you want!",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "targets": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "bag": 3,
+          "caseLabel": "Express Street",
+          "optimalBlocks": 3,
+          "optimalStruct": "repeat",
+          "optimalNote": "100% Optimal! You folded 6 repetitive steps into just 3 blocks using repeat 3.",
+          "optimizeHint": "Your route works! You used linear steps — merge the repeated pair into `repeat 3` to hit 100%.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_r",
+              "kw": "MOVE",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "move_d",
+              "kw": "MOVE",
+              "label": "down"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

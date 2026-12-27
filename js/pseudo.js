@@ -1976,7 +1976,26 @@
     if (st && st.kind === "dict") return _dictHtml(st, { compact: opts.compact, story });
 
     const arr = step.arr || (st && st.data) || opts.arr;
-    if (!Array.isArray(arr) || !arr.length) return "";
+    if (!Array.isArray(arr) || !arr.length) {
+      const vars = step.vars || opts.vars || {};
+      const keys = Object.keys(vars).filter(k => !Array.isArray(vars[k]));
+      if (!keys.length) return story ? `<div class="ac-panel${opts.compact ? " is-compact" : ""}"><div class="ac-story">${_esc(story)}</div></div>` : "";
+      const noteStr = String(step.note || "");
+      const chgName = (noteStr.match(/^([A-Za-z_]\w*)\s*(?:←|=)/) || [])[1] || "";
+      const boxes = keys.map(k => {
+        const isChg = chgName && chgName === k;
+        return `<div class="scb-box${isChg ? " is-chg" : ""}">` +
+          `<div class="scb-top"><span class="scb-name">${_esc(k)}</span>${isChg ? `<span class="scb-tag">UPDATED</span>` : ""}</div>` +
+          `<div class="scb-val">${_esc(_fmtVal(vars[k]))}</div>` +
+        `</div>`;
+      }).join("");
+      return `<div class="ac-panel scb-panel${opts.compact ? " is-compact" : ""}">` +
+        `<div class="ac-hd"><span class="ac-lbl">MEMORY BOXES <em>${keys.length} variable${keys.length === 1 ? "" : "s"}</em></span>` +
+        `${chgName ? `<span class="ac-pill is-chg">${opts.guided ? "UPDATED" : "WRITE"}</span>` : ""}</div>` +
+        `${story ? `<div class="ac-story">${_esc(story)}</div>` : ""}` +
+        `<div class="scb-grid">${boxes}</div>` +
+      `</div>`;
+    }
     return arrayCardsHtml({
       arr,
       arrName: step.arrName || (st && st.name) || opts.arrName || "A",
