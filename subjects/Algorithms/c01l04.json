@@ -25,7 +25,21 @@
           "why": "Real programs don't run on one unchanging map. An ATM, GPS app, or courier must inspect a condition at runtime and choose a branch automatically.",
           "previewCode": "IF road_blocked THEN\n  TURN right\nEND IF\nMOVE forward",
           "previewLang": "pseudo",
-          "keyIdea": "Steps **inside** an `if` block run **only when the condition is TRUE**. Steps **outside** (below) the `if` block run **every time**."
+          "keyIdea": "Steps **inside** an `if` block run **only when the condition is TRUE**. Steps **outside** (below) the `if` block run **every time**.",
+          "defineElements": [
+            {
+              "term": "IPO Model",
+              "definition": "Input → Process → Output: how data enters, transforms, and exits a system."
+            },
+            {
+              "term": "Flowchart",
+              "definition": "A visual diagram of control flow using ovals, parallelograms, rectangles, and diamonds."
+            },
+            {
+              "term": "Conditional (if)",
+              "definition": "A control structure that runs a branch only when a condition is TRUE."
+            }
+          ]
         },
         {
           "kind": "reveal",
@@ -206,7 +220,8 @@
               "Any action block can go inside an `if` — placing `MOVE forward` inside would simply make the courier never move on Clear Road!",
               "Code placed below an `if` runs once after the `if` finishes, not twice."
             ]
-          }
+          },
+          "goalMode": "arrive"
         },
         {
           "kind": "construct",
@@ -310,7 +325,33 @@
               "Computers never look ahead to later lines — `repeat 3` would drive straight into the cone on step 1.",
               "Open Avenue has no cone so it would still reach `(3,0)`, whereas Blocked Avenue would crash immediately at `(1,0)`."
             ]
-          }
+          },
+          "goalMode": "arrive"
+        },
+        {
+          "kind": "recap",
+          "title": "Chapter 1 Wrap-Up & Learning Objectives",
+          "summary": "Validate all Chapter 1 objectives before starting the Chapter 1 Exam Quizzes.",
+          "definitions": [
+            {
+              "term": "IPO Model",
+              "definition": "Input → Process → Output: how data enters, transforms, and exits a system."
+            },
+            {
+              "term": "Flowchart",
+              "definition": "A visual diagram of control flow using ovals, parallelograms, rectangles, and diamonds."
+            },
+            {
+              "term": "Conditional (if)",
+              "definition": "A control structure that runs a branch only when a condition is TRUE."
+            }
+          ],
+          "objectives": [
+            "Classify any system step as Input, Process, Output, or Decision.",
+            "Identify the 4 standard flowchart shapes and their roles.",
+            "Place shared actions outside an `if` block when both branches must run.",
+            "Combine `if` decisions with `repeat` loops to solve multi-scenario routes."
+          ]
         }
       ]
     }

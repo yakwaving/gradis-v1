@@ -24,7 +24,21 @@
           "why": "Glancing at code and guessing what it 'probably does' hides subtle bugs. Professional engineers trace state line by line — both by hand and with a debugger — to verify what really happens in memory.",
           "previewCode": "coins ← 500\nprice ← 350\nchange ← coins - price\ncoins ← 0",
           "previewLang": "pseudo",
-          "keyIdea": "Every assignment (`←`) takes a **snapshot** at that exact line. Updating a variable later **never** reaches back in time to recalculate an earlier line."
+          "keyIdea": "Every assignment (`←`) takes a **snapshot** at that exact line. Updating a variable later **never** reaches back in time to recalculate an earlier line.",
+          "defineElements": [
+            {
+              "term": "Dry-Run Trace",
+              "definition": "Stepping through code by hand line by line to record variable snapshots."
+            },
+            {
+              "term": "State Snapshot",
+              "definition": "The exact value stored in a variable at a specific moment in execution."
+            },
+            {
+              "term": "Pseudocode",
+              "definition": "Structured, language-neutral steps describing algorithm logic before real code."
+            }
+          ]
         },
         {
           "kind": "stepper",
@@ -136,6 +150,30 @@
           "tolerance": 0,
           "hint": "Track both boxes line by line: after line 3, `points = 7`. Now compute line 4 (`bonus = 7 * 2`), then line 5 (`points = bonus - 5`).",
           "explanation": "Lines 1–2: `points = 4, bonus = 3`. Line 3: `points = 4 + 3 = 7`. Line 4: `bonus = 7 * 2 = 14`. Line 5: `points = 14 - 5 = 9`."
+        },
+        {
+          "kind": "recap",
+          "title": "Lesson 3 Recap & Learning Objectives",
+          "summary": "Check that you can trace snapshots without falling for the live-spreadsheet myth.",
+          "definitions": [
+            {
+              "term": "Dry-Run Trace",
+              "definition": "Stepping through code by hand line by line to record variable snapshots."
+            },
+            {
+              "term": "State Snapshot",
+              "definition": "The exact value stored in a variable at a specific moment in execution."
+            },
+            {
+              "term": "Pseudocode",
+              "definition": "Structured, language-neutral steps describing algorithm logic before real code."
+            }
+          ],
+          "objectives": [
+            "Trace self-updating assignments (`x ← x + 1`) accurately.",
+            "Explain why updating `seats` later does not retroactively change an earlier `total`.",
+            "State the plain-English purpose of a short pseudocode block."
+          ]
         }
       ]
     }

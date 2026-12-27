@@ -24,7 +24,25 @@
           "why": "Every program tracks changing state — scores, balances, or player positions. Because each memory box holds only **one value at a time**, storing a new value **erases** the old one.",
           "previewCode": "score ← 0\nscore ← score + 10",
           "previewLang": "pseudo",
-          "keyIdea": "Read the assignment arrow (`←`) **from right to left**: evaluate the right side first (`0 + 10 = 10`), then overwrite the box on the left (`score`) with `10`."
+          "keyIdea": "Read the assignment arrow (`←`) **from right to left**: evaluate the right side first (`0 + 10 = 10`), then overwrite the box on the left (`score`) with `10`.",
+          "defineElements": [
+            {
+              "term": "Variable",
+              "definition": "A named memory box that holds one value at a time."
+            },
+            {
+              "term": "Assignment (←)",
+              "definition": "Evaluates the right side first and stores the result into the box on the left."
+            },
+            {
+              "term": "Overwrite",
+              "definition": "Replacing a variable's previous value when a new assignment runs."
+            },
+            {
+              "term": "Swap",
+              "definition": "Exchanging two variables' values safely using a temporary (`temp`) box."
+            }
+          ]
         },
         {
           "kind": "stepper",
@@ -133,6 +151,34 @@
             "Assignment (`←`) copies one whole value into a box; it never joins two strings together."
           ],
           "explanation": "A variable holds one value at a time. To swap any two variables `A` and `B`, always back one up first: `temp ← A`, `A ← B`, `B ← temp`."
+        },
+        {
+          "kind": "recap",
+          "title": "Lesson 2 Recap & Learning Objectives",
+          "summary": "Confirm your mental model of state and swapping before moving to dry-run tracing.",
+          "definitions": [
+            {
+              "term": "Variable",
+              "definition": "A named memory box that holds one value at a time."
+            },
+            {
+              "term": "Assignment (←)",
+              "definition": "Evaluates the right side first and stores the result into the box on the left."
+            },
+            {
+              "term": "Overwrite",
+              "definition": "Replacing a variable's previous value when a new assignment runs."
+            },
+            {
+              "term": "Swap",
+              "definition": "Exchanging two variables' values safely using a temporary (`temp`) box."
+            }
+          ],
+          "objectives": [
+            "Explain why direct `A ← B` without backup erases data.",
+            "Execute a 3-step swap using `temp` (`temp ← A`, `A ← B`, `B ← temp`).",
+            "Recognize a swap pattern even when variable names change."
+          ]
         }
       ]
     }

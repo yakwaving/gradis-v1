@@ -25,7 +25,25 @@
           "why": "Humans fill in missing steps automatically. A computer cannot guess your intent — it obeys line 1, then line 2, then line 3 in strict order, even if one misplaced step ruins the mission.",
           "previewCode": "MOVE forward\nMOVE forward\nDELIVER package",
           "previewLang": "pseudo",
-          "keyIdea": "On the street map, **D** is the starting Depot, the **arrow** shows the direction the courier faces, and **blue glowing pins** are houses waiting for a package."
+          "keyIdea": "On the street map, **D** is the starting Depot, the **arrow** shows the direction the courier faces, and **blue glowing pins** are houses waiting for a package.",
+          "defineElements": [
+            {
+              "term": "Algorithm",
+              "definition": "A finite, step-by-step set of instructions for solving a problem."
+            },
+            {
+              "term": "Sequence (Linear)",
+              "definition": "Executing instructions one after another in exact top-to-bottom order."
+            },
+            {
+              "term": "Problem Decomposition",
+              "definition": "Breaking a large task into smaller, manageable sub-steps."
+            },
+            {
+              "term": "Counted Loop (repeat)",
+              "definition": "Repeating a block of steps a fixed number of times."
+            }
+          ]
         },
         {
           "kind": "check",
@@ -373,6 +391,35 @@
             "Having the right ingredients is not enough; an algorithm's **order** determines its behavior."
           ],
           "explanation": "Exact execution order applies everywhere in software — from delivery routes to banking and checkout systems."
+        },
+        {
+          "kind": "recap",
+          "title": "Lesson 1 Recap & Learning Objectives",
+          "summary": "Review the exact terms from this lesson and toggle each objective once you feel confident.",
+          "definitions": [
+            {
+              "term": "Algorithm",
+              "definition": "A finite, step-by-step set of instructions for solving a problem."
+            },
+            {
+              "term": "Sequence (Linear)",
+              "definition": "Executing instructions one after another in exact top-to-bottom order."
+            },
+            {
+              "term": "Problem Decomposition",
+              "definition": "Breaking a large task into smaller, manageable sub-steps."
+            },
+            {
+              "term": "Counted Loop (repeat)",
+              "definition": "Repeating a block of steps a fixed number of times."
+            }
+          ],
+          "objectives": [
+            "Explain why computers require strict top-to-bottom order even when commands are valid.",
+            "Fix a misplaced action in a sequence without guessing.",
+            "Decompose a blocked route into small relative turns and moves.",
+            "Fold repeated actions inside a `repeat` loop instead of copying them by hand."
+          ]
         }
       ]
     }

@@ -24,7 +24,7 @@
   const _appS = () => (typeof S !== "undefined" ? S : null);
   const _appCurQ = () => (typeof curQ === "function" ? curQ() : null);
 
-  const BR_KINDS = new Set(["intro", "check", "explore", "reveal", "cmem", "construct", "merge"]);
+  const BR_KINDS = new Set(["intro", "check", "explore", "reveal", "cmem", "construct", "merge", "recap"]);
 
   function isBrilliantPage(q) {
     if (!q || q.type !== "teach" || !Array.isArray(q.parts)) return false;
@@ -39,7 +39,8 @@
         checks: {},   /* pi -> { pick, val, ok, tries, showExp } */
         reveals: {},  /* pi -> true */
         explores: {}, /* pi -> widget state */
-        cmems: {}     /* pi -> { run, step, mode } */
+        cmems: {},    /* pi -> { run, step, mode } */
+        recaps: {}    /* pi -> { checked: { [idx]: bool } } */
       };
     }
     return R.ui.br;
@@ -523,7 +524,10 @@
     const depot = cObj.depot || p.depot || [0, 0];
     const targets = Array.isArray(cObj.targets) ? cObj.targets : [];
     const obstacles = Array.isArray(cObj.obstacles) ? cObj.obstacles : (Array.isArray(p.obstacles) ? p.obstacles : []);
-    const reachGoal = !!(cObj.reachGoal || p.reachGoal);
+    const goalMode = (typeof GradisActions !== "undefined" && GradisActions.resolveGoalMode)
+      ? GradisActions.resolveGoalMode(p, cObj)
+      : ((cObj.reachGoal || p.reachGoal) ? "arrive" : "deliver");
+    const reachGoal = goalMode === "arrive";
     const bagInit = cObj.bag != null ? Number(cObj.bag) : targets.length;
     const maxOps = Number(p.maxOps) || 40;
 
@@ -792,23 +796,11 @@
     const isChallenge = !!p.challenge;
     const allOk = isChallenge ? allCasesOk : (allCasesOk && structOk);
 
-    let optPct = 100;
-    let optHint = "";
-    if (isChallenge && allOk) {
-      const optBlocks = Number(p.optimalBlocks) || totalBlocks;
-      const optStruct = p.optimalStruct || null;
-      const usedOptStruct = !optStruct || hasCtrl(optStruct);
-      let rawPct = totalBlocks <= optBlocks ? 100 : Math.round((optBlocks / Math.max(1, totalBlocks)) * 100);
-      if (!usedOptStruct) rawPct = Math.min(rawPct, 60);
-      optPct = Math.max(25, Math.min(100, rawPct));
-      if (optPct === 100) {
-        optHint = p.optimalNote || `Cleanest possible algorithm in ${totalBlocks} block${totalBlocks === 1 ? "" : "s"}!`;
-      } else if (!usedOptStruct) {
-        optHint = p.optimizeHint || `It works! To hit 100%, fold the repeated steps inside a ${optStruct} block instead of copying them.`;
-      } else {
-        optHint = p.optimizeHint || `It works in ${totalBlocks} blocks — you can trim it down to ${optBlocks} blocks for 100%.`;
-      }
-    }
+    const optEval = (typeof GradisActions !== "undefined" && GradisActions.evaluateOptimality)
+      ? GradisActions.evaluateOptimality(p, blocks, allCasesOk)
+      : { totalBlocks, optBlocks: totalBlocks, optStruct: p.optimalStruct || null, usedOptStruct: true, optPct: 100, headline: "Cleanest possible approach!", why: "", cta: "" };
+    const optPct = optEval.optPct;
+    const optHint = optEval.cta || optEval.why;
 
     const failedCases = caseRuns.filter(r => !r.ok);
     let finalMsg = mainRes.msg;
@@ -837,6 +829,8 @@
       challenge: isChallenge,
       optPct,
       optHint,
+      optHeadline: optEval.headline,
+      optWhy: optEval.why,
       totalBlocks
     };
   }
@@ -1414,11 +1408,14 @@
             `<div class="blk-chal-badge blk-done-pop">${_BSVG.check}<span>DONE</span></div>` +
           `</div>` +
           `<div class="blk-praise-title">${_esc(praiseTxt)}</div>` +
+          `<div class="blk-correct-tag">${_BSVG.check}<span>100% Correct</span></div>` +
           (isChal
             ? `<div class="blk-chal-bar"><i class="${optPct >= 100 ? "is-opt" : ""}" style="width:${optPct}%"></i></div>` +
-              `<div class="blk-chal-pct"><b>${optPct}% of Best Approach</b></div>`
-            : "") +
-          `<p class="blk-chal-note">${_md(qlcDoneNote)}</p>` +
+              `<div class="blk-chal-pct"><b>${optPct}% Optimal</b><span>${_esc((fullSim && fullSim.optHeadline) || "")}</span></div>` +
+              `<div class="blk-opt-why">${_md((fullSim && fullSim.optWhy) || "")}</div>` +
+              ((fullSim && fullSim.optHint) ? `<div class="blk-opt-cta">${_md(fullSim.optHint)}</div>` : "") +
+              (p.postQlc && st.qlc && st.qlc.ok ? `<p class="blk-chal-note">${_md(qlcDoneNote)}</p>` : "")
+            : `<p class="blk-chal-note">${_md(qlcDoneNote)}</p>`) +
           `<div class="blk-chal-acts">` +
             `<button type="button" class="blk-chal-btn opt" data-a="br:blkopt:${pi}">${isChal ? "OPTIMIZE" : "BLOCKS"}</button>` +
             `<button type="button" class="blk-chal-btn go" data-a="main">CONTINUE</button>` +
@@ -2376,6 +2373,14 @@
         (p.body ? `<div class="br-intro-txt">${_md(p.body)}</div>` : "") +
       `</div>` +
       previewHtml +
+      (Array.isArray(p.defineElements) && p.defineElements.length
+        ? `<div class="br-intro-defs">` +
+            `<div class="br-defs-hd">ELEMENTS YOU WILL USE</div>` +
+            `<div class="br-defs-list">${p.defineElements.map(d =>
+              `<div class="br-def-item"><b>${_esc(d.term)}</b><span>${_md(d.definition)}</span></div>`
+            ).join("")}</div>` +
+          `</div>`
+        : "") +
       (p.keyIdea ? `<div class="br-intro-key"><span class="br-intro-kic">${_BSVG.bulb}<span>KEY IDEA</span></span><div>${_md(p.keyIdea)}</div></div>` : "") +
     `</div>`;
   }
@@ -2465,6 +2470,50 @@
     `</div>`;
   }
 
+  /* ---------- End-of-Lesson Recap Beat (kind: "recap", GPS v1.1) ---------- */
+  function _renderRecap(p, pi, br) {
+    const st = br.recaps[pi] || (br.recaps[pi] = { checked: {} });
+    const defs = Array.isArray(p.definitions) ? p.definitions : [];
+    const objs = Array.isArray(p.objectives) ? p.objectives : [];
+    const doneCount = objs.filter((_, oi) => !!st.checked[oi]).length;
+
+    const defsHtml = defs.length
+      ? `<div class="br-recap-sec">` +
+          `<div class="br-defs-hd">KEY TERMS &amp; DEFINITIONS</div>` +
+          `<div class="br-defs-list">${defs.map(d =>
+            `<div class="br-def-item"><b>${_esc(d.term)}</b><span>${_md(d.definition)}</span></div>`
+          ).join("")}</div>` +
+        `</div>`
+      : "";
+
+    const objsHtml = objs.length
+      ? `<div class="br-recap-sec">` +
+          `<div class="br-recap-ohd">` +
+            `<span class="br-defs-hd">LEARNING OBJECTIVES — VALIDATE YOUR UNDERSTANDING</span>` +
+            `<span class="br-recap-cnt">${doneCount} / ${objs.length}</span>` +
+          `</div>` +
+          `<div class="br-obj-list">${objs.map((o, oi) => {
+            const on = !!st.checked[oi];
+            const label = typeof o === "string" ? o : (o.text || "");
+            return `<button type="button" class="br-obj-row${on ? " is-on" : ""}" role="checkbox" aria-checked="${on}" data-a="br:recapobj:${pi}:${oi}">` +
+              `<span class="br-obj-radio" aria-hidden="true"><i></i></span>` +
+              `<span class="br-obj-txt">${_md(label)}</span>` +
+            `</button>`;
+          }).join("")}</div>` +
+        `</div>`
+      : "";
+
+    return `<div class="card br-beat br-recap" data-br-beat="${pi}">` +
+      `<div class="br-bhd">` +
+        `<span class="br-btag t">LESSON RECAP</span>` +
+        (p.title ? `<b>${_md(p.title)}</b>` : "") +
+      `</div>` +
+      (p.summary ? `<div class="br-btxt">${_md(p.summary)}</div>` : "") +
+      defsHtml +
+      objsHtml +
+    `</div>`;
+  }
+
   /* ---------- Embedded C Memory Beat ---------- */
   let _cmBeatTimer = null;
   function _cmBeatStop() { if (_cmBeatTimer) { clearInterval(_cmBeatTimer); _cmBeatTimer = null; } }
@@ -2547,6 +2596,7 @@
     else if (p.kind === "check") inner = _renderCheck(p, curIdx, br);
     else if (p.kind === "reveal") inner = _renderReveal(p, curIdx, br);
     else if (p.kind === "cmem") inner = _renderCMemBeat(p, curIdx, br);
+    else if (p.kind === "recap") inner = _renderRecap(p, curIdx, br);
     else if (p.kind === "stepper" && typeof stepperCard === "function") inner = stepperCard({ id: q.id + "_s" + curIdx, stepper: p.stepper }, R);
     else if (p.kind === "steps") {
       inner = `<div class="tsteps">${p.items.map((x, k) => `<div class="tst"><span class="tn">${k + 1}</span><div>${_md(x.say)}</div></div>`).join("")}</div>`;
@@ -2574,6 +2624,7 @@
     else if (p.kind === "check") el.outerHTML = _renderCheck(p, pi, br);
     else if (p.kind === "reveal") el.outerHTML = _renderReveal(p, pi, br);
     else if (p.kind === "cmem") el.outerHTML = _renderCMemBeat(p, pi, br);
+    else if (p.kind === "recap") el.outerHTML = _renderRecap(p, pi, br);
 
     const btn = document.getElementById("main");
     if (btn) btn.classList.toggle("off", brilliantLocked(q, R));
@@ -2928,6 +2979,13 @@
       _repaintBeat(pi, q, R);
       return true;
     }
+    if (cmd === "recapobj") {
+      const pi = +parts[1], oi = +parts[2];
+      const st = br.recaps[pi] || (br.recaps[pi] = { checked: {} });
+      st.checked[oi] = !st.checked[oi];
+      _repaintBeat(pi, q, R);
+      return true;
+    }
 
 
     if (cmd === "dlvsc") {
@@ -3143,6 +3201,10 @@
     }
     if (p.kind === "construct") {
       if (!Array.isArray(p.bank) || !p.bank.length) return "construct beat needs bank";
+      return null;
+    }
+    if (p.kind === "recap") {
+      if (!Array.isArray(p.objectives) && !Array.isArray(p.definitions)) return "recap beat needs objectives or definitions";
       return null;
     }
     return null;

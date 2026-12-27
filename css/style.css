@@ -14936,3 +14936,28 @@ button.segs-btn {
 :root[data-theme="dark"] .blk-qlc-lbl {
   color: #8cf0df !important;
 }
+
+/* v2.6.29 - GPS v1.1 Definitions, Interactive Learning Objectives & Optimality */
+.br-intro-defs,.br-recap-sec{margin-top:4px;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0}
+.br-defs-hd{font:800 10.5px/1.2 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#64748b;margin-bottom:8px}
+.br-defs-list{display:grid;gap:7px}
+.br-def-item{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;font:600 13.5px/1.4 'DM Sans',sans-serif;color:#0f172a}
+.br-def-item b{font:800 13px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1d4ed8}
+.br-recap-ohd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.br-recap-cnt{padding:3px 9px;border-radius:99px;background:#dbeafe;color:#1d4ed8;font:800 11.5px/1 'DM Sans',sans-serif}
+.br-obj-list{display:flex;flex-direction:column;gap:8px}
+.br-obj-row{width:100%;display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;text-align:left;cursor:pointer;transition:border-color 140ms ease,background 140ms ease}
+.br-obj-row.is-on{border-color:#10b981;background:#f0fdf4}
+.br-obj-radio{width:22px;height:22px;border-radius:50%;border:2.2px solid #64748b;display:grid;place-items:center;flex:none;background:#fff}
+.br-obj-row.is-on .br-obj-radio{border-color:#15803d;background:#16a34a}
+.br-obj-row.is-on .br-obj-radio i{width:8px;height:8px;border-radius:50%;background:#fff;display:block}
+.br-obj-txt{font:600 14px/1.4 'DM Sans',sans-serif;color:#0f172a}
+.blk-correct-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:#dcfce7;color:#15803d;font:800 11.5px/1 'DM Sans',sans-serif}
+.blk-opt-why,.blk-opt-cta{width:100%;padding:9px 11px;border-radius:10px;font:600 12.5px/1.4 'DM Sans',sans-serif;text-align:left}
+.blk-opt-why{background:#f8fafc;border:1px solid #e2e8f0;color:#334155}
+.blk-opt-cta{background:#fefce8;border:1px solid #fde047;color:#854d0e}
+:root[data-theme="dark"] .br-intro-defs,:root[data-theme="dark"] .br-recap-sec,:root[data-theme="dark"] .blk-opt-why{background:var(--surf2);border-color:var(--bdr);color:var(--navy)}
+:root[data-theme="dark"] .br-def-item,:root[data-theme="dark"] .br-obj-row{background:var(--surf);border-color:var(--bdr);color:var(--navy)}
+:root[data-theme="dark"] .br-def-item b{color:#93c5fd}
+:root[data-theme="dark"] .br-obj-row.is-on{background:#143638;border-color:var(--teal)}
+:root[data-theme="dark"] .blk-opt-cta{background:#3d3416;border-color:var(--yd);color:#ffcb3d}
