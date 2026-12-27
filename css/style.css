@@ -14017,35 +14017,90 @@ button.segs-btn {
   100% { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- 5. Choreographed 3-Phase Card-Stacking Repeat Merge Animation ---------- */
+/* ---------- 5. Fluid Single-Stage Card-Convergence & Enclosing Repeat Container ---------- */
 .mrg-deck-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 18px 14px;
+  --mrg-card-w: 132px;
+  --mrg-spread: 148px;
+  position: relative;
+  width: 100%;
+  height: 214px;
   border-radius: 16px;
   background: #f8fafc;
   border: 1.5px solid #e2e8f0;
   margin-bottom: 12px;
   overflow: hidden;
-  min-height: 210px;
-  justify-content: center;
 }
-.mrg-cards-row {
-  position: relative;
+.mrg-cards-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Back Layer: green repeat container hidden right behind the center card, then emerges & encloses it */
+.mrg-encloser {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: calc(var(--mrg-card-w) + 28px);
+  padding: 10px;
+  border-radius: 16px;
+  background: #10b981;
+  box-shadow: 0 4px 0 #059669;
   display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: 12px;
-  width: 100%;
-  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease, max-height 480ms ease, margin 480ms ease;
-  max-height: 150px;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.56);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  /* Reverse transition (Split back): shrinks back behind card first */
+  transition: transform 280ms cubic-bezier(0.4, 0, 1, 1) 0ms, opacity 200ms ease 0ms;
 }
+.mrg-encloser .mrg-bhead {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  color: #ffffff;
+  font: 800 13px/1 'DM Sans', sans-serif;
+}
+.mrg-encloser .mrg-bhead .bsvg {
+  width: 14px;
+  height: 14px;
+  color: #ffffff;
+}
+.mrg-xbadge {
+  margin-left: auto;
+  font-style: normal;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  font: 800 11px/1 'DM Sans', sans-serif;
+  color: #ffffff;
+}
+.mrg-enc-well {
+  border-radius: 11px;
+  background: #ffffff;
+  padding: 10px 9px;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.mrg-ghost-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Front Layer: cards positioned from the exact center for pixel-accurate fluid convergence */
 .mrg-card {
-  position: relative;
-  width: 126px;
-  flex: 0 0 auto;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--mrg-card-w);
   padding: 9px 10px 10px;
   border-radius: 14px;
   background: #ffffff;
@@ -14054,13 +14109,29 @@ button.segs-btn {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  z-index: calc(10 - var(--si, 0));
-  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease, border-color 280ms ease, box-shadow 280ms ease;
+  z-index: 3;
+  opacity: 1;
+  transform: translate(calc(-50% + var(--off, 0) * var(--mrg-spread)), -50%) scale(1);
+  will-change: transform, opacity;
+  /* Reverse transition (Split back): glides smoothly back out after container recedes */
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+    opacity 260ms ease 140ms,
+    border-color 240ms ease 140ms,
+    box-shadow 240ms ease 140ms,
+    background 240ms ease 140ms;
+}
+.mrg-card.is-center {
+  z-index: 5;
 }
 .mrg-chead {
   display: flex;
   align-items: center;
   gap: 6px;
+  max-height: 28px;
+  overflow: hidden;
+  opacity: 1;
+  transition: max-height 260ms ease 180ms, opacity 200ms ease 180ms, margin 260ms ease 180ms;
 }
 .mrg-chead small {
   font: 800 10.5px/1 'DM Sans', sans-serif;
@@ -14071,98 +14142,77 @@ button.segs-btn {
 .mrg-cbody {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
-.mrg-deck-badge {
-  position: absolute;
-  top: -10px;
-  left: calc(50% + 46px);
-  z-index: 20;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: #10b981;
-  color: #ffffff;
-  border: 2px solid #ffffff;
-  box-shadow: 0 3px 0 #059669;
-  font: 800 13px/1 'DM Sans', sans-serif;
-  opacity: 0;
-  transform: scale(0.4);
-  transition: opacity 260ms ease, transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  pointer-events: none;
+
+/* ---------- MERGED STATE: 1) Cards fluidly glide into one card at center -> 2) Repeat emerges from behind to enclose ---------- */
+.mrg-deck-stage.is-merged .mrg-card {
+  /* +18px centers the card body cleanly inside .mrg-enc-well below the 28px + 8px repeat header */
+  transform: translate(-50%, calc(-50% + 18px)) scale(1);
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+    opacity 180ms ease 300ms,
+    border-color 240ms ease 320ms,
+    box-shadow 240ms ease 320ms,
+    background 240ms ease 320ms;
 }
-.mrg-drop-arrow {
-  font: 800 20px/1 'DM Sans', sans-serif;
-  color: #10b981;
+.mrg-deck-stage.is-merged .mrg-card:not(.is-center) {
   opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 280ms ease, transform 320ms ease;
+  transform: translate(-50%, calc(-50% + 18px)) scale(0.95);
 }
-.mrg-loop-wrap {
-  opacity: 0;
-  transform: translateY(16px) scale(0.88);
+.mrg-deck-stage.is-merged .mrg-card.is-center {
+  gap: 0;
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
+.mrg-deck-stage.is-merged .mrg-card.is-center .mrg-chead {
   max-height: 0;
-  overflow: visible;
-  transition: opacity 420ms ease, transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1), max-height 440ms ease;
+  opacity: 0;
+  transition: max-height 260ms cubic-bezier(0.22, 1, 0.36, 1) 180ms, opacity 180ms ease 160ms;
 }
-.mrg-xbadge {
-  margin-left: auto;
-  font-style: normal;
-  padding: 2px 7px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.24);
-  font: 800 11px/1 'DM Sans', sans-serif;
+.mrg-deck-stage.is-merged .mrg-encloser {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  /* Emerges smoothly from behind right as the 3 cards fuse into 1 */
+  transition:
+    transform 520ms cubic-bezier(0.22, 1.24, 0.36, 1) 340ms,
+    opacity 260ms ease 320ms;
 }
 
-/* Phase 1: Cards slide horizontally on top of each other like stacked playing cards */
-.mrg-deck-stage.is-ph-stacking .mrg-card,
-.mrg-deck-stage.is-ph-wrapping .mrg-card,
-.mrg-deck-stage.is-ph-merged .mrg-card {
-  transform: translateX(calc((var(--mid, 1) - var(--si, 0)) * 138px)) translateY(calc((var(--si, 0) - var(--mid, 1)) * -5px)) rotate(calc((var(--si, 0) - var(--mid, 1)) * 2.4deg));
-  border-color: #10b981;
-  box-shadow: 0 5px 0 #a7f3d0;
+/* Smooth reveal for post-merge explanation banner */
+.mrg-after-note {
+  margin-top: 10px;
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-width: 0 !important;
+  overflow: hidden;
+  pointer-events: none;
+  transition: max-height 320ms ease, opacity 280ms ease 420ms, padding 260ms ease;
 }
-.mrg-deck-stage.is-ph-stacking .mrg-deck-badge,
-.mrg-deck-stage.is-ph-wrapping .mrg-deck-badge {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Phase 2: Repeat 3 loop opens up and the stacked deck glides down inside it */
-.mrg-deck-stage.is-ph-wrapping .mrg-cards-row {
-  transform: translateY(26px) scale(0.88);
-  opacity: 0.45;
-}
-.mrg-deck-stage.is-ph-wrapping .mrg-drop-arrow {
-  opacity: 1;
-  transform: translateY(2px);
-}
-.mrg-deck-stage.is-ph-wrapping .mrg-loop-wrap {
-  opacity: 1;
+.mrg-after-note.is-shown {
   max-height: 160px;
-  transform: translateY(0) scale(1);
+  opacity: 1;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  border-width: 1px !important;
+  pointer-events: auto;
 }
 
-/* Phase 3: Settled inside repeat 3 */
-.mrg-deck-stage.is-ph-merged .mrg-cards-row {
-  opacity: 0;
-  max-height: 0;
-  transform: translateY(48px) scale(0.7);
-  pointer-events: none;
-}
-.mrg-deck-stage.is-ph-merged .mrg-drop-arrow {
-  display: none;
-}
-.mrg-deck-stage.is-ph-merged .mrg-loop-wrap {
-  opacity: 1;
-  max-height: 180px;
-  transform: translateY(0) scale(1.04);
-}
-@media (max-width: 480px) {
-  .mrg-card { width: 102px; padding: 7px 7px 8px; }
-  .mrg-deck-stage.is-ph-stacking .mrg-card,
-  .mrg-deck-stage.is-ph-wrapping .mrg-card,
-  .mrg-deck-stage.is-ph-merged .mrg-card {
-    transform: translateX(calc((var(--mid, 1) - var(--si, 0)) * 112px)) translateY(calc((var(--si, 0) - var(--mid, 1)) * -4px));
+@media (max-width: 520px) {
+  .mrg-deck-stage {
+    --mrg-card-w: 104px;
+    --mrg-spread: 112px;
+    height: 198px;
+  }
+  .mrg-card {
+    padding: 7px 7px 8px;
+  }
+  .mrg-pill {
+    padding: 4px 7px;
+    font-size: 11px;
   }
 }
 :root[data-theme="dark"] .mrg-deck-stage {
@@ -14173,6 +14223,9 @@ button.segs-btn {
   background: var(--surf);
   border-color: var(--bdr);
   box-shadow: 0 4px 0 #0a0f1f;
+}
+:root[data-theme="dark"] .mrg-enc-well {
+  background: var(--surf);
 }
 
 /* ---------- 6. Gradis-Styled Code-Block Two-Cup Swap ---------- */

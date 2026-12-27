@@ -1544,18 +1544,20 @@
     `</div>`;
   }
 
-  /* ---------- Choreographed Card-Stacking Merge Beat (kind: "merge") ---------- */
+  /* ---------- Fluid Card-Merge Beat (kind: "merge") ---------- */
   function _renderMerge(p, pi, br) {
-    const st = br.explores[pi] || (br.explores[pi] = { merged: false, phase: "split", done: !p.required });
+    const st = br.explores[pi] || (br.explores[pi] = { merged: false, done: !p.required });
     const stacks = Array.isArray(p.stacks) ? p.stacks : [
       ["MOVE forward", "DELIVER"],
       ["MOVE forward", "DELIVER"],
       ["MOVE forward", "DELIVER"]
     ];
     const count = stacks.length;
+    const mid = (count - 1) / 2;
+    const centerIdx = Math.floor(mid);
     const targetKw = p.mergedKw || `repeat ${count}`;
     const targetBody = Array.isArray(p.mergedBody) ? p.mergedBody : stacks[0];
-    const phase = st.phase || (st.merged ? "merged" : "split");
+    const isMerged = !!st.merged;
 
     const pillIcon = (it) => /deliver|drop/i.test(it) ? _BSVG.drop
       : /turn\s*left/i.test(it) ? _BSVG.turnL
@@ -1564,43 +1566,41 @@
       : /forward|front/i.test(it) ? _BSVG.fwd
       : _BSVG.right;
 
-    const cardsHtml = stacks.map((items, si) =>
-      `<div class="mrg-card" style="--si:${si};--mid:${(count - 1) / 2}">` +
+    const cardsHtml = stacks.map((items, si) => {
+      const isCenter = si === centerIdx;
+      const off = si - mid;
+      return `<div class="mrg-card${isCenter ? " is-center" : ""}" style="--si:${si};--off:${off}">` +
         `<div class="mrg-chead"><span class="mrg-snum">${si + 1}</span><small>Copy ${si + 1}</small></div>` +
         `<div class="mrg-cbody">${items.map(it =>
           `<div class="mrg-pill">${pillIcon(it)}<span>${_esc(it)}</span></div>`
         ).join("")}</div>` +
-      `</div>`
+      `</div>`;
+    }).join("");
+
+    /* Ghost pills inside .mrg-enc-well auto-size the green container to match the fused card height exactly */
+    const ghostPillsHtml = targetBody.map(it =>
+      `<div class="mrg-pill" aria-hidden="true">${pillIcon(it)}<span>${_esc(it)}</span></div>`
     ).join("");
 
-    const loopWrapHtml =
-      `<div class="mrg-loop-wrap">` +
-        `<div class="mrg-bracket">` +
-          `<div class="mrg-bhead">${_BSVG.loop}<span>${_esc(targetKw)}</span><em class="mrg-xbadge">×${count}</em></div>` +
-          `<div class="mrg-bbody">${targetBody.map(it =>
-            `<div class="mrg-pill">${pillIcon(it)}<span>${_esc(it)}</span></div>`
-          ).join("")}</div>` +
-        `</div>` +
+    const encloserHtml =
+      `<div class="mrg-encloser" aria-hidden="${!isMerged}">` +
+        `<div class="mrg-bhead">${_BSVG.loop}<span>${_esc(targetKw)}</span><em class="mrg-xbadge">×${count}</em></div>` +
+        `<div class="mrg-enc-well"><div class="mrg-ghost-body">${ghostPillsHtml}</div></div>` +
       `</div>`;
 
-    const isFolded = phase !== "split";
-    const afterText = p.afterNote || `All ${count} identical cards stacked on top of each other and slid inside one **${targetKw}** loop! Next, you'll redo the previous delivery route using **${targetKw}** instead of repeating blocks by hand.`;
+    const afterText = p.afterNote || `All ${count} identical cards glided together into one card, and **${targetKw}** emerged from behind to enclose them! Next, you'll redo the previous delivery route using **${targetKw}**.`;
 
-    return `<div class="card br-beat br-mrg is-ph-${phase}" data-br-beat="${pi}">` +
+    return `<div class="card br-beat br-mrg${isMerged ? " is-merged" : ""}" data-br-beat="${pi}">` +
       `<div class="br-bhd"><span class="br-btag t">VISUAL UPGRADE</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}${st.done ? `<span class="br-done-pill">${_BSVG.check}<span>Folded</span></span>` : ""}</div>` +
       (p.prompt ? `<div class="br-btxt">${_md(p.prompt)}</div>` : "") +
-      `<div class="mrg-deck-stage is-ph-${phase}">` +
-        `<div class="mrg-cards-row">` +
-          cardsHtml +
-          `<span class="mrg-deck-badge" aria-hidden="true">×${count}</span>` +
-        `</div>` +
-        `<div class="mrg-drop-arrow" aria-hidden="true">↓</div>` +
-        loopWrapHtml +
+      `<div class="mrg-deck-stage${isMerged ? " is-merged" : ""}">` +
+        encloserHtml +
+        `<div class="mrg-cards-layer">${cardsHtml}</div>` +
       `</div>` +
       `<div class="mrg-acts">` +
-        `<button type="button" class="btn mrg-btn" data-a="br:mrg:${pi}">${isFolded ? "SPLIT CARDS BACK" : (p.button || "STACK & FOLD INTO REPEAT ›")}</button>` +
+        `<button type="button" class="btn mrg-btn" data-a="br:mrg:${pi}">${isMerged ? "SPLIT CARDS BACK" : (p.button || "MERGE INTO REPEAT ›")}</button>` +
       `</div>` +
-      (phase === "merged" ? `<div class="dlv2-msg ok" style="margin-top:10px"><span>${_md(afterText)}</span></div>` : "") +
+      `<div class="dlv2-msg ok mrg-after-note${isMerged ? " is-shown" : ""}"><span>${_md(afterText)}</span></div>` +
     `</div>`;
   }
 
@@ -2133,36 +2133,33 @@
     }
     if (cmd === "mrg") {
       const pi = +parts[1];
-      const st = br.explores[pi] || (br.explores[pi] = { merged: false, phase: "split", done: false });
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = { merged: false, done: false });
       _mrgStop();
-      if (st.phase && st.phase !== "split") {
-        st.phase = "split";
-        st.merged = false;
+      st.merged = !st.merged;
+      if (st.merged) st.done = true;
+
+      /* Mutate live DOM classes in-place so CSS smoothly interpolates every frame without DOM replacement */
+      const card = document.querySelector(`[data-br-beat="${pi}"]`);
+      if (card) {
+        card.classList.toggle("is-merged", st.merged);
+        const stage = card.querySelector(".mrg-deck-stage");
+        if (stage) stage.classList.toggle("is-merged", st.merged);
+        const enc = card.querySelector(".mrg-encloser");
+        if (enc) enc.setAttribute("aria-hidden", String(!st.merged));
+        const btn = card.querySelector(".mrg-btn");
+        if (btn) btn.textContent = st.merged ? "SPLIT CARDS BACK" : ((p && p.button) || "MERGE INTO REPEAT ›");
+        const note = card.querySelector(".mrg-after-note");
+        if (note) note.classList.toggle("is-shown", st.merged);
+        const hd = card.querySelector(".br-bhd");
+        if (st.done && hd && !hd.querySelector(".br-done-pill")) {
+          hd.insertAdjacentHTML("beforeend", `<span class="br-done-pill">${_BSVG.check}<span>Folded</span></span>`);
+        }
+        const mainBtn = document.getElementById("main");
+        if (mainBtn) mainBtn.classList.toggle("off", brilliantLocked(q, R));
+      } else {
         _repaintBeat(pi, q, R);
-        return true;
       }
-      const reduced = typeof calm === "function" && calm();
-      if (reduced) {
-        st.phase = "merged";
-        st.merged = true;
-        st.done = true;
-        _repaintBeat(pi, q, R);
-        return true;
-      }
-      st.phase = "stacking";
-      st.merged = true;
-      _repaintBeat(pi, q, R);
-      _mrgTimers.push(setTimeout(() => {
-        st.phase = "wrapping";
-        const qNow = _appCurQ();
-        if (qNow) _repaintBeat(pi, qNow, R);
-      }, 680));
-      _mrgTimers.push(setTimeout(() => {
-        st.phase = "merged";
-        st.done = true;
-        const qNow = _appCurQ();
-        if (qNow) _repaintBeat(pi, qNow, R);
-      }, 1360));
       return true;
     }
     if (cmd === "cupadd") {
