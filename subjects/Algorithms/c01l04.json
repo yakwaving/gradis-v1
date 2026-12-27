@@ -1,9 +1,9 @@
 {
-  "title": "Drawing the Map (IPO & Flowcharts)",
+  "title": "Drawing the Map (IPO, Flowcharts & Decisions)",
   "chapter": "Chapter 1",
   "kind": "lesson",
   "difficulty": "easy",
-  "duration": "5 min",
+  "duration": "6 min",
   "tags": [
     "IPO",
     "Flowcharts",
@@ -15,50 +15,90 @@
       "id": "alg-c01-l04",
       "type": "teach",
       "interactive": true,
-      "title": "Drawing the Map (IPO & Flowcharts)",
+      "title": "Drawing the Map (IPO, Flowcharts & Decisions)",
       "parts": [
+        {
+          "kind": "intro",
+          "badge": "NEW CONCEPT",
+          "title": "IPO, Flowcharts & Smart Decisions (`if`)",
+          "goal": "Plan algorithms using **Input → Process → Output (IPO)**, read the **4 flowchart shapes**, and use an **`if`** block so one algorithm handles two different street conditions.",
+          "why": "Real programs don't run on one unchanging map. An ATM, GPS app, or courier must inspect a condition at runtime and choose a branch automatically.",
+          "previewCode": "IF road_blocked THEN\n  TURN right\nEND IF\nMOVE forward",
+          "previewLang": "pseudo",
+          "keyIdea": "Steps **inside** an `if` block run **only when the condition is TRUE**. Steps **outside** (below) the `if` block run **every time**."
+        },
         {
           "kind": "reveal",
           "required": true,
-          "title": "1. Every Machine Has 3 Parts (Juice Blender)",
-          "prompt": "Think of a kitchen **mango blender**. Before we touch any software jargon, what are the 3 stages of making mango juice?",
-          "button": "SHOW THE 3 STAGES ›",
-          "body": "1. **Input** (what goes in): Fresh mangoes + cold water.\n2. **Process** (the work done): Spin the blades for 30 seconds.\n3. **Output** (what comes out): A cup of smooth mango juice.\n\nEvery algorithm in computer science follows this exact **Input → Process → Output (IPO)** pattern."
+          "title": "Every Machine Has 3 Stages + 4 Flowchart Shapes",
+          "prompt": "Think of a kitchen **mango blender** before touching software jargon. Tap below to see how **IPO** maps directly onto the **4 standard flowchart shapes**.",
+          "button": "SHOW IPO & FLOWCHART SHAPES ›",
+          "body": "**Input → Process → Output (Juice Blender):**\n1. **Input** (*Parallelogram*): Fresh mangoes + cold water go IN.\n2. **Process** (*Rectangle*): Spin the blades for 30 seconds.\n3. **Output** (*Parallelogram*): Smooth mango juice comes OUT.\n\n**Plus 2 Control Shapes:**\n• **Oval (Terminator):** Marks `Start` and `End`.\n• **Diamond (Decision):** Asks a **Yes / No** question (`road blocked?` or `balance ≥ amount?`) that splits the path into two branches."
         },
         {
           "kind": "check",
+          "role": "transfer",
+          "blockModel": "macro-function",
           "required": true,
-          "question": "**Real-World IT Bridge:** Inside a bank **ATM**, which step is the **Process**?",
+          "context": "A customer uses a bank **ATM** to withdraw cash: inserts their card, enters PIN and amount, the machine verifies the balance and subtracts the withdrawal, then dispenses cash bills.",
+          "task": "Which step is the **Process** (drawn as a **Rectangle** in a flowchart)?",
+          "question": "Which ATM step is the Process?",
           "options": [
-            "Checking if your account balance covers the withdrawal and subtracting the amount",
-            "Typing your PIN on the keypad",
-            "Handing out the paper cash bills",
-            "Inserting your bank card into the slot"
+            "Checking if the account balance is enough and subtracting the withdrawal amount",
+            "Typing your PIN and withdrawal amount on the keypad",
+            "Dispensing the paper cash bills to the customer",
+            "Inserting your bank card into the card reader"
           ],
           "correct": 0,
-          "hint": "Card & PIN go IN (Input). Cash comes OUT (Output). What happens inside the ATM's brain?",
-          "explanation": "Card & PIN are **Inputs**, cash is the **Output**, and checking/subtracting the balance is the **Process**."
+          "optionFeedback": [
+            "Spot on! Calculating and updating the account balance is the internal **Process** work.",
+            "Typing your PIN and amount sends data **into** the ATM — that's an **Input** (Parallelogram).",
+            "Handing out cash bills is the result sent **out** to the user — that's an **Output** (Parallelogram).",
+            "Inserting your bank card feeds your account info **into** the machine — that's an **Input**."
+          ],
+          "explanation": "Card & PIN are **Inputs**, balance verification & subtraction are the **Process**, and cash bills are the **Output**."
         },
         {
           "kind": "check",
+          "role": "predict",
+          "blockModel": "block-execution",
           "required": true,
-          "question": "A plain numbered list works great for straight lines, but gets messy the moment a road **forks** (`Yes` go straight vs. `No` take a detour). In a **flowchart**, which shape asks a Yes/No question?",
+          "context": "A courier starts at **(0,1)** facing **East**, and the street directly ahead is **CLEAR** (no roadblock cone). It runs:\n\n```pseudo\nIF road_blocked THEN\n  TURN right\nEND IF\nMOVE forward\n```",
+          "task": "Predict what the courier does on this **Clear Road**.",
+          "question": "What does the courier do when road_blocked is FALSE?",
           "options": [
-            "Diamond (Decision)",
-            "Oval (Start / End)",
-            "Rectangle (Process)",
-            "Parallelogram (Input / Output)"
+            "Skips `TURN right` and moves 1 block East",
+            "Turns right to face South and moves 1 block South",
+            "Stops immediately at `(0,1)` and never runs `MOVE forward`",
+            "Turns left instead of turning right"
           ],
           "correct": 0,
-          "hint": "Its pointed corners naturally send a Yes arrow one way and a No arrow the other way!",
-          "explanation": "A **Diamond** represents a Decision with branches (Yes/No or True/False) — let's build one live on the street map next!"
+          "optionFeedback": [
+            "Exactly right! When `road_blocked` is FALSE, only the indented body (`TURN right`) is skipped — execution continues cleanly to `MOVE forward` below.",
+            "Look closely: `TURN right` sits *inside* the `IF`, so it only executes when `road_blocked` is TRUE.",
+            "A FALSE `IF` condition does **not** stop the whole program; it only skips the indented block and continues right after `END IF`.",
+            "An `IF` without an `ELSE` never invents an opposite turn — it simply skips the body."
+          ],
+          "explanation": "When an `IF` condition is FALSE, the computer skips the indented body and immediately runs the next line outside the `IF`."
         },
         {
           "kind": "construct",
           "required": true,
           "struct": "if",
-          "title": "4. A Decision Diamond in Action (if road blocked)",
-          "prompt": "One single algorithm must pass **both** street cases (**Clear Road** and **Blocked Road**)! Use **`if road blocked`** to turn right only when a cone is directly ahead, then move forward.",
+          "runAllCases": true,
+          "title": "Build One Decision for Two Streets",
+          "context": "Your courier will be tested on **two streets back-to-back** from Depot **(0,1)** facing **East**: **(1) Clear Road** has the green goal straight ahead at **(1,1)**, and **(2) Blocked Road** has a cone at **(1,1)** with the goal South at **(0,2)**.",
+          "task": "Complete the `if road blocked` algorithm so the courier turns right **only** when blocked, then moves forward on **both** streets. Press **Run All Cases** to watch both scenarios animate!",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked",
+              "children": []
+            }
+          ],
           "cases": [
             {
               "label": "Clear Road",
@@ -102,10 +142,10 @@
               "starTarget": true
             }
           ],
-          "hintBanner": "Place `if road blocked`, put `TURN right` inside it, then tap 'Place next block outside container' and add `MOVE forward`.",
+          "hintBanner": "Nest `TURN right` inside `if road blocked`, then click 'Place next block outside container' and add `MOVE forward`.",
           "demoDrawback": {
             "label": "Try fixed move",
-            "caseIdx": 1,
+            "caseIdx": 0,
             "blocks": [
               {
                 "kind": "act",
@@ -140,55 +180,97 @@
               "id": "move_f",
               "kw": "MOVE",
               "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
             }
           ],
           "solution": [
             "if road blocked → TURN right",
             "(outside if) MOVE forward"
           ],
-          "successNote": "Both street cases solved by one **3-block decision**! That's the exact power of a flowchart Decision Diamond."
-        },
-        {
-          "kind": "remember",
-          "title": "The 4 Standard Flowchart Shapes",
-          "body": "• **Oval (Terminator):** `Start` and `End` of the map.\n• **Parallelogram (I/O):** `Input` (Read) or `Output` (Display).\n• **Rectangle (Process):** Math, assignments, or actions (`total ← a + b`).\n• **Diamond (Decision):** A Yes/No question that splits the path (`road blocked ?` or `balance ≥ amount ?`)."
+          "successNote": "Both streets passed with one 3-block decision! That is a Flowchart Decision Diamond in live action.",
+          "postQlc": {
+            "question": "Why did `MOVE forward` have to sit **outside** (below) the `if road blocked` container?",
+            "options": [
+              "So `MOVE forward` runs on BOTH streets — whether the courier turned right or stayed facing East",
+              "Because `MOVE forward` is never allowed inside an `if` block",
+              "So the courier moves twice on the Blocked Road"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Spot on! Putting `MOVE forward` after the `if` shares that action across both the Clear and Blocked branches.",
+              "Any action block can go inside an `if` — placing `MOVE forward` inside would simply make the courier never move on Clear Road!",
+              "Code placed below an `if` runs once after the `if` finishes, not twice."
+            ]
+          }
         },
         {
           "kind": "construct",
           "required": true,
           "challenge": true,
-          "title": "Double Roadblock Detour",
-          "prompt": "Two roadblock cones block the neighborhood! Navigate from **D** (facing South) to the green destination. **No clues** — find the cleanest route!",
-          "gridSize": 4,
-          "depot": [
-            0,
-            2
+          "runAllCases": true,
+          "title": "Chapter 1 Capstone: Smart Express Avenue",
+          "context": "Combine **Decisions (`if`)** and **Loops (`repeat 3`)**! Your courier starts at Depot **(0,0)** facing **East** across **two avenues**: **(1) Open Avenue** has the green goal 3 blocks East at **(3,0)**, and **(2) Blocked Avenue** has a cone at **(1,0)** with the goal 3 blocks South at **(0,3)**.",
+          "task": "Build **one** optimal algorithm (4 blocks) that clears **both** avenues cleanly. Press **Run All Cases** to test both!",
+          "cases": [
+            {
+              "label": "Open Avenue",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "obstacles": [],
+              "targets": [
+                [
+                  3,
+                  0
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            },
+            {
+              "label": "Blocked Avenue",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "obstacles": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "targets": [
+                [
+                  0,
+                  3
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            }
           ],
-          "startDir": 90,
-          "obstacles": [
-            [
-              1,
-              2
-            ],
-            [
-              2,
-              1
-            ]
-          ],
-          "targets": [
-            [
-              3,
-              2
-            ]
-          ],
-          "reachGoal": true,
-          "starTarget": true,
-          "caseLabel": "Detour Maze",
-          "optimalBlocks": 6,
+          "optimalBlocks": 4,
           "optimalStruct": "repeat",
-          "optimalNote": "100% Optimal! Going South, turning left, folding the 3 forward steps into `repeat 3`, turning left, and stepping into the goal solves it in just 6 blocks!",
-          "optimizeHint": "You reached the goal! To hit 100%, take the bottom street and fold the 3 straight moves inside `repeat 3` (6 blocks total).",
+          "optimalNote": "100% Optimal! You combined `if road blocked` (to pick the open avenue) with `repeat 3` (to drive all 3 blocks) in just 4 blocks!",
+          "optimizeHint": "Your algorithm clears both avenues! To hit 100% (4 blocks), fold the 3 `MOVE forward` steps inside `repeat 3` right below `if road blocked`.",
           "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked"
+            },
             {
               "kind": "ctrl",
               "ctrl": "repeat",
@@ -198,9 +280,9 @@
             },
             {
               "kind": "act",
-              "id": "move_f",
-              "kw": "MOVE",
-              "label": "forward"
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
             },
             {
               "kind": "act",
@@ -210,11 +292,25 @@
             },
             {
               "kind": "act",
-              "id": "turn_r",
-              "kw": "TURN",
-              "label": "right"
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
             }
-          ]
+          ],
+          "postQlc": {
+            "question": "What would break on **Blocked Avenue** if you put `repeat 3 → MOVE forward` **above** `if road blocked`?",
+            "options": [
+              "The courier would immediately crash into the cone at `(1,0)` before ever checking `if road blocked`",
+              "The courier would still turn right automatically before moving",
+              "Open Avenue would fail, while Blocked Avenue would still succeed"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Nailed it! Order + decisions work together: you must check for the roadblock *before* committing to move forward.",
+              "Computers never look ahead to later lines — `repeat 3` would drive straight into the cone on step 1.",
+              "Open Avenue has no cone so it would still reach `(3,0)`, whereas Blocked Avenue would crash immediately at `(1,0)`."
+            ]
+          }
         }
       ]
     }

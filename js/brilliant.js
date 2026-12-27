@@ -47,10 +47,7 @@
 
   function _isBeatLocked(p, pi, br) {
     if (!p) return false;
-    if (p.kind === "intro") {
-      if (!p.title && !p.goal && !p.body) return "intro beat needs title, goal, or body";
-      return null;
-    }
+    if (p.kind === "intro") return false;
     if (p.kind === "check") {
       const st = br.checks[pi];
       return !(st && st.ok);
@@ -3123,6 +3120,10 @@
 
   function brilliantCheck(p) {
     if (!p || typeof p !== "object") return "empty beat";
+    if (p.kind === "intro") {
+      if (!p.title && !p.goal && !p.body) return "intro beat needs title, goal, or body";
+      return null;
+    }
     if (p.kind === "check") {
       if (!p.question) return "check beat needs question";
       if (p.checkType !== "numeric" && (!Array.isArray(p.options) || p.correct == null)) return "check beat needs options and correct";

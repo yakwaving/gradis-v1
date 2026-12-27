@@ -3,7 +3,7 @@
   "chapter": "Chapter 1",
   "kind": "lesson",
   "difficulty": "easy",
-  "duration": "5 min",
+  "duration": "6 min",
   "tags": [
     "Sequence",
     "Decomposition",
@@ -18,57 +18,44 @@
       "title": "Exact Order & Breaking Big Tasks Down",
       "parts": [
         {
-          "kind": "construct",
+          "kind": "intro",
+          "badge": "NEW CONCEPT",
+          "title": "Algorithms: Exact Top-to-Bottom Order",
+          "goal": "Build step-by-step **algorithms** using `MOVE`, `TURN`, `DELIVER`, and `repeat` blocks to guide a delivery courier.",
+          "why": "Humans fill in missing steps automatically. A computer cannot guess your intent — it obeys line 1, then line 2, then line 3 in strict order, even if one misplaced step ruins the mission.",
+          "previewCode": "MOVE forward\nMOVE forward\nDELIVER package",
+          "previewLang": "pseudo",
+          "keyIdea": "On the street map, **D** is the starting Depot, the **arrow** shows the direction the courier faces, and **blue glowing pins** are houses waiting for a package."
+        },
+        {
+          "kind": "check",
+          "role": "predict",
+          "blockModel": "block-execution",
           "required": true,
-          "title": "1. One Step at a Time",
-          "prompt": "A computer is like a friendly robot that obeys your list **in exact order**. Guide the courier **2 blocks forward** and deliver the package.",
-          "gridSize": 4,
-          "depot": [
-            0,
-            0
+          "context": "A courier starts at Depot **(0,0)** facing **East** with 1 package. The delivery house is **2 blocks ahead** at **(2,0)**.",
+          "task": "Predict what happens when the computer runs these 3 lines:\n\n```pseudo\nDELIVER package\nMOVE forward\nMOVE forward\n```",
+          "question": "Predict what happens when DELIVER package runs before MOVE forward.",
+          "options": [
+            "The package is dropped immediately at the Depot and lost, before the courier even moves",
+            "The computer waits until the courier reaches the house, then drops the package",
+            "The courier moves 2 blocks forward first, then runs line 1",
+            "The program refuses to run because DELIVER must always be on the last line"
           ],
-          "startDir": 0,
-          "targets": [
-            [
-              2,
-              0
-            ]
+          "correct": 0,
+          "optionFeedback": [
+            "Exactly right. Because `DELIVER package` is on line 1, the computer obeys it immediately while still at the Depot — losing the package on an empty street.",
+            "Computers never wait or look ahead to guess what you meant. They execute line 1 completely before even looking at line 2.",
+            "Execution always starts at line 1 and moves strictly downward — it never jumps ahead to line 2 first.",
+            "There is no syntax rule forcing `DELIVER` to be last; the computer gladly runs valid commands in the wrong order, creating a **logic bug**."
           ],
-          "bag": 1,
-          "caseLabel": "Sunny Street",
-          "hintBanner": "Tap MOVE forward twice, then DELIVER package, then press Run.",
-          "bank": [
-            {
-              "kind": "act",
-              "id": "move_f",
-              "kw": "MOVE",
-              "label": "forward"
-            },
-            {
-              "kind": "act",
-              "id": "turn_r",
-              "kw": "TURN",
-              "label": "right"
-            },
-            {
-              "kind": "act",
-              "id": "drop",
-              "kw": "DELIVER",
-              "label": "package"
-            }
-          ],
-          "solution": [
-            "MOVE forward",
-            "MOVE forward",
-            "DELIVER package"
-          ],
-          "successNote": "Clean start! The courier executed all {blocks} instructions strictly from top to bottom."
+          "explanation": "Computers obey instructions strictly from top to bottom. Right commands in the wrong order still fail."
         },
         {
           "kind": "construct",
           "required": true,
-          "title": "2. Why Order Matters",
-          "prompt": "First tap **Watch wrong order** to see what happens when `DELIVER` runs before moving. Then fix the steps using a **relative turn** to reach the corner house.",
+          "title": "Fix the Buggy Route (Corner House)",
+          "context": "The courier starts at Depot **(0,0)** facing **East** with 1 package. The delivery house is around the corner: **1 block East**, then **1 block South** at **(1,1)**.",
+          "task": "A broken starter script is loaded on the right (`DELIVER` is on line 1!). Remove the misplaced block and place `DELIVER package` at the right spot so the parcel lands at **(1,1)**.",
           "gridSize": 4,
           "depot": [
             0,
@@ -83,36 +70,33 @@
           ],
           "bag": 1,
           "caseLabel": "Corner House",
-          "demoDrawback": {
-            "label": "Watch wrong order",
-            "caseIdx": 0,
-            "blocks": [
-              {
-                "kind": "act",
-                "id": "drop",
-                "kw": "DELIVER",
-                "label": "package"
-              },
-              {
-                "kind": "act",
-                "id": "move_f",
-                "kw": "MOVE",
-                "label": "forward"
-              },
-              {
-                "kind": "act",
-                "id": "turn_r",
-                "kw": "TURN",
-                "label": "right"
-              },
-              {
-                "kind": "act",
-                "id": "move_f",
-                "kw": "MOVE",
-                "label": "forward"
-              }
-            ]
-          },
+          "hintBanner": "Remove `DELIVER package` from line 1 using its × button, then add `DELIVER package` at the end and press Run.",
+          "starter": [
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            }
+          ],
           "bank": [
             {
               "kind": "act",
@@ -145,13 +129,28 @@
             "MOVE forward",
             "DELIVER package"
           ],
-          "successNote": "Exact order works! Turning right pivoted the courier South before moving forward to the house."
+          "successNote": "Fixed! Moving first, pivoting right toward South, stepping to (1,1), and delivering last solved the corner route cleanly.",
+          "postQlc": {
+            "question": "In the route you just fixed, why did `TURN right` make the courier face **South**?",
+            "options": [
+              "Turns are relative to the courier's current heading — turning right from East points South",
+              "TURN right always points South no matter which way the courier starts",
+              "The courier automatically rotates toward the nearest glowing house"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Spot on! Relative turns depend on the courier's current direction (East → right → South).",
+              "Careful — if the courier started facing South, `TURN right` would point West, not South. Turns are always relative to current heading.",
+              "The courier never steers toward targets on its own; it only rotates 90° clockwise because you commanded `TURN right`."
+            ]
+          }
         },
         {
           "kind": "construct",
           "required": true,
-          "title": "3. Break a Big Detour into Small Steps",
-          "prompt": "An orange **roadblock cone** blocks the straight road! Break the detour into small relative moves and turns to reach the green target.",
+          "title": "Break a Detour into Small Steps",
+          "context": "The courier starts at **(1,2)** facing **North** (upward). The green destination is straight ahead at **(1,0)**, but an orange **roadblock cone** blocks **(1,1)**.",
+          "task": "Break the detour into small relative turns and moves to drive **around** the cone (left or right side) and reach **(1,0)**.",
           "gridSize": 4,
           "depot": [
             1,
@@ -173,6 +172,7 @@
           "reachGoal": true,
           "starTarget": true,
           "caseLabel": "Blocked Road",
+          "hintBanner": "Step sideways 1 block, drive 2 blocks North past the cone, then turn back in toward (1,0).",
           "demoDrawback": {
             "label": "Try going straight",
             "caseIdx": 0,
@@ -209,6 +209,12 @@
               "id": "turn_l",
               "kw": "TURN",
               "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "move_b",
+              "kw": "MOVE",
+              "label": "back"
             }
           ],
           "solution": [
@@ -220,85 +226,27 @@
             "TURN left",
             "MOVE forward"
           ],
-          "successNote": "Clean detour! Splitting a tricky goal into tiny, unambiguous steps is called **decomposition**."
-        },
-        {
-          "kind": "check",
-          "required": true,
-          "question": "**Real-World IT Bridge:** When you pay for sneakers online, the app runs 3 steps: **(A)** Check card balance, **(B)** Deduct money, **(C)** Send 'Order Confirmed' email. What breaks if a programmer puts **(C)** before **(A)**?",
-          "options": [
-            "The user gets an 'Order Confirmed' email even if their card has no money",
-            "The computer automatically reorders the steps to fix the mistake",
-            "The email sends twice as fast with no side effects",
-            "Nothing breaks because all three steps still run"
-          ],
-          "correct": 0,
-          "hint": "Computers never guess your intention — they blindly run line 1, then line 2, then line 3.",
-          "explanation": "Spot on! Computers never fix bad order for you. Sending confirmation before verifying payment is a real-world software bug."
-        },
-        {
-          "kind": "construct",
-          "required": true,
-          "title": "4. Delivering the Long Way",
-          "prompt": "Deliver a package to **all 3 glowing houses** along the top street. Notice how repetitive the blocks feel as you build this route by hand!",
-          "gridSize": 4,
-          "depot": [
-            0,
-            0
-          ],
-          "startDir": 0,
-          "targets": [
-            [
-              1,
-              0
+          "successNote": "Clean detour! Breaking one tricky obstacle into tiny, unambiguous sub-steps is called **problem decomposition**.",
+          "postQlc": {
+            "question": "Splitting one big obstacle detour into tiny, simple `TURN` and `MOVE` sub-steps is an example of:",
+            "options": [
+              "Problem decomposition — breaking a complex task into manageable steps",
+              "Variable overwriting — replacing a stored value in memory",
+              "Infinite looping — repeating instructions forever"
             ],
-            [
-              2,
-              0
-            ],
-            [
-              3,
-              0
+            "correct": 0,
+            "optionFeedback": [
+              "Exactly! Decomposition lets programmers solve large problems by combining tiny, verifiable pieces.",
+              "Variable overwriting happens when you store a new value into a memory box; here you broke a route into sub-steps.",
+              "Your detour stopped cleanly at the target after a finite number of steps — no loop was involved."
             ]
-          ],
-          "bag": 3,
-          "caseLabel": "3-House Street",
-          "hintBanner": "Repeat MOVE forward + DELIVER package three times, then press Run.",
-          "bank": [
-            {
-              "kind": "act",
-              "id": "move_f",
-              "kw": "MOVE",
-              "label": "forward"
-            },
-            {
-              "kind": "act",
-              "id": "drop",
-              "kw": "DELIVER",
-              "label": "package"
-            },
-            {
-              "kind": "act",
-              "id": "turn_r",
-              "kw": "TURN",
-              "label": "right"
-            }
-          ],
-          "solution": [
-            "MOVE forward",
-            "DELIVER package",
-            "MOVE forward",
-            "DELIVER package",
-            "MOVE forward",
-            "DELIVER package"
-          ],
-          "successNote": "All 3 houses delivered — but it took **{blocks} repetitive blocks**! Watch how we fold those 3 identical copies together next."
+          }
         },
         {
           "kind": "merge",
           "required": true,
-          "title": "5. Folding Repeated Steps Together",
-          "prompt": "You just stacked `MOVE forward` + `DELIVER` **three times** in a row (6 blocks). Tap **Merge** to watch all 3 identical cards glide together and enclose inside one **`repeat 3`** container!",
+          "title": "Spotting Patterns: Folding Repeated Steps",
+          "prompt": "Suppose **3 glowing houses** sit in a straight line ahead. Doing it by hand means copying `MOVE forward` + `DELIVER` **three times** (6 blocks). Tap **Merge** to see how a **`repeat 3`** block folds identical steps into one clean pattern!",
           "stacks": [
             [
               "MOVE forward",
@@ -319,14 +267,15 @@
             "DELIVER"
           ],
           "button": "MERGE INTO REPEAT ›",
-          "afterNote": "All 3 identical cards merged into one card, and **`repeat 3`** enclosed them — shrinking 6 blocks down to 3! Next, redo the same route using **`repeat 3`**."
+          "afterNote": "All 3 identical pairs folded into **`repeat 3`** — cutting 6 blocks down to 3! Next, build this exact 3-house route yourself using `repeat 3`."
         },
         {
           "kind": "construct",
           "required": true,
           "challenge": true,
           "title": "3-House Express Route",
-          "prompt": "Deliver a package to **all 3 glowing houses** along the top street again — this time **`repeat 3`** is unlocked. **No clues** — build the cleanest solution you can!",
+          "context": "Three glowing houses line the top street at **(1,0)**, **(2,0)**, and **(3,0)**. The courier starts at Depot **(0,0)** facing **East** with 3 packages.",
+          "task": "Deliver to all 3 houses using the **fewest blocks possible** by nesting the repeated pattern inside a **`repeat 3`** container.",
           "gridSize": 4,
           "depot": [
             0,
@@ -352,7 +301,7 @@
           "optimalBlocks": 3,
           "optimalStruct": "repeat",
           "optimalNote": "100% Optimal! You folded 6 repetitive steps into just 3 blocks using `repeat 3`.",
-          "optimizeHint": "Your route works! To hit 100%, fold `MOVE forward` + `DELIVER package` inside a `repeat 3` block instead of copying them.",
+          "optimizeHint": "Your route works! To hit 100%, nest `MOVE forward` and `DELIVER package` inside `repeat 3` instead of copying them.",
           "bank": [
             {
               "kind": "ctrl",
@@ -360,6 +309,13 @@
               "times": 3,
               "kw": "repeat",
               "label": "3 times"
+            },
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 2,
+              "kw": "repeat",
+              "label": "2 times"
             },
             {
               "kind": "act",
@@ -379,7 +335,44 @@
               "kw": "TURN",
               "label": "right"
             }
-          ]
+          ],
+          "postQlc": {
+            "question": "If this street suddenly grew to **5 houses** in a row, how much of your `repeat` algorithm would need to change?",
+            "options": [
+              "Just 1 number — change `repeat 3` to `repeat 5`",
+              "You would have to add 4 brand-new blocks (`MOVE` and `DELIVER` twice more)",
+              "You would have to delete `repeat` and write all 10 steps by hand"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "That's the power of loops! Changing one single count scales the whole pattern effortlessly.",
+              "Adding 4 new blocks is what you'd have to do *without* a loop. Inside a `repeat` container, only the count changes.",
+              "Counted loops work for 5, 50, or 5,000 houses just by updating the repeat count."
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "role": "transfer",
+          "blockModel": "relational-function",
+          "required": true,
+          "context": "An online store runs 3 steps when a buyer pays for sneakers: **(1)** Check card balance → **(2)** Deduct money → **(3)** Send *'Order Confirmed'* email.",
+          "task": "A developer accidentally puts **Step (3)** on line 1 (before checking the card). What happens when a buyer with **$0** clicks Pay?",
+          "question": "What happens when Step (3) runs before Step (1)?",
+          "options": [
+            "The buyer receives an 'Order Confirmed' email even though their card has $0",
+            "The server automatically reorders the steps to protect the store",
+            "The email waits in a queue until Step (2) succeeds",
+            "Nothing goes wrong because all three steps are still present"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! Just like dropping a package at the Depot before moving, sending confirmation before checking the balance creates a real-world bug.",
+            "Servers obey code literally from top to bottom — they never detect or reorder logic bugs on their own.",
+            "Nothing pauses Step (3) unless you explicitly place it *after* a successful check.",
+            "Having the right ingredients is not enough; an algorithm's **order** determines its behavior."
+          ],
+          "explanation": "Exact execution order applies everywhere in software — from delivery routes to banking and checkout systems."
         }
       ]
     }

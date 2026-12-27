@@ -3,7 +3,7 @@
   "chapter": "Chapter 1",
   "kind": "lesson",
   "difficulty": "easy",
-  "duration": "4 min",
+  "duration": "6 min",
   "tags": [
     "Variables",
     "State",
@@ -17,9 +17,19 @@
       "title": "Memory Boxes & The Two-Cup Swap",
       "parts": [
         {
+          "kind": "intro",
+          "badge": "NEW CONCEPT",
+          "title": "Variables: One Value Per Box",
+          "goal": "Store and update data in **variables** (labeled memory boxes) and **swap** two variables safely using a temporary box (`temp`).",
+          "why": "Every program tracks changing state — scores, balances, or player positions. Because each memory box holds only **one value at a time**, storing a new value **erases** the old one.",
+          "previewCode": "score ← 0\nscore ← score + 10",
+          "previewLang": "pseudo",
+          "keyIdea": "Read the assignment arrow (`←`) **from right to left**: evaluate the right side first (`0 + 10 = 10`), then overwrite the box on the left (`score`) with `10`."
+        },
+        {
           "kind": "stepper",
           "stepper": {
-            "title": "1. A Variable Is a Labeled Box (Game Score)",
+            "title": "Watch a Variable Overwrite Itself (Game Score)",
             "badge": "MEMORY BOXES",
             "mode": "hood",
             "code": "score ← 0\nscore ← score + 10\nscore ← score + 5\nscore ← 0",
@@ -40,42 +50,51 @@
           "widget": "cupswap",
           "mode": "break",
           "required": true,
-          "title": "2. Try Swapping Without a Spare Cup",
-          "prompt": "A memory box can only hold **one value at a time**. `cup_A` holds **Orange** and `cup_B` holds **Purple**. Add a **`POUR`** block on the right and press **Run** to see what happens when you pour one straight into the other!",
+          "title": "Break It: Swapping Without a Spare Box",
+          "prompt": "**Situation:** `cup_A` holds **Orange** and `cup_B` holds **Purple**. **Your Task:** Add **`POUR cup_B → cup_A`** on the right and press **Run** to see what happens when you overwrite a box directly without saving its old value.",
           "labelA": "cup_A",
           "labelB": "cup_B",
           "a": "Orange",
           "b": "Purple",
-          "statusHint": "Tap a POUR block on the right, then press Run to watch what happens in memory.",
-          "goal": "Run a direct `POUR` block to see why overwriting without a spare box destroys data."
+          "statusHint": "Add `POUR cup_B → cup_A` (or `cup_A → cup_B`) and press Run to witness data loss.",
+          "goal": "Trigger a direct overwrite to see why two cups alone cannot swap safely."
         },
         {
           "kind": "explore",
           "widget": "cupswap",
           "mode": "solve",
           "required": true,
-          "title": "3. Unlock the Spare Cup (temp)",
-          "prompt": "To swap without losing **Orange**, we unlocked a 3rd empty box named **`temp`**. Assemble 3 **`POUR`** blocks on the right so `cup_A` holds **Purple** and `cup_B` holds **Orange**.",
+          "title": "Unlock the Spare Cup (`temp`)",
+          "prompt": "**Situation:** We unlocked a 3rd empty cup named **`temp`**. `cup_A` starts with **Orange** and `cup_B` starts with **Purple**. **Your Task:** Assemble 3 `POUR` blocks so `cup_A` ends with **Purple** and `cup_B` ends with **Orange** without losing either drink.",
           "labelA": "cup_A",
           "labelB": "cup_B",
           "a": "Orange",
           "b": "Purple",
-          "statusHint": "Save one drink into temp first, overwrite the backed-up cup, then pour temp into the other cup.",
-          "goal": "Swap the cups so `cup_A` holds Purple and `cup_B` holds Orange with zero data lost."
+          "statusHint": "Step 1: Back up one drink into `temp`. Step 2: Overwrite that backed-up cup. Step 3: Pour `temp` into the other cup.",
+          "goal": "End with `cup_A = Purple` and `cup_B = Orange` with zero data lost."
         },
         {
           "kind": "check",
+          "role": "trace",
+          "blockModel": "relational-execution",
           "required": true,
-          "question": "**Real-World IT Bridge:** A mobile money app stores `balance ← 5000` and `fee ← 200`, then runs `balance ← balance - fee`. What happens to the old value `5000`?",
+          "context": "A beginner tries to swap `x` and `y` in pseudocode **without** a `temp` variable:\n\n```pseudo\nx ← 10\ny ← 25\nx ← y\ny ← x\n```",
+          "task": "What values are stored inside `x` and `y` after line 4 finishes?",
+          "question": "What values are stored in x and y after line 4?",
           "options": [
-            "It is overwritten and replaced by 4800 inside the same memory box",
-            "Both 5000 and 4800 stay inside `balance` at the same time",
-            "The variable `fee` changes to 4800 instead",
-            "The app crashes because `balance` already had a number"
+            "x = 25 and y = 25 (the original 10 was erased on line 3)",
+            "x = 25 and y = 10 (the two variables swapped cleanly)",
+            "x = 10 and y = 10 (the original 25 was erased on line 3)",
+            "x = 35 and y = 25 (the two numbers combined together)"
           ],
           "correct": 0,
-          "hint": "Just like pouring new juice into a cup replaces what was inside, assignment overwrites the old value.",
-          "explanation": "A variable holds only its **latest** value. After `balance ← balance - fee`, the box holds `4800`."
+          "optionFeedback": [
+            "Exactly right! Line 3 overwrote `x` with `25` (destroying `10`). Then line 4 copied `x` (`25`) right back into `y`.",
+            "Careful — `x ← y` does NOT trade values; it copies `y` (`25`) into `x` and permanently erases `10` before line 4 even runs.",
+            "Watch the arrow direction! `x ← y` copies **from right (`y`) into left (`x`)**, so `x` becomes `25`, not `y` becoming `10`.",
+            "Assignment (`←`) replaces what was inside the box — it never adds numbers unless you explicitly write `+`."
+          ],
+          "explanation": "Without saving `x` in `temp` first, `x ← y` destroys the original value of `x`, leaving both variables equal to `25`."
         },
         {
           "kind": "explore",
@@ -83,19 +102,37 @@
           "mode": "solve",
           "showHints": false,
           "required": true,
-          "title": "Final Challenge: Swap Two Numbers (No Clues)",
-          "prompt": "Solution hints are turned off! Assemble the 3 **`POUR`** blocks to swap `box_X` (**10**) and `box_Y` (**25**) without losing either number.",
+          "title": "Independent Challenge: Swap Two Numbers",
+          "prompt": "**Situation:** `box_X` holds **10**, `box_Y` holds **25**, and `temp` is empty. Solution hints are turned off. **Your Task:** Assemble 3 `POUR` blocks so `box_X` ends with **25** and `box_Y` ends with **10**.",
           "labelA": "box_X",
           "labelB": "box_Y",
           "a": "10",
           "b": "25",
-          "statusHint": "No hints this time — park one number in temp first, then complete the swap and press Run.",
+          "statusHint": "No hints this time — save one value in `temp`, overwrite its box, then restore from `temp`.",
           "goal": "End with `box_X = 25` and `box_Y = 10`."
         },
         {
-          "kind": "remember",
-          "title": "The Golden Rule of State",
-          "body": "A **variable** is a named box in computer memory holding one value at a time.\n• Updating a box (`x ← 9`) **overwrites** what was there before.\n• To **swap** two boxes (`A` and `B`), always park one value in a spare box first: `temp ← A`, then `A ← B`, then `B ← temp`."
+          "kind": "check",
+          "role": "eipe",
+          "blockModel": "relational-function",
+          "required": true,
+          "context": "Suppose `player1` and `player2` already hold two different player names, and a game runs these 3 lines:\n\n```pseudo\nbackup ← player1\nplayer1 ← player2\nplayer2 ← backup\n```",
+          "task": "In plain English, what is the overall **purpose** of these 3 lines?",
+          "question": "What is the overall purpose of these 3 lines?",
+          "options": [
+            "They swap the names stored in `player1` and `player2` without losing either one",
+            "They copy `player1` into all three boxes so both players have the same name",
+            "They erase `player2` and move it permanently into `backup`",
+            "They combine `player1` and `player2` into a single team name"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! Even when variable names change (`backup`, `player1`, `player2`), you recognized the exact 3-step swap pattern.",
+            "Line 1 backs up `player1`, then line 2 replaces `player1` with `player2`, and line 3 puts the saved original into `player2` — they end up traded, not identical.",
+            "Line 2 copies `player2` into `player1`, and line 3 puts `backup` into `player2` — nothing ends up erased.",
+            "Assignment (`←`) copies one whole value into a box; it never joins two strings together."
+          ],
+          "explanation": "A variable holds one value at a time. To swap any two variables `A` and `B`, always back one up first: `temp ← A`, `A ← B`, `B ← temp`."
         }
       ]
     }

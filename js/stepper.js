@@ -28,17 +28,27 @@
     }
   }
 
-  function _stKey(q) {
-    return (q && (q.id || q.question || q.title)) || "st";
+  function _stActiveBeatIdx(q, R) {
+    if (!q || q.type !== "teach" || !Array.isArray(q.parts)) return -1;
+    const br = R && R.ui && R.ui.br && R.ui.br.id === q.id ? R.ui.br : null;
+    if (br) {
+      const idx = Math.max(0, Math.min(q.parts.length - 1, (br.shown || 1) - 1));
+      if (q.parts[idx] && q.parts[idx].kind === "stepper" && q.parts[idx].stepper) return idx;
+    }
+    return q.parts.findIndex(x => x && x.kind === "stepper" && x.stepper);
   }
 
-  function _stCfg(q) {
+  function _stKey(q, R) {
+    const base = (q && (q.id || q.question || q.title)) || "st";
+    const bi = _stActiveBeatIdx(q, R);
+    return bi >= 0 ? `${base}_s${bi}` : base;
+  }
+
+  function _stCfg(q, R) {
     if (!q) return null;
     if (q.stepper && typeof q.stepper === "object") return q.stepper;
-    if (q.type === "teach" && Array.isArray(q.parts)) {
-      const p = q.parts.find(x => x && x.kind === "stepper" && x.stepper);
-      if (p) return p.stepper;
-    }
+    const bi = _stActiveBeatIdx(q, R);
+    if (bi >= 0 && q.parts[bi] && q.parts[bi].stepper) return q.parts[bi].stepper;
     return null;
   }
 
@@ -85,9 +95,9 @@
   }
 
   function _stEnsure(q, R) {
-    const cfg = _stCfg(q);
+    const cfg = _stCfg(q, R);
     if (!cfg) return null;
-    const key = _stKey(q);
+    const key = _stKey(q, R);
     if (!R.ui.st || R.ui.st.key !== key) {
       _stStopTimer();
       _stPrevStep = null;
@@ -255,7 +265,7 @@
   }
 
   function stepperCard(q, R) {
-    const cfg = _stCfg(q);
+    const cfg = _stCfg(q, R);
     if (!cfg) return "";
     if (R && R.mode === "exam" && !cfg.examVisible) return "";
     const st = _stEnsure(q, R);
@@ -265,7 +275,7 @@
 
   function _stRepaint(q, R, animate) {
     const box = $("stw-box");
-    const cfg = _stCfg(q);
+    const cfg = _stCfg(q, R);
     if (!box || !cfg || !R.ui.st) return;
     const st = R.ui.st;
     const list = _stSteps(st);
@@ -285,7 +295,7 @@
 
   function _stTick(q, R) {
     const appS = _appS();
-    const cfg = _stCfg(q);
+    const cfg = _stCfg(q, R);
     const st = R && R.ui && R.ui.st;
     if (!appS || appS.scr !== "q" || appS.run !== R || !cfg || !st || !$("stw-box")) {
       _stStopTimer();
@@ -317,7 +327,7 @@
   }
 
   function _stStartPlay(q, R) {
-    const cfg = _stCfg(q);
+    const cfg = _stCfg(q, R);
     const st = R.ui.st;
     if (!cfg || !st) return;
     const list = _stSteps(st);
@@ -342,7 +352,7 @@
     const R = appS && appS.run;
     const q = _appCurQ();
     if (!R || !q) return;
-    const cfg = _stCfg(q);
+    const cfg = _stCfg(q, R);
     if (!cfg) return;
     const st = _stEnsure(q, R);
     const list = _stSteps(st);

@@ -14,8 +14,8 @@
     "Trace Table"
   ],
   "instructions": [
-    "Track every memory box carefully as each line executes.",
-    "Question 6 runs live pseudocode tests — press RUN TESTS to verify before checking."
+    "Track every memory box carefully as each line executes from top to bottom.",
+    "Question 6 runs live pseudocode tests — press RUN TESTS to verify your function before checking."
   ],
   "questions": [
     {
@@ -23,7 +23,7 @@
       "type": "table",
       "marks": 4,
       "language": "Pseudocode",
-      "question": "Dry-run this **two-cup swap** script. Fill in the missing values in the trace table after each line runs.",
+      "question": "Dry-run this **3-step swap** script. Fill in the missing variable values in the trace table immediately after each line runs.",
       "code": "a ← 10\nb ← 25\ntemp ← a\na ← b\nb ← temp",
       "table": {
         "cols": [
@@ -87,14 +87,14 @@
           "answer": "10"
         }
       ],
-      "explanation": "Line 3 saves `10` in `temp`. Line 4 copies `25` into `a`. Line 5 copies `10` from `temp` into `b`, leaving `a = 25, b = 10`."
+      "explanation": "Line 3 saves `10` in `temp`. Line 4 copies `25` into `a`. Line 5 restores `10` from `temp` into `b`, finishing with `a = 25, b = 10`."
     },
     {
       "id": "alg-c01-q02-2",
       "type": "bugfix",
       "marks": 2,
       "language": "Pseudocode",
-      "question": "This script tries to swap `x` and `y`, but **both variables end up equal to `y`**. Tap the faulty line and pick the fix.",
+      "question": "This script tries to swap `x` and `y`, but **both variables end up holding `y`'s value**. Tap the faulty line and choose the replacement that fixes the swap.",
       "code": "temp ← x\nx ← y\ny ← x",
       "bug": 3,
       "options": [
@@ -104,13 +104,13 @@
         "y ← y"
       ],
       "correct": 0,
-      "explanation": "By line 3, `x` already holds `y`'s value. We must restore the saved original value from `temp`: `y ← temp`."
+      "explanation": "By line 3, `x` was already overwritten with `y`. Line 3 must restore the backed-up original value from `temp`: `y ← temp`."
     },
     {
       "id": "alg-c01-q02-3",
       "type": "numeric",
       "marks": 2,
-      "question": "Trace the **Taxi Fare** algorithm below (watch the **Memory Boxes** update line by line if reviewing). What is the final value of `fare`?",
+      "question": "Dry-run the **Taxi Fare** algorithm below (300 FCFA base + 150 FCFA/km for 4 km, minus a 100 FCFA promo). What is the final value of `fare`?",
       "stepper": {
         "title": "Taxi Fare State Trace",
         "badge": "MEMORY BOXES",
@@ -120,14 +120,14 @@
       },
       "correct": 800,
       "tolerance": 0,
-      "hint": "Compute `300 + 4 * 150`, then subtract the `100` promo discount.",
-      "explanation": "`fare` starts at `300 + 600 = 900`, then line 5 overwrites `fare` with `900 - 100 = 800`."
+      "hint": "First compute `300 + 4 * 150 = 900`, then subtract `100` on line 5.",
+      "explanation": "Line 4 stores `300 + 600 = 900` in `fare`. Line 5 overwrites `fare` with `900 - 100 = 800`."
     },
     {
       "id": "alg-c01-q02-4",
       "type": "single",
       "marks": 1,
-      "question": "After running these 3 lines:\n```pseudo\na ← 7\nb ← a + 3\na ← 20\n```\nWhat value is stored in `b`?",
+      "question": "After these 3 lines finish running:\n```pseudo\na ← 7\nb ← a + 3\na ← 20\n```\nWhat value is stored in `b`?",
       "options": [
         "10",
         "23",
@@ -135,14 +135,14 @@
         "7"
       ],
       "correct": 0,
-      "explanation": "Line 2 calculated `b ← 7 + 3 = 10`. Updating `a` to `20` on line 3 does **not** retroactively change `b`."
+      "explanation": "Line 2 calculated the snapshot `b ← 7 + 3 = 10`. Overwriting `a` with `20` on line 3 does **not** recalculate `b`."
     },
     {
       "id": "alg-c01-q02-5",
       "type": "code",
       "marks": 3,
       "language": "Pseudocode",
-      "question": "Complete the 3-step swap so `left` and `right` trade values cleanly.",
+      "question": "Complete the 3-step swap so `left` and `right` trade values using `spare` without losing either value.",
       "code": "spare ← {{1}}\nleft ← {{2}}\nright ← {{3}}",
       "blocks": [
         "left",
@@ -155,7 +155,7 @@
         "right",
         "spare"
       ],
-      "explanation": "Park `left` in `spare`, copy `right` into `left`, then move `spare` into `right`."
+      "explanation": "Save `left` in `spare`, copy `right` into `left`, then restore `spare` into `right`."
     },
     {
       "id": "alg-c01-q02-6",
@@ -194,7 +194,7 @@
           "expected": 400
         }
       ],
-      "explanation": "Multiply `price * qty`, subtract `discount`, and return the result."
+      "explanation": "Multiply `price * qty` into `subtotal`, subtract `discount`, and `RETURN` the result."
     }
   ]
 }

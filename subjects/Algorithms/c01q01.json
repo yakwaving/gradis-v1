@@ -1,6 +1,6 @@
 {
   "title": "Chapter 1 Quiz 1: Order, Decomposition & IPO",
-  "description": "Exact execution order, breaking detours into steps, and Input-Process-Output.",
+  "description": "Exact execution order, breaking problems into sub-steps, and Input-Process-Output.",
   "chapter": "Chapter 1",
   "level": "Foundations",
   "kind": "quiz",
@@ -14,7 +14,7 @@
     "IPO"
   ],
   "instructions": [
-    "Tests exact execution order, breaking problems into sub-steps, and Input-Process-Output.",
+    "Tests exact execution order, problem decomposition, and Input-Process-Output.",
     "Read every line in strict top-to-bottom order."
   ],
   "questions": [
@@ -23,12 +23,12 @@
       "type": "ordering",
       "marks": 3,
       "scoring": "adjacent",
-      "question": "Put the steps of an **online mobile-money payment** in the exact order that prevents bugs.",
+      "question": "Put these 4 steps of a **mobile-money transfer** in the exact order that prevents paying out money the sender does not have.",
       "items": [
-        "Read the user's phone number and amount",
-        "Check that account balance is enough",
-        "Subtract the amount from the sender's balance",
-        "Send a 'Payment Successful' SMS receipt"
+        "Read the receiver's phone number and transfer amount",
+        "Check that the sender's balance is at least the transfer amount",
+        "Subtract the transfer amount from the sender's balance",
+        "Send a 'Transfer Successful' SMS receipt"
       ],
       "correctOrder": [
         0,
@@ -36,19 +36,19 @@
         2,
         3
       ],
-      "hint": "Never deduct money before checking the balance, and never send a receipt before deducting!",
-      "explanation": "Input first (read amount), validate balance, process deduction, then output the confirmation receipt."
+      "hint": "Input first, verify before subtracting, and confirm only after the balance has updated.",
+      "explanation": "Input (read amount) → Validate balance → Process (subtract amount) → Output (send SMS receipt)."
     },
     {
       "id": "alg-c01-q01-2",
       "type": "matching",
       "marks": 4,
-      "question": "Match each real-world **GPS Navigation App** action to its role in the **IPO + Control** model.",
+      "question": "Match each **GPS Navigation App** action to its role in the **IPO + Decision** model.",
       "left": [
-        "Typing 'Buea Town' as destination",
-        "Computing the shortest road around traffic",
-        "Showing turn-by-turn arrows on screen",
-        "Checking if the road ahead is blocked"
+        "Typing 'Buea Town' as your destination",
+        "Calculating the shortest route around traffic",
+        "Displaying turn-by-turn arrows on screen",
+        "Checking whether the road ahead is blocked"
       ],
       "right": [
         "Input",
@@ -74,50 +74,50 @@
           3
         ]
       ],
-      "explanation": "Destination = Input, computing route = Process, arrows on screen = Output, checking roadblock = Decision."
+      "explanation": "Destination = Input, calculating route = Process, arrows on screen = Output, checking if road is blocked = Decision."
     },
     {
       "id": "alg-c01-q01-3",
       "type": "truefalse",
       "marks": 1,
-      "question": "If an algorithm has the right ingredients (instructions) in the **wrong order**, a modern computer will automatically rearrange them to produce the right answer.",
+      "question": "If an algorithm has all the right instructions in the **wrong order**, a modern computer will automatically rearrange them to produce the right result.",
       "correct": false,
-      "hint": "Think about dropping a package before driving to the house.",
-      "explanation": "False. Computers execute instructions mechanically in the exact order written — they never guess your intent."
+      "hint": "Think about sending an 'Order Confirmed' email before checking the card balance.",
+      "explanation": "False. Computers execute instructions mechanically from top to bottom — they never guess or fix bad logic order."
     },
     {
       "id": "alg-c01-q01-4",
       "type": "bugline",
       "marks": 2,
       "language": "Pseudocode",
-      "question": "This checkout script should apply a **10% discount** and print the final price. Tap the **one line** that causes the wrong total to be printed.",
+      "question": "This checkout script should calculate a **10% discount** on a 2000 FCFA item and display `finalPrice`. Tap the **one line** that runs too early and causes an error.",
       "code": "price ← 2000\ndiscount ← price * 0.10\nDISPLAY(finalPrice)\nfinalPrice ← price - discount",
       "bugs": [
         3
       ],
-      "hint": "Which variable is displayed BEFORE it has been calculated?",
-      "explanation": "Line 3 tries to display `finalPrice` before line 4 calculates it! Output must always come after the calculation."
+      "hint": "Which line tries to display a variable before it has been given a value?",
+      "explanation": "Line 3 runs `DISPLAY(finalPrice)` before line 4 calculates `finalPrice`. Output must always come after Process."
     },
     {
       "id": "alg-c01-q01-5",
       "type": "single",
       "marks": 1,
-      "question": "A delivery courier must navigate around 3 roadblocks and deliver 4 parcels. Splitting this mission into smaller sub-tasks (`planDetour`, `moveToHouse`, `dropParcel`, `returnToDepot`) is an example of:",
+      "question": "A delivery app must avoid roadblocks, visit 4 houses, and return to the depot. Splitting this big task into smaller sub-tasks (`planDetour`, `moveToHouse`, `dropParcel`, `returnToDepot`) is an example of:",
       "options": [
         "Problem decomposition",
         "Variable overwriting",
-        "Infinite looping",
-        "Hardware compilation"
+        "Sequential execution error",
+        "Dry-run tracing"
       ],
       "correct": 0,
-      "explanation": "Breaking a large, complex problem into smaller, manageable sub-tasks is called **problem decomposition**."
+      "explanation": "Breaking a large, complex problem into smaller, independently solvable sub-tasks is called **problem decomposition**."
     },
     {
       "id": "alg-c01-q01-6",
       "type": "code",
       "marks": 3,
       "language": "Pseudocode",
-      "question": "Complete the IPO algorithm to read a rectangle's `length` and `width`, compute `area`, and display the result.",
+      "question": "Complete this **Input → Process → Output** algorithm so it reads a rectangle's `length` and `width`, computes `area`, and displays `area`.",
       "code": "READ({{1}})\nREAD({{2}})\narea ← length * width\n{{3}}(area)",
       "blocks": [
         "length",
@@ -131,7 +131,7 @@
         "width",
         "DISPLAY"
       ],
-      "explanation": "First read `length` and `width` (Input), multiply `length * width` (Process), then `DISPLAY(area)` (Output)."
+      "explanation": "Read `length` and `width` (Input), multiply `length * width` (Process), then `DISPLAY(area)` (Output)."
     }
   ]
 }

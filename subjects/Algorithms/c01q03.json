@@ -1,5 +1,5 @@
 {
-  "title": "Chapter 1 Quiz 3: Flowcharts & Execution Models",
+  "title": "Chapter 1 Quiz 3: Flowcharts, Decisions & Execution",
   "description": "Flowchart symbols, decision diamonds, finiteness, and writing a swap function.",
   "chapter": "Chapter 1",
   "level": "Foundations",
@@ -15,7 +15,7 @@
     "Pseudocode"
   ],
   "instructions": [
-    "Place the right flowchart shapes, fill missing decision/process labels, and write a short swap function."
+    "Place standard flowchart shapes, trace `IF` decisions, and write a working swap function."
   ],
   "questions": [
     {
@@ -94,7 +94,7 @@
       "id": "alg-c01-q03-2",
       "type": "flowchart",
       "marks": 3,
-      "question": "This flowchart checks if a student's `score` is at least **50** to pass. Type the missing text inside each numbered box.",
+      "question": "This flowchart checks whether a student's `score` is at least **50** to pass. Type the missing condition and outputs inside the numbered boxes.",
       "nodes": [
         {
           "id": "s",
@@ -204,13 +204,13 @@
           "to": "e"
         }
       ],
-      "explanation": "The decision diamond checks `score >= 50`. The Yes branch outputs Pass, and the No branch outputs Fail."
+      "explanation": "The Decision Diamond checks `score >= 50`. The Yes branch outputs Pass, and the No branch outputs Fail."
     },
     {
       "id": "alg-c01-q03-3",
       "type": "matching",
       "marks": 4,
-      "question": "Match each flowchart symbol to its exact meaning.",
+      "question": "Match each standard flowchart symbol to its exact meaning.",
       "left": [
         "Oval",
         "Parallelogram",
@@ -220,7 +220,7 @@
       "right": [
         "Start or End of the algorithm",
         "Read Input or Display Output",
-        "Calculation or assignment step",
+        "Calculation or variable assignment",
         "Yes / No branching question"
       ],
       "pairs": [
@@ -247,35 +247,35 @@
       "id": "alg-c01-q03-4",
       "type": "single",
       "marks": 1,
-      "question": "A courier runs this decision:\n```pseudo\nIF road_blocked THEN\n  TURN right\nEND IF\nMOVE forward\n```\nThe courier starts facing **East**, and the street directly ahead is **clear** (no cone). What happens?",
+      "question": "A courier starts facing **East** on a **clear street** (no roadblock cone) and runs:\n```pseudo\nIF road_blocked THEN\n  TURN right\nEND IF\nMOVE forward\n```\nWhat happens?",
       "options": [
-        "It skips TURN right and moves 1 block East",
+        "It skips `TURN right` and moves 1 block East",
         "It turns right to face South and moves 1 block South",
-        "It stops and never moves forward",
-        "It turns left instead of right"
+        "It stops immediately and never executes `MOVE forward`",
+        "It turns left instead of turning right"
       ],
       "correct": 0,
-      "explanation": "Because `road_blocked` is FALSE, the body of the `IF` block (`TURN right`) is skipped, and execution continues straight to `MOVE forward` (East)."
+      "explanation": "Because `road_blocked` is FALSE, the body of the `IF` (`TURN right`) is skipped, and execution continues to `MOVE forward` (1 block East)."
     },
     {
       "id": "alg-c01-q03-5",
       "type": "single",
       "marks": 1,
-      "question": "Which property MUST every valid algorithm satisfy so it never gets stuck forever?",
+      "question": "Which property MUST every valid algorithm guarantee so it always produces an answer instead of running forever?",
       "options": [
-        "Finiteness — it must stop after a finite number of steps",
-        "It must be written in Python or C",
-        "It must always use at least one loop",
-        "It must contain at least 10 lines of code"
+        "Finiteness — it must terminate after a finite number of steps",
+        "It must contain at least one `IF` decision diamond",
+        "It must always finish in under one second on every computer",
+        "It must be written in a compiled language like C"
       ],
       "correct": 0,
-      "explanation": "An algorithm must be unambiguous and **finite** — it terminates after a finite number of steps."
+      "explanation": "An algorithm must be unambiguous and **finite** — it is guaranteed to stop after a finite number of steps."
     },
     {
       "id": "alg-c01-q03-6",
       "type": "pseudo",
       "marks": 3,
-      "question": "Write `FUNCTION swapPair(a, b)` that swaps `a` and `b` using a `temp` variable and returns the two values as an array `[a, b]`.",
+      "question": "Write `FUNCTION swapPair(a, b)` that swaps the values of `a` and `b` using a `temp` variable and returns them as a 2-element list `[a, b]`.",
       "fn": "swapPair",
       "starter": "FUNCTION swapPair(a, b)\n  // Swap a and b using temp, then return [a, b]\n  \n  RETURN [a, b]\nEND FUNCTION",
       "solution": "FUNCTION swapPair(a, b)\n  temp ← a\n  a ← b\n  b ← temp\n  RETURN [a, b]\nEND FUNCTION",
@@ -314,7 +314,7 @@
           ]
         }
       ],
-      "explanation": "Park `a` in `temp`, overwrite `a` with `b`, restore `temp` into `b`, and return `[a, b]`."
+      "explanation": "Back up `a` into `temp`, copy `b` into `a`, restore `temp` into `b`, and `RETURN [a, b]`."
     }
   ]
 }
