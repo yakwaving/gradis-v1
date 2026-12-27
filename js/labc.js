@@ -172,7 +172,7 @@ function _cmLabPaper() {
     ? `<div class="ab-scrub-row"><input type="range" class="ab-scrub" min="0" max="${total - 1}" value="${cmLab.step}" data-cml-scrub="1" aria-label="C memory step scrubber"></div>`
     : "";
 
-  return `${topBar}${errHtml}${stageHost}${_cmLabCodeHtml(cur)}${scrub}`;
+  return `${topBar}${errHtml}<div class="dlv2-grid cm-split cm-lab-grid"><div class="dlv2-col-map">${stageHost}</div><div class="dlv2-col-blk">${_cmLabCodeHtml(cur)}</div></div>${scrub}`;
 }
 
 function _cmLabDocks() {
@@ -249,7 +249,7 @@ SCR.labc = () => {
       const leaks = cmLab.res ? cmLab.res.leaks : 0;
       rd.innerHTML = `<span class="lb-chip">Step: ${total ? (cmLab.step + 1) + " / " + total : "0 / 0"}</span>` +
         `<span class="lb-chip">Arrows: ${cur ? cur.arrows.length : 0}</span>` +
-        (leaks ? `<span class="lb-chip x">⚠ ${leaks} Heap Leak${leaks > 1 ? "s" : ""}</span>` : `<span class="lb-chip">Leaks: 0</span>`);
+        (leaks ? `<span class="lb-chip x">${leaks} Heap Leak${leaks > 1 ? "s" : ""}</span>` : `<span class="lb-chip">Leaks: 0</span>`);
     }
   });
   return html;

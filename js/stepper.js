@@ -156,6 +156,15 @@
     return null;
   }
 
+  const _STSVG = {
+    play:  `<svg class="lsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2L12.8 8l-8.3 4.8V3.2z"/></svg>`,
+    pause: `<svg class="lsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.8" y="3" width="3" height="10" rx="1"/><rect x="9.2" y="3" width="3" height="10" rx="1"/></svg>`,
+    prev:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>`,
+    next:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>`,
+    reset: `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2L3 6.5"/><path d="M3 3.2v3.3h3.3"/></svg>`,
+    code:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.2L2 8l3.5 3.8M10.5 4.2L14 8l-3.5 3.8"/></svg>`
+  };
+
   function _stCodeHtml(st, curStep) {
     const lines = String(st.code || "").split("\n");
     const curL = curStep ? curStep.l : 0;
@@ -163,9 +172,13 @@
       const n = idx + 1;
       const on = n === curL;
       const hl = typeof pseudoHighlight === "function" ? pseudoHighlight(ln) : esc(ln);
-      return `<div class="cl${on ? " sel" : ""}"><i class="ln">${n}</i><span class="cc">${hl || " "}</span></div>`;
+      return `<div class="cd-ln${on ? " on" : ""}"><i>${n}</i><code>${hl || " "}</code></div>`;
     }).join("");
-    return `<div class="codebox stw-code"><div class="chd">PSEUDOCODE${curL ? " · LINE " + curL : ""}</div><div class="csc"><div class="cp">${rows}</div></div></div>`;
+    const badge = curL ? `<span class="lcp-badge is-live">Line ${curL}</span>` : `<span class="lcp-meta">${lines.length} lines</span>`;
+    return `<div class="lcp-panel stw-code">` +
+      `<div class="lcp-bar"><span class="lcp-lbl">${_STSVG.code}<span>Pseudocode</span></span><div class="lcp-r">${badge}</div></div>` +
+      `<div class="cd-code ps-code lcp-body csc">${rows}</div>` +
+    `</div>`;
   }
 
   function _stInnerHtml(cfg, st) {
@@ -185,11 +198,11 @@
       : `<div class="lb-hint">Press play to step through this algorithm.</div>`;
 
     const noteBar = !isGuided && cur && cur.note
-      ? `<div class="ps-tnote stw-note">${esc(cur.note)}</div>`
+      ? `<div class="cm-msgbar stw-note">${esc(cur.note)}</div>`
       : "";
 
     const codeSection = isGuided
-      ? `<div class="stw-peek-row"><button type="button" class="stw-peek" data-a="st:code">${st.codeOpen ? "Hide pseudocode ▴" : "Peek at pseudocode ▾"}</button></div>${st.codeOpen ? _stCodeHtml(st, cur) : ""}`
+      ? `<div class="stw-peek-row"><button type="button" class="stw-peek" data-a="st:code">${st.codeOpen ? "Hide pseudocode" : "Peek at pseudocode"}</button></div>${st.codeOpen ? _stCodeHtml(st, cur) : ""}`
       : _stCodeHtml(st, cur);
 
     const askHtml = st.ask
@@ -202,11 +215,15 @@
       ? `<div class="stw-scw"><input type="range" class="ab-scrub" min="0" max="${total - 1}" value="${st.step}" data-st-scrub="1" aria-label="Algorithm step scrubber"></div>`
       : "";
 
+    const playLbl = st.playing
+      ? `${_STSVG.pause}<span>Pause</span>`
+      : (total && st.step >= total - 1 ? `${_STSVG.reset}<span>Replay</span>` : `${_STSVG.play}<span>Play</span>`);
+
     return `<div class="stw-hd">` +
         `<div class="stw-title"><span class="stw-badge">${esc(cfg.badge || "STEPPER")}</span>${cfg.title ? `<b>${esc(cfg.title)}</b>` : ""}</div>` +
         `<div class="ab-tog" role="group" aria-label="View detail level">` +
-          `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="st:mode:hood">UNDER THE HOOD</button>` +
-          `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="st:mode:guided">GUIDED</button>` +
+          `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="st:mode:hood">Under the Hood</button>` +
+          `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="st:mode:guided">Guided</button>` +
         `</div>` +
       `</div>` +
       presets +
@@ -216,12 +233,12 @@
       codeSection +
       scrubHtml +
       `<div class="stw-ctrl">` +
-        `<button type="button" class="stw-cbtn" data-a="st:rst" aria-label="Restart">⏮</button>` +
-        `<button type="button" class="stw-cbtn" data-a="st:prev" aria-label="Previous step"${st.step <= 0 ? " disabled" : ""}>‹</button>` +
-        `<button type="button" class="stw-cbtn pri" data-a="st:play" aria-label="${st.playing ? "Pause" : "Play"}">${st.playing ? "❚❚ PAUSE" : (total && st.step >= total - 1 ? "↻ REPLAY" : "▶ PLAY")}</button>` +
-        `<button type="button" class="stw-cbtn" data-a="st:next" aria-label="Next step"${st.step >= total - 1 ? " disabled" : ""}>›</button>` +
-        `<button type="button" class="stw-cbtn sp" data-a="st:spd" aria-label="Playback speed">${ST_SPEEDS[st.sp].label}</button>` +
-        `<span class="stw-cnt">${total ? (st.step + 1) + " / " + total : "0 / 0"}</span>` +
+        `<button type="button" class="blk-sol-btn icon-only" data-a="st:rst" aria-label="Restart" title="Restart">${_STSVG.reset}</button>` +
+        `<button type="button" class="blk-sol-btn icon-only" data-a="st:prev" aria-label="Previous step"${st.step <= 0 ? " disabled" : ""}>${_STSVG.prev}</button>` +
+        `<button type="button" class="btn blk-run-btn stw-play-btn" data-a="st:play" aria-label="${st.playing ? "Pause" : "Play"}">${playLbl}</button>` +
+        `<button type="button" class="blk-sol-btn icon-only" data-a="st:next" aria-label="Next step"${st.step >= total - 1 ? " disabled" : ""}>${_STSVG.next}</button>` +
+        `<button type="button" class="blk-sol-btn" data-a="st:spd" aria-label="Playback speed">${ST_SPEEDS[st.sp].label}</button>` +
+        `<span class="cm-step-cnt">${total ? (st.step + 1) + " / " + total : "0 / 0"}</span>` +
       `</div>`;
   }
 
@@ -243,7 +260,7 @@
     const cur = list[st.step] || null;
     box.innerHTML = _stInnerHtml(cfg, st);
     const csc = box.querySelector(".stw-code .csc");
-    const sel = csc && csc.querySelector(".cl.sel");
+    const sel = csc && csc.querySelector(".cd-ln.on");
     if (csc && sel) {
       const top = sel.offsetTop - Math.max(0, (csc.clientHeight - sel.offsetHeight) / 2);
       csc.scrollTop = Math.max(0, top);

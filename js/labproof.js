@@ -150,14 +150,14 @@ function _prfLabPaper() {
   if (p.mode === "proof") {
     const ev = prfLab.checked ? Proof.evaluateProof(p, st) : null;
     const banner = ev
-      ? `<div class="prf-lab-res ${ev.allOk ? "ok" : "bad"}">${ev.allOk ? "✓ Q.E.D.! Every step and justification is logically valid." : `${ev.correctCount} of ${ev.total} steps valid — check highlighted links.`}</div>`
+      ? `<div class="prf-lab-res ${ev.allOk ? "ok" : "bad"}">${ev.allOk ? "Q.E.D.! Every step and justification is logically valid." : `${ev.correctCount} of ${ev.total} steps valid — check highlighted links.`}</div>`
       : "";
     return `${modeBar}${banner}${Proof.renderProofChain(p, st, { checked: prfLab.checked, locked: false, prefix: "prfl" })}`;
   }
 
   const histHtml = prfLab.history.length
     ? `<div class="prf-hist"><div class="prf-hlbl">TESTED CANDIDATES</div>${prfLab.history.slice(0, 6).map(h =>
-        `<div class="prf-hrow st-${h.status}"><span>${esc(h.input)}</span><b>${h.status === "disproved" ? "✓ COUNTEREXAMPLE" : h.status === "vacuous" ? "VACUOUS" : "HOLDS"}</b></div>`
+        `<div class="prf-hrow st-${h.status}"><span>${esc(h.input)}</span><b>${h.status === "disproved" ? "COUNTEREXAMPLE" : h.status === "vacuous" ? "VACUOUS" : "HOLDS"}</b></div>`
       ).join("")}</div>`
     : "";
 

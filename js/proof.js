@@ -396,7 +396,7 @@
     }
 
     return `${claimHtml}<div class="prf-inputs">${inputs}</div>` +
-      (locked ? "" : `<div class="prf-trow"><button type="button" class="btn w prf-testbtn" data-a="${prefix}:test">⚡ TEST CANDIDATE</button></div>`) +
+      (locked ? "" : `<div class="prf-trow"><button type="button" class="btn w prf-testbtn" data-a="${prefix}:test"><svg class="lsvg" style="display:inline-block;vertical-align:-2px;margin-right:5px" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.2 1.8L3.6 9h4l-.8 5.2L12.4 7h-4l.8-5.2z"/></svg>TEST CANDIDATE</button></div>`) +
       gateHtml;
   }
 

@@ -241,7 +241,7 @@
         `<rect x="8" y="26" width="9" height="9" rx="2" fill="${isDel || isHere ? "#ffcb3d" : "#dbe5ff"}" stroke="#1c2a5e" stroke-width="1.5"/>` +
         `<rect x="37" y="26" width="9" height="9" rx="2" fill="${isDel || isHere ? "#ffcb3d" : "#dbe5ff"}" stroke="#1c2a5e" stroke-width="1.5"/>` +
         `<circle cx="27" cy="11" r="8" fill="#1c2a5e"/><text x="27" y="14.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">${h}</text>` +
-        (isTarget && !isDel ? `<g transform="translate(46, -2)"><circle cx="0" cy="0" r="9" fill="#ffcb3d" stroke="#1c2a5e" stroke-width="1.8"/><text x="0" y="3.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1c2a5e">★</text></g>` : "") +
+        (isTarget && !isDel ? `<g transform="translate(46, -2)"><circle cx="0" cy="0" r="9" fill="#ffcb3d" stroke="#1c2a5e" stroke-width="1.8"/><text x="0" y="3.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1c2a5e">*</text></g>` : "") +
         (isDel ? `<g class="dlv-pkg" transform="translate(38, 42)"><rect x="0" y="0" width="18" height="16" rx="3.5" fill="#ffcb3d" stroke="#1c2a5e" stroke-width="2"/><path d="M0,7 H18 M9,0 V16" stroke="#c98a00" stroke-width="1.8"/><circle cx="17" cy="0" r="7" fill="#1d8174"/><text x="17" y="3" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">✓</text></g>` : "") +
       `</g>`;
     }
@@ -287,8 +287,8 @@
       : "";
 
     const hudHtml = `<div class="dlv-hud">` +
-      `<span class="dlv-chip">📦 BAG: <b>${cur.bag}</b></span>` +
-      `<span class="dlv-chip">🏠 DELIVERED: <b>${cur.delivered.length}</b></span>` +
+      `<span class="dlv-chip">${_BSVG.drop}<span>BAG: <b>${cur.bag}</b></span></span>` +
+      `<span class="dlv-chip">${_BSVG.home}<span>DELIVERED: <b>${cur.delivered.length}</b></span></span>` +
       gateHtml +
     `</div>`;
 
@@ -297,8 +297,8 @@
     ).join("")}</div>`;
 
     const ctrlHtml = `<div class="stw-ctrl dlv-ctrl">` +
-      `<button type="button" class="stw-cbtn" data-a="br:dlv:${pi}:rst" aria-label="Reset">⏮</button>` +
-      `<button type="button" class="stw-cbtn pri" data-a="br:dlv:${pi}:play">${st.playing ? "❚❚ PAUSE" : (st.step >= trace.steps.length - 1 ? "↻ REPLAY" : "▶ PLAY")}</button>` +
+      `<button type="button" class="stw-cbtn" data-a="br:dlv:${pi}:rst" aria-label="Reset">${_BSVG.reset}</button>` +
+      `<button type="button" class="stw-cbtn pri" data-a="br:dlv:${pi}:play">${st.playing ? _BSVG.pause + "<span>Pause</span>" : (st.step >= trace.steps.length - 1 ? _BSVG.reset + "<span>Replay</span>" : _BSVG.play + "<span>Play</span>")}</button>` +
       `<button type="button" class="stw-cbtn" data-a="br:dlv:${pi}:next"${st.step >= trace.steps.length - 1 ? " disabled" : ""}>STEP ›</button>` +
       `<span class="stw-cnt">${st.step + 1} / ${trace.steps.length}</span>` +
     `</div>`;
@@ -329,7 +329,11 @@
     check: `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>`,
     x:     `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>`,
     plus:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>`,
-    target:`<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg>`
+    target:`<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg>`,
+    prev:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>`,
+    next:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>`,
+    code:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.2L2 8l3.5 3.8M10.5 4.2L14 8l-3.5 3.8"/></svg>`,
+    home:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.6L8 3l5.5 4.6V13.2a.8.8 0 0 1-.8.8H3.3a.8.8 0 0 1-.8-.8V7.6z"/></svg>`
   };
 
   function _actIcon(id) {
@@ -1152,7 +1156,7 @@
     }
 
     const goalHtml = p.goal
-      ? `<div class="br-goal${st.done ? " ok" : ""}" id="br-goal-${pi}">${st.done ? "✓ DISCOVERED: " : "🎯 TRY IT: "}${_md(p.goal)}</div>`
+      ? `<div class="br-goal${st.done ? " ok" : ""}" id="br-goal-${pi}">${st.done ? `<span class="br-g-ic ok">${_BSVG.check}<span>Discovered</span></span> ` : `<span class="br-g-ic">${_BSVG.target}<span>Try it</span></span> `}${_md(p.goal)}</div>`
       : "";
 
     return `<div class="card br-beat br-exp" data-br-beat="${pi}">` +
@@ -1189,13 +1193,13 @@
 
     let fbHtml = "";
     if (st.ok) {
-      fbHtml = `<div class="br-fb ok"><b>✓ Spot on!</b>${p.explanation ? ` ${_md(p.explanation)}` : ""}</div>`;
+      fbHtml = `<div class="br-fb ok"><b class="br-inline">${_BSVG.check}<span>Spot on!</span></b>${p.explanation ? ` ${_md(p.explanation)}` : ""}</div>`;
     } else if (st.tries > 0) {
       fbHtml = `<div class="br-fb bad"><b>Not quite — try again!</b>${p.hint ? ` ${_md(p.hint)}` : ""}</div>`;
     }
 
     return `<div class="card br-beat br-chk${st.ok ? " is-done" : ""}" data-br-beat="${pi}">` +
-      `<div class="br-bhd"><span class="br-btag y">QUICK CHECK</span>${st.ok ? `<span class="br-done-pill">✓ SOLVED</span>` : `<span class="br-req-pill">SOLVE TO CONTINUE</span>`}</div>` +
+      `<div class="br-bhd"><span class="br-btag y">QUICK CHECK</span>${st.ok ? `<span class="br-done-pill">${_BSVG.check}<span>Solved</span></span>` : `<span class="br-req-pill">SOLVE TO CONTINUE</span>`}</div>` +
       `<div class="br-btxt">${_md(p.question || "")}</div>` +
       inputHtml +
       fbHtml +
@@ -1215,42 +1219,54 @@
   }
 
   /* ---------- Embedded C Memory Beat ---------- */
+  let _cmBeatTimer = null;
+  function _cmBeatStop() { if (_cmBeatTimer) { clearInterval(_cmBeatTimer); _cmBeatTimer = null; } }
+
   function _renderCMemBeat(p, pi, br) {
     if (typeof CMem === "undefined") return "";
     let st = br.cmems[pi];
     if (!st) {
       const run = CMem.run(p.code || "");
-      st = br.cmems[pi] = { run, step: 0, mode: p.mode === "guided" ? "guided" : "hood" };
+      st = br.cmems[pi] = { run, step: 0, mode: p.mode === "guided" ? "guided" : "hood", playing: false };
     }
     const steps = st.run.steps || [];
     const cur = steps[st.step] || null;
     const isGuided = st.mode === "guided";
-    const lines = String(p.code || "").split("\n");
     const curL = cur ? cur.l : 0;
-    const codeRows = lines.map((ln, idx) =>
-      `<div class="cl${idx + 1 === curL ? " sel" : ""}"><i class="ln">${idx + 1}</i><span class="cc">${CMem.highlight(ln) || " "}</span></div>`
-    ).join("");
 
     setTimeout(() => {
       const host = document.getElementById("br-cm-" + pi);
       if (host && cur) CMem.drawArrows(host, cur);
     }, 0);
 
-    return `<div class="card br-beat br-cm" data-br-beat="${pi}">` +
-      `<div class="stw-hd">` +
-        `<div class="stw-title"><span class="stw-badge">C MEMORY</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}</div>` +
-        `<div class="ab-tog">` +
-          `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="br:cmmode:${pi}:hood">UNDER THE HOOD</button>` +
-          `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="br:cmmode:${pi}:guided">GUIDED</button>` +
+    const playLbl = st.playing
+      ? `${_BSVG.pause}<span>Pause</span>`
+      : (steps.length && st.step >= steps.length - 1 ? `${_BSVG.reset}<span>Replay</span>` : `${_BSVG.play}<span>Play</span>`);
+
+    const footerCtrl = `<div class="blk-acts cm-acts">` +
+      `<button type="button" class="btn blk-run-btn" data-a="br:cmstep:${pi}:play">${playLbl}</button>` +
+      `<button type="button" class="blk-sol-btn icon-only" data-a="br:cmstep:${pi}:prev" aria-label="Previous step"${st.step <= 0 ? " disabled" : ""}>${_BSVG.prev}</button>` +
+      `<span class="cm-step-cnt">${steps.length ? (st.step + 1) + " / " + steps.length : "0 / 0"}</span>` +
+      `<button type="button" class="blk-sol-btn icon-only" data-a="br:cmstep:${pi}:next" aria-label="Next step"${st.step >= steps.length - 1 ? " disabled" : ""}>${_BSVG.next}</button>` +
+      `<button type="button" class="blk-sol-btn icon-only" data-a="br:cmstep:${pi}:rst" aria-label="Reset" title="Reset">${_BSVG.reset}</button>` +
+    `</div>`;
+
+    const codePanel = typeof CMem.codePanelHtml === "function"
+      ? CMem.codePanelHtml(p.code, curL, { title: "C Code", footerHtml: footerCtrl })
+      : "";
+
+    return `<div class="card br-beat br-construct-card br-cm" data-br-beat="${pi}">` +
+      `<div class="br-bhd">` +
+        `<span class="br-ctitle">${p.title ? _md(p.title) : "Pointer & Memory Stepper"}</span>` +
+        `<div class="ab-tog" role="group" aria-label="View detail level">` +
+          `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="br:cmmode:${pi}:hood">Under the Hood</button>` +
+          `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="br:cmmode:${pi}:guided">Guided</button>` +
         `</div>` +
       `</div>` +
-      `<div id="br-cm-${pi}">${CMem.stageHtml(cur, { mode: st.mode })}</div>` +
-      `<div class="codebox stw-code"><div class="chd">C CODE${curL ? " · LINE " + curL : ""}</div><div class="csc"><div class="cp">${codeRows}</div></div></div>` +
-      `<div class="stw-ctrl">` +
-        `<button type="button" class="stw-cbtn" data-a="br:cmstep:${pi}:rst">⏮</button>` +
-        `<button type="button" class="stw-cbtn" data-a="br:cmstep:${pi}:prev"${st.step <= 0 ? " disabled" : ""}>‹</button>` +
-        `<span class="stw-cnt">${steps.length ? (st.step + 1) + " / " + steps.length : "0 / 0"}</span>` +
-        `<button type="button" class="stw-cbtn" data-a="br:cmstep:${pi}:next"${st.step >= steps.length - 1 ? " disabled" : ""}>›</button>` +
+      (p.prompt ? `<div class="br-btxt br-c-prompt">${_md(p.prompt)}</div>` : "") +
+      `<div class="dlv2-grid cm-split cm-br-grid">` +
+        `<div class="dlv2-col-map" id="br-cm-${pi}">${CMem.stageHtml(cur, { mode: st.mode })}</div>` +
+        `<div class="dlv2-col-blk">${codePanel}</div>` +
       `</div>` +
     `</div>`;
   }
@@ -1606,6 +1622,37 @@
       const st = br.cmems[pi];
       if (!st) return true;
       const n = (st.run.steps || []).length;
+      if (dir === "play") {
+        if (st.playing) {
+          _cmBeatStop();
+          st.playing = false;
+          _repaintBeat(pi, q, R);
+          return true;
+        }
+        if (n && st.step >= n - 1) st.step = 0;
+        st.playing = true;
+        _repaintBeat(pi, q, R);
+        _cmBeatStop();
+        _cmBeatTimer = setInterval(() => {
+          const curS = _appS();
+          if (!curS || curS.scr !== "q" || curS.run !== R || !document.getElementById("br-cm-" + pi)) {
+            _cmBeatStop();
+            st.playing = false;
+            return;
+          }
+          if (st.step >= n - 1) {
+            _cmBeatStop();
+            st.playing = false;
+            _repaintBeat(pi, q, R);
+            return;
+          }
+          st.step++;
+          _repaintBeat(pi, q, R);
+        }, 950);
+        return true;
+      }
+      _cmBeatStop();
+      st.playing = false;
       if (dir === "rst") st.step = 0;
       else if (dir === "prev") st.step = Math.max(0, st.step - 1);
       else if (dir === "next") st.step = Math.min(n - 1, st.step + 1);

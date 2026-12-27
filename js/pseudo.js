@@ -1602,8 +1602,8 @@
     let statePill = "";
     if (found.length) statePill = `<span class="ac-pill is-found">✓ MATCH</span>`;
     else if (kind === "swap") statePill = `<span class="ac-pill is-chg">⇄ SWAP</span>`;
-    else if (chg.length) statePill = `<span class="ac-pill is-chg">${opts.guided ? "★ UPDATED" : "✎ WRITE"}</span>`;
-    else if (hi.length) statePill = `<span class="ac-pill is-cmp">⚖ COMPARE</span>`;
+    else if (chg.length) statePill = `<span class="ac-pill is-chg">${opts.guided ? "UPDATED" : "WRITE"}</span>`;
+    else if (hi.length) statePill = `<span class="ac-pill is-cmp">COMPARE</span>`;
 
     const winPill = win
       ? `<span class="ac-win">window [${win.lo} … ${win.hi}]</span>`
@@ -1619,8 +1619,8 @@
       let cls = "ac-box";
       let glyph = "";
       if (isFound) { cls += " is-found"; glyph = "✓"; }
-      else if (isChg) { cls += " is-chg" + (kind === "swap" ? " is-swap" : ""); glyph = kind === "swap" ? "⇄" : "✎"; }
-      else if (isCmp) { cls += " is-cmp"; glyph = "⚖"; }
+      else if (isChg) { cls += " is-chg" + (kind === "swap" ? " is-swap" : ""); glyph = kind === "swap" ? "⇄" : ""; }
+      else if (isCmp) { cls += " is-cmp"; glyph = ""; }
       else if (isDim) { cls += " is-dim"; }
 
       const myPtrs = Object.keys(ptrs).filter(p => ptrs[p] === idx);
@@ -1891,7 +1891,7 @@
   function _queueHtml(st, opts) {
     const items = Array.isArray(st.data) ? st.data : [];
     const op = st.op || "";
-    const pill = op === "enqueue" ? `<span class="ac-pill is-found">➡ ENQUEUE ${_esc(_cardValText(st.opVal))}</span>`
+    const pill = op === "enqueue" ? `<span class="ac-pill is-found">ENQUEUE ${_esc(_cardValText(st.opVal))}</span>`
       : op === "dequeue" ? `<span class="ac-pill is-chg">⬅ DEQUEUE ${_esc(_cardValText(st.opVal))}</span>` : "";
 
     const body = items.length
@@ -1921,7 +1921,7 @@
     const cols = rows.length ? rows[0].length : 0;
     const hiSet = new Set((st.gridHi || []).map(p => p[0] + "," + p[1]));
     const chgSet = new Set((st.gridChg || []).map(p => p[0] + "," + p[1]));
-    const pill = chgSet.size ? `<span class="ac-pill is-chg">✎ UPDATE</span>` : hiSet.size ? `<span class="ac-pill is-cmp">⚖ SCAN CELL</span>` : "";
+    const pill = chgSet.size ? `<span class="ac-pill is-chg">UPDATE</span>` : hiSet.size ? `<span class="ac-pill is-cmp">SCAN CELL</span>` : "";
     const storyHtml = opts.story ? `<div class="ac-story">${_esc(opts.story)}</div>` : "";
 
     let grid = `<div class="mx-grid" style="--mc:${cols}">`;
@@ -1947,7 +1947,7 @@
     const obj = st.data || {};
     const keys = Object.keys(obj);
     const pill = st.dictHit === true ? `<span class="ac-pill is-found">✓ CACHE HIT</span>`
-      : st.dictKey != null ? `<span class="ac-pill is-chg">✎ STORED</span>` : "";
+      : st.dictKey != null ? `<span class="ac-pill is-chg">STORED</span>` : "";
     const storyHtml = opts.story ? `<div class="ac-story">${_esc(opts.story)}</div>` : "";
     const cards = keys.length
       ? keys.map(k => {

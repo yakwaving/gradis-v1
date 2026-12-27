@@ -111,7 +111,7 @@ function trUI(q,R){if(!q.trace||R.mode==="exam")return"";
  if(x&&x.err)h+=`<div class="sqerr">${esc(x.err)}</div>`;
  if(x&&x.f)h+=flowCard(flCur(),R);
  return h}
-function trButton(q,R,ch){return q.trace&&!ch&&R.mode!=="exam"?`<div class="sqb"><button class="btn w sqr alt" data-a="trw"${R.ui.busy?" disabled":""}>👁 WATCH IT RUN</button></div>`:""}
+function trButton(q,R,ch){return q.trace&&!ch&&R.mode!=="exam"?`<div class="sqb"><button class="btn w sqr alt" data-a="trw"${R.ui.busy?" disabled":""}><svg class="lsvg" style="display:inline-block;vertical-align:-2px;margin-right:5px" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8c1.7-3 4-4.5 6.2-4.5S12.5 5 14.2 8c-1.7 3-4 4.5-6.2 4.5S3.5 11 1.8 8z"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>WATCH IT RUN</button></div>`:""}
 
 /* ---------- authoring check ---------- */
 function traceCheck(q){const t=q.trace;if(t===undefined||t===true)return null;

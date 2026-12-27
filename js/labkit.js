@@ -18,6 +18,55 @@ const LSVG = {
   code:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.2L2 8l3.5 3.8M10.5 4.2L14 8l-3.5 3.8"/></svg>`
 };
 
+
+/* Auto-convert all lab accordion icons into crisp Brilliant inline SVGs (v2.6.15) */
+const _LSEC_SVG = {
+  watch:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>`,
+  stack:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.2L8 2.5l5.5 2.7L8 8 2.5 5.2zM2.5 8.4L8 11.1l5.5-2.7M2.5 11.3L8 14l5.5-2.7"/></svg>`,
+  grid:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="2.6" width="11.6" height="10.8" rx="1.8"/><path d="M2.2 6.2h11.6M2.2 9.8h11.6M6.2 2.6v10.8"/></svg>`,
+  term:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.8" width="12" height="10.4" rx="2"/><path d="M4.8 6.4L7 8.2 4.8 10M8.2 10h3"/></svg>`,
+  help:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M6.4 6.2a1.7 1.7 0 1 1 2.4 1.5c-.6.3-.8.6-.8 1.2M8 11.2h.01"/></svg>`,
+  book:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 3.2h4.2a2 2 0 0 1 1 .3 2 2 0 0 1 1-.3h4.2v9.6H9a1.8 1.8 0 0 0-1 .3 1.8 1.8 0 0 0-1-.3H2.8V3.2zM8 3.5v9.4"/></svg>`,
+  edit:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.6a1.5 1.5 0 0 1 2.2 2.2L5.6 12.6l-3 .8.8-3 7.8-7.8z"/></svg>`,
+  check:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>`,
+  link:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l3-3M5.2 10.8a2.5 2.5 0 0 1 0-3.5l1.3-1.3a2.5 2.5 0 0 1 3.5 0M10.8 5.2a2.5 2.5 0 0 1 0 3.5l-1.3 1.3a2.5 2.5 0 0 1-3.5 0"/></svg>`,
+  wave:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M1.8 8c1.4-4 3-4 4.2 0s2.8 4 4 0 2.8-4 4.2 0"/></svg>`,
+  calc:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 3.2H4.2l4.2 4.8-4.2 4.8h8"/></svg>`,
+  plus:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>`,
+  send:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 2.4L7.2 9M13.8 2.4L9.6 13.8 7.2 9 2.2 6.6l11.6-4.2z"/></svg>`,
+  branch: `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="4" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="8" r="1.6"/><path d="M5.5 4.7L10.5 7.3M5.5 11.3L10.5 8.7"/></svg>`,
+  win:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6h12"/></svg>`,
+  proof:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3v10M3.5 8h9"/></svg>`,
+  neq:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h10M3 10h10M11 3L5 13"/></svg>`,
+  list:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4.2h8M5.5 8h8M5.5 11.8h8"/><circle cx="2.8" cy="4.2" r=".8" fill="currentColor"/><circle cx="2.8" cy="8" r=".8" fill="currentColor"/><circle cx="2.8" cy="11.8" r=".8" fill="currentColor"/></svg>`,
+  code:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.2L2 8l3.5 3.8M10.5 4.2L14 8l-3.5 3.8"/></svg>`
+};
+function lkSecIcon(ic, key) {
+  if (typeof ic === "string" && ic.indexOf("<svg") >= 0) return ic;
+  const k = String(key || "").toLowerCase();
+  const s = String(ic || "").trim();
+  if (s === "◉" || s === "◍" || k === "wt") return _LSEC_SVG.watch;
+  if (s === "☰" || k === "st" || k === "ac") return _LSEC_SVG.stack;
+  if (s === "▦" || s === "⊞" || s === "⌗" || k === "tt" || k === "tb" || k === "data") return _LSEC_SVG.grid;
+  if (s === "▤" || s === "▸" || k === "ou" || k === "out" || k === "km") return _LSEC_SVG.term;
+  if (s === "?" || k === "xp" || k === "gd" || k === "ru") return _LSEC_SVG.help;
+  if (s === "⌂" || k === "ex" || k === "xs") return _LSEC_SVG.book;
+  if (s === "✎" || k === "wr" || k === "ne" || k === "sel" || k === "opt" || k === "bd") return _LSEC_SVG.edit;
+  if (s === "✓" || k === "chk" || k === "ck") return _LSEC_SVG.check;
+  if (s === "⛓" || k === "lt") return _LSEC_SVG.link;
+  if (s === "∿" || k === "tm") return _LSEC_SVG.wave;
+  if (s === "Σ" || s === "∑" || s === "⊕" || s === "÷" || s === "#") return _LSEC_SVG.calc;
+  if (s === "＋" || s === "+" || k === "nt") return _LSEC_SVG.plus;
+  if (s === "➤" || k === "send") return _LSEC_SVG.send;
+  if (s === "⑂" || k === "spl") return _LSEC_SVG.branch;
+  if (s === "▭" || k === "pg") return _LSEC_SVG.win;
+  if (s === "⊢" || k === "pr") return _LSEC_SVG.proof;
+  if (s === "≠" || k === "cx") return _LSEC_SVG.neq;
+  if (s === "①" || k === "od") return _LSEC_SVG.list;
+  if (s === "C" || s === "*") return _LSEC_SVG.code;
+  return _LSEC_SVG.list;
+}
+
 /* v2.6.2 shared frame & zero-flicker in-place patcher for all 14 builder/physics labs.
    Updates only changed dock/readout/panel/paper nodes without tearing down .scr, .vbcv,
    live <svg>/<canvas> elements, or active pointer captures. */
@@ -42,8 +91,8 @@ function lkMount(W,H){
 }
 /* o:{id,name,W,H,canvas(html inside .vbcv),paper(html, instead of canvas),docks:[html,...],read:id,secs:[[key,title,icon,colour,html],...],open:{key:bool}} */
 function lkFrame(o){const op=LK.open[o.id]||(LK.open[o.id]=Object.assign({},o.open||{}));
- const sec=(k,t,ic,col,h)=>`<div class="gsec${op[k]?" open":""}" style="--c:${col}"><button class="gsh" data-lk="sec" data-l="${o.id}" data-s="${k}"><span class="lb-ic">${ic}</span><span>${t}</span><i class="gsv"></i></button><div class="gsb"><div class="gsbi"><div class="lb-pad">${h}</div></div></div></div>`;
- const left=o.paper!=null?`<div class="lk-paper" id="lkpaper">${o.paper}</div>`:`<div class="gpfit" id="gpfit"><div class="vbcv">${o.canvas}</div></div>`;
+ const sec=(k,t,ic,col,h)=>`<div class="gsec${op[k]?" open":""}" style="--c:${col}"><button class="gsh" data-lk="sec" data-l="${o.id}" data-s="${k}"><span class="lb-ic">${lkSecIcon(ic,k)}</span><span>${t}</span><i class="gsv"></i></button><div class="gsb"><div class="gsbi"><div class="lb-pad">${h}</div></div></div></div>`;
+ const _cleanPaper=typeof o.paper==="string"&&(o.paper.indexOf("lcp-panel")>=0||o.paper.indexOf("cm-ltop")>=0||o.paper.indexOf("prf-mtog")>=0);const left=o.paper!=null?`<div class="lk-paper${_cleanPaper?" is-clean":""}" id="lkpaper">${o.paper}</div>`:`<div class="gpfit" id="gpfit"><div class="vbcv">${o.canvas}</div></div>`;
  return `<div class="scr"><div class="ph"><h2>${o.name}</h2></div><div class="body lab2b"><div class="lab2"><div class="gpl${o.paper!=null?" lk-pl":""}">${left}${(o.docks||[]).map((d,i)=>`<div class="lb-dock"${i?' style="margin-top:8px"':""}>${d}</div>`).join("")}<div class="lb-read" id="${o.read}"></div></div>
  <div class="gpp card"><div class="gpt"><button class="lb-back" data-lk="back">${LSVG.back}<span>All Labs</span></button><span class="lb-pt">${o.name}</span></div><div class="gpsc" id="gpsc">${o.secs.map(s=>sec(...s)).join("")}</div></div></div></div></div>`}
 function _lkCanvasSig(el){

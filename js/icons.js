@@ -18,7 +18,7 @@ const GI_FALLBACK={
  keyboard_arrow_up:_f(3,"M6 15l6-6 6 6"),
  keyboard_arrow_down:_f(3,"M6 9l6 6 6-6"),
  drag_indicator:'<svg class="gi" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="15" cy="18" r="2"/></svg>',
- lightbulb:'<span class="gi gi-t">💡</span>'
+ lightbulb:_f(2.3,"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.3 2.4h5c.2-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3z")
 };
 function gicon(n,st){const p=typeof MAT!=="undefined"&&MAT[n],s=st?` style="${st}"`:"";
  if(p)return `<svg class="gi" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"${s}><path d="${p}"/></svg>`;

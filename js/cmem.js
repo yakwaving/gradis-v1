@@ -872,9 +872,40 @@
     return String(c.val);
   }
 
+  const _CMSVG = {
+    play:  `<svg class="lsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2L12.8 8l-8.3 4.8V3.2z"/></svg>`,
+    pause: `<svg class="lsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.8" y="3" width="3" height="10" rx="1"/><rect x="9.2" y="3" width="3" height="10" rx="1"/></svg>`,
+    prev:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>`,
+    next:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>`,
+    reset: `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2L3 6.5"/><path d="M3 3.2v3.3h3.3"/></svg>`,
+    code:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.2L2 8l3.5 3.8M10.5 4.2L14 8l-3.5 3.8"/></svg>`,
+    mem:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="3.2" width="11.6" height="9.6" rx="2"/><path d="M6 3.2v9.6M10 3.2v9.6"/></svg>`,
+    warn:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L14.2 13H1.8L8 2.2z"/><path d="M8 6.4v3.2M8 11.4h.01"/></svg>`
+  };
+
+  function codePanelHtml(code, curLine, opts) {
+    opts = opts || {};
+    const lines = String(code || "").split("\n");
+    const rows = lines.map((ln, idx) => {
+      const n = idx + 1;
+      return `<div class="cd-ln${n === curLine ? " on" : ""}"><i>${n}</i><code>${cHighlight(ln) || " "}</code></div>`;
+    }).join("");
+    const badge = curLine
+      ? `<span class="lcp-badge is-live">Line ${curLine}</span>`
+      : `<span class="lcp-meta">${lines.length} lines</span>`;
+    return `<div class="lcp-panel cm-lcp">` +
+      `<div class="lcp-bar">` +
+        `<span class="lcp-lbl">${_CMSVG.code}<span>${_esc(opts.title || "C Code")}</span></span>` +
+        `<div class="lcp-r">${badge}${opts.rightHtml || ""}</div>` +
+      `</div>` +
+      `<div class="cd-code ps-code lcp-body csc">${rows}</div>` +
+      `${opts.footerHtml || ""}` +
+    `</div>`;
+  }
+
   function stageHtml(step, opts) {
     opts = opts || {};
-    if (!step) return `<div class="lb-hint">Press RUN or WATCH to inspect Stack, Heap, and Pointer Arrows.</div>`;
+    if (!step) return `<div class="lb-hint">Press Run or Watch to inspect Stack, Heap, and Pointer Arrows.</div>`;
     const isGuided = opts.mode === "guided";
     const chgSet = new Set(step.chg || []);
     const derSet = new Set(step.deref || []);
@@ -886,15 +917,23 @@
       const isNull = isPtr && c.val === 0;
       let cls = "cm-cell";
       if (c.freed) cls += " is-freed";
-      else if (isDer) cls += " is-deref";
-      else if (isChg) cls += " is-chg";
+      else if (isDer) cls += " is-deref cm-pop";
+      else if (isChg) cls += " is-chg cm-pop";
       if (isPtr) cls += " is-ptr";
       if (isNull) cls += " is-null";
+
+      const tag = c.freed
+        ? `<span class="cm-ctag bad">FREED</span>`
+        : isDer
+          ? `<span class="cm-ctag ok">*DEREF</span>`
+          : isChg
+            ? `<span class="cm-ctag live">WRITE</span>`
+            : "";
 
       return `<div class="${cls}" data-addr="${_hex(c.addr)}">` +
         `<div class="cm-ctop"><span class="cm-addr">${_hex(c.addr)}</span><span class="cm-type">${_esc(_typeStr(c.base, c.ptr))}</span></div>` +
         `<div class="cm-cval">${_esc(_cellValDisp(c))}</div>` +
-        `<div class="cm-cname">${_esc(c.name)}</div>` +
+        `<div class="cm-cfoot"><span class="cm-cname">${_esc(c.name)}</span>${tag}</div>` +
       `</div>`;
     };
 
@@ -916,22 +955,42 @@
         `</div>`
       : "";
 
-    const banner = isGuided
-      ? `<div class="ac-story cm-story">${_esc(step.story)}</div>`
-      : `<div class="ps-tnote cm-note">${_esc(step.note)}</div>`;
+    const arrowCount = Array.isArray(step.arrows) ? step.arrows.length : 0;
+    const hasDeref = derSet.size > 0;
+    const statusPill = step.warn
+      ? `<span class="cm-spill bad">${_CMSVG.warn}<span>Dangling</span></span>`
+      : hasDeref
+        ? `<span class="cm-spill ok"><i class="cm-sdot"></i><span>Dereference</span></span>`
+        : arrowCount > 0
+          ? `<span class="cm-spill ptr"><i class="cm-sdot"></i><span>${arrowCount} Pointer${arrowCount === 1 ? "" : "s"}</span></span>`
+          : `<span class="lcp-meta">RAM View</span>`;
 
-    const warnHtml = step.warn ? `<div class="cm-warn">⚠ ${_esc(step.warn)}</div>` : "";
+    const msgText = isGuided ? step.story : step.note;
+    const msgCls = step.warn ? " bad" : hasDeref ? " ok" : "";
+    const msgBar = msgText
+      ? `<div class="cm-msgbar${msgCls}">${_esc(msgText)}</div>`
+      : "";
+
+    const warnHtml = step.warn ? `<div class="cm-warn">${_CMSVG.warn}<span>${_esc(step.warn)}</span></div>` : "";
 
     return `<div class="cm-stage" data-cm-stage="1">` +
-      banner +
-      warnHtml +
-      `<div class="cm-board" data-cm-board="1">` +
-        `<svg class="cm-svg" aria-hidden="true"></svg>` +
-        `<div class="cm-region cm-stack"><div class="cm-rhd">STACK MEMORY</div>${stackHtml}</div>` +
-        heapHtml +
+      `<div class="lcp-panel cm-mem-panel">` +
+        `<div class="lcp-bar">` +
+          `<span class="lcp-lbl">${_CMSVG.mem}<span>Memory Map</span></span>` +
+          `<div class="lcp-r">${statusPill}</div>` +
+        `</div>` +
+        `<div class="cm-board" data-cm-board="1">` +
+          `<svg class="cm-svg" aria-hidden="true"></svg>` +
+          `<div class="cm-region cm-stack"><div class="cm-rhd">STACK MEMORY</div>${stackHtml}</div>` +
+          heapHtml +
+        `</div>` +
+        warnHtml +
+        msgBar +
       `</div>` +
     `</div>`;
   }
+
+  let _cmSvgSeq = 1;
 
   function drawArrows(rootEl, step) {
     if (!rootEl || !step || !Array.isArray(step.arrows)) return;
@@ -945,11 +1004,19 @@
       svg.setAttribute("width", String(bRect.width));
       svg.setAttribute("height", String(bRect.height));
 
+      const uid = "cma" + (_cmSvgSeq++);
       const isDark = document.documentElement.dataset.theme === "dark";
-      const haloCol = isDark ? "rgba(26,35,64,0.88)" : "rgba(255,255,255,0.92)";
+      const haloCol = isDark ? "rgba(26,35,64,0.9)" : "rgba(255,255,255,0.94)";
+      const derSet = new Set(step.deref || []);
+      const chgSet = new Set(step.chg || []);
+      const reduced = (typeof calm === "function" && calm()) ||
+        (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
       const defs = `<defs>` +
-        `<marker id="cm-arr-ok" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#4f7cff"/></marker>` +
-        `<marker id="cm-arr-bad" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#ff7a59"/></marker>` +
+        `<filter id="${uid}-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` +
+        `<marker id="${uid}-ok" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1,1.2 L8,4.5 L1,7.8 Q2.5,4.5 1,1.2 Z" fill="#3b82f6"/></marker>` +
+        `<marker id="${uid}-der" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1,1.2 L8,4.5 L1,7.8 Q2.5,4.5 1,1.2 Z" fill="#10b981"/></marker>` +
+        `<marker id="${uid}-bad" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1,1.2 L8,4.5 L1,7.8 Q2.5,4.5 1,1.2 Z" fill="#ef4444"/></marker>` +
       `</defs>`;
 
       const paths = [];
@@ -967,55 +1034,80 @@
         const dx = cx2 - cx1;
 
         let x1, y1, x2, y2, d;
-        const laneOff = (idx % 3) * 10;
+        const laneOff = (idx % 3) * 12;
 
-        if (Math.abs(dy) < 34) {
-          /* Same horizontal row: route cleanly OVER the top edge so it never crosses cell text */
+        if (Math.abs(dy) < 38) {
           x1 = cx1;
           y1 = r1.top - bRect.top;
           x2 = cx2;
-          y2 = r2.top - bRect.top - 2;
-          const lift = Math.min(y1, y2) - (18 + laneOff);
+          y2 = r2.top - bRect.top - 3;
+          const lift = Math.min(y1, y2) - (22 + laneOff);
           d = `M ${x1} ${y1} C ${x1} ${lift}, ${x2} ${lift}, ${x2} ${y2}`;
         } else if (dy < 0) {
-          /* Pointer is BELOW target (e.g. swap() -> main()): top-center to bottom-center */
           x1 = cx1 + (idx % 2 === 0 ? -4 : 4);
           y1 = r1.top - bRect.top;
           x2 = cx2 + (idx % 2 === 0 ? -4 : 4);
-          y2 = r2.bottom - bRect.top + 3;
+          y2 = r2.bottom - bRect.top + 4;
           const midY = (y1 + y2) / 2;
           d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
-        } else if (Math.abs(dx) > 130 && Math.abs(dy) < 90) {
-          /* Side-by-side regions (e.g. Stack left -> Heap right on desktop) */
+        } else if (Math.abs(dx) > 130 && Math.abs(dy) < 95) {
           x1 = dx > 0 ? (r1.right - bRect.left) : (r1.left - bRect.left);
           y1 = cy1;
-          x2 = dx > 0 ? (r2.left - bRect.left - 3) : (r2.right - bRect.left + 3);
+          x2 = dx > 0 ? (r2.left - bRect.left - 4) : (r2.right - bRect.left + 4);
           y2 = cy2;
-          const bend = Math.min(48, Math.abs(x2 - x1) * 0.42);
+          const bend = Math.min(52, Math.abs(x2 - x1) * 0.44);
           d = `M ${x1} ${y1} C ${x1 + (dx > 0 ? bend : -bend)} ${y1}, ${x2 + (dx > 0 ? -bend : bend)} ${y2}, ${x2} ${y2}`;
         } else {
-          /* Pointer is ABOVE target (e.g. Stack above Heap on phone): bottom-center to top-center */
           x1 = cx1;
           y1 = r1.bottom - bRect.top;
           x2 = cx2;
-          y2 = r2.top - bRect.top - 3;
+          y2 = r2.top - bRect.top - 4;
           const midY = (y1 + y2) / 2;
           d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
         }
 
-        const col = ar.dangling ? "#ff7a59" : "#4f7cff";
+        const isDeref = !ar.dangling && derSet.has(ar.to);
+        const isFresh = !ar.dangling && (chgSet.has(ar.from) || isDeref);
+        const col = ar.dangling ? "#ef4444" : (isDeref ? "#10b981" : "#3b82f6");
+        const aura = ar.dangling ? "rgba(239,68,68,0.22)" : (isDeref ? "rgba(16,185,129,0.28)" : "rgba(59,130,246,0.2)");
+        const mark = ar.dangling ? `url(#${uid}-bad)` : (isDeref ? `url(#${uid}-der)` : `url(#${uid}-ok)`);
         const dash = ar.dangling ? ' stroke-dasharray="6 4"' : "";
-        const mark = ar.dangling ? "url(#cm-arr-bad)" : "url(#cm-arr-ok)";
-        paths.push(`<path d="${d}" fill="none" stroke="${haloCol}" stroke-width="5.5" stroke-linecap="round"/>`);
-        paths.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round"${dash} marker-end="${mark}"/>`);
-        paths.push(`<circle cx="${x1}" cy="${y1}" r="4" fill="${col}" stroke="${haloCol}" stroke-width="1.5"/>`);
+        const drawCls = (!ar.dangling && !reduced) ? ' class="cm-arc-draw"' : "";
+        const pathLen = (!ar.dangling && !reduced) ? ' pathLength="100"' : "";
+
+        /* Soft glowing under-stroke + crisp white halo + main animated arc */
+        paths.push(`<path d="${d}" fill="none" stroke="${aura}" stroke-width="${isDeref ? 8.5 : 7}" stroke-linecap="round"/>`);
+        paths.push(`<path d="${d}" fill="none" stroke="${haloCol}" stroke-width="5.2" stroke-linecap="round"/>`);
+        paths.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${isDeref ? 3.1 : 2.6}" stroke-linecap="round"${dash}${pathLen}${drawCls} marker-end="${mark}"/>`);
+
+        /* Origin anchor dot with glowing ring */
+        paths.push(`<circle cx="${x1}" cy="${y1}" r="6.5" fill="${aura}"/>`);
+        paths.push(`<circle cx="${x1}" cy="${y1}" r="3.8" fill="${col}" stroke="${haloCol}" stroke-width="1.6"/>`);
+
+        /* Brilliant traveling light orb along active / dereferenced pointer arcs */
+        if (!reduced && !ar.dangling) {
+          const dur = isDeref ? "1.15s" : "1.8s";
+          const rOrb = isDeref ? 4.4 : 3.4;
+          paths.push(
+            `<circle r="${rOrb + 2.4}" fill="${aura}">` +
+              `<animateMotion dur="${dur}" repeatCount="indefinite" path="${d}"/>` +
+            `</circle>` +
+            `<circle r="${rOrb}" fill="${isDeref ? "#34d399" : "#60a5fa"}" stroke="#ffffff" stroke-width="1.3" filter="url(#${uid}-glow)">` +
+              `<animateMotion dur="${dur}" repeatCount="indefinite" path="${d}"/>` +
+            `</circle>`
+          );
+        }
+        /* Impact ripple ring on target when dereferenced */
+        if (isDeref && !reduced) {
+          paths.push(`<circle cx="${x2}" cy="${y2}" r="6" fill="none" stroke="#10b981" stroke-width="2" class="cm-impact-ring"/>`);
+        }
       });
       svg.innerHTML = defs + paths.join("");
     });
   }
 
   /* ---------- 6. Quiz Question Type `cmem` UI, Stepper & Grading ---------- */
-  const CM_SPEEDS = [{ label: "½×", ms: 1300 }, { label: "1×", ms: 760 }, { label: "2×", ms: 320 }];
+  const CM_SPEEDS = [{ label: "½×", ms: 1300 }, { label: "1×", ms: 820 }, { label: "2×", ms: 380 }];
   let _cmTimer = null;
   function _cmStop() { if (_cmTimer) { clearInterval(_cmTimer); _cmTimer = null; } }
 
@@ -1043,13 +1135,22 @@
     return R.ui.cm;
   }
 
-  function _cmCodeHtml(code, curLine) {
-    const lines = String(code || "").split("\n");
-    const rows = lines.map((ln, idx) => {
-      const n = idx + 1;
-      return `<div class="cl${n === curLine ? " sel" : ""}"><i class="ln">${n}</i><span class="cc">${cHighlight(ln) || " "}</span></div>`;
-    }).join("");
-    return `<div class="codebox stw-code"><div class="chd">C CODE${curLine ? " · LINE " + curLine : ""}</div><div class="csc"><div class="cp">${rows}</div></div></div>`;
+  function _cmCtrlHtml(st, steps, prefix) {
+    const total = steps.length;
+    const playLbl = st.playing
+      ? `${_CMSVG.pause}<span>Pause</span>`
+      : (total && st.step >= total - 1 ? `${_CMSVG.reset}<span>Replay</span>` : `${_CMSVG.play}<span>Play</span>`);
+    const scrub = total > 1
+      ? `<div class="ab-scrub-row" style="padding:0 12px 6px"><input type="range" class="ab-scrub" min="0" max="${total - 1}" value="${st.step}" data-cm-scrub="1" aria-label="C execution step scrubber"></div>`
+      : "";
+    return `${scrub}<div class="blk-acts cm-acts">` +
+      `<button type="button" class="btn blk-run-btn" data-a="${prefix}:play">${playLbl}</button>` +
+      `<button type="button" class="blk-sol-btn icon-only" data-a="${prefix}:prev" aria-label="Previous step"${st.step <= 0 ? " disabled" : ""}>${_CMSVG.prev}</button>` +
+      `<span class="cm-step-cnt">${total ? (st.step + 1) + " / " + total : "0 / 0"}</span>` +
+      `<button type="button" class="blk-sol-btn icon-only" data-a="${prefix}:next" aria-label="Next step"${st.step >= total - 1 ? " disabled" : ""}>${_CMSVG.next}</button>` +
+      `<button type="button" class="blk-sol-btn" data-a="${prefix}:spd" aria-label="Playback speed">${CM_SPEEDS[st.sp].label}</button>` +
+      `<button type="button" class="blk-sol-btn icon-only" data-a="${prefix}:rst" aria-label="Restart" title="Restart">${_CMSVG.reset}</button>` +
+    `</div>`;
   }
 
   function cmemUI(q, a, ch, R) {
@@ -1058,24 +1159,17 @@
     const cur = steps[st.step] || null;
     const isGuided = st.mode === "guided";
 
-    const stepperHtml = `<div class="card stw-box" id="cm-box">` +
+    const stepperHtml = `<div class="card br-construct-card stw-box" id="cm-box">` +
       `<div class="stw-hd">` +
         `<div class="stw-title"><span class="stw-badge">C MEMORY</span>${q.title ? `<b>${_esc(q.title)}</b>` : ""}</div>` +
         `<div class="ab-tog" role="group" aria-label="View detail level">` +
-          `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="cm:mode:hood">UNDER THE HOOD</button>` +
-          `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="cm:mode:guided">GUIDED</button>` +
+          `<button type="button" class="ab-btn${!isGuided ? " on" : ""}" data-a="cm:mode:hood">Under the Hood</button>` +
+          `<button type="button" class="ab-btn${isGuided ? " on" : ""}" data-a="cm:mode:guided">Guided</button>` +
         `</div>` +
       `</div>` +
-      `<div id="cm-stage-host">${stageHtml(cur, { mode: st.mode })}</div>` +
-      _cmCodeHtml(q.code, cur ? cur.l : 0) +
-      (steps.length > 1 ? `<div class="stw-scw"><input type="range" class="ab-scrub" min="0" max="${steps.length - 1}" value="${st.step}" data-cm-scrub="1" aria-label="C execution step scrubber"></div>` : "") +
-      `<div class="stw-ctrl">` +
-        `<button type="button" class="stw-cbtn" data-a="cm:rst" aria-label="Restart">⏮</button>` +
-        `<button type="button" class="stw-cbtn" data-a="cm:prev" aria-label="Previous step"${st.step <= 0 ? " disabled" : ""}>‹</button>` +
-        `<button type="button" class="stw-cbtn pri" data-a="cm:play">${st.playing ? "❚❚ PAUSE" : (steps.length && st.step >= steps.length - 1 ? "↻ REPLAY" : "▶ PLAY")}</button>` +
-        `<button type="button" class="stw-cbtn" data-a="cm:next" aria-label="Next step"${st.step >= steps.length - 1 ? " disabled" : ""}>›</button>` +
-        `<button type="button" class="stw-cbtn sp" data-a="cm:spd">${CM_SPEEDS[st.sp].label}</button>` +
-        `<span class="stw-cnt">${steps.length ? (st.step + 1) + " / " + steps.length : "0 / 0"}</span>` +
+      `<div class="dlv2-grid cm-split">` +
+        `<div class="dlv2-col-map" id="cm-stage-host">${stageHtml(cur, { mode: st.mode })}</div>` +
+        `<div class="dlv2-col-blk" id="cm-code-host">${codePanelHtml(q.code, cur ? cur.l : 0, { footerHtml: _cmCtrlHtml(st, steps, "cm") })}</div>` +
       `</div>` +
     `</div>`;
 
@@ -1118,20 +1212,13 @@
       host.innerHTML = stageHtml(cur, { mode: st.mode });
       if (cur) drawArrows(host, cur);
     }
-    const codeBox = box.querySelector(".stw-code");
-    if (codeBox) codeBox.outerHTML = _cmCodeHtml(q.code, cur ? cur.l : 0);
-    const sc = box.querySelector("[data-cm-scrub]");
-    if (sc) sc.value = String(st.step);
-    const cnt = box.querySelector(".stw-cnt");
-    if (cnt) cnt.textContent = steps.length ? `${st.step + 1} / ${steps.length}` : "0 / 0";
-    const playBtn = box.querySelector('[data-a="cm:play"]');
-    if (playBtn) playBtn.textContent = st.playing ? "❚❚ PAUSE" : (steps.length && st.step >= steps.length - 1 ? "↻ REPLAY" : "▶ PLAY");
-    const prevBtn = box.querySelector('[data-a="cm:prev"]');
-    if (prevBtn) prevBtn.disabled = st.step <= 0;
-    const nextBtn = box.querySelector('[data-a="cm:next"]');
-    if (nextBtn) nextBtn.disabled = st.step >= steps.length - 1;
-    const spdBtn = box.querySelector('[data-a="cm:spd"]');
-    if (spdBtn) spdBtn.textContent = CM_SPEEDS[st.sp].label;
+    const codeHost = document.getElementById("cm-code-host");
+    if (codeHost) {
+      codeHost.innerHTML = codePanelHtml(q.code, cur ? cur.l : 0, { footerHtml: _cmCtrlHtml(st, steps, "cm") });
+      const csc = codeHost.querySelector(".csc");
+      const sel = csc && csc.querySelector(".cd-ln.on");
+      if (csc && sel) csc.scrollTop = Math.max(0, sel.offsetTop - Math.max(0, (csc.clientHeight - sel.offsetHeight) / 2));
+    }
     box.querySelectorAll(".ab-btn").forEach(b => {
       const isG = b.dataset.a === "cm:mode:guided";
       b.classList.toggle("on", isG ? st.mode === "guided" : st.mode !== "guided");
@@ -1267,7 +1354,7 @@
   document.addEventListener("DOMContentLoaded", _installHooks);
   window.addEventListener("load", _installHooks);
 
-  global.CMem = { highlight: cHighlight, run: cRun, stageHtml, drawArrows, hex: _hex };
+  global.CMem = { highlight: cHighlight, run: cRun, stageHtml, codePanelHtml, drawArrows, hex: _hex };
   global.cmemInit = cmemInit;
   global.cmemUI = cmemUI;
   global.cmemAction = cmemAction;

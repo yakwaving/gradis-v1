@@ -1,3 +1,12 @@
+const _BDSVG = {
+  trophy: `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 2.5h6.4v4.2a3.2 3.2 0 0 1-6.4 0V2.5z"/><path d="M4.8 4H2.6c0 2.2 1 3.3 2.2 3.5M11.2 4h2.2c0 2.2-1 3.3-2.2 3.5M8 9.9v2.8M5.4 13.5h5.2"/></svg>`,
+  bolt:   `<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.2 1.8L3.6 9h4l-.8 5.2L12.4 7h-4l.8-5.2z"/></svg>`,
+  lamp:   `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 11.2c0-1.1-1.6-2-1.6-4a3.8 3.8 0 1 1 7.6 0c0 2-1.6 2.9-1.6 4H5.8z"/><path d="M6.2 13.4h3.6"/></svg>`,
+  sun:    `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"/></svg>`,
+  moon:   `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 9.8A5 5 0 0 1 6.2 3.5a5 5 0 1 0 6.3 6.3z"/></svg>`,
+  star:   `<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 2l1.8 3.8 4.2.6-3 2.9.7 4.2L8 11.5l-3.7 2 .7-4.2-3-2.9 4.2-.6z"/></svg>`,
+  cal:    `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="3.4" width="11.6" height="10.4" rx="2"/><path d="M2.2 6.8h11.6M5.2 2v2.4M10.8 2v2.4"/></svg>`
+};
 /* ---------- Gradis Buddy (v2.2.4b) : 64x40 Compact Desk <-> 112x40 Full Room + Focus Timer ---------- */
 const K_BUDDY = "gradis.v1.buddy";
 
@@ -1342,7 +1351,7 @@ function syncBuddyUnlocks(opts) {
     saveBuddy(b);
     if (opts && opts.notify && trophies > prevTrophies) {
       if (typeof Sfx !== "undefined" && typeof Sfx.trophy === "function") Sfx.trophy();
-      if (typeof toast === "function") toast(`NEW TROPHY UNLOCKED! (${trophies}/6) 🏆`);
+      if (typeof toast === "function") toast(`NEW TROPHY UNLOCKED! (${trophies}/6)`);
     }
   }
   return b;
@@ -1389,10 +1398,10 @@ function buddyHomeCard() {
   const needsGoal = goal && gDays != null && gDays >= 0 && gDone < goal.daily;
   const mom = typeof momentumInfo === "function" ? momentumInfo() : { tier: 1, size: 4, label: "Warm-up" };
   const sprintBtnLbl = mom.tier === 1
-    ? `⚡ ${mom.size}-Q Warm-up`
+    ? `${_BDSVG.bolt}<span>${mom.size}-Q Warm-up</span>`
     : mom.tier === 2
-      ? `⚡ ${mom.size}-Q Flow`
-      : `⚡ ${mom.size}-Q Drill`;
+      ? `${_BDSVG.bolt}<span>${mom.size}-Q Flow</span>`
+      : `${_BDSVG.bolt}<span>${mom.size}-Q Drill</span>`;
 
   const st = (dueCount > 0 && (baseSt === "awake" || baseSt === "studying"))
     ? "reviewing"
@@ -1428,7 +1437,7 @@ function buddyHomeCard() {
   const hop = _bdJustWoke && (baseSt === "awake") ? " hop" : "";
   const expCls = b.expanded ? " is-exp" : "";
   const roomCount = (b.unlocked || []).length;
-  const lampLbl = b.lamp === true ? "💡" : b.lamp === false ? "○" : "☀";
+  const lampLbl = b.lamp === true ? _BDSVG.lamp : b.lamp === false ? _BDSVG.moon : _BDSVG.sun;
   const svgHtml = buddySvg(st, { expanded: b.expanded, props: b.unlocked, trophies: b.trophies, lamp: b.lamp, purr: _bdCatPurr });
   const stageHtml = b.expanded
     ? `<div class="bd-stage-rel">${svgHtml}${_bdRoomHotspots(b)}</div>`
@@ -1445,7 +1454,7 @@ function buddyHomeCard() {
         `<div class="bd-info">` +
           `<div class="bd-meta">` +
             `<span class="bd-tag">${labelMap[st]}</span>` +
-            `${b.helps > 0 ? `<span class="bd-cnt">★ ${b.helps}</span>` : ""}` +
+            `${b.helps > 0 ? `<span class="bd-cnt">${_BDSVG.star}${b.helps}</span>` : ""}` +
           `</div>` +
           `<p class="bd-msg">${esc(msg)}</p>` +
         `</div>` +
@@ -1453,7 +1462,7 @@ function buddyHomeCard() {
       `</div>` +
       `<div class="bd-bar bd-bar-2">` +
         `<button type="button" class="bd-pill${b.expanded ? " on" : ""}" data-a="buddy:expand">${b.expanded ? "⤡ Desk" : "⤢ Full Room"}</button>` +
-        `<button type="button" class="bd-pill" data-a="buddy:room">🏆 ${b.trophies}/6 · ${roomCount}/${BD_ROOM_ITEMS.length}</button>` +
+        `<button type="button" class="bd-pill" data-a="buddy:room">${_BDSVG.trophy}<span>${b.trophies}/6 · ${roomCount}/${BD_ROOM_ITEMS.length}</span></button>` +
       `</div>` +
     `</div>` +
   `</div>`;
@@ -1557,7 +1566,7 @@ function buddyResultCard(opts) {
       `<div class="bd-info">` +
         `<div class="bd-meta">` +
           `<span class="bd-tag">${tag}</span>` +
-          `<button type="button" class="bd-room-btn" data-a="buddy:room">🏆 ${b.trophies}/6 ROOM ›</button>` +
+          `<button type="button" class="bd-room-btn" data-a="buddy:room">${_BDSVG.trophy}<span>${b.trophies}/6 ROOM ›</span></button>` +
         `</div>` +
         `<p class="bd-msg">${esc(msg)}</p>` +
       `</div>` +
@@ -1584,11 +1593,11 @@ function buddyOpenRoom() {
   modal(
     `<div class="bdr-mod">` +
       `<div class="bdr-head">` +
-        `<span class="bd-tag">FULL ROOM · 🏆 ${b.trophies}/6 TROPHIES · ${unlocked.size}/${BD_ROOM_ITEMS.length} PROPS</span>` +
+        `<span class="bd-tag">FULL ROOM · ${b.trophies}/6 TROPHIES · ${unlocked.size}/${BD_ROOM_ITEMS.length} PROPS</span>` +
         `<h3>Buddy's Little Space</h3>` +
       `</div>` +
       `<div class="bdr-stage room">${buddySvg(previewScene, { expanded: true, props: b.unlocked, trophies: b.trophies, lamp: b.lamp })}</div>` +
-      `<div class="bdr-tbox" data-a="buddy:trophies" role="button" tabindex="0"><b>🏆 Evolving Trophy Shelf (${b.trophies}/6)</b><small>${esc(nextTrophyGoal)}</small></div>` +
+      `<div class="bdr-tbox" data-a="buddy:trophies" role="button" tabindex="0"><b class="bd-inline">${_BDSVG.trophy}<span>Evolving Trophy Shelf (${b.trophies}/6)</span></b><small>${esc(nextTrophyGoal)}</small></div>` +
       `<div class="bdr-acts">` +
         `<button type="button" class="btn w bdr-sm" data-a="buddy:lampmodal">${lampText}</button>` +
         `<button type="button" class="btn bdr-sm" data-a="buddy:focus">⏱ FOCUS TIMER</button>` +
@@ -1625,7 +1634,7 @@ function buddyOpenTrophies() {
   const rows = BD_TROPHY_MILESTONES.map((goal, idx) => {
     const earned = earnedAt[idx];
     return `<div class="bdr-item${earned ? " on" : ""}">` +
-      `<span class="bdr-ck" aria-hidden="true">${earned ? "🏆" : (idx + 1)}</span>` +
+      `<span class="bdr-ck" aria-hidden="true">${earned ? _BDSVG.trophy : (idx + 1)}</span>` +
       `<div class="bdr-txt"><b>Trophy #${idx + 1}${earned ? " · Earned" : ""}</b><small>${esc(goal)}</small></div>` +
     `</div>`;
   }).join("");
@@ -1651,7 +1660,7 @@ function buddyGoalCard() {
   if (!g) {
     if (typeof HIST === "undefined" || !HIST.length) return "";
     return `<button type="button" class="card gl-add" data-a="goal">` +
-      `<span class="gl-ic" aria-hidden="true">📅</span>` +
+      `<span class="gl-ic" aria-hidden="true">${_BDSVG.cal}</span>` +
       `<span class="gl-atxt"><b>Set an Exam Countdown</b><small>Track days left &amp; a calm daily rhythm</small></span>` +
       `<span class="chip">SET ›</span>` +
     `</button>`;
@@ -1833,7 +1842,7 @@ function buddyFocusScreen() {
           `<button type="button" class="bd-win-btn bd-l" data-a="buddy:lampfocus" aria-label="Toggle desk lamp">${lampLbl}</button>` +
           `<button type="button" class="bd-win-btn bd-r bd-rain${rainOn ? " on" : ""}" data-a="buddy:rain" aria-pressed="${rainOn}" aria-label="${rainOn ? "Turn off cozy rain" : "Turn on cozy rain"}">${typeof icoRain !== "undefined" ? icoRain : ""}<span>${rainOn ? "RAIN ON" : "RAIN"}</span></button>` +
         `</div>` +
-        `<div class="fcs-meta"><span class="bd-tag">${esc(statusTag)}</span>${b.focus > 0 ? `<span class="bd-cnt">★ ${b.focus} DONE</span>` : ""}</div>` +
+        `<div class="fcs-meta"><span class="bd-tag">${esc(statusTag)}</span>${b.focus > 0 ? `<span class="bd-cnt">${_BDSVG.star}${b.focus} DONE</span>` : ""}</div>` +
         `<div class="fcs-time" id="fcs-time">${fmtT(_bdFocus.left)}</div>` +
         `<div class="fcs-prog"><i id="fcs-bar" style="width:${pct}%"></i></div>` +
         `<p class="fcs-sub">${esc(subMsg)}</p>` +
@@ -1871,7 +1880,7 @@ function buddyAction(v) {
     clearTimeout(_bdCatTimer);
     if (typeof Sfx !== "undefined" && typeof Sfx.purr === "function") Sfx.purr();
     if (typeof buzz === "function") buzz(8);
-    if (typeof toast === "function") toast("PURR~ COZY CAT LOVES YOUR FOCUS 💛");
+    if (typeof toast === "function") toast("COZY CAT LOVES YOUR FOCUS");
     const el = document.getElementById("buddy-home");
     if (el) el.outerHTML = buddyHomeCard();
     _bdCatTimer = setTimeout(() => {
