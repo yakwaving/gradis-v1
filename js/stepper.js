@@ -168,16 +168,13 @@
   function _stCodeHtml(st, curStep) {
     const lines = String(st.code || "").split("\n");
     const curL = curStep ? curStep.l : 0;
-    const rows = lines.map((ln, idx) => {
-      const n = idx + 1;
-      const on = n === curL;
-      const hl = typeof pseudoHighlight === "function" ? pseudoHighlight(ln) : esc(ln);
-      return `<div class="cd-ln${on ? " on" : ""}"><i>${n}</i><code>${hl || " "}</code></div>`;
-    }).join("");
     const badge = curL ? `<span class="lcp-badge is-live">Line ${curL}</span>` : `<span class="lcp-meta">${lines.length} lines</span>`;
-    return `<div class="lcp-panel stw-code">` +
-      `<div class="lcp-bar"><span class="lcp-lbl">${_STSVG.code}<span>Pseudocode</span></span><div class="lcp-r">${badge}</div></div>` +
-      `<div class="cd-code ps-code lcp-body csc">${rows}</div>` +
+    const bodyHtml = typeof lkCodeBlocksHtml === "function"
+      ? lkCodeBlocksHtml(st.code, { lang: "pseudo", curLine: curL, hl: typeof pseudoHighlight === "function" ? pseudoHighlight : null })
+      : `<div class="cd-code ps-code lcp-body csc">${lines.map((ln, idx) => `<div class="cd-ln${idx + 1 === curL ? " on" : ""}"><i>${idx + 1}</i><code>${typeof pseudoHighlight === "function" ? pseudoHighlight(ln) : esc(ln)}</code></div>`).join("")}</div>`;
+    return `<div class="blk-panel lcp-panel stw-code">` +
+      `<div class="blk-pbar lcp-bar"><span class="lcp-lbl">${_STSVG.code}<span>Algorithm · Pseudocode</span></span><div class="lcp-r">${badge}</div></div>` +
+      bodyHtml +
     `</div>`;
   }
 

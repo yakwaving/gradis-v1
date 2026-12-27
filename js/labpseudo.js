@@ -194,32 +194,34 @@ function psLabCodeHtml() {
     ? `<span class="lcp-badge is-live">Line ${cur}</span>`
     : `<span class="lcp-meta">${lines.length} lines</span>`;
 
-  let h = `<div class="lcp-panel">` +
-    `<div class="lcp-bar">` +
-      `<span class="lcp-lbl">${LSVG.code}<span>Pseudocode</span></span>` +
+  const noteFor = () => {
+    if (!s) return "";
+    const badgeHtml = s.kind === "cond"
+      ? `<b class="${s.ok ? "cd-t" : "cd-f"}">${s.ok ? LSVG.check + "<span>true</span>" : LSVG.x + "<span>false</span>"}</b>`
+      : s.kind === "swap"
+        ? `<span class="cd-ev">${LSVG.swap}<span>swap</span></span>`
+        : s.kind === "call"
+          ? `<span class="cd-pr">call</span>`
+          : s.kind === "return"
+            ? `<span class="cd-t">return</span>`
+            : "";
+    return `<div class="cd-note">${badgeHtml ? badgeHtml + " " : ""}<code>${esc(s.note)}</code></div>`;
+  };
+
+  let h = `<div class="blk-panel lcp-panel">` +
+    `<div class="blk-pbar lcp-bar">` +
+      `<span class="lcp-lbl">${LSVG.code}<span>Algorithm · Pseudocode</span></span>` +
       `<div class="lcp-r">${badge}<button type="button" class="lcp-tbtn" data-psl="edit">${LSVG.edit}<span>Edit</span></button></div>` +
     `</div>` +
-    `<div class="cd-code ps-code lcp-body">`;
-  lines.forEach((ln, idx) => {
-    const n = idx + 1;
-    const on = n === cur;
-    const sel = n === psLab.sel && !on;
-    const hl = typeof pseudoHighlight === "function" ? pseudoHighlight(ln) : esc(ln);
-    h += `<div class="cd-ln${on ? " on" : ""}${sel ? " sel" : ""}" data-psl="line" data-l="${n}"><i>${n}</i><code>${hl || " "}</code></div>`;
-    if (on && s) {
-      const badgeHtml = s.kind === "cond"
-        ? `<b class="${s.ok ? "cd-t" : "cd-f"}">${s.ok ? LSVG.check + "<span>true</span>" : LSVG.x + "<span>false</span>"}</b>`
-        : s.kind === "swap"
-          ? `<span class="cd-ev">${LSVG.swap}<span>swap</span></span>`
-          : s.kind === "call"
-            ? `<span class="cd-pr">call</span>`
-            : s.kind === "return"
-              ? `<span class="cd-t">return</span>`
-              : "";
-      h += `<div class="cd-note">${badgeHtml ? badgeHtml + " " : ""}<code>${esc(s.note)}</code></div>`;
-    }
-  });
-  h += `</div></div>`;
+    lkCodeBlocksHtml(psLab.code, {
+      lang: "pseudo",
+      curLine: cur,
+      selLine: psLab.sel,
+      clickAttr: 'data-psl="line"',
+      hl: typeof pseudoHighlight === "function" ? pseudoHighlight : null,
+      noteFn: noteFor
+    }) +
+  `</div>`;
   if (psLab.res && psLab.res.err) {
     h += `<div class="qy-err" style="margin-top:10px">${esc(psLab.res.err)}</div>`;
   }
@@ -385,10 +387,12 @@ function psLabPaint(animate) {
     const y = p.scrollTop;
     p.innerHTML = psLabPaper();
     p.scrollTop = y;
-    const on = p.querySelector(".cd-ln.on");
+    const scEl = p.querySelector(".lcp-blocks") || p;
+    const on = scEl.querySelector(".cd-ln.on");
     if (on) {
-      const r = on.getBoundingClientRect(), q = p.getBoundingClientRect();
-      if (r.top < q.top + 10 || r.bottom > q.bottom - 60) p.scrollTop += r.top - q.top - q.height / 3;
+      const r = on.getBoundingClientRect();
+      const q = scEl.getBoundingClientRect();
+      if (r.top < q.top + 10 || r.bottom > q.bottom - 60) scEl.scrollTop += r.top - q.top - q.height / 3;
     }
   }
   const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };

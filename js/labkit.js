@@ -19,6 +19,312 @@ const LSVG = {
 };
 
 
+
+/* ==========================================================================
+   v2.6.16 - Brilliant-Style Visual Code Block Renderer (lkCodeBlocksHtml)
+   Renders Pseudocode, JavaScript, C, and SQL into numbered Brilliant-style
+   block pills with vertical nesting rails, semantic SVG icons, condition
+   chips, and active-step yellow glow — matching the Delivery Algorithm UI.
+   ========================================================================== */
+const _LBLK_SVG = {
+  loop:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 6.5A4.7 4.7 0 0 0 4 4.8L2.5 6.3"/><path d="M2.5 3.3v3h3"/><path d="M3.5 9.5a4.7 4.7 0 0 0 8.5 1.7l1.5-1.5"/><path d="M13.5 12.7v-3h-3"/></svg>`,
+  branch: `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="4" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="8" cy="12.2" r="1.5"/><path d="M4 5.5v1.6c0 1.3 1 2.2 2.3 2.5L8 10.7M12 5.5v1.6c0 1.3-1 2.2-2.3 2.5L8 10.7"/></svg>`,
+  fn:     `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.2C4.2 3.2 3.8 4 3.8 5v1.6c0 .8-.5 1.4-1.3 1.4.8 0 1.3.6 1.3 1.4V11c0 1 .4 1.8 1.7 1.8"/><path d="M10.5 3.2c1.3 0 1.7.8 1.7 1.8v1.6c0 .8.5 1.4 1.3 1.4-.8 0-1.3.6-1.3 1.4V11c0 1-.4 1.8-1.7 1.8"/></svg>`,
+  assign: `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.8 4.4L12.6 8l-3.8 3.6"/></svg>`,
+  ret:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.2v3.6a2 2 0 0 1-2 2H4"/><path d="M6.8 7L3.8 9.8l3 2.8"/></svg>`,
+  out:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M4.8 6.4L7 8.1 4.8 9.8M8.2 9.8h2.8"/></svg>`,
+  swap:   `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h10M10.2 3L13 5.5 10.2 8"/><path d="M13 10.5H3M5.8 8L3 10.5 5.8 13"/></svg>`,
+  ptr:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="8" r="2"/><path d="M6 8h7M10.2 5.2L13 8l-2.8 2.8"/></svg>`,
+  deref:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.8" fill="currentColor" stroke="none"/></svg>`,
+  mem:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="3.5" width="11.6" height="9" rx="2"/><path d="M6 3.5v9M10 3.5v9"/></svg>`,
+  call:   `<svg class="lsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.6L12.4 8 5 12.4V3.6z"/></svg>`,
+  sql:    `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><ellipse cx="8" cy="4.2" rx="5.2" ry="1.8"/><path d="M2.8 4.2v4c0 1 2.3 1.8 5.2 1.8s5.2-.8 5.2-1.8v-4"/><path d="M2.8 8.2v3.6c0 1 2.3 1.8 5.2 1.8s5.2-.8 5.2-1.8V8.2"/></svg>`
+};
+
+function _lkEsc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function _lkClassifyLine(raw, lang, hlFn) {
+  const tr = String(raw || "").trim();
+  const hl = txt => (typeof hlFn === "function" ? hlFn(txt) : _lkEsc(txt));
+
+  if (!tr) return { kind: "blank" };
+  if (/^(\/\/|#|\/\*|--)/.test(tr)) {
+    return { kind: "comment", text: tr.replace(/^(\/\/|#|--)\s*/, "") };
+  }
+
+  let m;
+
+  /* ---------- SQL ---------- */
+  if (lang === "sql") {
+    if ((m = /^(SELECT\s+DISTINCT|SELECT|FROM|LEFT\s+JOIN|RIGHT\s+JOIN|INNER\s+JOIN|CROSS\s+JOIN|JOIN|WHERE|GROUP\s+BY|HAVING|ORDER\s+BY|LIMIT|INSERT\s+INTO|VALUES|UPDATE|SET|DELETE\s+FROM|CREATE\s+TABLE|DROP\s+TABLE)\b\s*(.*)$/i.exec(tr))) {
+      const kw = m[1].toUpperCase().replace(/\s+/g, " ");
+      const rest = m[2].replace(/;\s*$/, "").trim();
+      const tone = /^(WHERE|HAVING|DELETE)/.test(kw) ? "warn" : /^(SELECT|INSERT|UPDATE|CREATE)/.test(kw) ? "ctrl" : "act";
+      return { kind: tone === "ctrl" ? "ctrl" : "act", sub: tone, ico: _LBLK_SVG.sql, kw, argHtml: rest ? `<span class="bblk-arg">${_lkEsc(rest)}</span>` : "" };
+    }
+    return { kind: "act", ico: _LBLK_SVG.sql, kw: "", argHtml: `<span class="bblk-arg">${_lkEsc(tr)}</span>` };
+  }
+
+  /* ---------- PSEUDOCODE ---------- */
+  if (lang === "pseudo") {
+    if ((m = /^END\s+(IF|WHILE|FOR|FUNCTION|PROCEDURE|ALGORITHM)\b/i.exec(tr)) || /^(ENDIF|ENDWHILE|ENDFOR|ENDFUNCTION|ENDPROCEDURE|ENDALGORITHM|END)\b/i.exec(tr)) {
+      return { kind: "end", label: tr.toLowerCase() };
+    }
+    if ((m = /^(FUNCTION|PROCEDURE|ALGORITHM)\s+([A-Za-z_]\w*)\s*(\([^)]*\))?:?$/i.exec(tr))) {
+      return { kind: "fn", ico: _LBLK_SVG.fn, kw: m[1].toLowerCase(), chip: `${m[2]}${m[3] || "()"}` };
+    }
+    if ((m = /^WHILE\s+(.+?)(?:\s+DO)?\s*:?$/i.exec(tr))) {
+      return { kind: "ctrl", ico: _LBLK_SVG.loop, kw: "while", chip: m[1].trim() };
+    }
+    if ((m = /^FOR\s+EACH\s+(.+?)(?:\s+DO)?\s*:?$/i.exec(tr))) {
+      return { kind: "ctrl", ico: _LBLK_SVG.loop, kw: "for each", chip: m[1].trim() };
+    }
+    if ((m = /^FOR\s+(.+?)(?:\s+DO)?\s*:?$/i.exec(tr))) {
+      return { kind: "ctrl", ico: _LBLK_SVG.loop, kw: "for", chip: m[1].trim() };
+    }
+    if (/^REPEAT\b/i.test(tr)) {
+      return { kind: "ctrl", ico: _LBLK_SVG.loop, kw: "repeat", chip: "" };
+    }
+    if ((m = /^UNTIL\s+(.+)$/i.exec(tr))) {
+      return { kind: "until", ico: _LBLK_SVG.loop, kw: "until", chip: m[1].trim() };
+    }
+    if ((m = /^(ELSE\s+IF|ELIF|ELSEIF)\s+(.+?)(?:\s+THEN)?\s*:?$/i.exec(tr))) {
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "else if", chip: m[2].trim() };
+    }
+    if ((m = /^IF\s+(.+?)(?:\s+THEN)?\s*:?$/i.exec(tr))) {
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "if", chip: m[1].trim() };
+    }
+    if (/^ELSE\s*:?$/i.test(tr)) {
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "else", chip: "" };
+    }
+    if ((m = /^SWAP\s+(.+)$/i.exec(tr))) {
+      return { kind: "act", sub: "swap", ico: _LBLK_SVG.swap, kw: "swap", argHtml: `<span class="bblk-arg">${hl(m[1])}</span>` };
+    }
+    if ((m = /^RETURN\b\s*(.*)$/i.exec(tr))) {
+      return { kind: "act", sub: "ret", ico: _LBLK_SVG.ret, kw: "return", argHtml: m[1] ? `<span class="bblk-arg">${hl(m[1])}</span>` : "" };
+    }
+    if ((m = /^(PRINT|OUTPUT|DISPLAY)\s+(.+)$/i.exec(tr))) {
+      return { kind: "act", sub: "out", ico: _LBLK_SVG.out, kw: m[1].toLowerCase(), argHtml: `<span class="bblk-arg">${hl(m[2])}</span>` };
+    }
+    if ((m = /^([A-Za-z_][\w\[\]\s]*?)\s*(←|<-)\s*(.+)$/.exec(tr))) {
+      return { kind: "act", ico: _LBLK_SVG.assign, kw: m[1].trim(), op: "←", argHtml: `<span class="bblk-arg">${hl(m[3].trim())}</span>` };
+    }
+    return { kind: "act", ico: _LBLK_SVG.call, kw: "", argHtml: `<span class="bblk-arg">${hl(tr)}</span>` };
+  }
+
+  /* ---------- JAVASCRIPT ---------- */
+  if (lang === "js") {
+    if (/^\}\s*else\s+if\s*\((.+)\)\s*\{?$/.test(tr)) {
+      m = /^\}\s*else\s+if\s*\((.+)\)\s*\{?$/.exec(tr);
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "else if", chip: m[1].trim() };
+    }
+    if (/^\}\s*else\s*\{?$/.test(tr) || /^else\s*\{?$/.test(tr)) {
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "else", chip: "" };
+    }
+    if (/^\}\s*\)?;?$/.test(tr)) {
+      return { kind: "end", label: tr };
+    }
+    if ((m = /^function\s+([A-Za-z_$][\w$]*)\s*(\([^)]*\))\s*\{?$/.exec(tr))) {
+      return { kind: "fn", ico: _LBLK_SVG.fn, kw: "function", chip: `${m[1]}${m[2]}` };
+    }
+    if ((m = /^for\s*\((.+)\)\s*\{?$/.exec(tr))) {
+      return { kind: "ctrl", ico: _LBLK_SVG.loop, kw: "for", chip: m[1].trim() };
+    }
+    if ((m = /^while\s*\((.+)\)\s*\{?$/.exec(tr))) {
+      return { kind: "ctrl", ico: _LBLK_SVG.loop, kw: "while", chip: m[1].trim() };
+    }
+    if ((m = /^if\s*\((.+)\)\s*\{?$/.exec(tr))) {
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "if", chip: m[1].trim() };
+    }
+    if ((m = /^console\.log\((.*)\);?$/.exec(tr))) {
+      return { kind: "act", sub: "out", ico: _LBLK_SVG.out, kw: "print", argHtml: `<span class="bblk-arg">${hl(m[1])}</span>` };
+    }
+    if ((m = /^return\b\s*(.*?);?$/.exec(tr))) {
+      return { kind: "act", sub: "ret", ico: _LBLK_SVG.ret, kw: "return", argHtml: m[1] ? `<span class="bblk-arg">${hl(m[1])}</span>` : "" };
+    }
+    if ((m = /^(\[[^\]]+\])\s*=\s*(\[[^\]]+\]);?$/.exec(tr))) {
+      return { kind: "act", sub: "swap", ico: _LBLK_SVG.swap, kw: "swap", argHtml: `<span class="bblk-arg">${hl(m[1])} ⇄ ${hl(m[2])}</span>` };
+    }
+    if ((m = /^(let|const|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(.+?);?$/.exec(tr))) {
+      return { kind: "act", ico: _LBLK_SVG.assign, tag: m[1], kw: m[2], op: "=", argHtml: `<span class="bblk-arg">${hl(m[3])}</span>` };
+    }
+    if ((m = /^(let|const|var)\s+([A-Za-z_$][\w$]*);?$/.exec(tr))) {
+      return { kind: "act", ico: _LBLK_SVG.assign, tag: m[1], kw: m[2], argHtml: "" };
+    }
+    if ((m = /^([A-Za-z_$][\w$.\[\]\s]*?)\s*([+\-*\/]?=)\s*(.+?);?$/.exec(tr)) && !/^[=]/.test(m[3])) {
+      return { kind: "act", ico: _LBLK_SVG.assign, kw: m[1].trim(), op: m[2], argHtml: `<span class="bblk-arg">${hl(m[3])}</span>` };
+    }
+    if ((m = /^(\S+)\.addEventListener\(\s*["'](\w+)["']/.exec(tr))) {
+      return { kind: "ctrl", ico: _LBLK_SVG.fn, kw: "on " + m[2], chip: m[1] };
+    }
+    return { kind: "act", ico: _LBLK_SVG.call, kw: "", argHtml: `<span class="bblk-arg">${hl(tr.replace(/;$/, ""))}</span>` };
+  }
+
+  /* ---------- C LANGUAGE ---------- */
+  if (lang === "c") {
+    if (/^\}\s*else\s+if\s*\((.+)\)\s*\{?$/.test(tr)) {
+      m = /^\}\s*else\s+if\s*\((.+)\)\s*\{?$/.exec(tr);
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "else if", chip: m[1].trim() };
+    }
+    if (/^\}\s*else\s*\{?$/.test(tr) || /^else\s*\{?$/.test(tr)) {
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "else", chip: "" };
+    }
+    if (/^\};?$/.test(tr)) {
+      return { kind: "end", label: "}" };
+    }
+    if ((m = /^(void|int|char|float|double|long)\s+(\*{0,2}[A-Za-z_]\w*)\s*(\([^)]*\))\s*\{?$/.exec(tr))) {
+      return { kind: "fn", ico: _LBLK_SVG.fn, kw: m[1], chip: `${m[2]}${m[3]}` };
+    }
+    if ((m = /^for\s*\((.+)\)\s*\{?$/.exec(tr))) {
+      return { kind: "ctrl", ico: _LBLK_SVG.loop, kw: "for", chip: m[1].trim() };
+    }
+    if ((m = /^while\s*\((.+)\)\s*\{?$/.exec(tr))) {
+      return { kind: "ctrl", ico: _LBLK_SVG.loop, kw: "while", chip: m[1].trim() };
+    }
+    if ((m = /^if\s*\((.+)\)\s*\{?$/.exec(tr))) {
+      return { kind: "branch", ico: _LBLK_SVG.branch, kw: "if", chip: m[1].trim() };
+    }
+    if ((m = /^free\s*\((.+)\)\s*;?$/.exec(tr))) {
+      return { kind: "act", sub: "warn", ico: _LBLK_SVG.mem, kw: "free", argHtml: `<span class="bblk-arg">${hl(m[1].trim())}</span>` };
+    }
+    if ((m = /^printf\s*\((.*)\)\s*;?$/.exec(tr))) {
+      return { kind: "act", sub: "out", ico: _LBLK_SVG.out, kw: "printf", argHtml: `<span class="bblk-arg">${hl(m[1].trim())}</span>` };
+    }
+    if ((m = /^return\b\s*(.*?)\s*;?$/.exec(tr))) {
+      return { kind: "act", sub: "ret", ico: _LBLK_SVG.ret, kw: "return", argHtml: m[1] ? `<span class="bblk-arg">${hl(m[1])}</span>` : "" };
+    }
+    /* Pointer declaration: int *p = &x; or int *p = (int*)malloc(...) */
+    if ((m = /^(int|char|float|double|long|void)\s+(\*+)\s*([A-Za-z_]\w*)\s*=\s*(.+?)\s*;?$/.exec(tr))) {
+      const isMalloc = /\b(?:malloc|calloc)\b/.test(m[4]);
+      return { kind: "act", sub: isMalloc ? "mem" : "ptr", ico: isMalloc ? _LBLK_SVG.mem : _LBLK_SVG.ptr, tag: `${m[1]} ${m[2]}`, kw: m[3], op: "=", argHtml: `<span class="bblk-arg">${hl(m[4])}</span>` };
+    }
+    /* Dereference write: *ptr = 100; or *(p + 1) = 99; or **pp = 88; */
+    if ((m = /^(\*+\s*(?:\([^)]+\)|[A-Za-z_]\w*))\s*([+\-*\/]?=)\s*(.+?)\s*;?$/.exec(tr))) {
+      return { kind: "act", sub: "deref", ico: _LBLK_SVG.deref, kw: m[1].replace(/\s+/g, " "), op: m[2], argHtml: `<span class="bblk-arg">${hl(m[3])}</span>` };
+    }
+    /* Variable / array declaration: int score = 10; or int arr[4] = {...}; */
+    if ((m = /^(int|char|float|double|long)\s+([A-Za-z_]\w*(?:\[[^\]]*\])?)\s*=\s*(.+?)\s*;?$/.exec(tr))) {
+      return { kind: "act", ico: _LBLK_SVG.assign, tag: m[1], kw: m[2], op: "=", argHtml: `<span class="bblk-arg">${hl(m[3])}</span>` };
+    }
+    /* Regular assignment */
+    if ((m = /^([A-Za-z_][\w\[\]\s]*?)\s*([+\-*\/]?=)\s*(.+?)\s*;?$/.exec(tr))) {
+      return { kind: "act", ico: _LBLK_SVG.assign, kw: m[1].trim(), op: m[2], argHtml: `<span class="bblk-arg">${hl(m[3])}</span>` };
+    }
+    return { kind: "act", ico: _LBLK_SVG.call, kw: "", argHtml: `<span class="bblk-arg">${hl(tr.replace(/;$/, ""))}</span>` };
+  }
+
+  return { kind: "act", ico: _LBLK_SVG.assign, kw: "", argHtml: `<span class="bblk-arg">${hl(tr)}</span>` };
+}
+
+/* Render code string into Brilliant-style Visual Code Block lines with vertical nesting rails */
+function lkCodeBlocksHtml(code, opts) {
+  opts = opts || {};
+  const lang = opts.lang || "pseudo";
+  const curLine = Number(opts.curLine) || 0;
+  const selLine = Number(opts.selLine) || 0;
+  const clickAttr = opts.clickAttr || "";
+  const hlFn = opts.hl || null;
+  const noteFn = typeof opts.noteFn === "function" ? opts.noteFn : null;
+  const lines = String(code || "").split("\n");
+
+  const rows = [];
+  let depth = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const n = i + 1;
+    const info = _lkClassifyLine(raw, lang, hlFn);
+
+    /* Compute nesting depth from leading spaces (2 spaces per level) with brace/keyword fallback */
+    const leadMatch = /^([ \t]*)/.exec(raw);
+    const spaces = leadMatch ? leadMatch[1].replace(/\t/g, "  ").length : 0;
+    const indentDepth = Math.min(5, Math.floor(spaces / 2));
+
+    let rowDepth = indentDepth;
+    if (info.kind === "end" || info.kind === "until") {
+      depth = Math.max(0, depth - 1);
+      rowDepth = Math.min(indentDepth, depth);
+    } else if (info.kind === "branch" && /^(else|else if)/.test(info.kw)) {
+      rowDepth = indentDepth;
+    } else if (indentDepth > 0) {
+      rowDepth = indentDepth;
+      depth = indentDepth;
+    }
+
+    const isCur = n === curLine;
+    const isSel = n === selLine && !isCur;
+    const attrStr = clickAttr ? ` ${clickAttr} data-l="${n}"` : "";
+
+    let guidesHtml = "";
+    for (let g = 0; g < rowDepth; g++) {
+      guidesHtml += `<span class="bblk-guide" aria-hidden="true"></span>`;
+    }
+
+    if (info.kind === "blank") {
+      rows.push(`<div class="cd-ln blk-line is-blank"><span class="blk-lno">${n}</span><span class="bblk-spacer"></span></div>`);
+      continue;
+    }
+
+    if (info.kind === "comment") {
+      rows.push(
+        `<div class="cd-ln blk-line is-cmt${isCur ? " on" : ""}${isSel ? " sel" : ""}"${attrStr}>` +
+          `<span class="blk-lno">${n}</span>${guidesHtml}` +
+          `<span class="bblk-cmt">// ${_lkEsc(info.text)}</span>` +
+        `</div>`
+      );
+      continue;
+    }
+
+    let pillHtml = "";
+    if (info.kind === "end") {
+      pillHtml = `<div class="blk-pill bblk-end${isCur ? " is-cur" : ""}${isSel ? " is-sel" : ""}">${_lkEsc(info.label)}</div>`;
+    } else if (info.kind === "ctrl" || info.kind === "branch" || info.kind === "fn" || info.kind === "until") {
+      const pCls = info.kind === "fn"
+        ? "blk-pill ctrl is-fn"
+        : info.kind === "branch"
+          ? "blk-pill ctrl is-br"
+          : info.kind === "until"
+            ? "blk-pill ctrl is-until-ft"
+            : "blk-pill ctrl";
+      const chipHtml = info.chip ? `<span class="blk-cond">${hlFn ? hlFn(info.chip) : _lkEsc(info.chip)}</span>` : "";
+      pillHtml = `<div class="${pCls}${isCur ? " is-cur" : ""}${isSel ? " is-sel" : ""}">` +
+        `<span class="blk-ico ctrl">${info.ico}</span>` +
+        `<span class="blk-ckw">${_lkEsc(info.kw)}</span>` +
+        chipHtml +
+      `</div>`;
+      if (info.kind !== "until") depth = rowDepth + 1;
+    } else {
+      const subCls = info.sub ? " is-" + info.sub : "";
+      const tagHtml = info.tag ? `<span class="bblk-tag">${_lkEsc(info.tag)}</span>` : "";
+      const verbHtml = info.kw ? `<span class="blk-verb">${_lkEsc(info.kw)}</span>` : "";
+      const opHtml = info.op ? `<span class="bblk-op">${_lkEsc(info.op)}</span>` : "";
+      pillHtml = `<div class="blk-pill is-act${subCls}${isCur ? " is-cur" : ""}${isSel ? " is-sel" : ""}">` +
+        `<span class="blk-ico is-act">${info.ico}</span>` +
+        tagHtml + verbHtml + opHtml + (info.argHtml || "") +
+      `</div>`;
+    }
+
+    rows.push(
+      `<div class="cd-ln blk-line${isCur ? " on" : ""}${isSel ? " sel" : ""}"${attrStr}>` +
+        `<span class="blk-lno">${n}</span>${guidesHtml}${pillHtml}` +
+      `</div>`
+    );
+
+    if (isCur && noteFn) {
+      const noteHtml = noteFn(n);
+      if (noteHtml) {
+        rows.push(`<div class="bblk-note-row" style="--d:${rowDepth}">${noteHtml}</div>`);
+      }
+    }
+  }
+
+  return `<div class="blk-canvas lcp-blocks csc">${rows.join("")}</div>`;
+}
+
 /* Auto-convert all lab accordion icons into crisp Brilliant inline SVGs (v2.6.15) */
 const _LSEC_SVG = {
   watch:  `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>`,

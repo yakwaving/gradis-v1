@@ -209,14 +209,16 @@ function cdExplain(line){const{T,L}=cdLines(cd.code),ts=(L[line-1]||[]).filter(t
   return`<div class="cd-xr"><span class="cd-xt cd-${t.t}"${c?` style="color:${c};border-color:${c}"`:""}>${esc(t.s)}</span><span>${d}</span></div>`};
  return`<div class="cd-xl"><b>Line ${line}</b> <code class="cd-src">${(L[line-1]||[]).map(t=>cdTokHtml(t)).join("")}</code></div>`+(sum?`<div class="qy-help cd-sum">${sum}</div>`:"")+ts.map(row).join("")}
 /* ---------- html pieces ---------- */
-function cdCodeHtml(){const{L}=cdLines(cd.code),s=cdCurStep(),cur=s?s.l:0,raw=cd.code.split("\n");
+function cdCodeHtml(){
+ const s=cdCurStep(),cur=s?s.l:0,raw=cd.code.split("\n");
  const badge=cur?`<span class="lcp-badge is-live">Line ${cur}</span>`:`<span class="lcp-meta">${raw.length} lines</span>`;
- let h=`<div class="lcp-panel"><div class="lcp-bar"><span class="lcp-lbl">${LSVG.code}<span>JavaScript</span></span><div class="lcp-r">${badge}<button type="button" class="lcp-tbtn" data-cd="edit">${LSVG.edit}<span>Edit</span></button></div></div><div class="cd-code lcp-body">`;
- raw.forEach((ln,i)=>{const n=i+1,on=n===cur,sel=n===cd.sel&&!on;
-  h+=`<div class="cd-ln${on?" on":""}${sel?" sel":""}" data-cd="line" data-l="${n}"><i>${n}</i><code>${L[i].map(t=>cdTokHtml(t)).join("")||" "}</code></div>`;
-  if(on&&s)h+=cdNoteHtml(s)});
- h+=`</div></div>`;
- return h+(cd.err?`<div class="qy-err" style="margin-top:10px">${esc(cd.err)}</div>`:"")+(cd.notice?`<div class="lb-hint" style="margin-top:8px">${esc(cd.notice)}</div>`:"")}
+ const hlJs=txt=>cdTok(txt).map(t=>cdTokHtml(t)).join("");
+ const h=`<div class="blk-panel lcp-panel">`+
+  `<div class="blk-pbar lcp-bar"><span class="lcp-lbl">${LSVG.code}<span>Algorithm · JavaScript</span></span><div class="lcp-r">${badge}<button type="button" class="lcp-tbtn" data-cd="edit">${LSVG.edit}<span>Edit</span></button></div></div>`+
+  lkCodeBlocksHtml(cd.code,{lang:"js",curLine:cur,selLine:cd.sel,clickAttr:'data-cd="line"',hl:hlJs,noteFn:()=>s?cdNoteHtml(s):""})+
+ `</div>`;
+ return h+(cd.err?`<div class="qy-err" style="margin-top:10px">${esc(cd.err)}</div>`:"")+(cd.notice?`<div class="lb-hint" style="margin-top:8px">${esc(cd.notice)}</div>`:"")
+}
 function cdNoteHtml(s){const w=s.w;let h='<div class="cd-note">';
  if(s.ev)h+=`<span class="cd-ev">${LSVG.bolt}<span>${esc(s.ev)}</span></span> `;
  if(w&&w.k==="cond")h+=`<code>${esc(w.text)}</code> <b class="${w.ok?"cd-t":"cd-f"}">${w.ok?LSVG.check+"<span>true</span>":LSVG.x+"<span>false</span>"}</b>`;

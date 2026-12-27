@@ -886,19 +886,18 @@
   function codePanelHtml(code, curLine, opts) {
     opts = opts || {};
     const lines = String(code || "").split("\n");
-    const rows = lines.map((ln, idx) => {
-      const n = idx + 1;
-      return `<div class="cd-ln${n === curLine ? " on" : ""}"><i>${n}</i><code>${cHighlight(ln) || " "}</code></div>`;
-    }).join("");
     const badge = curLine
       ? `<span class="lcp-badge is-live">Line ${curLine}</span>`
       : `<span class="lcp-meta">${lines.length} lines</span>`;
-    return `<div class="lcp-panel cm-lcp">` +
-      `<div class="lcp-bar">` +
+    const bodyHtml = typeof lkCodeBlocksHtml === "function"
+      ? lkCodeBlocksHtml(code, { lang: "c", curLine, hl: cHighlight })
+      : `<div class="cd-code ps-code lcp-body csc">${lines.map((ln, idx) => `<div class="cd-ln${idx + 1 === curLine ? " on" : ""}"><i>${idx + 1}</i><code>${cHighlight(ln) || " "}</code></div>`).join("")}</div>`;
+    return `<div class="blk-panel lcp-panel cm-lcp">` +
+      `<div class="blk-pbar lcp-bar">` +
         `<span class="lcp-lbl">${_CMSVG.code}<span>${_esc(opts.title || "C Code")}</span></span>` +
         `<div class="lcp-r">${badge}${opts.rightHtml || ""}</div>` +
       `</div>` +
-      `<div class="cd-code ps-code lcp-body csc">${rows}</div>` +
+      bodyHtml +
       `${opts.footerHtml || ""}` +
     `</div>`;
   }

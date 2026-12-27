@@ -127,8 +127,8 @@ function _cmLabCodeHtml(cur) {
   const lines = cmLab.code.split("\n");
   if (cmLab.editMode) {
     const gut = lines.map((_, i) => i + 1).join("\n");
-    return `<div class="lcp-panel cm-lcode">` +
-      `<div class="lcp-bar">` +
+    return `<div class="blk-panel lcp-panel cm-lcode">` +
+      `<div class="blk-pbar lcp-bar">` +
         `<span class="lcp-lbl">${LSVG.code}<span>C Source</span></span>` +
         `<div class="lcp-r"><button type="button" class="lcp-tbtn on" data-cml="edit">${LSVG.check}<span>Done</span></button></div>` +
       `</div>` +
@@ -136,16 +136,12 @@ function _cmLabCodeHtml(cur) {
     `</div>`;
   }
   const curL = cur ? cur.l : 0;
-  const rows = lines.map((ln, i) => {
-    const n = i + 1;
-    return `<div class="cd-ln${n === curL ? " on" : ""}"><i>${n}</i><code>${CMem.highlight(ln) || " "}</code></div>`;
-  }).join("");
-  return `<div class="lcp-panel cm-lcode">` +
-    `<div class="lcp-bar">` +
+  return `<div class="blk-panel lcp-panel cm-lcode">` +
+    `<div class="blk-pbar lcp-bar">` +
       `<span class="lcp-lbl">${LSVG.code}<span>C Source</span></span>` +
       `<div class="lcp-r">${curL ? `<span class="lcp-badge is-live">Line ${curL}</span>` : `<span class="lcp-meta">${lines.length} lines</span>`}<button type="button" class="lcp-tbtn" data-cml="edit">${LSVG.edit}<span>Edit</span></button></div>` +
     `</div>` +
-    `<div class="cd-code ps-code lcp-body csc">${rows}</div>` +
+    lkCodeBlocksHtml(cmLab.code, { lang: "c", curLine: curL, hl: CMem.highlight }) +
   `</div>`;
 }
 

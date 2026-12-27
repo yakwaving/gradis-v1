@@ -12337,3 +12337,359 @@ button.segs-btn {
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* ==========================================================================
+   v2.6.16 - Brilliant Visual Code Blocks for All Coding Labs & Lesson Beats
+             (Matches the Delivery Algorithm .blk-panel 1:1)
+   ========================================================================== */
+
+/* 1. Fill full left-column height seamlessly in Pseudocode / JS / C / Proof Labs */
+.lab2b .lk-paper.is-clean {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+.lab2b .lk-paper.is-clean > .blk-panel.lcp-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lab2b .lk-paper.is-clean .lcp-blocks {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+/* 2. Brilliant Visual Block Canvas (.blk-canvas.lcp-blocks) */
+.blk-canvas.lcp-blocks {
+  padding: 12px 14px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  max-height: 320px;
+}
+.cm-lcp .blk-canvas.lcp-blocks,
+.stw-code .blk-canvas.lcp-blocks {
+  max-height: 248px;
+}
+
+/* Numbered Brilliant rows (keeps .cd-ln compatibility while overriding raw text rules) */
+.lcp-blocks .cd-ln.blk-line,
+.lab2b .lcp-panel .lcp-blocks .cd-ln.blk-line {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: 36px;
+  padding: 0 4px 0 0;
+  border-left: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.lcp-blocks .cd-ln.blk-line:hover,
+.lab2b .lcp-panel .lcp-blocks .cd-ln.blk-line:hover {
+  background: transparent;
+}
+.lcp-blocks .cd-ln.blk-line.on,
+.lcp-blocks .cd-ln.blk-line.sel,
+.lab2b .lcp-panel .lcp-blocks .cd-ln.blk-line.on,
+.lab2b .lcp-panel .lcp-blocks .cd-ln.blk-line.sel {
+  background: transparent;
+  border-left: 0;
+}
+.lcp-blocks .cd-ln.blk-line.is-blank {
+  min-height: 14px;
+  cursor: default;
+}
+.lcp-blocks .cd-ln.blk-line.is-cmt {
+  min-height: 24px;
+}
+.lcp-blocks .blk-lno {
+  width: 24px;
+  margin-right: 10px;
+  text-align: right;
+  font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #94a3b8;
+  user-select: none;
+  flex: none;
+}
+.lcp-blocks .cd-ln.blk-line.on .blk-lno {
+  color: #a16207;
+  font-weight: 800;
+}
+
+/* Crisp Brilliant vertical indentation guide rails (matches Delivery .blk-rail) */
+.bblk-guide {
+  position: relative;
+  width: 22px;
+  align-self: stretch;
+  flex: none;
+}
+.bblk-guide::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: -5px;
+  bottom: -5px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: #cbd5e1;
+}
+
+/* Comments & compact block closers */
+.bblk-cmt {
+  font: 600 12.5px/1.35 'DM Sans', sans-serif;
+  font-style: italic;
+  color: #94a3b8;
+  padding: 2px 4px;
+}
+.blk-pill.bblk-end {
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  box-shadow: none;
+  font: 700 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #64748b;
+  letter-spacing: 0.02em;
+}
+
+/* Semantic Brilliant Pill Variants */
+.lcp-blocks .blk-pill {
+  min-height: 34px;
+  padding: 4px 11px 4px 9px;
+  gap: 6px;
+  max-width: 100%;
+  flex-wrap: wrap;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+.lcp-blocks .blk-line:hover .blk-pill:not(.bblk-end) {
+  border-color: #94a3b8;
+}
+.lcp-blocks .blk-pill.is-sel {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16) !important;
+}
+
+/* Function pill (soft violet accent) */
+.lcp-blocks .blk-pill.ctrl.is-fn {
+  border-color: #ddd6fe;
+  background: #faf5ff;
+  box-shadow: 0 2px 0 #ede9fe;
+}
+.lcp-blocks .blk-pill.ctrl.is-fn .blk-ico.ctrl,
+.lcp-blocks .blk-pill.ctrl.is-fn .blk-ckw {
+  color: #7c3aed;
+}
+
+/* Branch (if / else if / else) pill (emerald-teal accent) */
+.lcp-blocks .blk-pill.ctrl.is-br {
+  border-color: #a7f3d0;
+  background: #f6fef9;
+  box-shadow: 0 2px 0 #dcfce7;
+}
+.lcp-blocks .blk-pill.ctrl.is-br .blk-ico.ctrl,
+.lcp-blocks .blk-pill.ctrl.is-br .blk-ckw {
+  color: #0f766e;
+}
+
+/* Special Action pills: return, output, swap, pointer, dereference, malloc/free */
+.lcp-blocks .blk-pill.is-act.is-ret {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  box-shadow: 0 2px 0 #ccfbf1;
+}
+.lcp-blocks .blk-pill.is-act.is-ret .blk-ico,
+.lcp-blocks .blk-pill.is-act.is-ret .blk-verb {
+  color: #0f766e;
+}
+.lcp-blocks .blk-pill.is-act.is-out {
+  background: #fffbeb;
+  border-color: #fde68a;
+  box-shadow: 0 2px 0 #fef3c7;
+}
+.lcp-blocks .blk-pill.is-act.is-out .blk-ico,
+.lcp-blocks .blk-pill.is-act.is-out .blk-verb {
+  color: #b45309;
+}
+.lcp-blocks .blk-pill.is-act.is-swap {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  box-shadow: 0 2px 0 #ffedd5;
+}
+.lcp-blocks .blk-pill.is-act.is-swap .blk-ico,
+.lcp-blocks .blk-pill.is-act.is-swap .blk-verb {
+  color: #c2410c;
+}
+.lcp-blocks .blk-pill.is-act.is-ptr {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  box-shadow: 0 2px 0 #dbeafe;
+}
+.lcp-blocks .blk-pill.is-act.is-deref {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  box-shadow: 0 2px 0 #d1fae5;
+}
+.lcp-blocks .blk-pill.is-act.is-deref .blk-ico,
+.lcp-blocks .blk-pill.is-act.is-deref .blk-verb {
+  color: #047857;
+}
+.lcp-blocks .blk-pill.is-act.is-mem {
+  background: #f5f3ff;
+  border-color: #c4b5fd;
+  box-shadow: 0 2px 0 #ede9fe;
+}
+.lcp-blocks .blk-pill.is-act.is-mem .blk-ico,
+.lcp-blocks .blk-pill.is-act.is-mem .blk-verb {
+  color: #6d28d9;
+}
+.lcp-blocks .blk-pill.is-act.is-warn {
+  background: #fef2f2;
+  border-color: #fecaca;
+  box-shadow: 0 2px 0 #fee2e2;
+}
+.lcp-blocks .blk-pill.is-act.is-warn .blk-ico,
+.lcp-blocks .blk-pill.is-act.is-warn .blk-verb {
+  color: #b91c1c;
+}
+
+/* Inner tokens inside Brilliant block pills */
+.bblk-tag {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font: 800 11px/1.15 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.bblk-op {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #e2e8f0;
+  color: #334155;
+  font: 800 12px/1.15 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.bblk-arg {
+  font: 600 12.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #1e293b;
+}
+.lcp-blocks .blk-cond {
+  font: 700 12px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #1e293b;
+}
+
+/* Light-mode syntax token tints inside visual block chips */
+.lcp-blocks .tk-k, .lcp-blocks .cd-k { color: #7c3aed; font-weight: 800; }
+.lcp-blocks .tk-i { color: #0f766e; font-weight: 800; }
+.lcp-blocks .tk-f { color: #b45309; font-weight: 800; }
+.lcp-blocks .tk-n, .lcp-blocks .cd-n { color: #dc2626; font-weight: 700; }
+.lcp-blocks .tk-s, .lcp-blocks .cd-s { color: #15803d; }
+.lcp-blocks .tk-o, .lcp-blocks .cd-o { color: #2563eb; font-weight: 700; }
+
+/* Inline execution note aligned under the active block */
+.bblk-note-row {
+  padding-left: calc(34px + var(--d, 0) * 22px);
+  padding-bottom: 2px;
+}
+.bblk-note-row .cd-note {
+  margin: 0 !important;
+}
+
+/* Live SQL Clause Block preview inside SQL Lab dock */
+.qy-blks {
+  border-bottom: 1px solid #edf2f7;
+  background: #ffffff;
+}
+.qy-blks .blk-canvas.lcp-blocks {
+  padding: 8px 12px;
+  max-height: 118px;
+  gap: 4px;
+}
+.qy-blks .cd-ln.blk-line {
+  min-height: 30px;
+  cursor: default;
+}
+.qy-blks .blk-pill {
+  min-height: 28px;
+  padding: 3px 10px 3px 8px;
+}
+
+/* 3. Dark Mode Parity for v2.6.16 */
+:root[data-theme="dark"] .blk-canvas.lcp-blocks,
+:root[data-theme="dark"] .qy-blks {
+  background: var(--surf);
+  border-color: var(--bdr);
+}
+:root[data-theme="dark"] .bblk-guide::before {
+  background: #3b4b75;
+}
+:root[data-theme="dark"] .blk-pill.bblk-end {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--ink2);
+}
+:root[data-theme="dark"] .lcp-blocks .blk-pill.ctrl.is-fn {
+  background: #241d42;
+  border-color: #5b4399;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .lcp-blocks .blk-pill.ctrl.is-fn .blk-ico.ctrl,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.ctrl.is-fn .blk-ckw { color: #c4b5fd; }
+:root[data-theme="dark"] .lcp-blocks .blk-pill.ctrl.is-br {
+  background: #143030;
+  border-color: #21665e;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .lcp-blocks .blk-pill.ctrl.is-br .blk-ico.ctrl,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.ctrl.is-br .blk-ckw { color: #5eead4; }
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-ret,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-deref {
+  background: #143638;
+  border-color: #227068;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-ret .blk-ico,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-ret .blk-verb,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-deref .blk-ico,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-deref .blk-verb { color: #5eead4; }
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-out,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-swap {
+  background: #332714;
+  border-color: #8a641b;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-out .blk-ico,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-out .blk-verb,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-swap .blk-ico,
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-swap .blk-verb { color: #fcd34d; }
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-ptr {
+  background: #1b2b52;
+  border-color: #3b63b8;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-mem {
+  background: #241d42;
+  border-color: #5b4399;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .lcp-blocks .blk-pill.is-act.is-warn {
+  background: #3d1f21;
+  border-color: #8f3730;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .bblk-tag { background: #263463; color: #c7d2fe; }
+:root[data-theme="dark"] .bblk-op { background: var(--surf); color: var(--ink2); }
+:root[data-theme="dark"] .bblk-arg,
+:root[data-theme="dark"] .lcp-blocks .blk-cond { color: var(--navy); }
+:root[data-theme="dark"] .lcp-blocks .tk-k, :root[data-theme="dark"] .lcp-blocks .cd-k { color: #c9a8ff; }
+:root[data-theme="dark"] .lcp-blocks .tk-i { color: #7fe0d0; }
+:root[data-theme="dark"] .lcp-blocks .tk-f { color: #ffd166; }
+:root[data-theme="dark"] .lcp-blocks .tk-n, :root[data-theme="dark"] .lcp-blocks .cd-n { color: #ff9d85; }
+:root[data-theme="dark"] .lcp-blocks .tk-s, :root[data-theme="dark"] .lcp-blocks .cd-s { color: #a6e8a0; }
+:root[data-theme="dark"] .lcp-blocks .tk-o, :root[data-theme="dark"] .lcp-blocks .cd-o { color: #93c5fd; }
