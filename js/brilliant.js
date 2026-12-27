@@ -309,16 +309,39 @@
   }
 
 
-  /* ---------- Brilliant-Style C-Bracket Block Constructor + Smooth Glowing Top-Down Map (v2.6.11) ---------- */
+  /* ---------- Brilliant-Style Block Constructor + Top-Down Map (v2.6.12) ---------- */
   let _blkTimer = null;
   let _blkUid = 1;
   function _blkStop() { if (_blkTimer) { clearInterval(_blkTimer); _blkTimer = null; } }
   function _newUid() { return "b" + (_blkUid++); }
 
+  /* Crisp inline SVGs (zero emoji stickers) */
+  const _BSVG = {
+    loop:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 6.5A4.7 4.7 0 0 0 4 4.8L2.5 6.3"/><path d="M2.5 3.3v3h3"/><path d="M3.5 9.5a4.7 4.7 0 0 0 8.5 1.7l1.5-1.5"/><path d="M13.5 12.7v-3h-3"/></svg>`,
+    right: `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5"/><path d="M8.8 4.2L12.8 8l-4 3.8"/></svg>`,
+    down:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v9.5"/><path d="M4.2 8.8L8 12.8l3.8-4"/></svg>`,
+    drop:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l5 2.7v6.2L8 13.8l-5-2.7V4.9L8 2.2z"/><path d="M3 4.9L8 7.6l5-2.7"/><path d="M8 7.6v6.2"/></svg>`,
+    play:  `<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2L12.8 8l-8.3 4.8V3.2z"/></svg>`,
+    pause: `<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.8" y="3" width="3" height="10" rx="1"/><rect x="9.2" y="3" width="3" height="10" rx="1"/></svg>`,
+    bolt:  `<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.2 1.8L3.6 9h4l-.8 5.2L12.4 7h-4l.8-5.2z"/></svg>`,
+    bulb:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 11.2c0-1.1-1.6-2-1.6-4a3.8 3.8 0 1 1 7.6 0c0 2-1.6 2.9-1.6 4H5.8z"/><path d="M6.2 13.4h3.6"/></svg>`,
+    reset: `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2L3 6.5"/><path d="M3 3.2v3.3h3.3"/></svg>`,
+    check: `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>`,
+    x:     `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>`,
+    plus:  `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>`,
+    target:`<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg>`
+  };
+
+  function _actIcon(id) {
+    if (id === "move_d") return _BSVG.down;
+    if (id === "drop") return _BSVG.drop;
+    return _BSVG.right;
+  }
+
   function _blkCases(p) {
     if (Array.isArray(p.cases) && p.cases.length) return p.cases;
     return [{
-      label: p.caseLabel || "Street",
+      label: p.caseLabel || "Street Grid",
       gridSize: Number(p.gridSize) || 4,
       depot: p.depot || [0, 0],
       targets: Array.isArray(p.targets) ? p.targets : [[2, 0]],
@@ -329,11 +352,11 @@
 
   function _blkInit(p) {
     return {
-      blocks: [],       /* tree: [{ uid, kind:"act"|"ctrl", ... children?:[] }] */
-      targetUid: null,  /* uid of parent ctrl receiving new action blocks, or null for root */
-      sc: 0,            /* active test case index */
+      blocks: [],
+      targetUid: null,
+      sc: 0,
       showSol: false,
-      sim: null,        /* { steps, idx, ok, caseOk, allCasesOk, msg, trailLens } */
+      sim: null,
       playing: false,
       done: false,
       prevTrailLen: 0
@@ -359,13 +382,15 @@
     let x = depot[0], y = depot[1], bag = bagInit, dir = 0;
     const delivered = new Set();
     const trail = [[x, y]];
+    const remNow = () => Math.max(0, targets.length - delivered.size);
     const steps = [{
       x, y, dir, bag,
+      rem: targets.length,
       del: [],
       trail: [[x, y]],
       ref: null, part: null,
       gate: null,
-      msg: `Start at Depot (${x},${y}) · Bag: ${bag}`
+      msg: `Ready at Depot (${x},${y}) — ${targets.length} remaining.`
     }];
     let ops = 0;
     let ok = true;
@@ -374,6 +399,7 @@
     const pushStep = (ref, part, msg, gate, bad) => {
       steps.push({
         x, y, dir, bag,
+        rem: remNow(),
         del: [...delivered],
         trail: trail.map(pt => [pt[0], pt[1]]),
         ref, part, gate: gate || null,
@@ -385,15 +411,15 @@
     const evalCond = (cond) => {
       if (cond === "bag_gt_0") {
         const res = bag > 0;
-        return { ok: res, txt: res ? `bag (${bag}) > 0 · TRUE` : `bag (0) > 0 · FALSE` };
+        return { ok: res, txt: res ? `remaining (${bag}) > 0 · TRUE` : `remaining (0) > 0 · FALSE` };
       }
       if (cond === "at_target") {
         const res = targets.some(([tx, ty]) => tx === x && ty === y);
-        return { ok: res, txt: res ? `at ★ · TRUE (exit)` : `not at ★ · FALSE` };
+        return { ok: res, txt: res ? `at target · TRUE (exit)` : `not at target · FALSE` };
       }
       if (cond === "all_delivered") {
         const res = delivered.size >= targets.length;
-        return { ok: res, txt: res ? `all done · TRUE (exit)` : `${delivered.size}/${targets.length} · FALSE` };
+        return { ok: res, txt: res ? `0 left · TRUE (exit)` : `${remNow()} left · FALSE` };
       }
       return { ok: false, txt: "FALSE" };
     };
@@ -401,7 +427,7 @@
     const execAction = (node) => {
       if (!ok) return false;
       if (ops >= maxOps) {
-        ok = false; failMsg = "Loop ran too many steps — check your stop condition!";
+        ok = false; failMsg = "Loop ran too many steps — check your stop condition.";
         pushStep(node.uid, "body", failMsg, { ok: false, txt: "LIMIT" }, true);
         return false;
       }
@@ -411,37 +437,37 @@
         dir = dx > 0 ? 0 : dx < 0 ? 180 : dy > 0 ? 90 : 270;
         const nx = x + dx, ny = y + dy;
         if (nx < 0 || nx >= gridN || ny < 0 || ny >= gridN) {
-          ok = false; failMsg = `Hit the edge of the street at (${x},${y})!`;
-          pushStep(node.uid, "body", failMsg, { ok: false, txt: "EDGE ✗" }, true);
+          ok = false; failMsg = `Reached the edge of the street at (${x},${y}).`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "BLOCKED" }, true);
           return false;
         }
         x = nx; y = ny;
         trail.push([x, y]);
         ops++;
-        pushStep(node.uid, "body", `Drove to (${x},${y}).`, { ok: true, txt: `MOVE → (${x},${y})` }, false);
+        pushStep(node.uid, "body", `Drove to (${x},${y}).`, null, false);
         return true;
       }
       if (node.id === "drop") {
         if (bag <= 0) {
-          ok = false; failMsg = `Bag is empty (0)! Cannot deliver at (${x},${y}).`;
-          pushStep(node.uid, "body", failMsg, { ok: false, txt: "EMPTY BAG ✗" }, true);
+          ok = false; failMsg = `Nothing left to deliver (0 remaining) at (${x},${y}).`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "0 LEFT" }, true);
           return false;
         }
         const hitIdx = targets.findIndex(([tx, ty]) => tx === x && ty === y);
         if (hitIdx < 0) {
-          ok = false; failMsg = `No delivery pin at (${x},${y})!`;
-          pushStep(node.uid, "body", failMsg, { ok: false, txt: "NO PIN ✗" }, true);
+          ok = false; failMsg = `No delivery target at (${x},${y}).`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "NO TARGET" }, true);
           return false;
         }
         if (delivered.has(hitIdx)) {
-          ok = false; failMsg = `Already delivered to House #${hitIdx + 1}!`;
-          pushStep(node.uid, "body", failMsg, { ok: false, txt: "DUPLICATE ✗" }, true);
+          ok = false; failMsg = `Already delivered at (${x},${y}).`;
+          pushStep(node.uid, "body", failMsg, { ok: false, txt: "DUPLICATE" }, true);
           return false;
         }
         bag--;
         delivered.add(hitIdx);
         ops++;
-        pushStep(node.uid, "body", `Delivered to ${cObj.starTarget ? "★ Target" : "House #" + (hitIdx + 1)}!`, { ok: true, txt: "DELIVERED ✓" }, false);
+        pushStep(node.uid, "body", `Delivered! ${remNow()} left.`, { ok: true, txt: "DELIVERED" }, false);
         return true;
       }
       return true;
@@ -455,32 +481,32 @@
         } else if (node.kind === "ctrl") {
           const kids = Array.isArray(node.children) ? node.children : [];
           if (!kids.length) {
-            ok = false; failMsg = `Your ${node.kw} loop is empty — tap an action block to nest inside it!`;
+            ok = false; failMsg = `Your ${node.kw} loop is empty — tap an action block to nest inside it.`;
             pushStep(node.uid, "head", failMsg, { ok: false, txt: "EMPTY LOOP" }, true);
             return;
           }
           if (node.ctrl === "repeat") {
             const times = Number(node.times) || 3;
             for (let t = 1; t <= times && ok; t++) {
-              pushStep(node.uid, "head", `REPEAT pass ${t} of ${times}`, { ok: true, txt: `PASS ${t} / ${times}` }, false);
+              pushStep(node.uid, "head", `Repeat pass ${t} of ${times}`, { ok: true, txt: `PASS ${t}/${times}` }, false);
               execList(kids);
             }
           } else if (node.ctrl === "while") {
             let guard = 0;
             while (ok && guard++ < 10) {
               const ev = evalCond(node.cond || "bag_gt_0");
-              pushStep(node.uid, "head", `Pre-test WHILE: ${ev.txt}`, { ok: ev.ok, txt: ev.txt }, false);
+              pushStep(node.uid, "head", `Pre-test while: ${ev.txt}`, { ok: ev.ok, txt: ev.txt }, false);
               if (!ev.ok) break;
               execList(kids);
             }
           } else if (node.ctrl === "until") {
             let guard = 0;
             while (ok && guard++ < 10) {
-              pushStep(node.uid, "head", `Enter REPEAT body (pass ${guard})`, { ok: true, txt: `PASS ${guard}` }, false);
+              pushStep(node.uid, "head", `Enter repeat body (pass ${guard})`, { ok: true, txt: `PASS ${guard}` }, false);
               execList(kids);
               if (!ok) break;
               const ev = evalCond(node.cond || "at_target");
-              pushStep(node.uid, "foot", `Post-test UNTIL: ${ev.txt}`, { ok: ev.ok, txt: ev.txt }, false);
+              pushStep(node.uid, "foot", `Post-test until: ${ev.txt}`, { ok: ev.ok, txt: ev.txt }, false);
               if (ev.ok) break;
             }
           }
@@ -489,15 +515,15 @@
     };
 
     if (!blocks || !blocks.length) {
-      return { ok: false, deliveredCount: 0, targetCount: targets.length, steps, msg: "Tap blocks from the bank to build your algorithm." };
+      return { ok: false, deliveredCount: 0, targetCount: targets.length, steps, msg: "Tap blocks below to construct your algorithm." };
     }
 
     execList(blocks);
 
     const caseOk = ok && delivered.size === targets.length;
     const msg = caseOk
-      ? (targets.length === 0 ? "✓ Safe! Ran 0 deliveries on empty bag with no error." : `✓ Delivered ${delivered.size}/${targets.length} cleanly!`)
-      : (failMsg || `Delivered ${delivered.size}/${targets.length}. Adjust your blocks and try again.`);
+      ? (targets.length === 0 ? "Safe! 0 deliveries run on an empty route with no error." : `All deliveries complete — 0 left!`)
+      : (failMsg || `${remNow()} remaining. Adjust your blocks and try again.`);
     return { ok: caseOk, deliveredCount: delivered.size, targetCount: targets.length, steps, msg };
   }
 
@@ -506,23 +532,21 @@
     const activeCase = cases[scIdx] || cases[0];
     const mainRes = _blkRunCase(p, blocks, activeCase);
 
-    /* Check required structure */
     const req = p.struct || "linear";
     const hasCtrl = (kind) => (blocks || []).some(b => b.kind === "ctrl" && b.ctrl === kind && b.children && b.children.length > 0);
     let structOk = true;
     let structHint = "";
     if (req === "repeat" && !hasCtrl("repeat")) {
       structOk = false;
-      structHint = "Wrap the repeated actions inside a REPEAT parent block so it stays concise!";
+      structHint = "Wrap the repeated actions inside a repeat parent block so it stays concise.";
     } else if (req === "while" && !hasCtrl("while")) {
       structOk = false;
-      structHint = "Use a WHILE (bag > 0) parent block so it works for ANY bag size (even 0)!";
+      structHint = "Use a while (remaining > 0) parent block so it works even when 0 left.";
     } else if (req === "until" && !hasCtrl("until")) {
       structOk = false;
-      structHint = "Use a REPEAT … UNTIL parent block so it moves first and checks at the bottom!";
+      structHint = "Use a repeat … until parent block so it moves first and checks at the bottom.";
     }
 
-    /* Evaluate all test cases silently */
     let failedOther = null;
     if (mainRes.ok && cases.length > 1) {
       for (let i = 0; i < cases.length; i++) {
@@ -537,24 +561,19 @@
     let finalMsg = mainRes.msg;
     if (allOk) {
       if (p.successNote) finalMsg = p.successNote.replace("{blocks}", String(totalBlocks));
-      else if (cases.length > 1) finalMsg = `✓ Passed all ${cases.length} test cases (${totalBlocks} blocks)!`;
-      else finalMsg = `✓ Spot on! Completed in ${totalBlocks} blocks.`;
+      else if (cases.length > 1) finalMsg = `Passed all ${cases.length} cases in ${totalBlocks} blocks!`;
+      else finalMsg = `Spot on! Completed in ${totalBlocks} blocks.`;
     } else if (mainRes.ok && failedOther) {
-      finalMsg = `Passed "${activeCase.label}", but FAILED on "${failedOther.label}": ${failedOther.msg} Switch tabs to see it fail!`;
+      finalMsg = `Passed "${activeCase.label}", but failed on "${failedOther.label}": ${failedOther.msg}`;
     } else if (mainRes.ok && !structOk) {
       finalMsg = structHint;
     }
 
-    return {
-      ok: allOk,
-      caseOk: mainRes.ok,
-      steps: mainRes.steps,
-      msg: finalMsg
-    };
+    return { ok: allOk, caseOk: mainRes.ok, steps: mainRes.steps, msg: finalMsg };
   }
 
   function _dlv2Coords(n, pt) {
-    const cell = 64, pad = 38;
+    const cell = 64, pad = 34;
     return [pad + pt[0] * cell, pad + pt[1] * cell];
   }
 
@@ -572,11 +591,11 @@
     const targets = Array.isArray(cObj.targets) ? cObj.targets : [];
     cur = cur || { x: depot[0], y: depot[1], dir: 0, del: [], trail: [[depot[0], depot[1]]] };
     const delSet = new Set(cur.del || []);
-    const cell = 64, pad = 38;
+    const cell = 64, pad = 34;
     const W = pad * 2 + (n - 1) * cell;
     const H = pad * 2 + (n - 1) * cell;
 
-    /* Minimalist top-down city blocks & green parks */
+    /* Minimalist Brilliant-style top-down city blocks & soft parks */
     let blocksBg = "";
     for (let r = 0; r < n - 1; r++) {
       for (let c = 0; c < n - 1; c++) {
@@ -585,78 +604,82 @@
         const bw = cell - 22;
         const isPark = (r + c) % 3 === 1;
         if (isPark) {
-          blocksBg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="7" fill="#dff3e5" stroke="#c3e5ce" stroke-width="1"/>`;
-          blocksBg += `<circle cx="${bx + bw * 0.34}" cy="${by + bw * 0.42}" r="4.5" fill="#a7dbb7"/>`;
-          blocksBg += `<circle cx="${bx + bw * 0.68}" cy="${by + bw * 0.62}" r="3.5" fill="#b7e4c5"/>`;
+          blocksBg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="7" fill="#dcf4e4" stroke="#c2e8cf" stroke-width="1"/>`;
+          blocksBg += `<circle cx="${bx + bw * 0.34}" cy="${by + bw * 0.42}" r="4.5" fill="#a7dfb9"/>`;
+          blocksBg += `<circle cx="${bx + bw * 0.68}" cy="${by + bw * 0.62}" r="3.5" fill="#bce9ca"/>`;
         } else {
-          blocksBg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="6" fill="#edf1f8"/>`;
-          blocksBg += `<rect x="${bx + 6}" y="${by + 6}" width="${bw - 12}" height="${(bw - 16) / 2}" rx="3" fill="#e1e7f2"/>`;
-          blocksBg += `<rect x="${bx + 6}" y="${by + (bw + 4) / 2}" width="${(bw - 16) * 0.65}" height="${(bw - 16) / 2}" rx="3" fill="#e1e7f2"/>`;
+          blocksBg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bw}" rx="6" fill="#eff3f9"/>`;
+          blocksBg += `<rect x="${bx + 6}" y="${by + 6}" width="${bw - 12}" height="${(bw - 16) / 2}" rx="3" fill="#e2e8f3"/>`;
+          blocksBg += `<rect x="${bx + 6}" y="${by + (bw + 4) / 2}" width="${(bw - 16) * 0.65}" height="${(bw - 16) / 2}" rx="3" fill="#e2e8f3"/>`;
         }
       }
     }
 
-    /* Clean top-down asphalt streets + lane markings */
+    /* Clean asphalt streets + subtle lane dividers */
     let roadOuter = "", roadInner = "", laneDash = "";
     for (let r = 0; r < n; r++) {
       const y = pad + r * cell;
-      roadOuter += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#7f91b0" stroke-width="16" stroke-linecap="round"/>`;
-      roadInner += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#aebcd3" stroke-width="12" stroke-linecap="round"/>`;
-      laneDash  += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#eef3fc" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.82"/>`;
+      roadOuter += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#8799b7" stroke-width="15" stroke-linecap="round"/>`;
+      roadInner += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#b4c2d8" stroke-width="11.5" stroke-linecap="round"/>`;
+      laneDash  += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#f3f6fc" stroke-width="1.4" stroke-dasharray="5 6" opacity="0.82"/>`;
     }
     for (let c = 0; c < n; c++) {
       const x = pad + c * cell;
-      roadOuter += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#7f91b0" stroke-width="16" stroke-linecap="round"/>`;
-      roadInner += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#aebcd3" stroke-width="12" stroke-linecap="round"/>`;
-      laneDash  += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#eef3fc" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.82"/>`;
+      roadOuter += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#8799b7" stroke-width="15" stroke-linecap="round"/>`;
+      roadInner += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#b4c2d8" stroke-width="11.5" stroke-linecap="round"/>`;
+      laneDash  += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#f3f6fc" stroke-width="1.4" stroke-dasharray="5 6" opacity="0.82"/>`;
     }
 
     let joints = "";
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
-        joints += `<circle cx="${pad + c * cell}" cy="${pad + r * cell}" r="2.8" fill="#8d9fbb"/>`;
+        joints += `<circle cx="${pad + c * cell}" cy="${pad + r * cell}" r="2.6" fill="#94a5c1"/>`;
       }
     }
 
-    /* Luminous glowing translucent trail line */
+    /* Luminous glowing translucent trail */
     const dStr = _dlv2TrailPath(n, cur.trail);
     const trailSvg = `<g class="dlv2-trail-grp">` +
-      `<path class="dlv2-trail-aura" d="${dStr}" fill="none" stroke="#2fb5a3" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.30" filter="url(#dlv2-glow-${pi})"/>` +
-      `<path class="dlv2-trail-core" d="${dStr}" fill="none" stroke="#1fd4bc" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.76"/>` +
+      `<path class="dlv2-trail-aura" d="${dStr}" fill="none" stroke="#3b82f6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28" filter="url(#dlv2-glow-${pi})"/>` +
+      `<path class="dlv2-trail-core" d="${dStr}" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>` +
     `</g>`;
 
+    /* Minimalist Depot node */
     const [dx, dy] = _dlv2Coords(n, depot);
     const depotSvg = `<g transform="translate(${dx}, ${dy})">` +
-      `<rect x="-14" y="-14" width="28" height="28" rx="8" fill="#1c2a5e" stroke="#fff" stroke-width="2"/>` +
-      `<text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffcb3d">D</text>` +
+      `<rect x="-12.5" y="-12.5" width="25" height="25" rx="7.5" fill="#1e293b" stroke="#fff" stroke-width="2"/>` +
+      `<text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">D</text>` +
     `</g>`;
 
+    /* Brilliant-style concentric target dots (pure SVG, zero emoji stickers) */
     const housesSvg = targets.map(([tx, ty], ti) => {
       const done = delSet.has(ti);
       const [hx, hy] = _dlv2Coords(n, [tx, ty]);
-      const lbl = cObj.starTarget ? "★" : String(ti + 1);
+      const baseCol = cObj.starTarget ? "#10b981" : "#3b82f6";
       return `<g class="dlv2-pin${done ? " is-done" : ""}" data-pin="${ti}" transform="translate(${hx}, ${hy})">` +
-        `<circle class="dlv2-pin-ring" cx="0" cy="0" r="17" fill="none" stroke="#2fb5a3" stroke-width="2.5" opacity="${done ? "0.45" : "0"}"/>` +
-        `<circle class="dlv2-pin-bg" cx="0" cy="0" r="13.5" fill="${done ? "#1d8174" : "#fff"}" stroke="${done ? "#fff" : (cObj.starTarget ? "#ff7a59" : "#3a5fc4")}" stroke-width="2.8"/>` +
-        `<text class="dlv2-pin-txt" x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${done ? "#fff" : "#1c2a5e"}">${done ? "✓" : lbl}</text>` +
+        `<circle class="dlv2-pin-aura" cx="0" cy="0" r="15.5" fill="${done ? "#10b981" : baseCol}" opacity="${done ? "0.22" : "0.18"}"/>` +
+        `<circle class="dlv2-pin-bg" cx="0" cy="0" r="11" fill="${done ? "#10b981" : "#fff"}" stroke="${done ? "#fff" : baseCol}" stroke-width="2.4"/>` +
+        `<circle class="dlv2-pin-dot" cx="0" cy="0" r="${cObj.starTarget ? "4.6" : "4.2"}" fill="${baseCol}" opacity="${done ? "0" : "1"}"/>` +
+        `<path class="dlv2-pin-chk" d="M-4,0.3 L-1.1,3.2 L4.4,-2.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? "1" : "0"}"/>` +
       `</g>`;
     }).join("");
 
+    /* Clean white directional courier orb */
     const [mx, my] = _dlv2Coords(n, [cur.x, cur.y]);
     const rot = Number(cur.dir) || 0;
     const moverSvg = `<g class="dlv2-mover" style="transform:translate(${mx}px,${my}px)">` +
-      `<circle cx="0" cy="0" r="12.5" fill="#fff" stroke="#1c2a5e" stroke-width="2.5"/>` +
-      `<g class="dlv2-arrow" style="transform:rotate(${rot}deg)"><polygon points="-4,-5 7.5,0 -4,5 -1.5,0" fill="#1c2a5e"/></g>` +
+      `<circle cx="0" cy="0" r="12" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>` +
+      `<g class="dlv2-arrow" style="transform:rotate(${rot}deg)"><polygon points="-3.8,-4.6 6.8,0 -3.8,4.6 -1.4,0" fill="#1e293b"/></g>` +
     `</g>`;
 
     return `<svg class="dlv2-svg" id="dlv2-svg-${pi}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Top-down delivery street map">` +
-      `<defs><filter id="dlv2-glow-${pi}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.6"/></filter></defs>` +
-      `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="#f7f9fc"/>` +
+      `<defs><filter id="dlv2-glow-${pi}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"/></filter></defs>` +
+      `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="10" fill="#f8fafc"/>` +
       `${blocksBg}${roadOuter}${roadInner}${laneDash}${joints}${trailSvg}${depotSvg}${housesSvg}${moverSvg}` +
     `</svg>`;
   }
 
-  /* Smooth in-place DOM/SVG animation update (ZERO outerHTML flicker!) */
+  /* Smooth in-place DOM/SVG animation update (ZERO outerHTML flicker) */
   function _blkUpdateLive(pi, p, st, R) {
     const card = document.querySelector(`[data-br-beat="${pi}"]`);
     const svg = document.getElementById(`dlv2-svg-${pi}`);
@@ -669,7 +692,7 @@
     const cur = steps[idx];
     const isEnd = idx >= steps.length - 1;
 
-    /* 1. Smoothly glide courier & rotate arrow */
+    /* 1. Glide courier & rotate arrow */
     const mover = svg.querySelector(".dlv2-mover");
     const arrow = svg.querySelector(".dlv2-arrow");
     if (mover) {
@@ -680,7 +703,7 @@
       arrow.style.transform = `rotate(${Number(cur.dir) || 0}deg)`;
     }
 
-    /* 2. Smoothly animate glowing translucent trail line */
+    /* 2. Animate glowing translucent trail */
     const dStr = _dlv2TrailPath(n, cur.trail);
     const aura = svg.querySelector(".dlv2-trail-aura");
     const core = svg.querySelector(".dlv2-trail-core");
@@ -708,8 +731,9 @@
       }
     }
 
-    /* 3. Update target pins in-place with spring pop */
+    /* 3. Update concentric SVG pins in-place */
     const delSet = new Set(cur.del || []);
+    const baseCol = cObj.starTarget ? "#10b981" : "#3b82f6";
     svg.querySelectorAll(".dlv2-pin").forEach(pinEl => {
       const ti = Number(pinEl.dataset.pin);
       const done = delSet.has(ti);
@@ -720,58 +744,49 @@
         void pinEl.getBoundingClientRect();
         pinEl.classList.add("pop");
       }
-      const ring = pinEl.querySelector(".dlv2-pin-ring");
+      const pAura = pinEl.querySelector(".dlv2-pin-aura");
       const bg = pinEl.querySelector(".dlv2-pin-bg");
-      const tx = pinEl.querySelector(".dlv2-pin-txt");
-      if (ring) ring.setAttribute("opacity", done ? "0.45" : "0");
-      if (bg) {
-        bg.setAttribute("fill", done ? "#1d8174" : "#fff");
-        bg.setAttribute("stroke", done ? "#fff" : (cObj.starTarget ? "#ff7a59" : "#3a5fc4"));
-      }
-      if (tx) {
-        tx.setAttribute("fill", done ? "#fff" : "#1c2a5e");
-        tx.textContent = done ? "✓" : (cObj.starTarget ? "★" : String(ti + 1));
-      }
+      const dot = pinEl.querySelector(".dlv2-pin-dot");
+      const chk = pinEl.querySelector(".dlv2-pin-chk");
+      if (pAura) { pAura.setAttribute("fill", done ? "#10b981" : baseCol); pAura.setAttribute("opacity", done ? "0.24" : "0.18"); }
+      if (bg) { bg.setAttribute("fill", done ? "#10b981" : "#fff"); bg.setAttribute("stroke", done ? "#fff" : baseCol); }
+      if (dot) dot.setAttribute("opacity", done ? "0" : "1");
+      if (chk) chk.setAttribute("opacity", done ? "1" : "0");
     });
 
-    /* 4. Update HUD pills & live message */
-    const bagEl = card.querySelector("[data-dlv-bag]");
-    const doneEl = card.querySelector("[data-dlv-done]");
-    const gateEl = card.querySelector("[data-dlv-gate]");
+    /* 4. Update top-right glowing orb Remaining counter & message bar */
+    const rem = cur.rem != null ? cur.rem : Math.max(0, (cObj.targets || []).length - (cur.del || []).length);
+    const remEl = card.querySelector("[data-dlv-rem]");
+    const remWrap = card.querySelector("[data-dlv-rem-wrap]");
     const msgEl = card.querySelector("[data-dlv-msg]");
-    if (bagEl) bagEl.textContent = String(cur.bag);
-    if (doneEl) doneEl.textContent = `${cur.del.length}/${(cObj.targets || []).length}`;
-    if (gateEl) {
-      if (cur.gate) {
-        gateEl.style.display = "";
-        gateEl.textContent = cur.gate.txt;
-        gateEl.className = `dlv2-pill ${cur.gate.ok ? "ok" : "bad"}`;
-      } else {
-        gateEl.style.display = "none";
-      }
-    }
+    if (remEl) remEl.textContent = String(rem);
+    if (remWrap) remWrap.classList.toggle("is-zero", rem === 0);
     if (msgEl) {
-      msgEl.textContent = isEnd ? st.sim.msg : cur.msg;
+      const gateTag = !isEnd && cur.gate
+        ? `<span class="dlv2-inline-gate ${cur.gate.ok ? "ok" : "bad"}">${_esc(cur.gate.txt)}</span>`
+        : "";
+      const txt = isEnd ? st.sim.msg : cur.msg;
+      msgEl.innerHTML = `${gateTag}<span>${_esc(txt)}</span>`;
       msgEl.className = "dlv2-msg" + (isEnd ? (st.sim.ok ? " ok" : " bad") : (cur.bad ? " bad" : ""));
     }
 
-    /* 5. Highlight active block / C-bracket header or footer */
+    /* 5. Highlight active block / C-bracket line */
     card.querySelectorAll("[data-blk-ref]").forEach(el => {
       const refMatch = el.dataset.blkRef === cur.ref;
       const partMatch = !el.dataset.blkPart || el.dataset.blkPart === cur.part;
       el.classList.toggle("is-cur", refMatch && partMatch && !isEnd);
     });
 
-    /* 6. Update final solved badge + Continue button */
+    /* 6. Final state: Play button, Solved badge, Continue button */
     if (isEnd) {
       const runBtn = card.querySelector(`[data-a="br:blkrun:${pi}"]`);
-      if (runBtn) runBtn.textContent = "▶ RUN";
+      if (runBtn) runBtn.innerHTML = `${_BSVG.play}<span>Run</span>`;
       if (st.sim.ok) {
         st.done = true;
         card.classList.add("is-solved");
         const hd = card.querySelector(".br-bhd");
         if (hd && !hd.querySelector(".br-done-pill")) {
-          hd.insertAdjacentHTML("beforeend", `<span class="br-done-pill">✓ SOLVED</span>`);
+          hd.insertAdjacentHTML("beforeend", `<span class="br-done-pill">${_BSVG.check}<span>Solved</span></span>`);
         }
       }
       const mainBtn = document.getElementById("main");
@@ -788,105 +803,148 @@
     const idx = sim ? Math.min(sim.steps.length - 1, st.idx || 0) : 0;
     const cur = sim ? sim.steps[idx] : null;
     const targets = Array.isArray(cObj.targets) ? cObj.targets : [];
+    const rem = cur ? (cur.rem != null ? cur.rem : Math.max(0, targets.length - cur.del.length)) : targets.length;
     const totalBlocks = _blkCountNodes(st.blocks);
 
-    /* Ensure targetUid still exists */
     if (st.targetUid && !st.blocks.some(b => b.uid === st.targetUid)) st.targetUid = null;
 
-    /* Render nested C-bracket blocks */
-    const renderAct = (node, pUid) => {
+    /* Brilliant-style numbered lines + clean C-bracket guide rail */
+    let lineNo = 1;
+    const renderActRow = (node, pUid) => {
+      const ln = lineNo++;
       const rmAct = pUid ? `br:blkrmc:${pi}:${pUid}:${node.uid}` : `br:blkrm:${pi}:${node.uid}`;
-      return `<div class="blk-act-node${pUid ? " in-loop" : ""}" data-blk-ref="${node.uid}">` +
-        `<div class="blk-node-main"><span class="blk-kw act">${_esc(node.kw)}</span><span>${_esc(node.label)}</span></div>` +
-        `<button type="button" class="blk-rm" data-a="${rmAct}" aria-label="Remove block">×</button>` +
+      return `<div class="blk-line${pUid ? " is-ind" : ""}">` +
+        `<span class="blk-lno">${ln}</span>` +
+        `<div class="blk-pill act" data-blk-ref="${node.uid}">` +
+          `<span class="blk-ico act">${_actIcon(node.id)}</span>` +
+          `<span class="blk-verb">${_esc(node.kw)}</span>` +
+          `<span class="blk-arg">${_esc(node.label)}</span>` +
+          `<button type="button" class="blk-rm" data-a="${rmAct}" aria-label="Remove block">${_BSVG.x}</button>` +
+        `</div>` +
       `</div>`;
     };
 
-    const canvasHtml = st.blocks.length
-      ? st.blocks.map(b => {
-          if (b.kind === "act") return renderAct(b, null);
-          const isTgt = st.targetUid === b.uid;
-          const kidsHtml = b.children.length
-            ? b.children.map(ch => renderAct(ch, b.uid)).join("")
-            : `<div class="blk-drop-hint">Tap an Action below to nest inside this loop</div>`;
-          const footTxt = b.footer || (b.ctrl === "repeat" ? "END REPEAT" : "END WHILE");
-          return `<div class="blk-ctrl-wrap${isTgt ? " is-target" : ""}" data-a="br:blktgt:${pi}:${b.uid}">` +
-            `<div class="blk-ctrl-hd" data-blk-ref="${b.uid}" data-blk-part="head">` +
-              `<div class="blk-node-main"><span class="blk-kw ctrl">↻ ${_esc(b.kw)}</span><b>${_esc(b.label)}</b>${isTgt ? `<span class="blk-tgt-pill">NESTING HERE</span>` : ""}</div>` +
-              `<button type="button" class="blk-rm" data-a="br:blkrm:${pi}:${b.uid}" aria-label="Remove loop">×</button>` +
+    let canvasHtml = "";
+    if (!st.blocks.length) {
+      canvasHtml = `<div class="blk-line"><span class="blk-lno">1</span><div class="blk-empty-slot">Tap blocks below to construct your algorithm</div></div>`;
+    } else {
+      canvasHtml = st.blocks.map(b => {
+        if (b.kind === "act") return renderActRow(b, null);
+        const isTgt = st.targetUid === b.uid;
+        const hdLn = lineNo++;
+        let kidsHtml = "";
+        if (b.children.length) {
+          kidsHtml = b.children.map(ch => renderActRow(ch, b.uid)).join("");
+        } else {
+          const empLn = lineNo++;
+          kidsHtml = `<div class="blk-line is-ind"><span class="blk-lno">${empLn}</span><div class="blk-drop-slot">Tap an action below to nest inside</div></div>`;
+        }
+        let footHtml = "";
+        if (b.ctrl === "until") {
+          const ftLn = lineNo++;
+          footHtml = `<div class="blk-line"><span class="blk-lno">${ftLn}</span>` +
+            `<div class="blk-pill ctrl is-until-ft" data-blk-ref="${b.uid}" data-blk-part="foot">` +
+              `<span class="blk-ico ctrl">${_BSVG.loop}</span>` +
+              `<span class="blk-ckw">until</span>` +
+              `<span class="blk-cond">${_esc(b.footerCond || "at target")}</span>` +
             `</div>` +
-            `<div class="blk-nest">${kidsHtml}</div>` +
-            `<div class="blk-ctrl-ft${b.ctrl === "until" ? " is-until" : ""}" data-blk-ref="${b.uid}" data-blk-part="foot">${_esc(footTxt)}</div>` +
           `</div>`;
-        }).join("") +
-        (st.blocks.some(b => b.kind === "ctrl")
-          ? `<button type="button" class="blk-root-slot${st.targetUid == null ? " on" : ""}" data-a="br:blktgt:${pi}:root">${st.targetUid == null ? "● Adding AFTER loop (root)" : "+ Tap here to place next block AFTER loop"}</button>`
-          : "")
-      : `<div class="lb-hint">Tap blocks below to construct your algorithm.</div>`;
+        }
+        const condChip = b.label ? `<span class="blk-cond">${_esc(b.label)}</span>` : "";
+        return `<div class="blk-group${isTgt ? " is-target" : ""}" data-a="br:blktgt:${pi}:${b.uid}">` +
+          `<div class="blk-line">` +
+            `<span class="blk-lno">${hdLn}</span>` +
+            `<div class="blk-pill ctrl" data-blk-ref="${b.uid}" data-blk-part="head">` +
+              `<span class="blk-ico ctrl">${_BSVG.loop}</span>` +
+              `<span class="blk-ckw">${_esc(b.kw)}</span>` +
+              condChip +
+              (isTgt ? `<span class="blk-nest-dot" title="Adding actions inside this loop"></span>` : "") +
+              `<button type="button" class="blk-rm" data-a="br:blkrm:${pi}:${b.uid}" aria-label="Remove loop">${_BSVG.x}</button>` +
+            `</div>` +
+          `</div>` +
+          `<div class="blk-rail">${kidsHtml}</div>` +
+          footHtml +
+        `</div>`;
+      }).join("");
 
-    /* Split Block Bank cleanly into Control (Parent) & Action (Child) groups */
+      if (st.blocks.some(b => b.kind === "ctrl")) {
+        const afterLn = lineNo++;
+        canvasHtml += `<div class="blk-line">` +
+          `<span class="blk-lno">${afterLn}</span>` +
+          `<button type="button" class="blk-after-slot${st.targetUid == null ? " on" : ""}" data-a="br:blktgt:${pi}:root">` +
+            `${_BSVG.plus}<span>${st.targetUid == null ? "Adding after loop" : "Place next block after loop"}</span>` +
+          `</button>` +
+        `</div>`;
+      }
+    }
+
+    /* Separated Brilliant-style Block Bank (Control + Actions) */
     const ctrlBank = (p.bank || []).map((bk, i) => ({ bk, i })).filter(o => o.bk.kind === "ctrl");
     const actBank  = (p.bank || []).map((bk, i) => ({ bk, i })).filter(o => o.bk.kind !== "ctrl");
 
     const bankHtml =
       (ctrlBank.length
-        ? `<div class="blk-bank-row"><span class="blk-bgrp">CONTROL</span>${ctrlBank.map(({ bk, i }) =>
-            `<button type="button" class="blk-pick ctrl" data-a="br:blkadd:${pi}:${i}">↻ ${_esc(bk.kw)}${bk.label ? " " + _esc(bk.label) : ""}</button>`
+        ? `<div class="blk-bank-row"><span class="blk-bgrp">Control</span>${ctrlBank.map(({ bk, i }) =>
+            `<button type="button" class="blk-pick ctrl" data-a="br:blkadd:${pi}:${i}">${_BSVG.loop}<span class="blk-ckw">${_esc(bk.kw)}</span>${bk.label ? `<span class="blk-cond sm">${_esc(bk.label)}</span>` : ""}</button>`
           ).join("")}</div>`
         : "") +
-      `<div class="blk-bank-row"><span class="blk-bgrp">ACTIONS</span>${actBank.map(({ bk, i }) =>
-        `<button type="button" class="blk-pick act" data-a="br:blkadd:${pi}:${i}">${_esc(bk.kw)} ${_esc(bk.label)}</button>`
+      `<div class="blk-bank-row"><span class="blk-bgrp">Actions</span>${actBank.map(({ bk, i }) =>
+        `<button type="button" class="blk-pick act" data-a="br:blkadd:${pi}:${i}">${_actIcon(bk.id)}<span class="blk-verb">${_esc(bk.kw)}</span><span class="blk-arg">${_esc(bk.label)}</span></button>`
       ).join("")}</div>`;
 
-    /* Multi-case tabs (e.g., Normal 3 pkgs vs Empty Bag 0 pkgs) */
-    const casesHtml = cases.length > 1
+    /* Top-left of map: Case Switcher (if multiple cases) OR clean district label */
+    const mapLeftHud = cases.length > 1
       ? `<div class="dlv2-cases">${cases.map((cs, si) =>
           `<button type="button" class="dlv2-ctab${st.sc === si ? " on" : ""}" data-a="br:blksc:${pi}:${si}">${_esc(cs.label)}</button>`
         ).join("")}</div>`
-      : "";
+      : `<span class="dlv2-district">${_esc(cObj.label || "Street Grid")}</span>`;
+
+    /* Top-right of map: Glowing orb dot + X left */
+    const mapRightHud = `<div class="dlv2-rem${rem === 0 ? " is-zero" : ""}" data-dlv-rem-wrap>` +
+      `<span class="dlv2-orb" aria-hidden="true"><i></i></span>` +
+      `<span class="dlv2-rem-txt"><b data-dlv-rem>${rem}</b> left</span>` +
+    `</div>`;
 
     const demoBtn = p.demoDrawback
-      ? `<button type="button" class="blk-demo-btn" data-a="br:blkdemo:${pi}">⚡ ${_esc(p.demoDrawback.label || "Watch old loop fail")}</button>`
-      : "";
+      ? `<button type="button" class="blk-demo-btn" data-a="br:blkdemo:${pi}">${_BSVG.bolt}<span>${_esc(p.demoDrawback.label || "Watch old loop fail")}</span></button>`
+      : `<span class="blk-cnt-txt">${totalBlocks} block${totalBlocks === 1 ? "" : "s"}</span>`;
 
     const solHtml = st.showSol && Array.isArray(p.solution)
-      ? `<div class="blk-sol-box"><b>Solution:</b> ${p.solution.map((s, si) => `${si + 1}. ${_esc(s)}`).join(" &nbsp;→&nbsp; ")}</div>`
+      ? `<div class="blk-sol-box"><b>Step-by-step:</b> ${p.solution.map((s, si) => `${si + 1}. ${_esc(s)}`).join(" · ")}</div>`
       : "";
 
-    const msgText = sim ? (idx >= sim.steps.length - 1 ? sim.msg : cur.msg) : (p.hintBanner || "Build your blocks on the right, then press ▶ RUN.");
+    const msgText = sim ? (idx >= sim.steps.length - 1 ? sim.msg : cur.msg) : (p.hintBanner || "Build your algorithm on the right, then press Run.");
     const msgCls = sim && idx >= sim.steps.length - 1 ? (sim.ok ? " ok" : " bad") : "";
 
     return `<div class="card br-beat br-exp br-construct-card${st.done ? " is-solved" : ""}" data-br-beat="${pi}">` +
       `<div class="br-bhd">` +
-        `<span class="br-btag">SECTION ${pi + 1}</span>` +
-        (p.title ? `<b>${_md(p.title)}</b>` : "") +
-        `<span class="blk-cnt-pill">${totalBlocks} block${totalBlocks === 1 ? "" : "s"}</span>` +
-        (st.done ? `<span class="br-done-pill">✓ SOLVED</span>` : "") +
+        (p.title ? `<b class="br-ctitle">${_md(p.title)}</b>` : "") +
+        (st.done ? `<span class="br-done-pill">${_BSVG.check}<span>Solved</span></span>` : "") +
       `</div>` +
       (p.prompt ? `<div class="br-btxt br-c-prompt">${_md(p.prompt)}</div>` : "") +
       `<div class="dlv2-grid">` +
         `<div class="dlv2-col-map">` +
-          `<div class="dlv2-top">` +
-            `<div class="dlv2-pills">` +
-              `<span class="dlv2-pill">📦 BAG <b data-dlv-bag>${cur ? cur.bag : cObj.bag}</b></span>` +
-              `<span class="dlv2-pill${st.done ? " ok" : ""}">🏠 <b data-dlv-done>${cur ? cur.del.length : 0}/${targets.length}</b></span>` +
-              `<span class="dlv2-pill" data-dlv-gate style="display:none"></span>` +
-            `</div>` +
-            casesHtml +
+          `<div class="dlv2-map-card">` +
+            `<div class="dlv2-mbar">${mapLeftHud}${mapRightHud}</div>` +
+            `<div class="dlv2-map-inner">${_dlv2Svg(p, pi, cObj, cur)}</div>` +
           `</div>` +
-          `<div class="dlv2-map-wrap">${_dlv2Svg(p, pi, cObj, cur)}</div>` +
-          `<div class="dlv2-msg${msgCls}" data-dlv-msg>${_md(msgText)}</div>` +
+          `<div class="dlv2-msg${msgCls}" data-dlv-msg><span>${_md(msgText)}</span></div>` +
         `</div>` +
         `<div class="dlv2-col-blk">` +
-          `<div class="blk-hd-row"><span class="blk-sec-lbl">YOUR ALGORITHM</span>${demoBtn}</div>` +
-          `<div class="blk-canvas">${canvasHtml}</div>` +
-          `<div class="blk-bank">${bankHtml}</div>` +
-          `<div class="blk-acts">` +
-            `<button type="button" class="btn" data-a="br:blkrun:${pi}">${st.playing ? "❚❚ PAUSE" : "▶ RUN"}</button>` +
-            `<button type="button" class="blk-sol-btn" data-a="br:blksol:${pi}">${st.showSol ? "HIDE" : "SOLUTION"}</button>` +
-            `<button type="button" class="blk-sol-btn" data-a="br:blkclr:${pi}">CLEAR</button>` +
+          `<div class="blk-panel">` +
+            `<div class="blk-pbar">` +
+              `<span class="blk-sec-lbl">Algorithm</span>` +
+              demoBtn +
+            `</div>` +
+            `<div class="blk-canvas">${canvasHtml}</div>` +
+            `<div class="blk-tray">${bankHtml}</div>` +
+            `<div class="blk-acts">` +
+              `<button type="button" class="btn blk-run-btn" data-a="br:blkrun:${pi}">${st.playing ? _BSVG.pause + "<span>Pause</span>" : _BSVG.play + "<span>Run</span>"}</button>` +
+              `<button type="button" class="blk-sol-btn" data-a="br:blksol:${pi}">${_BSVG.bulb}<span>${st.showSol ? "Hide" : "Solution"}</span></button>` +
+              `<button type="button" class="blk-sol-btn icon-only" data-a="br:blkclr:${pi}" aria-label="Clear blocks" title="Clear">${_BSVG.reset}</button>` +
+            `</div>` +
+            solHtml +
           `</div>` +
-          solHtml +
         `</div>` +
       `</div>` +
     `</div>`;
@@ -1302,7 +1360,7 @@
       _blkStop();
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
       if (bk.kind === "ctrl") {
-        const node = { uid: _newUid(), kind: "ctrl", ctrl: bk.ctrl, times: bk.times, cond: bk.cond, kw: bk.kw, label: bk.label || "", footer: bk.footer || "", children: [] };
+        const node = { uid: _newUid(), kind: "ctrl", ctrl: bk.ctrl, times: bk.times, cond: bk.cond, kw: bk.kw, label: bk.label || "", footerCond: bk.footerCond || "", children: [] };
         st.blocks.push(node);
         st.targetUid = node.uid;
       } else {
@@ -1363,7 +1421,7 @@
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
       st.sc = p.demoDrawback.caseIdx != null ? p.demoDrawback.caseIdx : 1;
       const cloneNode = (b) => b.kind === "ctrl"
-        ? { uid: _newUid(), kind: "ctrl", ctrl: b.ctrl, times: b.times, cond: b.cond, kw: b.kw, label: b.label || "", footer: b.footer || "", children: (b.children || []).map(cloneNode) }
+        ? { uid: _newUid(), kind: "ctrl", ctrl: b.ctrl, times: b.times, cond: b.cond, kw: b.kw, label: b.label || "", footerCond: b.footerCond || "", children: (b.children || []).map(cloneNode) }
         : { uid: _newUid(), kind: "act", id: b.id, kw: b.kw, label: b.label || "" };
       st.blocks = (p.demoDrawback.blocks || []).map(cloneNode);
       st.targetUid = null;
@@ -1378,7 +1436,7 @@
       if (st.playing) {
         _blkStop(); st.playing = false;
         const btn = document.querySelector(`[data-a="br:blkrun:${pi}"]`);
-        if (btn) btn.textContent = "▶ RUN";
+        if (btn) btn.innerHTML = _BSVG.play + "<span>Run</span>";
         return true;
       }
       const sim = _blkSimulate(p, st.blocks, st.sc || 0);
