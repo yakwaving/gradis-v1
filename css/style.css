@@ -10668,3 +10668,306 @@ button.segs-btn {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   v2.6.10 - Home Topbar Clip Fix, 28-Day Grid Clip Fix,
+             Top-Down Minimalist Delivery Map & Brilliant Block Builder
+   ========================================================================== */
+
+/* 1. Home topbar: prevent settings button from clipping off the right edge */
+.top {
+  gap: 8px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.logo {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.top .tr {
+  flex: none;
+  gap: 6px;
+}
+.top .iconb,
+.top .td-sk {
+  min-width: 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+.top .td-sk {
+  width: auto;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+/* 2. Stats 28-Day Consistency Map: strict containment on narrow phones */
+.cm-card {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.cm-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+.cm-grid .cm-cell {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 1 / 1;
+  max-height: 36px;
+}
+.cm-grid .cm-cell::after {
+  display: none;
+}
+
+/* 3. Top-Down Minimalist Delivery Map (.dlv2-*) */
+.dlv2-card {
+  border: 2px solid #d4def5;
+  border-radius: 16px;
+  background: #f7f9ff;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.dlv2-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.dlv2-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dlv2-pill {
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1.5px solid #cfd9f5;
+  font: 800 12px/1 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+.dlv2-pill.ok {
+  background: #cdf1ec;
+  border-color: var(--teal);
+  color: #115e53;
+}
+.dlv2-pill.bad {
+  background: #ffdcd2;
+  border-color: var(--cor);
+  color: #9c3219;
+}
+.dlv2-map-wrap {
+  background: #fff;
+  border: 2px solid #d4def5;
+  border-radius: 14px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+.dlv2-svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto;
+}
+.dlv2-mover {
+  transition: transform 360ms var(--e-out);
+}
+.dlv2-msg {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #fff6d6;
+  border-left: 5px solid var(--y);
+  font: 700 13.5px/1.4 'DM Sans', sans-serif;
+  color: #141d3d;
+  margin-bottom: 10px;
+}
+.dlv2-msg.ok {
+  background: #d9f5f0;
+  border-left-color: var(--teal);
+  color: #115e53;
+}
+.dlv2-msg.bad {
+  background: #ffe3dc;
+  border-left-color: var(--cor);
+  color: #9c3219;
+}
+
+/* 4. Brilliant-Style Separated Parent / Child Block Builder (LIGHT theme, NO dark code box) */
+.blk-sec-lbl {
+  font: 800 11px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--ink2);
+  margin: 10px 0 6px;
+}
+.blk-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #eef3ff;
+  border: 2px dashed #b9c8ee;
+  margin-bottom: 10px;
+}
+.blk-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid #cfd9f5;
+  box-shadow: 0 3px 0 #c9d6f6;
+  font: 700 13.5px/1.25 'DM Sans', sans-serif;
+  color: var(--navy);
+}
+.blk-node.is-parent {
+  border-left: 6px solid var(--blud);
+  background: #f5f8ff;
+  font-weight: 800;
+}
+.blk-node.is-child {
+  margin-left: 24px;
+  border-left: 5px solid var(--teal);
+}
+.blk-node.is-cur {
+  border-color: var(--y);
+  background: #fff9e0;
+  box-shadow: 0 0 0 3px rgba(255, 203, 61, 0.35);
+}
+.blk-node.is-ok {
+  border-color: var(--teal);
+  background: #eefaf7;
+}
+.blk-node.is-bad {
+  border-color: var(--cor);
+  background: #fff3ef;
+}
+.blk-node-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.blk-kw {
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #dbe5ff;
+  color: #2748a3;
+  font: 800 11px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.04em;
+  flex: none;
+}
+.blk-node.is-child .blk-kw {
+  background: #cdf1ec;
+  color: #115e53;
+}
+.blk-rm {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffe6df;
+  color: #9c3219;
+  font: 800 15px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+  flex: none;
+}
+.blk-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.blk-pick {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid #cfd9f5;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--navy);
+  font: 800 12.5px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #c9d6f6;
+}
+.blk-pick.parent {
+  border-color: var(--blud);
+  background: #f0f5ff;
+  color: #2748a3;
+}
+.blk-pick:active {
+  transform: translateY(1px);
+}
+.blk-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.blk-acts .btn {
+  height: 44px;
+  font-size: 13px;
+  padding: 0 16px;
+  flex: 1 1 140px;
+}
+.blk-sol-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #cfd9f5;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink2);
+  font: 800 12px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.blk-sol-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eefaf7;
+  border: 1.5px solid var(--teal);
+  font: 700 13px/1.45 'DM Sans', sans-serif;
+  color: #115e53;
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .dlv2-card,
+:root[data-theme="dark"] .dlv2-map-wrap {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+:root[data-theme="dark"] .dlv2-pill {
+  background: var(--surf);
+  border-color: var(--bdr);
+  color: var(--navy);
+}
+:root[data-theme="dark"] .blk-canvas {
+  background: var(--surf2);
+  border-color: var(--bdr);
+}
+:root[data-theme="dark"] .blk-node,
+:root[data-theme="dark"] .blk-pick,
+:root[data-theme="dark"] .blk-sol-btn {
+  background: var(--surf);
+  border-color: var(--bdr);
+  color: var(--navy);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .blk-node.is-parent {
+  background: #1b284d;
+  border-left-color: var(--blu);
+}
+:root[data-theme="dark"] .blk-node.is-child {
+  border-left-color: var(--teal);
+}

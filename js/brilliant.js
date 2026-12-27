@@ -24,7 +24,7 @@
   const _appS = () => (typeof S !== "undefined" ? S : null);
   const _appCurQ = () => (typeof curQ === "function" ? curQ() : null);
 
-  const BR_KINDS = new Set(["check", "explore", "reveal", "cmem"]);
+  const BR_KINDS = new Set(["check", "explore", "reveal", "cmem", "construct"]);
 
   function isBrilliantPage(q) {
     if (!q || q.type !== "teach" || !Array.isArray(q.parts)) return false;
@@ -55,6 +55,10 @@
       return !br.reveals[pi];
     }
     if (p.kind === "explore" && p.required) {
+      const st = br.explores[pi];
+      return !(st && st.done);
+    }
+    if (p.kind === "construct" && p.required) {
       const st = br.explores[pi];
       return !(st && st.done);
     }
@@ -302,6 +306,217 @@
     return `${scHtml}${hudHtml}<div class="dlv-stage">${_dlvSvg(trace, st)}</div>` +
       `<div class="ac-story dlv-msg">${_esc(cur.msg)}</div>` +
       `${codeHtml}${ctrlHtml}`;
+  }
+
+
+  /* ---------- Brilliant-Style Block Constructor + Top-Down Delivery Map (v2.6.10) ---------- */
+  let _blkTimer = null;
+  function _blkStop() { if (_blkTimer) { clearInterval(_blkTimer); _blkTimer = null; } }
+
+  function _blkInit(p) {
+    return {
+      blocks: [],       /* [{ id, kw, label, parent }] */
+      showSol: false,
+      sim: null,        /* { steps, idx, ok, msg } */
+      playing: false,
+      done: false,
+      tries: 0
+    };
+  }
+
+  function _blkSimulate(p, blocks) {
+    const gridN = Number(p.gridSize) || 4;
+    const depot = p.depot || [0, 0];
+    const targets = Array.isArray(p.targets) ? p.targets : [[2, 0]];
+    const bagInit = Number(p.bag) || targets.length;
+    const maxOps = Number(p.maxOps) || 24;
+    const kind = p.struct || "linear";
+
+    let x = depot[0], y = depot[1], bag = bagInit;
+    const delivered = new Set();
+    const steps = [{ x, y, bag, del: [], line: -1, msg: `Start at Depot (${x},${y}) with ${bag} package${bag === 1 ? "" : "s"}.` }];
+    let ops = 0;
+
+    const move = (dx, dy, line) => {
+      if (ops >= maxOps) return false;
+      x = Math.max(0, Math.min(gridN - 1, x + dx));
+      y = Math.max(0, Math.min(gridN - 1, y + dy));
+      ops++;
+      steps.push({ x, y, bag, del: [...delivered], line, msg: `Moved to (${x},${y}).` });
+      return true;
+    };
+
+    const drop = (line) => {
+      if (ops >= maxOps) return false;
+      const hitIdx = targets.findIndex(([tx, ty]) => tx === x && ty === y);
+      if (bag <= 0) {
+        steps.push({ x, y, bag, del: [...delivered], line, bad: true, msg: `Tried to drop at (${x},${y}), but bag is empty!` });
+        return false;
+      }
+      if (hitIdx < 0) {
+        steps.push({ x, y, bag, del: [...delivered], line, bad: true, msg: `Dropped at (${x},${y}) — no house here!` });
+        return false;
+      }
+      bag--;
+      delivered.add(hitIdx);
+      ops++;
+      steps.push({ x, y, bag, del: [...delivered], line, msg: `Delivered package to House #${hitIdx + 1} at (${x},${y})!` });
+      return true;
+    };
+
+    /* Expand parent blocks with their child blocks */
+    const expanded = [];
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (b.kw === "REPEAT") {
+        const times = Number(b.times) || targets.length;
+        const children = [];
+        while (i + 1 < blocks.length && blocks[i + 1].parent) { i++; children.push({ ...blocks[i], line: i }); }
+        for (let t = 0; t < times; t++) children.forEach(c => expanded.push(c));
+      } else if (b.kw === "WHILE") {
+        const children = [];
+        while (i + 1 < blocks.length && blocks[i + 1].parent) { i++; children.push({ ...blocks[i], line: i }); }
+        let guard = 0;
+        while (bag > 0 && guard++ < 8) {
+          children.forEach(c => expanded.push(c));
+        }
+      } else if (b.kw === "UNTIL") {
+        const children = [];
+        while (i + 1 < blocks.length && blocks[i + 1].parent) { i++; children.push({ ...blocks[i], line: i }); }
+        let guard = 0;
+        do {
+          children.forEach(c => expanded.push(c));
+        } while (delivered.size < targets.length && guard++ < 8);
+      } else {
+        expanded.push({ ...b, line: i });
+      }
+    }
+
+    if (!expanded.length) {
+      return { ok: false, steps, msg: "Add blocks from the bank below to build your algorithm." };
+    }
+
+    let ok = true;
+    for (const c of expanded) {
+      if (c.id === "move_r") ok = move(1, 0, c.line);
+      else if (c.id === "move_d") ok = move(0, 1, c.line);
+      else if (c.id === "drop") ok = drop(c.line);
+      if (!ok) break;
+    }
+
+    const allDone = ok && delivered.size === targets.length;
+    const structureOk = kind === "linear"
+      ? (blocks.filter(b => b.id === "move_r").length === targets.length && blocks.some(b => b.id === "drop"))
+      : blocks.some(b => b.kw === (kind === "repeat" ? "REPEAT" : kind === "while" ? "WHILE" : "UNTIL"));
+
+    const finalOk = allDone && structureOk;
+    const msg = finalOk
+      ? `✓ Algorithm succeeded! All ${targets.length} delivery target${targets.length > 1 ? "s" : ""} reached.`
+      : (allDone && !structureOk
+          ? `Delivered, but use the ${kind.toUpperCase()} parent block so it scales cleanly!`
+          : `Incomplete: delivered ${delivered.size}/${targets.length}. Check block order or tap "Show step-by-step solution".`);
+    return { ok: finalOk, steps, msg };
+  }
+
+  function _dlv2Svg(p, sim, idx) {
+    const n = Number(p.gridSize) || 4;
+    const depot = p.depot || [0, 0];
+    const targets = Array.isArray(p.targets) ? p.targets : [[2, 0]];
+    const cur = (sim && sim.steps[idx]) || { x: depot[0], y: depot[1], del: [] };
+    const delSet = new Set(cur.del || []);
+    const cell = 64, pad = 34;
+    const W = pad * 2 + (n - 1) * cell;
+    const H = pad * 2 + (n - 1) * cell;
+
+    let lines = "";
+    for (let r = 0; r < n; r++) {
+      const y = pad + r * cell;
+      lines += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#cbd4ee" stroke-width="6" stroke-linecap="round"/>`;
+    }
+    for (let c = 0; c < n; c++) {
+      const x = pad + c * cell;
+      lines += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#cbd4ee" stroke-width="6" stroke-linecap="round"/>`;
+    }
+
+    const depotSvg = `<g transform="translate(${pad + depot[0] * cell}, ${pad + depot[1] * cell})">` +
+      `<rect x="-15" y="-15" width="30" height="30" rx="8" fill="#1c2a5e"/>` +
+      `<text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#ffcb3d">D</text>` +
+    `</g>`;
+
+    const housesSvg = targets.map(([tx, ty], ti) => {
+      const done = delSet.has(ti);
+      return `<g transform="translate(${pad + tx * cell}, ${pad + ty * cell})">` +
+        `<circle cx="0" cy="0" r="15" fill="${done ? "#cdf1ec" : "#fff"}" stroke="${done ? "#1d8174" : "#ff7a59"}" stroke-width="3"/>` +
+        `<text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${done ? "#115e53" : "#1c2a5e"}">${done ? "✓" : (ti + 1)}</text>` +
+      `</g>`;
+    }).join("");
+
+    const mx = pad + cur.x * cell, my = pad + cur.y * cell;
+    const moverSvg = `<g class="dlv2-mover" style="transform:translate(${mx}px,${my}px)">` +
+      `<circle cx="0" cy="0" r="11" fill="#ffcb3d" stroke="#1c2a5e" stroke-width="2.5"/>` +
+      `<polygon points="-3,-5 6,0 -3,5" fill="#1c2a5e"/>` +
+    `</g>`;
+
+    return `<svg class="dlv2-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Top-down delivery grid">` +
+      `${lines}${depotSvg}${housesSvg}${moverSvg}` +
+    `</svg>`;
+  }
+
+  function _renderConstruct(p, pi, br) {
+    const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+    const sim = st.sim;
+    const idx = sim ? Math.min(sim.steps.length - 1, st.idx || 0) : 0;
+    const cur = sim ? sim.steps[idx] : null;
+    const targets = Array.isArray(p.targets) ? p.targets : [[2, 0]];
+
+    const canvasHtml = st.blocks.length
+      ? st.blocks.map((b, bi) => {
+          const isCur = cur && cur.line === bi;
+          const cls = `blk-node${b.parent ? " is-child" : " is-parent"}${isCur ? " is-cur" : ""}${st.done ? " is-ok" : (sim && !sim.ok && idx === sim.steps.length - 1 ? " is-bad" : "")}`;
+          return `<div class="${cls}">` +
+            `<div class="blk-node-main"><span class="blk-kw">${_esc(b.kw)}</span><span>${_esc(b.label)}</span></div>` +
+            `<button type="button" class="blk-rm" data-a="br:blkrm:${pi}:${bi}" aria-label="Remove block">×</button>` +
+          `</div>`;
+        }).join("")
+      : `<div class="lb-hint">Tap blocks below to construct your algorithm.</div>`;
+
+    const bankHtml = (p.bank || []).map((bk, bki) =>
+      `<button type="button" class="blk-pick${bk.parent ? " child" : " parent"}" data-a="br:blkadd:${pi}:${bki}">${bk.parent ? "↳ " : ""}${_esc(bk.kw)} ${_esc(bk.label)}</button>`
+    ).join("");
+
+    const solHtml = st.showSol && Array.isArray(p.solution)
+      ? `<div class="blk-sol-box"><b>Step-by-step solution:</b><br>${p.solution.map((s, si) => `${si + 1}. ${_esc(s)}`).join("<br>")}</div>`
+      : "";
+
+    const msgHtml = sim
+      ? `<div class="dlv2-msg ${sim.ok ? "ok" : "bad"}">${_esc(sim.msg)}</div>`
+      : (p.drawback ? `<div class="dlv2-msg">${_md(p.drawback)}</div>` : "");
+
+    return `<div class="card br-beat br-exp" data-br-beat="${pi}">` +
+      `<div class="br-bhd"><span class="br-btag">CONSTRUCT</span>${p.title ? `<b>${_md(p.title)}</b>` : ""}${st.done ? `<span class="br-done-pill">✓ SOLVED</span>` : ""}</div>` +
+      (p.prompt ? `<div class="br-btxt">${_md(p.prompt)}</div>` : "") +
+      `<div class="dlv2-card">` +
+        `<div class="dlv2-top">` +
+          `<div class="dlv2-pills">` +
+            `<span class="dlv2-pill">📦 BAG: <b>${cur ? cur.bag : (p.bag || targets.length)}</b></span>` +
+            `<span class="dlv2-pill${st.done ? " ok" : ""}">🏠 DONE: <b>${cur ? cur.del.length : 0}/${targets.length}</b></span>` +
+          `</div>` +
+          `<span class="dlv2-pill">TOP-DOWN GRID</span>` +
+        `</div>` +
+        `<div class="dlv2-map-wrap">${_dlv2Svg(p, sim, idx)}</div>` +
+        msgHtml +
+        `<div class="blk-sec-lbl">YOUR ALGORITHM BLOCKS</div>` +
+        `<div class="blk-canvas">${canvasHtml}</div>` +
+        `<div class="blk-sec-lbl">BLOCK BANK (TAP TO ADD)</div>` +
+        `<div class="blk-bank">${bankHtml}</div>` +
+        `<div class="blk-acts">` +
+          `<button type="button" class="btn" data-a="br:blkrun:${pi}">${st.playing ? "❚❚ PAUSE" : "▶ RUN ALGORITHM"}</button>` +
+          `<button type="button" class="blk-sol-btn" data-a="br:blksol:${pi}">${st.showSol ? "HIDE SOLUTION" : "SHOW STEP-BY-STEP SOLUTION"}</button>` +
+          `<button type="button" class="blk-sol-btn" data-a="br:blkclr:${pi}">CLEAR</button>` +
+        `</div>` +
+        solHtml +
+      `</div>` +
+    `</div>`;
   }
 
   /* ---------- Explorer Widgets ---------- */
@@ -628,7 +843,8 @@
       const p = q.parts[i];
       const freshCls = i === shown - 1 ? " br-in" : "";
       let inner = "";
-      if (p.kind === "explore") inner = _renderExplore(p, i, br);
+      if (p.kind === "construct") inner = _renderConstruct(p, i, br);
+      else if (p.kind === "explore") inner = _renderExplore(p, i, br);
       else if (p.kind === "check") inner = _renderCheck(p, i, br);
       else if (p.kind === "reveal") inner = _renderReveal(p, i, br);
       else if (p.kind === "cmem") inner = _renderCMemBeat(p, i, br);
@@ -655,7 +871,8 @@
       if (typeof renderQ === "function") renderQ();
       return;
     }
-    if (p.kind === "explore") el.outerHTML = _renderExplore(p, pi, br);
+    if (p.kind === "construct") el.outerHTML = _renderConstruct(p, pi, br);
+    else if (p.kind === "explore") el.outerHTML = _renderExplore(p, pi, br);
     else if (p.kind === "check") el.outerHTML = _renderCheck(p, pi, br);
     else if (p.kind === "reveal") el.outerHTML = _renderReveal(p, pi, br);
     else if (p.kind === "cmem") el.outerHTML = _renderCMemBeat(p, pi, br);
@@ -672,6 +889,70 @@
     const br = _brState(q, R);
     const parts = v.split(":");
     const cmd = parts[0];
+
+
+    if (cmd === "blkadd") {
+      const pi = +parts[1], bki = +parts[2];
+      const p = q.parts[pi];
+      const bk = p && p.bank && p.bank[bki];
+      if (!bk) return true;
+      _blkStop();
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      st.blocks.push({ ...bk });
+      st.sim = null; st.playing = false;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "blkrm") {
+      const pi = +parts[1], bi = +parts[2];
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      _blkStop();
+      st.blocks.splice(bi, 1);
+      st.sim = null; st.playing = false;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "blkclr") {
+      const pi = +parts[1];
+      const p = q.parts[pi];
+      _blkStop();
+      br.explores[pi] = _blkInit(p);
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "blksol") {
+      const pi = +parts[1];
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      st.showSol = !st.showSol;
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "blkrun") {
+      const pi = +parts[1];
+      const p = q.parts[pi];
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      if (st.playing) { _blkStop(); st.playing = false; _repaintBeat(pi, q, R); return true; }
+      const sim = _blkSimulate(p, st.blocks);
+      st.sim = sim;
+      st.idx = 0;
+      st.playing = true;
+      _repaintBeat(pi, q, R);
+      _blkTimer = setInterval(() => {
+        const curS = _appS();
+        if (!curS || curS.scr !== "q" || curS.run !== R) { _blkStop(); st.playing = false; return; }
+        if (st.idx >= sim.steps.length - 1) {
+          _blkStop(); st.playing = false;
+          if (sim.ok) st.done = true;
+          _repaintBeat(pi, q, R);
+          return;
+        }
+        st.idx++;
+        _repaintBeat(pi, q, R);
+      }, 460);
+      return true;
+    }
 
     if (cmd === "chkopt") {
       const pi = +parts[1], oi = +parts[2];
@@ -883,6 +1164,10 @@
     }
     if (p.kind === "cmem") {
       if (!p.code) return "cmem beat needs code";
+      return null;
+    }
+    if (p.kind === "construct") {
+      if (!Array.isArray(p.bank) || !p.bank.length) return "construct beat needs bank";
       return null;
     }
     return null;
