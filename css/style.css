@@ -12693,3 +12693,286 @@ button.segs-btn {
 :root[data-theme="dark"] .lcp-blocks .tk-n, :root[data-theme="dark"] .lcp-blocks .cd-n { color: #ff9d85; }
 :root[data-theme="dark"] .lcp-blocks .tk-s, :root[data-theme="dark"] .lcp-blocks .cd-s { color: #a6e8a0; }
 :root[data-theme="dark"] .lcp-blocks .tk-o, :root[data-theme="dark"] .lcp-blocks .cd-o { color: #93c5fd; }
+
+/* ==========================================================================
+   v2.6.17 - Scrollable Modals & Settings + Clean Phone Rendering for
+             Interactive Lessons, Delivery Blocks, C Pointers & Coding Labs
+   ========================================================================== */
+
+/* 1. Bulletproof Scrollable Modals (Fixes Settings & All Tall Modals on Phone) */
+.modal {
+  position: fixed;
+  inset: 0;
+  padding: calc(14px + var(--sat, 0px)) 14px calc(14px + var(--sab, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.modal .card {
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 28px - var(--sat, 0px) - var(--sab, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 18px 18px 20px;
+}
+
+/* Compact, Scannable Settings Modal (.set-mod) */
+.set-mod {
+  text-align: left;
+}
+.set-hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.set-hd h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.set-sub {
+  margin: 4px 0 0 !important;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.set-x {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  flex: none;
+}
+.set-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.modal .set-list .btn {
+  height: 48px;
+  min-height: 48px;
+  margin-bottom: 0;
+  padding: 0 14px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  border-radius: 13px;
+}
+.modal .set-list .btn.set-danger {
+  color: #b91c1c;
+}
+:root[data-theme="dark"] .modal .set-list .btn.set-danger {
+  color: #fca5a5;
+}
+
+/* 2. Fix Interactive Lesson Top-Clipping Bug (NEVER use justify-content: center on overflow-y: auto!) */
+.body {
+  -webkit-overflow-scrolling: touch;
+}
+.scr.is-br-scr .body.br-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 14px 18px;
+}
+/* Safe vertical centering ONLY on tall desktop screens via margin: auto on flex child */
+#st.wide .scr.is-br-scr .body.br-body {
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+#st.wide .br-lesson.br-single {
+  margin: auto;
+}
+
+/* 3. Clean Phone Rendering for Interactive Lessons, Delivery Blocks, C Pointers & Steppers */
+@media (max-width: 739px) {
+  .scr.is-br-scr .qtop {
+    padding: calc(10px + var(--sat, 0px)) 12px 6px;
+    gap: 8px;
+  }
+  .scr.is-br-scr .qtop .iconb {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+  }
+  .scr.is-br-scr .qtop .tmr {
+    height: 36px;
+    min-width: 74px;
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .scr.is-br-scr .bd-qbar {
+    margin: 0 12px 6px;
+    padding: 4px 10px 4px 5px;
+  }
+  .scr.is-br-scr .body.br-body {
+    display: block;
+    padding: 4px 12px 18px;
+  }
+  .scr.is-br-scr .qfoot {
+    padding: 8px 12px calc(12px + var(--sab, 0px));
+  }
+  .scr.is-br-scr .qfoot .btn {
+    height: 48px;
+    font-size: 15px;
+  }
+  .scr.is-br-scr .qfoot .btn.pv {
+    width: 54px;
+  }
+
+  /* Brilliant Construct Card: crisp single-sheet scrolling (zero nested scroll trap!) */
+  .br-construct-card {
+    padding: 12px !important;
+    border-radius: 16px;
+  }
+  .br-ctitle {
+    font-size: 15px;
+  }
+  .br-c-prompt {
+    font-size: 13px !important;
+    margin-bottom: 10px !important;
+  }
+  .dlv2-grid {
+    gap: 10px;
+  }
+  .dlv2-mbar,
+  .blk-pbar {
+    height: auto;
+    min-height: 38px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .dlv2-map-inner {
+    padding: 6px;
+  }
+  .dlv2-svg {
+    max-width: 214px;
+    max-height: 204px;
+  }
+  .dlv2-msg {
+    margin-top: 6px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+
+  /* Eliminate inner scrollbar trap inside coding panel on phone */
+  .blk-canvas {
+    min-height: 76px;
+    max-height: none;
+    overflow-y: visible;
+    padding: 9px 10px;
+    gap: 5px;
+  }
+  .blk-pill {
+    max-width: 100%;
+    flex-wrap: wrap;
+    padding: 5px 8px 5px 9px;
+    font-size: 12.5px;
+  }
+  .blk-line.is-ind .blk-pill,
+  .blk-line.is-ind .blk-drop-slot {
+    margin-left: 14px;
+  }
+  .blk-rail::before {
+    left: 27px;
+  }
+  .blk-tray {
+    padding: 8px 10px;
+  }
+  .blk-bgrp {
+    min-width: 100%;
+    margin-bottom: -2px;
+  }
+  .blk-pick {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .blk-acts {
+    padding: 8px 10px 10px;
+    flex-wrap: wrap;
+  }
+
+  /* C Memory & Stepper beats on phone */
+  .cm-lcp .blk-canvas.lcp-blocks,
+  .stw-code .blk-canvas.lcp-blocks {
+    max-height: none;
+    overflow-y: visible;
+  }
+  .stw-hd,
+  .cm-ltop {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .stw-hd .ab-tog,
+  .cm-ltop .ab-tog,
+  .br-cm .br-bhd .ab-tog {
+    align-self: flex-start;
+  }
+  .br-bits {
+    gap: 4px;
+  }
+  .br-bit {
+    height: 40px;
+    font-size: 16px;
+    border-radius: 9px;
+  }
+  .br-bar-row {
+    grid-template-columns: 68px minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+}
+
+/* 4. Phone Rendering for All 17 Interactive Labs (<= 900px) */
+@media (max-width: 900px) {
+  .lab2b {
+    padding: 0 12px 20px !important;
+  }
+  .lab2b .lk-paper.is-clean .lcp-blocks {
+    max-height: 360px;
+  }
+  .lab2b .cd-bt {
+    gap: 7px;
+  }
+  .lab2b .cd-bt .lb-add.cd-go,
+  .lab2b .cd-bt .lb-dk {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .lab2b .cd-bt .lb-dk.icon-only {
+    width: 38px;
+    padding: 0;
+  }
+  .lab2b .gpp {
+    margin-top: 4px;
+  }
+  .lcp-blocks .blk-pill {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  .bblk-arg,
+  .lcp-blocks .blk-cond {
+    font-size: 11.5px;
+    word-break: break-word;
+  }
+  .bblk-guide {
+    width: 14px;
+  }
+  .bblk-guide::before {
+    left: 6px;
+  }
+}

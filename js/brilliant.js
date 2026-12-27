@@ -92,7 +92,7 @@
       if (typeof renderQ === "function") renderQ();
       requestAnimationFrame(() => {
         const body = document.querySelector(".body");
-        if (body) body.scrollTo({ top: body.scrollHeight, behavior: (typeof calm === "function" && calm()) ? "auto" : "smooth" });
+        if (body) body.scrollTop = 0;
       });
       return true;
     }
@@ -1343,10 +1343,14 @@
 
 
     if (cmd === "prevstep") {
-      _blkStop();
+      _dlvStop(); _blkStop(); _cmBeatStop();
       if (br.shown > 1) {
         br.shown--;
         if (typeof renderQ === "function") renderQ();
+        requestAnimationFrame(() => {
+          const body = document.querySelector(".body");
+          if (body) body.scrollTop = 0;
+        });
       }
       return true;
     }
@@ -1462,6 +1466,10 @@
       st.playing = true;
       /* Reset SVG cleanly to step 0 once, then animate EVERY step in-place! */
       _repaintBeat(pi, q, R);
+      if (window.innerWidth < 740) {
+        const body = document.querySelector(".body.br-body");
+        if (body) body.scrollTo({ top: 0, behavior: (typeof calm === "function" && calm()) ? "auto" : "smooth" });
+      }
       if (sim.steps.length <= 1) {
         st.playing = false;
         _blkUpdateLive(pi, p, st, R);

@@ -320,7 +320,24 @@ function settingsModal(){
  const offSum = typeof offlineSummary === "function" ? offlineSummary() : null;
  const offTxt = offSum && offSum.totalReal ? ` · ${offSum.readyCount}/${offSum.totalReal} offline` : "";
  const thm=`<div class="thm-box"><div class="lbl">THEME</div><div class="thm-seg" role="group" aria-label="Theme">${[["auto","AUTO"],["light","LIGHT"],["dark","DARK"]].map(([m,lb])=>`<button type="button" class="${tp===m?"on":""}" data-a="theme:${m}" aria-pressed="${tp===m}">${lb}</button>`).join("")}</div></div>`;
- modal(`<h3>Settings</h3><p>Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}${offTxt}</p>${thm}${deferredPrompt?'<button class="btn" data-a="install">INSTALL APP</button>':""}${AC.cfg?'<button class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}<button class="btn w" data-a="offline:open">OFFLINE SUBJECTS (${typeof offlineSummary==="function"?offlineSummary().readyCount+"/"+offlineSummary().totalReal:"MANAGE"})</button><button class="btn w" data-a="goal">EXAM COUNTDOWN: ${typeof loadGoal==="function"&&loadGoal()?esc(loadGoal().name.toUpperCase()):"OFF"}</button><button class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button><button class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button>${typeof ARCHIVED_SUBS!=="undefined"&&ARCHIVED_SUBS.length?`<button class="btn w" data-a="arch">ARCHIVED SUBJECTS (${ARCHIVED_SUBS.length}): ${isShowArchived()?"SHOWN":"HIDDEN"}</button>`:""}<button class="btn w" data-a="backup:open">BACKUP &amp; RESTORE (.JSON)</button><button class="btn w" data-a="clear">CLEAR RESULTS</button><button class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>`);
+ modal(
+  `<div class="set-mod">` +
+    `<div class="set-hd"><div><h3>Settings</h3><p class="set-sub">Gradis ${APP_VERSION} · ${navigator.onLine?"online":"offline"}${HIST.length?" · "+HIST.length+" result"+(HIST.length>1?"s":"")+" saved":""}${offTxt}</p></div><button type="button" class="iconb set-x" data-a="keep" aria-label="Close settings">${icoX}</button></div>` +
+    `${thm}` +
+    `<div class="set-list">` +
+      `${deferredPrompt?'<button type="button" class="btn" data-a="install">INSTALL APP</button>':""}` +
+      `${AC.cfg?'<button type="button" class="btn w" data-a="account">ACCOUNT &amp; SYNC</button>':""}` +
+      `<button type="button" class="btn w" data-a="offline:open">OFFLINE SUBJECTS (${typeof offlineSummary==="function"?offlineSummary().readyCount+"/"+offlineSummary().totalReal:"MANAGE"})</button>` +
+      `<button type="button" class="btn w" data-a="goal">EXAM COUNTDOWN: ${typeof loadGoal==="function"&&loadGoal()?esc(loadGoal().name.toUpperCase()):"OFF"}</button>` +
+      `<button type="button" class="btn w" data-a="sfx">SOUND EFFECTS: ${Sfx.isOn()?"ON":"OFF"}</button>` +
+      `<button type="button" class="btn w" data-a="tw">SUMMARY TYPEWRITER: ${isTypewriterOn()?"ON":"OFF"}</button>` +
+      `${typeof ARCHIVED_SUBS!=="undefined"&&ARCHIVED_SUBS.length?`<button type="button" class="btn w" data-a="arch">ARCHIVED SUBJECTS (${ARCHIVED_SUBS.length}): ${isShowArchived()?"SHOWN":"HIDDEN"}</button>`:""}` +
+      `<button type="button" class="btn w" data-a="backup:open">BACKUP &amp; RESTORE (.JSON)</button>` +
+      `<button type="button" class="btn w set-danger" data-a="clear">CLEAR RESULTS</button>` +
+      `<button type="button" class="btn w" data-a="keep" style="margin-bottom:0">CLOSE</button>` +
+    `</div>` +
+  `</div>`
+ );
 }
 /* ---------- Offline Subject Manager & Backup / Restore Modals (v2.3.3) ---------- */
 let _pendingBackup = null;
