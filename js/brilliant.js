@@ -24,7 +24,7 @@
   const _appS = () => (typeof S !== "undefined" ? S : null);
   const _appCurQ = () => (typeof curQ === "function" ? curQ() : null);
 
-  const BR_KINDS = new Set(["check", "explore", "reveal", "cmem", "construct", "merge"]);
+  const BR_KINDS = new Set(["intro", "check", "explore", "reveal", "cmem", "construct", "merge"]);
 
   function isBrilliantPage(q) {
     if (!q || q.type !== "teach" || !Array.isArray(q.parts)) return false;
@@ -47,6 +47,10 @@
 
   function _isBeatLocked(p, pi, br) {
     if (!p) return false;
+    if (p.kind === "intro") {
+      if (!p.title && !p.goal && !p.body) return "intro beat needs title, goal, or body";
+      return null;
+    }
     if (p.kind === "check") {
       const st = br.checks[pi];
       return !(st && st.ok);
@@ -58,9 +62,11 @@
       const st = br.explores[pi];
       return !(st && st.done);
     }
-    if (p.kind === "construct" && p.required) {
+    if (p.kind === "construct") {
       const st = br.explores[pi];
-      return !(st && st.done);
+      if (p.required && !(st && st.done)) return true;
+      if (p.postQlc && !(st && st.done && st.qlc && st.qlc.ok)) return true;
+      return false;
     }
     if (p.kind === "merge" && p.required) {
       const st = br.explores[pi];
@@ -315,8 +321,12 @@
 
   /* ---------- Brilliant-Style Block Constructor + Top-Down Map (v2.6.12) ---------- */
   let _blkTimer = null;
+  let _blkHoldTimer = null;
   let _blkUid = 1;
-  function _blkStop() { if (_blkTimer) { clearInterval(_blkTimer); _blkTimer = null; } }
+  function _blkStop() {
+    if (_blkTimer) { clearInterval(_blkTimer); _blkTimer = null; }
+    if (_blkHoldTimer) { clearTimeout(_blkHoldTimer); _blkHoldTimer = null; }
+  }
   function _newUid() { return "b" + (_blkUid++); }
 
   /* Crisp inline SVGs (zero emoji stickers) */
@@ -418,15 +428,35 @@
   let _mrgTimers = [];
   function _mrgStop() { _mrgTimers.forEach(t => clearTimeout(t)); _mrgTimers = []; }
 
+  function _blkCloneNodes(list) {
+    return (list || []).map(b => b.kind === "ctrl"
+      ? {
+          uid: _newUid(), kind: "ctrl", ctrl: b.ctrl, times: b.times, cond: b.cond,
+          kw: b.kw, label: b.label || "", footerCond: b.footerCond || "",
+          children: _blkCloneNodes(b.children),
+          elseChildren: Array.isArray(b.elseChildren) ? _blkCloneNodes(b.elseChildren) : (b.ctrl === "if_else" ? [] : undefined)
+        }
+      : { uid: _newUid(), kind: "act", id: b.id, kw: b.kw, label: b.label || "" }
+    );
+  }
+
   function _blkInit(p) {
+    const starter = p && Array.isArray(p.starter) && p.starter.length ? _blkCloneNodes(p.starter) : [];
+    const firstCtrl = starter.find(b => b.kind === "ctrl");
     return {
-      blocks: [],
-      targetUid: null,
+      blocks: starter,
+      targetUid: firstCtrl ? firstCtrl.uid : null,
       targetBranch: "children", /* "children" | "elseChildren" */
       sc: 0,
       showSol: false,
       hideChallengeCard: false,
       sim: null,
+      fullSim: null,
+      caseResults: null,
+      caseStatuses: {},
+      seqRunning: false,
+      seqAllDone: false,
+      qlc: null,
       playing: false,
       done: false,
       prevTrailLen: 0
@@ -734,8 +764,14 @@
 
   function _blkSimulate(p, blocks, scIdx) {
     const cases = _blkCases(p);
-    const activeCase = cases[scIdx] || cases[0];
-    const mainRes = _blkRunCase(p, blocks, activeCase);
+    const safeSc = Math.max(0, Math.min(cases.length - 1, scIdx || 0));
+    const caseRuns = cases.map((cs, ci) => {
+      const r = _blkRunCase(p, blocks, cs);
+      return Object.assign({ idx: ci, label: cs.label || ("Case " + (ci + 1)) }, r);
+    });
+    const mainRes = caseRuns[safeSc] || caseRuns[0];
+    const passedCount = caseRuns.filter(r => r.ok).length;
+    const allCasesOk = passedCount === caseRuns.length;
 
     const req = p.struct || "linear";
     const hasCtrl = (kind) => _blkHasCtrl(blocks, kind);
@@ -755,18 +791,9 @@
       structHint = "Use an if decision block so one single algorithm can react to different street conditions automatically.";
     }
 
-    let failedOther = null;
-    if (mainRes.ok && cases.length > 1) {
-      for (let i = 0; i < cases.length; i++) {
-        if (i === scIdx) continue;
-        const r = _blkRunCase(p, blocks, cases[i]);
-        if (!r.ok) { failedOther = { idx: i, label: cases[i].label, msg: r.msg }; break; }
-      }
-    }
-
     const totalBlocks = _blkCountNodes(blocks);
     const isChallenge = !!p.challenge;
-    const allOk = isChallenge ? (mainRes.ok && !failedOther) : (mainRes.ok && structOk && !failedOther);
+    const allOk = isChallenge ? allCasesOk : (allCasesOk && structOk);
 
     let optPct = 100;
     let optHint = "";
@@ -786,19 +813,35 @@
       }
     }
 
+    const failedCases = caseRuns.filter(r => !r.ok);
     let finalMsg = mainRes.msg;
     if (allOk) {
       if (isChallenge) finalMsg = optHint;
       else if (p.successNote) finalMsg = p.successNote.replace("{blocks}", String(totalBlocks));
-      else if (cases.length > 1) finalMsg = `Passed all ${cases.length} cases in ${totalBlocks} blocks!`;
+      else if (cases.length > 1) finalMsg = `Passed all ${cases.length} scenarios in ${totalBlocks} blocks!`;
       else finalMsg = `Spot on! Completed cleanly in ${totalBlocks} blocks.`;
-    } else if (mainRes.ok && failedOther) {
-      finalMsg = `Passed "${activeCase.label}", but failed on "${failedOther.label}": ${failedOther.msg}`;
-    } else if (mainRes.ok && !structOk) {
+    } else if (allCasesOk && !structOk) {
       finalMsg = structHint;
+    } else if (cases.length > 1) {
+      const firstFail = failedCases[0];
+      finalMsg = `${passedCount} of ${cases.length} scenarios passed. Failed on "${firstFail.label}": ${firstFail.msg}`;
     }
 
-    return { ok: allOk, caseOk: mainRes.ok, steps: mainRes.steps, msg: finalMsg, challenge: isChallenge, optPct, optHint, totalBlocks };
+    return {
+      ok: allOk,
+      allCasesOk,
+      structOk,
+      structHint,
+      caseOk: mainRes.ok,
+      caseRuns,
+      passedCount,
+      steps: mainRes.steps,
+      msg: finalMsg,
+      challenge: isChallenge,
+      optPct,
+      optHint,
+      totalBlocks
+    };
   }
 
   function _dlv2Coords(n, pt) {
@@ -945,7 +988,48 @@
   }
 
   /* Smooth in-place DOM/SVG animation update (ZERO outerHTML flicker) */
-  function _blkUpdateLive(pi, p, st, R) {
+  function _blkFinalizeRun(pi, p, st, R, q) {
+    const card = document.querySelector(`[data-br-beat="${pi}"]`);
+    const fullSim = st.fullSim || st.sim;
+    if (!fullSim) return;
+    st.playing = false;
+    st.seqRunning = false;
+    st.seqAllDone = true;
+
+    if (fullSim.ok) {
+      st.done = true;
+      st.praise = _pickPraise(pi);
+      st.hideChallengeCard = false;
+      if (p.postQlc && !st.qlc) {
+        const opts = Array.isArray(p.postQlc.options) ? p.postQlc.options : [];
+        const isTF = opts.length === 2 && String(opts[0]).trim().toLowerCase() === "true" && String(opts[1]).trim().toLowerCase() === "false";
+        st.qlc = { pick: null, ok: false, tries: 0, order: isTF ? [0, 1] : _chkShuffle(opts.length) };
+      }
+      if (card) {
+        card.classList.add("is-solved");
+        const canvas = card.querySelector(".blk-canvas");
+        const reduced = typeof calm === "function" && calm();
+        if (canvas && !reduced && !(st.qlc && st.qlc.ok)) {
+          const allLines = canvas.querySelectorAll(".blk-line");
+          allLines.forEach((ln, li) => ln.style.setProperty("--fi", String(li)));
+          canvas.classList.add("is-falling");
+          const waitMs = Math.max(820, 680 + allLines.length * 70);
+          setTimeout(() => {
+            const qNow = _appCurQ();
+            if (qNow) _repaintBeat(pi, qNow, R);
+          }, waitMs);
+          return;
+        }
+      }
+    }
+    const qNow = q || _appCurQ();
+    if (qNow) _repaintBeat(pi, qNow, R);
+    const mainBtn = document.getElementById("main");
+    if (mainBtn && qNow) mainBtn.classList.toggle("off", brilliantLocked(qNow, R));
+  }
+
+  function _blkUpdateLive(pi, p, st, R, opts) {
+    opts = opts || {};
     const card = document.querySelector(`[data-br-beat="${pi}"]`);
     const svg = document.getElementById(`dlv2-svg-${pi}`);
     if (!card || !svg || !st.sim) return;
@@ -959,6 +1043,7 @@
     const idx = Math.min(steps.length - 1, st.idx || 0);
     const cur = steps[idx];
     const isEnd = idx >= steps.length - 1;
+    const activeRun = (st.caseResults && st.caseResults[st.sc]) || st.sim;
 
     /* 1. Glide courier & rotate arrow smoothly */
     const mover = svg.querySelector(".dlv2-mover");
@@ -1040,9 +1125,12 @@
       const gateTag = cur.gate
         ? `<span class="dlv2-inline-gate ${cur.gate.ok ? "ok" : "bad"}">${_esc(cur.gate.txt)}</span>`
         : "";
-      const txt = isEnd ? st.sim.msg : cur.msg;
+      const txt = isEnd
+        ? (opts.hasMoreCases ? `${cObj.label}: ${activeRun.msg} — next scenario starting…` : (st.fullSim ? st.fullSim.msg : st.sim.msg))
+        : cur.msg;
+      const isOkEnd = opts.hasMoreCases ? !!activeRun.ok : !!(st.fullSim ? st.fullSim.ok : st.sim.ok);
       msgEl.innerHTML = `${gateTag}<span>${_md(txt)}</span>`;
-      msgEl.className = "dlv2-msg" + (isEnd ? (st.sim.ok ? " ok" : " bad") : (cur.bad ? " bad" : ""));
+      msgEl.className = "dlv2-msg" + (isEnd ? (isOkEnd ? " ok" : " bad") : (cur.bad ? " bad" : ""));
     }
 
     /* 5. Highlight active block / C-bracket line */
@@ -1052,44 +1140,73 @@
       el.classList.toggle("is-cur", refMatch && partMatch && !isEnd);
     });
 
-    /* 6. Final state: Play button, Solved badge, slower full falling blocks, Continue button */
+    /* 6. Update active case tab status badge when this case finishes */
     if (isEnd) {
-      const runBtn = card.querySelector(`[data-a="br:blkrun:${pi}"]`);
-      if (runBtn) runBtn.innerHTML = `${_BSVG.play}<span>Run</span>`;
-      if (st.sim.ok) {
-        st.done = true;
-        st.praise = _pickPraise(pi);
-        st.hideChallengeCard = false;
-        card.classList.add("is-solved");
-        const hd = card.querySelector(".br-bhd");
-        if (hd && !hd.querySelector(".br-done-pill")) {
-          hd.insertAdjacentHTML("beforeend", `<span class="br-done-pill">${_BSVG.check}<span>${st.sim.challenge ? st.sim.optPct + "% Best" : "Solved"}</span></span>`);
-        }
-        const mainBtn = document.getElementById("main");
-        const qObj = _appCurQ();
-        if (mainBtn && qObj) mainBtn.classList.toggle("off", brilliantLocked(qObj, R));
-        const canvas = card.querySelector(".blk-canvas");
-        const reduced = typeof calm === "function" && calm();
-        if (canvas && !reduced) {
-          const allLines = canvas.querySelectorAll(".blk-line");
-          allLines.forEach((ln, li) => {
-            ln.style.setProperty("--fi", String(li));
-          });
-          canvas.classList.add("is-falling");
-          const waitMs = Math.max(920, 740 + allLines.length * 80);
-          setTimeout(() => {
-            const qNow = _appCurQ();
-            if (qNow) _repaintBeat(pi, qNow, R);
-          }, waitMs);
-          return;
-        }
-        if (qObj) _repaintBeat(pi, qObj, R);
+      const casePassed = !!activeRun.ok;
+      st.caseStatuses = st.caseStatuses || {};
+      st.caseStatuses[st.sc] = casePassed ? "ok" : "bad";
+      const tabBtn = card.querySelector(`[data-a="br:blksc:${pi}:${st.sc}"]`);
+      if (tabBtn) {
+        tabBtn.classList.remove("is-running", "is-ok", "is-bad");
+        tabBtn.classList.add(casePassed ? "is-ok" : "is-bad");
+        const stSp = tabBtn.querySelector(".dlv2-cst");
+        if (stSp) stSp.textContent = casePassed ? "✓" : "✗";
+      }
+      if (!opts.hasMoreCases) {
+        _blkFinalizeRun(pi, p, st, R, _appCurQ());
+      }
+    }
+  }
+
+  function _blkPlayCase(pi, p, st, R, q, caseIdx, runSeq) {
+    const cases = _blkCases(p);
+    const fullSim = st.fullSim;
+    if (!fullSim || !fullSim.caseRuns || !fullSim.caseRuns[caseIdx]) return;
+    const cr = fullSim.caseRuns[caseIdx];
+    const hasMore = !!(runSeq && caseIdx + 1 < cases.length);
+
+    st.sc = caseIdx;
+    st.sim = Object.assign({}, fullSim, { steps: cr.steps, caseOk: cr.ok, activeCaseIdx: caseIdx });
+    st.idx = 0;
+    st.prevTrailLen = 0;
+    st.playing = true;
+    st.caseStatuses = st.caseStatuses || {};
+    st.caseStatuses[caseIdx] = "running";
+
+    /* Reset SVG cleanly to step 0 of this scenario once, then animate steps in-place */
+    _repaintBeat(pi, q, R);
+
+    const advanceAfterCase = () => {
+      if (hasMore) {
+        const holdMs = (typeof calm === "function" && calm()) ? 320 : 900;
+        _blkHoldTimer = setTimeout(() => {
+          const curS = _appS();
+          if (!curS || curS.scr !== "q" || curS.run !== R) { _blkStop(); st.playing = false; st.seqRunning = false; return; }
+          _blkPlayCase(pi, p, st, R, q, caseIdx + 1, true);
+        }, holdMs);
+      }
+    };
+
+    if (cr.steps.length <= 1) {
+      _blkUpdateLive(pi, p, st, R, { hasMoreCases: hasMore });
+      advanceAfterCase();
+      return;
+    }
+
+    _blkTimer = setInterval(() => {
+      const curS = _appS();
+      if (!curS || curS.scr !== "q" || curS.run !== R) { _blkStop(); st.playing = false; st.seqRunning = false; return; }
+      st.idx++;
+      if (st.idx >= cr.steps.length - 1) {
+        st.idx = cr.steps.length - 1;
+        clearInterval(_blkTimer);
+        _blkTimer = null;
+        _blkUpdateLive(pi, p, st, R, { hasMoreCases: hasMore });
+        advanceAfterCase();
         return;
       }
-      const mainBtn = document.getElementById("main");
-      const q = _appCurQ();
-      if (mainBtn && q) mainBtn.classList.toggle("off", brilliantLocked(q, R));
-    }
+      _blkUpdateLive(pi, p, st, R, { hasMoreCases: hasMore });
+    }, 430);
   }
 
   function _renderConstruct(p, pi, br) {
@@ -1221,9 +1338,15 @@
       ).join("")}</div>`;
 
     const mapLeftHud = cases.length > 1
-      ? `<div class="dlv2-cases">${cases.map((cs, si) =>
-          `<button type="button" class="dlv2-ctab${st.sc === si ? " on" : ""}" data-a="br:blksc:${pi}:${si}">${_esc(cs.label)}</button>`
-        ).join("")}</div>`
+      ? `<div class="dlv2-cases">${cases.map((cs, si) => {
+          const cst = (st.caseStatuses && st.caseStatuses[si]) || "";
+          const stCls = cst === "running" ? " is-running" : cst === "ok" ? " is-ok" : cst === "bad" ? " is-bad" : "";
+          const stSym = cst === "running" ? "●" : cst === "ok" ? "✓" : cst === "bad" ? "✗" : "";
+          return `<button type="button" class="dlv2-ctab${st.sc === si ? " on" : ""}${stCls}" data-a="br:blksc:${pi}:${si}">` +
+            `<span>${_esc(cs.label)}</span>` +
+            (stSym ? `<i class="dlv2-cst" aria-hidden="true">${stSym}</i>` : "") +
+          `</button>`;
+        }).join("")}</div>`
       : `<span class="dlv2-district">${_esc(cObj.label || "Street Grid")}</span>`;
 
     const mapRightHud = `<div class="dlv2-rem${rem === 0 ? " is-zero" : ""}" data-dlv-rem-wrap>` +
@@ -1240,53 +1363,127 @@
       ? `<div class="blk-sol-box"><b>Step-by-step:</b> ${p.solution.map((s, si) => `${si + 1}. ${_esc(s)}`).join(" · ")}</div>`
       : "";
 
-    const showChalResult = !!(sim && !st.playing && idx >= sim.steps.length - 1 && sim.ok && !st.hideChallengeCard);
-    const optPct = (sim && sim.optPct) || 100;
+    const fullSim = st.fullSim || sim;
+    const runFinished = !!(fullSim && !st.playing && !st.seqRunning && st.seqAllDone);
+    const needQlc = !!(p.postQlc && st.done && !(st.qlc && st.qlc.ok));
+    const showChalResult = !!(runFinished && fullSim.ok && !st.hideChallengeCard);
+    const optPct = (fullSim && fullSim.optPct) || 100;
     const praiseTxt = st.praise || _BR_PRAISE[pi % _BR_PRAISE.length];
-    const chalRightHtml = `<div class="blk-panel blk-chal-panel">` +
-      `<div class="blk-chal-body">` +
-        `<div class="blk-done-stage">` +
-          `${_FIREWORK_SVG}` +
-          `<div class="blk-chal-badge blk-done-pop">${_BSVG.check}<span>DONE</span></div>` +
+
+    let rightPanelHtml = "";
+    if (showChalResult && needQlc) {
+      const qlc = p.postQlc;
+      const qst = st.qlc || (st.qlc = {
+        pick: null, ok: false, tries: 0,
+        order: _chkShuffle((qlc.options || []).length)
+      });
+      const qOpts = Array.isArray(qlc.options) ? qlc.options : [];
+      const qBtns = qst.order.map((origIdx, dispIdx) => {
+        const picked = qst.pick === origIdx;
+        let cls = "";
+        if (qst.ok && origIdx === qlc.correct) cls = " ok";
+        else if (picked && !qst.ok && qst.tries > 0) cls = " bad";
+        else if (picked) cls = " sel";
+        return `<button type="button" class="br-opt blk-qlc-opt${cls}" data-a="br:blkqlc:${pi}:${origIdx}" ${qst.ok ? "disabled" : ""}>` +
+          `<span class="br-ok">${"ABCDEF"[dispIdx] || (dispIdx + 1)}</span><span>${_md(qOpts[origIdx])}</span>` +
+        `</button>`;
+      }).join("");
+      let qFb = "";
+      if (qst.tries > 0 && !qst.ok) {
+        const diag = Array.isArray(qlc.optionFeedback) && qst.pick != null && qlc.optionFeedback[qst.pick]
+          ? qlc.optionFeedback[qst.pick]
+          : (qlc.hint || "Re-check what happened on the map and try again.");
+        qFb = `<div class="br-fb bad"><b>Not quite — here's why:</b> ${_md(diag)}</div>`;
+      }
+      rightPanelHtml = `<div class="blk-panel blk-qlc-panel">` +
+        `<div class="blk-pbar">` +
+          `<span class="blk-sec-lbl blk-qlc-lbl">${_BSVG.check}<span>Code Passed · Quick Check</span></span>` +
+          `<button type="button" class="lcp-tbtn" data-a="br:blkopt:${pi}">View Blocks</button>` +
         `</div>` +
-        `<div class="blk-praise-title">${_esc(praiseTxt)}</div>` +
-        (isChal
-          ? `<div class="blk-chal-bar"><i class="${optPct >= 100 ? "is-opt" : ""}" style="width:${optPct}%"></i></div>` +
-            `<div class="blk-chal-pct"><b>${optPct}% of Best Approach</b></div>`
-          : "") +
-        `<p class="blk-chal-note">${_md(sim ? (isChal ? sim.optHint : sim.msg) : "")}</p>` +
-        `<div class="blk-chal-acts">` +
-          `<button type="button" class="blk-chal-btn opt" data-a="br:blkopt:${pi}">${isChal ? "OPTIMIZE" : "BLOCKS"}</button>` +
-          `<button type="button" class="blk-chal-btn go" data-a="main">CONTINUE</button>` +
+        `<div class="blk-qlc-body">` +
+          `<div class="blk-qlc-q">${_md(qlc.question || "")}</div>` +
+          `<div class="br-opts">${qBtns}</div>` +
+          qFb +
         `</div>` +
-      `</div>` +
-    `</div>`;
+      `</div>`;
+    } else if (showChalResult) {
+      const qlcDoneNote = p.postQlc && st.qlc && st.qlc.ok && Array.isArray(p.postQlc.optionFeedback) && p.postQlc.optionFeedback[p.postQlc.correct]
+        ? p.postQlc.optionFeedback[p.postQlc.correct]
+        : (fullSim ? (isChal ? fullSim.optHint : fullSim.msg) : "");
+      rightPanelHtml = `<div class="blk-panel blk-chal-panel">` +
+        `<div class="blk-chal-body">` +
+          `<div class="blk-done-stage">` +
+            `${_FIREWORK_SVG}` +
+            `<div class="blk-chal-badge blk-done-pop">${_BSVG.check}<span>DONE</span></div>` +
+          `</div>` +
+          `<div class="blk-praise-title">${_esc(praiseTxt)}</div>` +
+          (isChal
+            ? `<div class="blk-chal-bar"><i class="${optPct >= 100 ? "is-opt" : ""}" style="width:${optPct}%"></i></div>` +
+              `<div class="blk-chal-pct"><b>${optPct}% of Best Approach</b></div>`
+            : "") +
+          `<p class="blk-chal-note">${_md(qlcDoneNote)}</p>` +
+          `<div class="blk-chal-acts">` +
+            `<button type="button" class="blk-chal-btn opt" data-a="br:blkopt:${pi}">${isChal ? "OPTIMIZE" : "BLOCKS"}</button>` +
+            `<button type="button" class="blk-chal-btn go" data-a="main">CONTINUE</button>` +
+          `</div>` +
+        `</div>` +
+      `</div>`;
+    } else {
+      rightPanelHtml = `<div class="blk-panel">` +
+        `<div class="blk-pbar">` +
+          `<span class="blk-sec-lbl">${isChal ? "Your Solution" : "Algorithm"}</span>` +
+          demoBtn +
+        `</div>` +
+        `<div class="blk-canvas">${canvasHtml}</div>` +
+        `<div class="blk-tray">${bankHtml}</div>` +
+        `<div class="blk-acts">` +
+          `<button type="button" class="btn blk-run-btn" data-a="br:blkrun:${pi}">${st.playing ? _BSVG.pause + "<span>Pause</span>" : _BSVG.play + (cases.length > 1 && p.runAllCases !== false ? "<span>Run All Cases</span>" : "<span>Run</span>")}</button>` +
+          (!isChal && Array.isArray(p.solution) ? `<button type="button" class="blk-sol-btn" data-a="br:blksol:${pi}">${_BSVG.bulb}<span>${st.showSol ? "Hide" : "Solution"}</span></button>` : "") +
+          `<button type="button" class="blk-sol-btn icon-only" data-a="br:blkclr:${pi}" aria-label="Clear blocks" title="Clear">${_BSVG.reset}</button>` +
+        `</div>` +
+        solHtml +
+      `</div>`;
+    }
 
-    const editorRightHtml = `<div class="blk-panel">` +
-      `<div class="blk-pbar">` +
-        `<span class="blk-sec-lbl">${isChal ? "Your Solution" : "Algorithm"}</span>` +
-        demoBtn +
-      `</div>` +
-      `<div class="blk-canvas">${canvasHtml}</div>` +
-      `<div class="blk-tray">${bankHtml}</div>` +
-      `<div class="blk-acts">` +
-        `<button type="button" class="btn blk-run-btn" data-a="br:blkrun:${pi}">${st.playing ? _BSVG.pause + "<span>Pause</span>" : _BSVG.play + "<span>Run</span>"}</button>` +
-        (!isChal && Array.isArray(p.solution) ? `<button type="button" class="blk-sol-btn" data-a="br:blksol:${pi}">${_BSVG.bulb}<span>${st.showSol ? "Hide" : "Solution"}</span></button>` : "") +
-        `<button type="button" class="blk-sol-btn icon-only" data-a="br:blkclr:${pi}" aria-label="Clear blocks" title="Clear">${_BSVG.reset}</button>` +
-      `</div>` +
-      solHtml +
-    `</div>`;
+    const activeCaseRun = st.caseResults && st.caseResults[st.sc];
+    const msgText = sim
+      ? (idx >= sim.steps.length - 1
+          ? (st.seqAllDone && fullSim ? fullSim.msg : (activeCaseRun ? activeCaseRun.msg : sim.msg))
+          : cur.msg)
+      : (p.hintBanner || (isChal ? "No clues — assemble your solution, then press Run." : (cases.length > 1 ? `Assemble your blocks on the right, then press Run All Cases to test all ${cases.length} scenarios.` : "Assemble your blocks on the right, then press Run.")));
+    const msgCls = sim && idx >= sim.steps.length - 1
+      ? ((st.seqAllDone && fullSim ? fullSim.ok : (activeCaseRun ? activeCaseRun.ok : sim.ok)) ? " ok" : " bad")
+      : (cur && cur.bad ? " bad" : "");
 
-    const msgText = sim ? (idx >= sim.steps.length - 1 ? sim.msg : cur.msg) : (p.hintBanner || (isChal ? "No clues — assemble your solution, then press Run." : "Assemble your blocks on the right, then press Run."));
-    const msgCls = sim && idx >= sim.steps.length - 1 ? (sim.ok ? " ok" : " bad") : (cur && cur.bad ? " bad" : "");
+    const scorecardHtml = cases.length > 1 && st.caseResults && st.seqAllDone
+      ? `<div class="dlv2-scorecard" role="region" aria-label="Scenario results">` +
+          st.caseResults.map(cr =>
+            `<button type="button" class="dlv2-sc-row ${cr.ok ? "ok" : "bad"}${st.sc === cr.idx ? " is-cur" : ""}" data-a="br:blksc:${pi}:${cr.idx}">` +
+              `<i class="dlv2-sc-ic" aria-hidden="true">${cr.ok ? "✓" : "✗"}</i>` +
+              `<span class="dlv2-sc-lbl"><b>${_esc(cr.label)}</b><small>${_esc(cr.ok ? "Passed cleanly" : cr.msg.replace(/\*\*/g, "").slice(0, 95) + (cr.msg.length > 95 ? "…" : ""))}</small></span>` +
+            `</button>`
+          ).join("") +
+        `</div>`
+      : "";
 
-    return `<div class="card br-beat br-exp br-construct-card${st.done ? " is-solved" : ""}" data-br-beat="${pi}">` +
+    const promptHtml = (p.context || p.task)
+      ? `<div class="br-c-split">` +
+          (p.context ? `<div class="br-c-ctx"><span class="br-c-plbl">SITUATION</span><span>${_md(p.context)}</span></div>` : "") +
+          (p.task ? `<div class="br-c-task"><span class="br-c-plbl">YOUR TASK</span><span>${_md(p.task)}</span></div>` : "") +
+        `</div>`
+      : (p.prompt ? `<div class="br-btxt br-c-prompt">${_md(p.prompt)}</div>` : "");
+
+    const solvedDone = !!(st.done && (!p.postQlc || (st.qlc && st.qlc.ok)));
+
+    return `<div class="card br-beat br-exp br-construct-card${solvedDone ? " is-solved" : ""}" data-br-beat="${pi}">` +
       `<div class="br-bhd">` +
         (isChal ? `<span class="br-btag y">FINAL CHALLENGE</span>` : "") +
         (p.title ? `<b class="br-ctitle">${_md(p.title)}</b>` : "") +
-        (st.done ? `<span class="br-done-pill">${_BSVG.check}<span>${isChal && sim ? sim.optPct + "% Best" : "Solved"}</span></span>` : "") +
+        (solvedDone
+          ? `<span class="br-done-pill">${_BSVG.check}<span>${isChal && fullSim ? fullSim.optPct + "% Best" : "Solved"}</span></span>`
+          : (needQlc ? `<span class="br-req-pill">ANSWER QUICK CHECK</span>` : "")) +
       `</div>` +
-      (p.prompt ? `<div class="br-btxt br-c-prompt">${_md(p.prompt)}</div>` : "") +
+      promptHtml +
       `<div class="dlv2-grid">` +
         `<div class="dlv2-col-map">` +
           `<div class="dlv2-map-card">` +
@@ -1294,8 +1491,9 @@
             `<div class="dlv2-map-inner">${_dlv2Svg(p, pi, cObj, cur)}</div>` +
           `</div>` +
           `<div class="dlv2-msg${msgCls}" data-dlv-msg><span>${_md(msgText)}</span></div>` +
+          scorecardHtml +
         `</div>` +
-        `<div class="dlv2-col-blk">${showChalResult ? chalRightHtml : editorRightHtml}</div>` +
+        `<div class="dlv2-col-blk">${rightPanelHtml}</div>` +
       `</div>` +
     `</div>`;
   }
@@ -2159,7 +2357,33 @@
     `</div>`;
   }
 
-  /* ---------- Inline Micro-Check Beat (Randomized Options per Session) ---------- */
+  /* ---------- Concept Briefing Beat (kind: "intro", GPS-1.0 Stage 1) ---------- */
+  function _renderIntro(p, pi) {
+    const badge = p.badge || "NEW CONCEPT";
+    const previewHtml = p.previewCode
+      ? `<div class="br-intro-prev">` +
+          (typeof codePanel === "function"
+            ? codePanel(p.previewCode, { lang: p.previewLang || "pseudo" })
+            : `<pre class="br-intro-pre">${_esc(p.previewCode)}</pre>`) +
+        `</div>`
+      : "";
+
+    return `<div class="card br-beat br-intro" data-br-beat="${pi}">` +
+      `<div class="br-bhd">` +
+        `<span class="br-btag">${_esc(badge)}</span>` +
+        (p.title ? `<b class="br-intro-title">${_md(p.title)}</b>` : "") +
+      `</div>` +
+      `<div class="br-intro-grid">` +
+        (p.goal ? `<div class="br-intro-row is-goal"><span class="br-intro-lbl">WHAT YOU'LL USE</span><div class="br-intro-txt">${_md(p.goal)}</div></div>` : "") +
+        (p.why ? `<div class="br-intro-row is-why"><span class="br-intro-lbl">WHY YOU NEED IT</span><div class="br-intro-txt">${_md(p.why)}</div></div>` : "") +
+        (p.body ? `<div class="br-intro-txt">${_md(p.body)}</div>` : "") +
+      `</div>` +
+      previewHtml +
+      (p.keyIdea ? `<div class="br-intro-key"><span class="br-intro-kic">${_BSVG.bulb}<span>KEY IDEA</span></span><div>${_md(p.keyIdea)}</div></div>` : "") +
+    `</div>`;
+  }
+
+  /* ---------- Inline Micro-Check Beat (Randomized Options + Per-Option Diagnostic Feedback) ---------- */
   function _chkShuffle(len) {
     const arr = Array.from({ length: len }, (_, i) => i);
     for (let i = arr.length - 1; i > 0; i--) {
@@ -2168,6 +2392,15 @@
     }
     return arr;
   }
+
+  const _CHK_ROLE_TAG = {
+    predict: "PREDICT FIRST",
+    trace: "TRACE THE CODE",
+    eipe: "PLAIN ENGLISH",
+    why: "WHY IT WORKS",
+    transfer: "APPLY IT",
+    qlc: "CHECK YOUR CODE"
+  };
 
   function _renderCheck(p, pi, br) {
     const st = br.checks[pi] || (br.checks[pi] = { pick: null, val: "", ok: false, tries: 0, order: null });
@@ -2197,16 +2430,27 @@
       }).join("")}</div>`;
     }
 
+    const optDiag = Array.isArray(p.optionFeedback) && st.pick != null ? p.optionFeedback[st.pick] : "";
     let fbHtml = "";
     if (st.ok) {
-      fbHtml = `<div class="br-fb ok"><b class="br-inline">${_BSVG.check}<span>Spot on!</span></b>${p.explanation ? ` ${_md(p.explanation)}` : ""}</div>`;
+      const rightTxt = optDiag || p.explanation || "";
+      fbHtml = `<div class="br-fb ok"><b class="br-inline">${_BSVG.check}<span>Spot on!</span></b>${rightTxt ? ` ${_md(rightTxt)}` : ""}</div>`;
     } else if (st.tries > 0) {
-      fbHtml = `<div class="br-fb bad"><b>Not quite — try again!</b>${p.hint ? ` ${_md(p.hint)}` : ""}</div>`;
+      const wrongTxt = optDiag || p.hint || "";
+      fbHtml = `<div class="br-fb bad"><b>${optDiag ? "Not quite — here's why:" : "Not quite — try again!"}</b>${wrongTxt ? ` ${_md(wrongTxt)}` : ""}</div>`;
     }
 
+    const roleTag = p.badge || (p.role && _CHK_ROLE_TAG[String(p.role).toLowerCase()]) || "QUICK CHECK";
+    const qBodyHtml = (p.context || p.task)
+      ? `<div class="br-c-split br-chk-split">` +
+          (p.context ? `<div class="br-c-ctx"><span class="br-c-plbl">SITUATION</span><span>${_md(p.context)}</span></div>` : "") +
+          (p.task ? `<div class="br-c-task"><span class="br-c-plbl">QUESTION</span><span>${_md(p.task)}</span></div>` : "") +
+        `</div>`
+      : `<div class="br-btxt">${_md(p.question || "")}</div>`;
+
     return `<div class="card br-beat br-chk${st.ok ? " is-done" : ""}" data-br-beat="${pi}">` +
-      `<div class="br-bhd"><span class="br-btag y">QUICK CHECK</span>${st.ok ? `<span class="br-done-pill">${_BSVG.check}<span>Solved</span></span>` : `<span class="br-req-pill">SOLVE TO CONTINUE</span>`}</div>` +
-      `<div class="br-btxt">${_md(p.question || "")}</div>` +
+      `<div class="br-bhd"><span class="br-btag y">${_esc(roleTag)}</span>${st.ok ? `<span class="br-done-pill">${_BSVG.check}<span>Solved</span></span>` : `<span class="br-req-pill">SOLVE TO CONTINUE</span>`}</div>` +
+      qBodyHtml +
       inputHtml +
       fbHtml +
     `</div>`;
@@ -2299,7 +2543,8 @@
     const curIdx = Math.max(0, Math.min(total - 1, br.shown - 1));
     const p = q.parts[curIdx];
     let inner = "";
-    if (p.kind === "construct") inner = _renderConstruct(p, curIdx, br);
+    if (p.kind === "intro") inner = _renderIntro(p, curIdx);
+    else if (p.kind === "construct") inner = _renderConstruct(p, curIdx, br);
     else if (p.kind === "merge") inner = _renderMerge(p, curIdx, br);
     else if (p.kind === "explore") inner = _renderExplore(p, curIdx, br);
     else if (p.kind === "check") inner = _renderCheck(p, curIdx, br);
@@ -2325,7 +2570,8 @@
       if (typeof renderQ === "function") renderQ();
       return;
     }
-    if (p.kind === "construct") el.outerHTML = _renderConstruct(p, pi, br);
+    if (p.kind === "intro") el.outerHTML = _renderIntro(p, pi);
+    else if (p.kind === "construct") el.outerHTML = _renderConstruct(p, pi, br);
     else if (p.kind === "merge") el.outerHTML = _renderMerge(p, pi, br);
     else if (p.kind === "explore") el.outerHTML = _renderExplore(p, pi, br);
     else if (p.kind === "check") el.outerHTML = _renderCheck(p, pi, br);
@@ -2373,7 +2619,31 @@
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
       _blkStop();
       st.sc = si;
-      st.sim = null; st.playing = false; st.prevTrailLen = 0;
+      st.playing = false;
+      st.seqRunning = false;
+      st.prevTrailLen = 0;
+      if (st.caseResults && st.caseResults[si]) {
+        const cr = st.caseResults[si];
+        st.sim = Object.assign({}, st.fullSim || st.sim, { steps: cr.steps, caseOk: cr.ok, activeCaseIdx: si });
+        st.idx = Math.max(0, cr.steps.length - 1);
+      } else {
+        st.sim = null;
+      }
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "blkqlc") {
+      const pi = +parts[1], oi = +parts[2];
+      const p = q.parts[pi];
+      if (!p || !p.postQlc) return true;
+      const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
+      const qlc = p.postQlc;
+      const qst = st.qlc || (st.qlc = { pick: null, ok: false, tries: 0, order: _chkShuffle((qlc.options || []).length) });
+      if (qst.ok) return true;
+      qst.pick = oi;
+      qst.tries++;
+      qst.ok = oi === qlc.correct;
+      if (typeof Sfx !== "undefined" && typeof Sfx.answer === "function") Sfx.answer(q, { got: qst.ok ? 1 : 0, max: 1 });
       _repaintBeat(pi, q, R);
       return true;
     }
@@ -2411,7 +2681,7 @@
         const node = { uid: _newUid(), kind: "act", id: bk.id, kw: bk.kw, label: bk.label || "" };
         pushInto(node);
       }
-      st.sim = null; st.playing = false; st.prevTrailLen = 0;
+      st.sim = null; st.fullSim = null; st.caseResults = null; st.caseStatuses = {}; st.seqRunning = false; st.seqAllDone = false; st.playing = false; st.prevTrailLen = 0;
       _repaintBeat(pi, q, R);
       return true;
     }
@@ -2425,7 +2695,7 @@
         st.targetUid = null;
         st.targetBranch = "children";
       }
-      st.sim = null; st.playing = false; st.prevTrailLen = 0;
+      st.sim = null; st.fullSim = null; st.caseResults = null; st.caseStatuses = {}; st.seqRunning = false; st.seqAllDone = false; st.playing = false; st.prevTrailLen = 0;
       _repaintBeat(pi, q, R);
       return true;
     }
@@ -2435,7 +2705,7 @@
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
       _blkStop();
       st.blocks = _blkRemoveNode(st.blocks, cUid);
-      st.sim = null; st.playing = false; st.prevTrailLen = 0;
+      st.sim = null; st.fullSim = null; st.caseResults = null; st.caseStatuses = {}; st.seqRunning = false; st.seqAllDone = false; st.playing = false; st.prevTrailLen = 0;
       _repaintBeat(pi, q, R);
       return true;
     }
@@ -2590,7 +2860,7 @@
         : { uid: _newUid(), kind: "act", id: b.id, kw: b.kw, label: b.label || "" };
       st.blocks = (p.demoDrawback.blocks || []).map(cloneNode);
       st.targetUid = null;
-      st.sim = null; st.playing = false; st.prevTrailLen = 0;
+      st.sim = null; st.fullSim = null; st.caseResults = null; st.caseStatuses = {}; st.seqRunning = false; st.seqAllDone = false; st.playing = false; st.prevTrailLen = 0;
       _repaintBeat(pi, q, R);
       return brilliantAction(`blkrun:${pi}`);
     }
@@ -2598,40 +2868,32 @@
       const pi = +parts[1];
       const p = q.parts[pi];
       const st = br.explores[pi] || (br.explores[pi] = _blkInit(p));
-      if (st.playing) {
-        _blkStop(); st.playing = false;
+      const cases = _blkCases(p);
+      const runSeq = cases.length > 1 && p.runAllCases !== false;
+
+      if (st.playing || st.seqRunning) {
+        _blkStop();
+        st.playing = false;
+        st.seqRunning = false;
         const btn = document.querySelector(`[data-a="br:blkrun:${pi}"]`);
-        if (btn) btn.innerHTML = _BSVG.play + "<span>Run</span>";
+        if (btn) btn.innerHTML = _BSVG.play + (runSeq ? "<span>Run All Cases</span>" : "<span>Run</span>");
         return true;
       }
-      const sim = _blkSimulate(p, st.blocks, st.sc || 0);
-      st.sim = sim;
-      st.idx = 0;
-      st.prevTrailLen = 0;
-      st.playing = true;
-      /* Reset SVG cleanly to step 0 once, then animate EVERY step in-place! */
-      _repaintBeat(pi, q, R);
+
+      const startCase = runSeq ? 0 : (st.sc || 0);
+      const fullSim = _blkSimulate(p, st.blocks, startCase);
+      st.fullSim = fullSim;
+      st.caseResults = fullSim.caseRuns;
+      st.caseStatuses = {};
+      cases.forEach((_, ci) => { st.caseStatuses[ci] = "pending"; });
+      st.seqRunning = runSeq;
+      st.seqAllDone = false;
+
       if (window.innerWidth < 740) {
         const body = document.querySelector(".body.br-body");
         if (body) body.scrollTo({ top: 0, behavior: (typeof calm === "function" && calm()) ? "auto" : "smooth" });
       }
-      if (sim.steps.length <= 1) {
-        st.playing = false;
-        _blkUpdateLive(pi, p, st, R);
-        return true;
-      }
-      _blkTimer = setInterval(() => {
-        const curS = _appS();
-        if (!curS || curS.scr !== "q" || curS.run !== R) { _blkStop(); st.playing = false; return; }
-        st.idx++;
-        if (st.idx >= sim.steps.length - 1) {
-          st.idx = sim.steps.length - 1;
-          _blkStop(); st.playing = false;
-          _blkUpdateLive(pi, p, st, R);
-          return;
-        }
-        _blkUpdateLive(pi, p, st, R);
-      }, 430);
+      _blkPlayCase(pi, p, st, R, q, startCase, runSeq);
       return true;
     }
 

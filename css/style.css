@@ -14629,3 +14629,310 @@ button.segs-btn {
   background: #143638 !important;
   border-color: var(--teal) !important;
 }
+
+/* ==========================================================================
+   v2.6.28 - GPS-1.0 Pedagogical Engine UI
+   (Concept Briefing Beat, Context/Task Split, Multi-Case Status Badges &
+    Scorecard, Per-Option Feedback & Post-Build QLC Verification Panel)
+   ========================================================================== */
+
+/* 1. Stage 1 Concept Briefing Beat (.br-intro) */
+.br-intro {
+  padding: 18px 20px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.br-intro-title {
+  font: 800 18px/1.25 'DM Sans', sans-serif !important;
+  color: var(--navy);
+}
+.br-intro-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.br-intro-row {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-left: 4px solid #3b82f6;
+}
+.br-intro-row.is-why {
+  border-left-color: #f59e0b;
+  background: #fffbeb;
+}
+.br-intro-lbl {
+  display: block;
+  font: 800 10px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.1em;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+.br-intro-row.is-why .br-intro-lbl {
+  color: #92400e;
+}
+.br-intro-txt {
+  font: 600 14.5px/1.5 'DM Sans', sans-serif;
+  color: #0f172a;
+}
+.br-intro-prev {
+  margin: 2px 0;
+}
+.br-intro-prev .codebox {
+  margin: 0 !important;
+}
+.br-intro-key {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1.5px solid #a7f3d0;
+  color: #065f46;
+  font: 600 13.5px/1.45 'DM Sans', sans-serif;
+}
+.br-intro-kic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #d1fae5;
+  color: #047857;
+  font: 800 10px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+  flex: none;
+  margin-top: 1px;
+}
+.br-intro-kic .bsvg {
+  width: 12px;
+  height: 12px;
+}
+
+/* 2. Explicit Context / Task Prompt Split */
+.br-c-split {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+.br-c-ctx,
+.br-c-task {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 600 13.5px/1.42 'DM Sans', sans-serif;
+  color: #334155;
+}
+.br-c-task {
+  font-weight: 700;
+  color: #0f172a;
+}
+.br-c-plbl {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #475569;
+  font: 800 9.5px/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.07em;
+}
+.br-c-task .br-c-plbl {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* 3. Live Case Tab Status Pills + Sequential Case-by-Case Scorecard */
+.dlv2-ctab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dlv2-cst {
+  font-style: normal;
+  font: 800 10.5px/1 'DM Sans', sans-serif;
+}
+.dlv2-ctab.is-running {
+  border-color: #eab308;
+  background: #fefce8;
+  color: #854d0e;
+}
+.dlv2-ctab.is-running .dlv2-cst {
+  color: #eab308;
+  animation: dlv2-orb-pulse 0.9s ease-in-out infinite;
+}
+.dlv2-ctab.is-ok {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #15803d;
+}
+.dlv2-ctab.is-ok.on {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+.dlv2-ctab.is-bad {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+.dlv2-ctab.is-bad.on {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.dlv2-scorecard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.dlv2-sc-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 100ms ease;
+}
+.dlv2-sc-row:hover {
+  border-color: #94a3b8;
+}
+.dlv2-sc-row.is-cur {
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+}
+.dlv2-sc-row.ok {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+.dlv2-sc-row.bad {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.dlv2-sc-ic {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-style: normal;
+  font: 800 12px/1 'DM Sans', sans-serif;
+}
+.dlv2-sc-row.ok .dlv2-sc-ic {
+  background: #16a34a;
+  color: #ffffff;
+}
+.dlv2-sc-row.bad .dlv2-sc-ic {
+  background: #dc2626;
+  color: #ffffff;
+}
+.dlv2-sc-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dlv2-sc-lbl b {
+  font: 800 12.5px/1.2 'DM Sans', sans-serif;
+  color: #0f172a;
+}
+.dlv2-sc-lbl small {
+  font: 600 11.5px/1.35 'DM Sans', sans-serif;
+  color: #475569;
+}
+
+/* 4. Post-Build QLC Verification Panel (.blk-qlc-panel) */
+.blk-qlc-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #15803d !important;
+}
+.blk-qlc-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.blk-qlc-q {
+  font: 700 14.5px/1.45 'DM Sans', sans-serif;
+  color: #0f172a;
+}
+.blk-qlc-opt {
+  min-height: 46px !important;
+  padding: 8px 11px !important;
+  font-size: 13.5px !important;
+}
+
+/* 5. Dark Mode Parity for v2.6.28 */
+:root[data-theme="dark"] .br-intro-row {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  border-left-color: var(--blu);
+}
+:root[data-theme="dark"] .br-intro-row.is-why {
+  background: #332a16;
+  border-left-color: var(--y);
+}
+:root[data-theme="dark"] .br-intro-row.is-why .br-intro-lbl {
+  color: var(--y);
+}
+:root[data-theme="dark"] .br-intro-txt,
+:root[data-theme="dark"] .br-c-task,
+:root[data-theme="dark"] .blk-qlc-q,
+:root[data-theme="dark"] .dlv2-sc-lbl b {
+  color: var(--navy);
+}
+:root[data-theme="dark"] .br-c-ctx,
+:root[data-theme="dark"] .dlv2-sc-lbl small {
+  color: var(--ink2);
+}
+:root[data-theme="dark"] .br-c-plbl {
+  background: var(--surf2);
+  color: var(--ink2);
+}
+:root[data-theme="dark"] .br-c-task .br-c-plbl {
+  background: #203161;
+  color: #b4cbff;
+}
+:root[data-theme="dark"] .br-intro-key {
+  background: #143638;
+  border-color: var(--teal);
+  color: #d7faf4;
+}
+:root[data-theme="dark"] .br-intro-kic {
+  background: #1d5a52;
+  color: #8cf0df;
+}
+:root[data-theme="dark"] .dlv2-sc-row.ok {
+  background: #143638;
+  border-color: var(--teal);
+}
+:root[data-theme="dark"] .dlv2-sc-row.bad {
+  background: #3d1f21;
+  border-color: var(--cor);
+}
+:root[data-theme="dark"] .dlv2-ctab.is-ok {
+  background: #143638;
+  border-color: var(--teal);
+  color: #8cf0df;
+}
+:root[data-theme="dark"] .dlv2-ctab.is-bad {
+  background: #3d1f21;
+  border-color: var(--cor);
+  color: #ffb4a2;
+}
+:root[data-theme="dark"] .blk-qlc-lbl {
+  color: #8cf0df !important;
+}
