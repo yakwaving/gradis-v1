@@ -1493,7 +1493,7 @@
     if (!cv || !an) return false;
 
     const W = 400;
-    const H = an.hasTemp ? 242 : 196;
+    const H = an.hasTemp ? 220 : 176;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (cv.width !== W * dpr || cv.height !== H * dpr) {
       cv.width = W * dpr;
@@ -1508,7 +1508,7 @@
 
     /* Step animation physics */
     if (!reduced) {
-      an.phase += dt * 3.1;
+      an.phase += dt * 3.0;
       ["a", "b", "temp"].forEach(k => {
         const sl = an.slots[k];
         sl.level += (sl.target - sl.level) * Math.min(1, dt * 8.5);
@@ -1530,184 +1530,139 @@
       if (an.pour) an.pour.t = 1;
     }
 
+    /* Compact, simplistic Style 2 layout (Soft U-Cups with labels below) */
     const layout = an.hasTemp
       ? {
-          temp: { x: 146, y: 20,  w: 108, h: 86, inset: 14 },
-          a:    { x: 38,  y: 126, w: 124, h: 98, inset: 17 },
-          b:    { x: 238, y: 126, w: 124, h: 98, inset: 17 }
+          temp: { x: 169, y: 18,  w: 62, h: 64 },
+          a:    { x: 76,  y: 112, w: 70, h: 74 },
+          b:    { x: 254, y: 112, w: 70, h: 74 }
         }
       : {
-          a:    { x: 46,  y: 40,  w: 128, h: 120, inset: 18 },
-          b:    { x: 226, y: 40,  w: 128, h: 120, inset: 18 }
+          a:    { x: 96,  y: 44,  w: 74, h: 80 },
+          b:    { x: 230, y: 44,  w: 74, h: 80 }
         };
 
-    const traceCup = (ctx, x, y, w, h, inset) => {
-      const bx = x + inset;
-      const bw = w - inset * 2;
-      const br = 12;
+    /* Style 2: Soft U-Cup contour */
+    const traceUCup = (x, y, w, h) => {
+      const botR = w * 0.34;
+      const tap = w * 0.08;
       ctx.beginPath();
-      ctx.moveTo(x, y + 4);
-      ctx.quadraticCurveTo(x, y, x + 5, y);
-      ctx.lineTo(x + w - 5, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + 4);
-      ctx.lineTo(bx + bw, y + h - br);
-      ctx.quadraticCurveTo(bx + bw, y + h, bx + bw - br, y + h);
-      ctx.lineTo(bx + br, y + h);
-      ctx.quadraticCurveTo(bx, y + h, bx, y + h - br);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.bezierCurveTo(x + w - tap * 0.3, y + h * 0.56, x + w - tap, y + h - botR * 0.3, x + w - botR, y + h);
+      ctx.lineTo(x + botR, y + h);
+      ctx.bezierCurveTo(x + tap, y + h - botR * 0.3, x + tap * 0.3, y + h * 0.56, x, y);
       ctx.closePath();
     };
 
-    const drawCard = (key, isTemp) => {
+    const drawUCup = (key, isTemp) => {
       const box = layout[key];
       const sl = an.slots[key];
       const isLost = !!(an.lost && an.lost.cup === key);
-      const sx = sl.shake > 0 ? Math.sin(sl.shake * 28) * 5 * sl.shake : 0;
-      const x = box.x + sx, y = box.y, w = box.w, h = box.h, inset = box.inset;
+      const sx = sl.shake > 0 ? Math.sin(sl.shake * 28) * 4.5 * sl.shake : 0;
+      const x = box.x + sx, y = box.y, w = box.w, h = box.h;
 
-      /* 1. Gradis 3D Hard Depth Extrusion following the exact tapered cup shape */
-      const depthCol = isLost ? (isDark ? "#7f1d1d" : "#fca5a5") : (isDark ? "#0a0f1f" : "#9db3df");
-      for (let d = 5; d >= 1; d--) {
-        traceCup(ctx, x + d, y + d, w, h, inset);
+      /* 1. Stepped Gradis 3D Depth Extrusion (4px soft contour depth) */
+      const depthCol = isLost
+        ? (isDark ? "#7f1d1d" : "#fca5a5")
+        : (isDark ? "#0a0f1f" : "#a8bce0");
+      for (let d = 4; d >= 1; d--) {
+        traceUCup(x + d, y + d, w, h);
         ctx.fillStyle = depthCol;
         ctx.fill();
       }
 
-      /* 2. Cup Glass Body */
-      traceCup(ctx, x, y, w, h, inset);
+      /* 2. Minimalist U-Cup Body Fill */
+      traceUCup(x, y, w, h);
       ctx.fillStyle = isLost
         ? (isDark ? "#3d1f21" : "#fff5f5")
         : (isTemp && sl.level < 0.02
-            ? (isDark ? "#1a2340" : "#f4f7ff")
+            ? (isDark ? "#1a2340" : "#f8fafc")
             : (isDark ? "#1e294a" : "#ffffff"));
       ctx.fill();
 
-      /* 3. Clipped Animated Liquid Inside Tapered Cup */
+      /* 3. Clipped Flat Liquid Fill + Subtle Top Wave */
       if (sl.level > 0.01 && sl.col) {
         ctx.save();
-        traceCup(ctx, x + 1.5, y + 1.5, w - 3, h - 3, Math.max(4, inset - 1));
+        traceUCup(x + 1.5, y + 1.5, w - 3, h - 2.5);
         ctx.clip();
 
         const fillH = sl.level * (h * 0.78);
         const topY = y + h - fillH;
-        const amp = reduced ? 0 : (1.8 + sl.slosh * 5.2);
+        const amp = reduced ? 0 : (1.2 + sl.slosh * 3.8);
 
-        /* Back depth wave */
         ctx.beginPath();
-        ctx.moveTo(x - 6, y + h + 2);
-        for (let px = 0; px <= w + 12; px += 4) {
-          const wy = topY - 2 + Math.sin((px / w) * Math.PI * 2.2 - an.phase * 1.1 + 1.4) * (amp * 0.8);
-          ctx.lineTo(x - 6 + px, wy);
+        ctx.moveTo(x - 4, y + h + 2);
+        for (let px = 0; px <= w + 8; px += 4) {
+          const wy = topY + Math.sin((px / w) * Math.PI * 2 + an.phase) * amp;
+          ctx.lineTo(x - 4 + px, wy);
         }
-        ctx.lineTo(x + w + 6, y + h + 2);
+        ctx.lineTo(x + w + 4, y + h + 2);
         ctx.closePath();
-        ctx.fillStyle = sl.col.dark;
-        ctx.globalAlpha = 0.34;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-
-        /* Primary liquid body with vertical gradient */
-        ctx.beginPath();
-        ctx.moveTo(x - 6, y + h + 2);
-        for (let px = 0; px <= w + 12; px += 4) {
-          const wy = topY + Math.sin((px / w) * Math.PI * 2.1 + an.phase) * amp;
-          ctx.lineTo(x - 6 + px, wy);
-        }
-        ctx.lineTo(x + w + 6, y + h + 2);
-        ctx.closePath();
-        const grad = ctx.createLinearGradient(0, topY, 0, y + h);
-        grad.addColorStop(0, sl.col.hi);
-        grad.addColorStop(0.22, sl.col.fill);
-        grad.addColorStop(1, sl.col.dark);
-        ctx.fillStyle = grad;
+        ctx.fillStyle = sl.col.fill;
         ctx.fill();
 
-        /* Crisp white meniscus wave highlight */
+        /* Subtle lighter meniscus top edge */
         ctx.beginPath();
-        for (let px = 0; px <= w + 12; px += 4) {
-          const wy = topY + Math.sin((px / w) * Math.PI * 2.1 + an.phase) * amp;
-          if (px === 0) ctx.moveTo(x - 6 + px, wy + 1);
-          else ctx.lineTo(x - 6 + px, wy + 1);
+        for (let px = 0; px <= w + 8; px += 4) {
+          const wy = topY + Math.sin((px / w) * Math.PI * 2 + an.phase) * amp;
+          if (px === 0) ctx.moveTo(x - 4 + px, wy + 1);
+          else ctx.lineTo(x - 4 + px, wy + 1);
         }
-        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.strokeStyle = sl.col.hi;
         ctx.lineWidth = 2;
         ctx.stroke();
-
-        /* Sloped glass reflection streak along left cup wall */
-        ctx.beginPath();
-        ctx.moveTo(x + 11, y + 14);
-        ctx.lineTo(x + 17, y + 14);
-        ctx.lineTo(x + inset + 12, y + h - 10);
-        ctx.lineTo(x + inset + 6, y + h - 10);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(255,255,255,0.22)";
-        ctx.fill();
 
         ctx.restore();
       }
 
-      /* 4. Crisp Cup Outline */
+      /* 4. Crisp 2px Soft U-Cup Border */
       ctx.save();
-      traceCup(ctx, x, y, w, h, inset);
-      if (isTemp && sl.level < 0.02 && !isLost) ctx.setLineDash([6, 4]);
+      traceUCup(x, y, w, h);
+      if (isTemp && sl.level < 0.02 && !isLost) ctx.setLineDash([5, 4]);
       ctx.strokeStyle = isLost ? "#dc2626" : (isDark ? "#6b98ff" : "#1c2a5e");
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2;
       ctx.lineJoin = "round";
       ctx.stroke();
       ctx.restore();
 
-      /* 5. Clean Rounded Cup Rim Lip at Top */
-      _rrect(ctx, x - 4, y - 3, w + 8, 8.5, 4.25);
-      ctx.fillStyle = isLost ? "#fee2e2" : (isDark ? "#283866" : "#eef3ff");
-      ctx.fill();
-      ctx.strokeStyle = isLost ? "#dc2626" : (isDark ? "#6b98ff" : "#1c2a5e");
-      ctx.lineWidth = 2.3;
-      ctx.stroke();
-
-      /* 6. Variable Name Pill Centered Below Rim */
-      const lbl = an.labels[key] || key;
-      ctx.font = "800 10.5px 'DM Sans', system-ui, sans-serif";
-      const tw = ctx.measureText(lbl).width;
-      const pw = tw + 12, ph = 18, px = x + w / 2 - pw / 2, py = y + 11;
-      _rrect(ctx, px, py, pw, ph, 6);
-      ctx.fillStyle = isLost ? "#fee2e2" : (isDark ? "rgba(17,23,42,0.88)" : "rgba(255,255,255,0.94)");
-      ctx.fill();
-      ctx.strokeStyle = isLost ? "#dc2626" : (isDark ? "#3b4b75" : "#cbd5e1");
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-      ctx.fillStyle = isLost ? "#991b1b" : (isDark ? "#eef3ff" : "#1c2a5e");
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(lbl, px + pw / 2, py + ph / 2 + 0.5);
-
-      /* 7. Value Readout Inside Cup Liquid */
+      /* 5. Value Text Centered Inside Cup */
       const hasLiq = sl.level > 0.25 && sl.val;
-      const valTxt = sl.val ? String(sl.val) : "EMPTY";
-      ctx.font = hasLiq ? "800 14.5px 'DM Sans', system-ui, sans-serif" : "800 11.5px 'DM Sans', system-ui, sans-serif";
+      const valTxt = sl.val ? String(sl.val) : "empty";
+      ctx.font = hasLiq ? "800 12.5px 'DM Sans', system-ui, sans-serif" : "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const vy = y + h * 0.67;
+      const vy = y + h * 0.62;
       if (hasLiq) {
-        ctx.fillStyle = "rgba(20, 29, 61, 0.36)";
-        ctx.fillText(valTxt, x + w / 2, vy + 1.5);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+        ctx.fillText(valTxt, x + w / 2, vy + 1);
         ctx.fillStyle = "#ffffff";
         ctx.fillText(valTxt, x + w / 2, vy);
       } else {
         ctx.fillStyle = isDark ? "#7d97d1" : "#94a3b8";
-        ctx.fillText(valTxt, x + w / 2, vy);
+        ctx.fillText(valTxt, x + w / 2, y + h * 0.54);
       }
 
-      /* 8. DATA LOST! Red Pop Pill */
+      /* 6. Clean Monospace Variable Label Below Cup */
+      const lbl = an.labels[key] || key;
+      ctx.font = "700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      ctx.fillStyle = isLost ? "#dc2626" : (isDark ? "#cbd5e1" : "#334155");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(lbl, x + w / 2 + 2, y + h + 9);
+
+      /* 7. DATA LOST! Badge */
       if (isLost) {
-        const bw = 90, bh = 22;
+        const bw = 82, bh = 20;
         const bx = Math.max(6, Math.min(W - bw - 6, x + w / 2 - bw / 2));
         const by = Math.max(3, y - 16);
-        _rrect(ctx, bx, by, bw, bh, 11);
+        _rrect(ctx, bx, by, bw, bh, 10);
         ctx.fillStyle = "#dc2626";
         ctx.fill();
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
-        ctx.font = "800 10.5px 'DM Sans', system-ui, sans-serif";
+        ctx.font = "800 9.5px 'DM Sans', system-ui, sans-serif";
         ctx.fillStyle = "#ffffff";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1715,23 +1670,23 @@
       }
     };
 
-    if (an.hasTemp) drawCard("temp", true);
-    drawCard("a", false);
-    drawCard("b", false);
+    if (an.hasTemp) drawUCup("temp", true);
+    drawUCup("a", false);
+    drawUCup("b", false);
 
-    /* 8. Animated Pouring Liquid Stream Arc */
+    /* 8. Simplistic Animated Pour Arc */
     if (an.pour && layout[an.pour.from] && layout[an.pour.to]) {
       const fb = layout[an.pour.from], tb = layout[an.pour.to];
-      const fx = fb.x + fb.w / 2, fy = fb.y + 4;
-      const tx = tb.x + tb.w / 2, ty = tb.y + 4;
+      const fx = fb.x + fb.w / 2, fy = fb.y - 2;
+      const tx = tb.x + tb.w / 2, ty = tb.y - 2;
       const mx = (fx + tx) / 2;
-      const my = Math.min(fy, ty) - 34;
+      const my = Math.min(fy, ty) - 28;
       const streamCol = an.pour.overwrite ? "#dc2626" : ((an.pour.col && an.pour.col.fill) || "#3b82f6");
       const t = an.pour.t;
 
       ctx.save();
       ctx.beginPath();
-      const segs = 28;
+      const segs = 24;
       const maxS = Math.max(1, Math.round(segs * t));
       for (let i = 0; i <= maxS; i++) {
         const u = i / segs;
@@ -1742,23 +1697,22 @@
         else ctx.lineTo(px, py);
       }
       ctx.strokeStyle = streamCol;
-      ctx.lineWidth = 4.5;
+      ctx.lineWidth = 3.2;
       ctx.lineCap = "round";
-      ctx.setLineDash([8, 5]);
-      ctx.lineDashOffset = -an.phase * 14;
+      ctx.setLineDash([6, 5]);
+      ctx.lineDashOffset = -an.phase * 12;
       ctx.stroke();
 
-      /* Droplet head at current tip */
       const iu = 1 - t;
       const hx = iu * iu * fx + 2 * iu * t * mx + t * t * tx;
       const hy = iu * iu * fy + 2 * iu * t * my + t * t * ty;
       ctx.setLineDash([]);
       ctx.beginPath();
-      ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+      ctx.arc(hx, hy, 4.2, 0, Math.PI * 2);
       ctx.fillStyle = streamCol;
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
     }
@@ -1889,7 +1843,7 @@
       `<div class="dlv2-col-map">` +
         `<div class="dlv2-map-card">` +
           `<div class="dlv2-mbar"><span class="dlv2-district">${hasTemp ? "3 CUPS (WITH TEMP)" : "2 CUPS"}</span><span class="blk-cnt-txt" data-cup-status>${cur.lost ? "Overwritten!" : (st.done ? "Complete" : "Live State")}</span></div>` +
-          `<div class="cup-stage"><canvas class="cup-canvas" id="cup-cv-${pi}" width="400" height="${hasTemp ? 242 : 196}" aria-label="Variable memory cards with liquid"></canvas></div>` +
+          `<div class="cup-stage"><canvas class="cup-canvas" id="cup-cv-${pi}" width="400" height="${hasTemp ? 220 : 176}" aria-label="Variable memory cards with liquid"></canvas></div>` +
           `<div class="cup-mboxes" data-cup-mboxes>${_cupMboxesHtml(p, cur)}</div>` +
         `</div>` +
         `<div class="dlv2-msg${msgCls}" data-cup-msg><span>${_md(msgTxt)}</span></div>` +

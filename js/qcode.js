@@ -50,14 +50,53 @@ function hlLines(text,lang){
 const hl=(t,lang)=>hlLines(t,lang).join("\n");
 /* o.lang: label · o.gap(n): html for a {{n}} gap · o.line(n): {cls, attr} makes line n tappable */
 const _CP_ICO=`<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.2L2 8l3.5 3.8M10.5 4.2L14 8l-3.5 3.8"/></svg>`;
+function _cpFriendlyLang(lang){
+ const raw=String(lang||"").trim();
+ if(!raw)return"Pseudocode";
+ const k=hlKey(raw);
+ if(k==="pseudo"&&/^pseudo(?:code)?|algo(?:rithm)?$/i.test(raw))return"Pseudocode";
+ return raw;
+}
 function codePanel(text,o){o=o||{};
- const lines=hlLines(String(text).replace(/\n$/,""),o.lang);
+ const clean=String(text==null?"":text).replace(/\n$/,"");
+ const rawLines=clean.split("\n");
+ const lbl=esc(_cpFriendlyLang(o.lang));
+ const cnt=`<span class="lcp-meta">${rawLines.length} line${rawLines.length===1?"":"s"}</span>`;
+ const lkLang=hlKey(o.lang);
+ const hlFn=lkLang==="pseudo"&&typeof pseudoHighlight==="function"?pseudoHighlight:(s=>hl(s,o.lang));
+
+ if(typeof lkCodeBlocksHtml==="function"){
+  const prepped=o.gap?clean.replace(/\{\{(\d+)\}\}/g,"gradisgap$1x"):clean;
+  let body=lkCodeBlocksHtml(prepped,{
+   lang:lkLang,
+   clickAttr:o.line?'data-qbl="1"':"",
+   hl:hlFn
+  });
+  if(o.gap){
+   body=body.replace(/gradisgap(\d+)x/g,(_,n)=>o.gap(+n));
+  }
+  if(o.line){
+   let seq=0;
+   body=body.replace(/<div\b([^>]*\bblk-line\b[^>]*)>/g,(full,attrs)=>{
+    const m=/data-l="(\d+)"/.exec(attrs);
+    const ln=m?+m[1]:++seq;
+    const L=o.line(ln);
+    if(!L)return full;
+    const extraCls=("qbl-line "+(L.cls||"")).trim();
+    let nextAttrs=attrs.replace(/\bclass="([^"]*)"/,(_,c)=>`class="${c} ${extraCls}"`);
+    if(L.attr)nextAttrs+=` ${L.attr} role="button" tabindex="0"`;
+    return `<div${nextAttrs}>`;
+   });
+  }
+  const modeCls=(o.line?" is-tappable":"")+(o.gap?" is-gap":"")+(!o.line&&!o.gap?" is-readonly":"");
+  return `<div class="blk-panel lcp-panel codebox codebox-blk${modeCls}"><div class="blk-pbar lcp-bar"><span class="lcp-lbl">${_CP_ICO}<span>${lbl}</span></span>${cnt}</div>${body}</div>`;
+ }
+
+ const lines=hlLines(clean,o.lang);
  const rows=lines.map((ln,i)=>{
   const body=ln.replace(/\{\{(\d+)\}\}/g,(_,n)=>o.gap?o.gap(+n):"{{"+n+"}}")||"&nbsp;";
   const L=o.line?o.line(i+1):null,num=`<i class="ln">${i+1}</i>`,cc=`<span class="cc">${body}</span>`;
   return L&&L.attr?`<button type="button" class="cl sl ${L.cls||""}" ${L.attr}>${num}${cc}</button>`:`<div class="cl ${L&&L.cls||""}">${num}${cc}</div>`}).join("");
- const lbl=esc(o.lang||"Code");
- const cnt=`<span class="lcp-meta">${lines.length} line${lines.length===1?"":"s"}</span>`;
  return `<div class="codebox lcp-panel"><div class="chd lcp-bar"><span class="lcp-lbl">${_CP_ICO}<span>${lbl}</span></span>${cnt}</div><div class="csc"><div class="cp">${rows}</div></div></div>`}
 const FSHAPES={terminator:"Start / End",process:"Process",decision:"Decision",io:"Input / Output"};
 const FDEF={terminator:[34,12],process:[34,13],decision:[40,19],io:[36,13]};

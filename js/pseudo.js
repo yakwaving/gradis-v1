@@ -2087,6 +2087,8 @@
 
   const _PS_PLAY = `<svg class="bsvg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2L12.8 8l-8.3 4.8V3.2z"/></svg>`;
   const _PS_TRACE = `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>`;
+  const _PS_EDIT = `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.4l2.4 2.4-7.6 7.6H3.6v-2.4l7.6-7.6z"/></svg>`;
+  const _PS_BLK = `<svg class="bsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="2.6" width="11.6" height="4" rx="1.4"/><rect x="4.6" y="9.4" width="9.2" height="4" rx="1.4"/></svg>`;
   function _psGutterText(code) {
     const n = Math.max(1, String(code || "").split("\n").length);
     return Array.from({ length: n }, (_, i) => i + 1).join("\n");
@@ -2098,12 +2100,16 @@
     const res = R.ui.psRes || (ch ? _psEvalCache(q, code) : null);
     const watching = !!(R.ui.psWatch && res && res.trace && res.trace.steps && res.trace.steps.length);
     const stepIdx = watching ? Math.max(0, Math.min(res.trace.steps.length - 1, R.ui.psStep || 0)) : 0;
+    const hasLabBlocks = typeof lkCodeBlocksHtml === "function";
+    const showBlocks = hasLabBlocks && (ch || watching || R.ui.psView === "blocks");
+    const curStep = watching ? res.trace.steps[stepIdx] : null;
+    const curLine = curStep ? curStep.l : 0;
 
     const exs = (q.tests || []).slice(0, 3).map(t =>
       `<div class="exx"><code>${_esc(t.label || (q.fn ? `${q.fn}(${(t.args || []).map(_fmtVal).join(", ")})` : "Input: " + (t.input || []).join(", ")))}</code> → <code>${_esc(t.expectedOutput != null ? t.expectedOutput.join(" / ") : _fmtVal(t.expected))}</code></div>`
     ).join("");
 
-    const keypad = ch ? "" : `<div class="blk-tray exb-tray"><div class="sqk">${PS_KEYS.map(k => `<button type="button" class="sqc" data-a="ps:key:${_esc(k)}">${_esc(k)}</button>`).join("")}</div></div>`;
+    const keypad = (ch || showBlocks) ? "" : `<div class="blk-tray exb-tray"><div class="sqk">${PS_KEYS.map(k => `<button type="button" class="sqc" data-a="ps:key:${_esc(k)}">${_esc(k)}</button>`).join("")}</div></div>`;
 
     const resHtml = res
       ? `<div class="exr ${res.allPass ? "ok" : "bad"}">${res.err ? _esc(res.err) : `${res.passed} of ${res.total} test${res.total === 1 ? "" : "s"} passed`}</div>` +
@@ -2111,9 +2117,9 @@
       : "";
 
     let traceHtml = "";
-    if (watching) {
+    if (watching && curStep) {
       const tr = res.trace;
-      const st = tr.steps[stepIdx];
+      const st = curStep;
       const vKeys = Object.keys(st.vars || {});
       const vRow = vKeys.length
         ? vKeys.map(k => `<span class="ps-vchip"><b>${_esc(k)}</b> = ${_esc(_fmtVal(st.vars[k]))}</span>`).join("")
@@ -2150,14 +2156,31 @@
         `</div>`
       : "";
 
+    const toggleBtn = !ch && hasLabBlocks
+      ? `<button type="button" class="lcp-tbtn${showBlocks ? " on" : ""}" data-a="ps:view">${showBlocks ? _PS_EDIT + "<span>Edit</span>" : _PS_BLK + "<span>Blocks</span>"}</button>`
+      : "";
+
+    const bodyHtml = showBlocks
+      ? lkCodeBlocksHtml(code, {
+          lang: "pseudo",
+          curLine,
+          hl: pseudoHighlight,
+          noteFn: watching && curStep ? () => `<div class="cd-note"><code>${_esc(curStep.note)}</code></div>` : null
+        })
+      : `<div class="exz-wrap"><div class="exz-gut" id="ps-gut" aria-hidden="true">${_psGutterText(code)}</div><div class="exz"><pre class="exh" id="psh" aria-hidden="true">${pseudoHighlight(code)}\n</pre><textarea class="exe" id="pse" spellcheck="false" autocomplete="off" autocapitalize="off" ${ch ? "readonly" : ""}>${_esc(code)}</textarea></div></div>`;
+
     const actsBar = `<div class="blk-acts exb-acts">` +
       `<button type="button" class="btn blk-run-btn" data-a="ps:run">${_PS_PLAY}<span>Run Tests</span></button>` +
       `${res && res.trace && res.trace.steps && res.trace.steps.length ? `<button type="button" class="blk-sol-btn" data-a="ps:watch">${_PS_TRACE}<span>${watching ? "Hide Trace" : "Watch Trace"}</span></button>` : ""}` +
     `</div>`;
 
-    return `<div class="codebox lcp-panel exb">` +
-        `<div class="chd lcp-bar"><span class="lcp-lbl">${typeof _CP_ICO !== "undefined" ? _CP_ICO : ""}<span>Pseudocode${q.fn ? " · " + _esc(q.fn) : ""}</span></span><span class="lcp-meta" id="ps-lcnt">${lineCount} line${lineCount === 1 ? "" : "s"}</span></div>` +
-        `<div class="exz-wrap"><div class="exz-gut" id="ps-gut" aria-hidden="true">${_psGutterText(code)}</div><div class="exz"><pre class="exh" id="psh" aria-hidden="true">${pseudoHighlight(code)}\n</pre><textarea class="exe" id="pse" spellcheck="false" autocomplete="off" autocapitalize="off" ${ch ? "readonly" : ""}>${_esc(code)}</textarea></div></div>` +
+    const hdrMeta = curLine
+      ? `<span class="lcp-badge is-live">Line ${curLine}</span>`
+      : `<span class="lcp-meta" id="ps-lcnt">${lineCount} line${lineCount === 1 ? "" : "s"}</span>`;
+
+    return `<div class="blk-panel lcp-panel codebox exb">` +
+        `<div class="blk-pbar lcp-bar"><span class="lcp-lbl">${typeof _CP_ICO !== "undefined" ? _CP_ICO : ""}<span>Pseudocode${q.fn ? " · " + _esc(q.fn) : ""}</span></span><div class="lcp-r">${hdrMeta}${toggleBtn}</div></div>` +
+        bodyHtml +
         keypad +
         actsBar +
       `</div>` +
@@ -2173,6 +2196,13 @@
 
     if (v.startsWith("key:")) {
       pseudoInsertKey(v.slice(4));
+      return true;
+    }
+    if (v === "view") {
+      if (R.ui.psWatch) { R.ui.psWatch = false; R.ui.psView = "edit"; }
+      else R.ui.psView = R.ui.psView === "blocks" ? "edit" : "blocks";
+      if (typeof global.save === "function") global.save();
+      if (typeof global.renderQ === "function") global.renderQ();
       return true;
     }
     if (v === "run") {
@@ -2207,7 +2237,8 @@
   /* Keep syntax overlay synced live while typing in #pse */
   function _psSyncEditor(t) {
     if (!t) return;
-    _psSyncEditor(t);
+    const h = document.getElementById("psh");
+    if (h) h.innerHTML = pseudoHighlight(t.value) + "\n";
     const g = document.getElementById("ps-gut");
     if (g) g.textContent = _psGutterText(t.value);
     const lc = document.getElementById("ps-lcnt");
@@ -2221,22 +2252,7 @@
 
   /* ---------- 8. Non-Destructive Integration Hooks into Gradis ---------- */
   function _installHooks() {
-    if (typeof global.codePanel === "function" && !global.codePanel._psHook) {
-      const origCP = global.codePanel;
-      const wrappedCP = function (code, opts) {
-        if (opts && isPseudoLang(opts.lang) && !opts.gap && !opts.line) {
-          const lines = String(code || "").replace(/\n$/, "").split("\n");
-          const rows = lines.map((ln, idx) =>
-            `<div class="cl"><i class="ln">${idx + 1}</i><span class="cc">${pseudoHighlight(ln)}</span></div>`
-          ).join("");
-          const ico = typeof _CP_ICO !== "undefined" ? _CP_ICO : "";
-          return `<div class="codebox lcp-panel"><div class="chd lcp-bar"><span class="lcp-lbl">${ico}<span>Pseudocode</span></span><span class="lcp-meta">${lines.length} line${lines.length === 1 ? "" : "s"}</span></div><div class="csc"><div class="cp">${rows}</div></div></div>`;
-        }
-        return origCP.apply(this, arguments);
-      };
-      wrappedCP._psHook = true;
-      global.codePanel = wrappedCP;
-    }
+    /* codePanel() in qcode.js natively reuses lkCodeBlocksHtml from Labs */
 
     if (typeof global.qcheck === "function" && !global.qcheck._psHook) {
       const orig = global.qcheck;

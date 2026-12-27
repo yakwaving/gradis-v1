@@ -14508,3 +14508,124 @@ button.segs-btn {
   background: #15403d;
   color: #8cf0df;
 }
+
+/* ==========================================================================
+   v2.6.27c - Universal Lab Visual Code Blocks (.codebox-blk) Everywhere
+              (Quick Checks, Quiz Questions, Bugline/Bugfix & Gap-Fill Blocks)
+   ========================================================================== */
+.codebox-blk {
+  margin: 10px 0 12px;
+  text-align: left;
+}
+.codebox-blk.is-readonly .lcp-blocks .cd-ln.blk-line {
+  cursor: default;
+}
+.codebox-blk.is-readonly .lcp-blocks .blk-line:hover .blk-pill:not(.bblk-end) {
+  border-color: inherit;
+}
+.codebox-blk .blk-canvas.lcp-blocks {
+  max-height: 360px;
+}
+
+/* Interactive bugline / bugfix visual block rows */
+.codebox-blk.is-tappable .lcp-blocks .blk-line.qbl-line {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 2px 8px 2px 0;
+  transition: background 120ms ease;
+}
+.codebox-blk.is-tappable .lcp-blocks .blk-line.qbl-line:hover {
+  background: rgba(59, 130, 246, 0.05);
+}
+.codebox-blk.is-tappable .lcp-blocks .blk-line.qbl-line:hover .blk-pill {
+  border-color: #3b82f6;
+  transform: translateX(2px);
+}
+.codebox-blk .lcp-blocks .blk-line.sel .blk-pill {
+  background: #fefce8 !important;
+  border-color: #eab308 !important;
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25) !important;
+}
+.codebox-blk .lcp-blocks .blk-line.sel .blk-lno {
+  color: #a16207;
+  font-weight: 800;
+}
+.codebox-blk .lcp-blocks .blk-line.ok .blk-pill {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22) !important;
+}
+.codebox-blk .lcp-blocks .blk-line.ok::after {
+  content: "\2713";
+  margin-left: auto;
+  padding-left: 10px;
+  font: 800 15px 'DM Sans', sans-serif;
+  color: #15803d;
+}
+.codebox-blk .lcp-blocks .blk-line.bad .blk-pill {
+  background: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22) !important;
+}
+.codebox-blk .lcp-blocks .blk-line.bad::after {
+  content: "\2717";
+  margin-left: auto;
+  padding-left: 10px;
+  font: 800 15px 'DM Sans', sans-serif;
+  color: #b91c1c;
+}
+.codebox-blk .lcp-blocks .blk-line.miss .blk-pill {
+  background: #ecfdf5 !important;
+  border: 2px dashed #10b981 !important;
+  box-shadow: none !important;
+}
+.codebox-blk .lcp-blocks .blk-line.miss::after {
+  content: "\2190 error";
+  margin-left: auto;
+  padding-left: 10px;
+  font: 800 11.5px 'DM Sans', sans-serif;
+  color: #047857;
+  white-space: nowrap;
+}
+.codebox-blk .lcp-blocks .blk-line.ed .blk-pill::after {
+  content: " \270E";
+  color: #ca8a04;
+  font-weight: 800;
+  margin-left: 4px;
+}
+
+/* Fill-in-the-gap chips (.cg) nested cleanly inside Brilliant visual blocks */
+.codebox-blk .lcp-blocks .cg {
+  min-width: 42px;
+  height: 26px;
+  line-height: 22px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  vertical-align: middle;
+}
+
+/* Dark mode parity for .codebox-blk interactive states */
+:root[data-theme="dark"] .codebox-blk .lcp-blocks .blk-line.sel .blk-pill {
+  background: #3d3416 !important;
+  border-color: var(--y) !important;
+}
+:root[data-theme="dark"] .codebox-blk .lcp-blocks .blk-line.ok .blk-pill {
+  background: #143838 !important;
+  border-color: var(--teal) !important;
+}
+:root[data-theme="dark"] .codebox-blk .lcp-blocks .blk-line.ok::after,
+:root[data-theme="dark"] .codebox-blk .lcp-blocks .blk-line.miss::after {
+  color: #8cf0df;
+}
+:root[data-theme="dark"] .codebox-blk .lcp-blocks .blk-line.bad .blk-pill {
+  background: #3d1f21 !important;
+  border-color: var(--cor) !important;
+}
+:root[data-theme="dark"] .codebox-blk .lcp-blocks .blk-line.bad::after {
+  color: #ffb4a2;
+}
+:root[data-theme="dark"] .codebox-blk .lcp-blocks .blk-line.miss .blk-pill {
+  background: #143638 !important;
+  border-color: var(--teal) !important;
+}
