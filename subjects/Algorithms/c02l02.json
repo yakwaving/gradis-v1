@@ -3,7 +3,7 @@
   "chapter": "Chapter 2",
   "kind": "lesson",
   "difficulty": "easy",
-  "duration": "5 min",
+  "duration": "7 min",
   "tags": [
     "REPEAT",
     "FOR Loop",
@@ -17,10 +17,38 @@
       "title": "Counted Loops (REPEAT & FOR)",
       "parts": [
         {
+          "kind": "intro",
+          "badge": "NEW CONCEPT",
+          "title": "Counted Loops: Exact Repetitions & Running Totals",
+          "goal": "Fold repeating movement patterns into **`repeat N`** blocks and trace **`FOR`** loops that accumulate running totals.",
+          "why": "Whenever you know **ahead of time** how many times a task repeats (4 city corners, 10 items, 100 student scores), a counted loop replaces fragile copy-pasted lines with one clean, scalable structure.",
+          "previewCode": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR",
+          "previewLang": "pseudo",
+          "defineElements": [
+            {
+              "term": "Counted Loop (REPEAT / FOR)",
+              "definition": "A loop that executes its body a known, fixed number of times."
+            },
+            {
+              "term": "Loop Counter (i)",
+              "definition": "A variable that automatically advances on each pass (e.g., `1, 2, 3, 4`)."
+            },
+            {
+              "term": "Accumulator",
+              "definition": "A variable initialized before a loop (like `total ← 0`) that collects a running sum or count across passes."
+            },
+            {
+              "term": "Off-by-One Error",
+              "definition": "A bug where a loop runs 1 time too many or 1 time too few (forgetting inclusive bounds `end - start + 1`)."
+            }
+          ],
+          "keyIdea": "An accumulator like `total ← 0` must ALWAYS be initialized **before** the loop starts — putting it inside wipes out previous passes!"
+        },
+        {
           "kind": "merge",
           "required": true,
-          "title": "1. Spotting the Repeating Pattern",
-          "prompt": "When you know **exact how many times** a pattern repeats — like 4 stops along a street — copying blocks is slow and error-prone. Tap **Merge** to fold 4 identical copies (8 blocks) into one **`repeat 4`** loop!",
+          "title": "Spotting the Repeating Pattern",
+          "prompt": "Delivering to **4 houses** in a row by hand takes 8 copy-pasted blocks. Tap **Merge** to watch all 4 identical copies collapse into one **`repeat 4`** container!",
           "stacks": [
             [
               "MOVE forward",
@@ -45,75 +73,26 @@
             "DELIVER"
           ],
           "button": "FOLD INTO REPEAT 4 ›",
-          "afterNote": "4 repeated pairs collapsed from 8 blocks into 3! Whenever the repeat count is known ahead of time, use a **counted loop** (`REPEAT` / `FOR`)."
+          "afterNote": "4 repeated pairs collapsed from 8 blocks into 3! Now let's fold a 16-step square city patrol into just 5 blocks."
         },
         {
           "kind": "construct",
           "required": true,
           "struct": "repeat",
-          "title": "2. Counted Street Sweep (repeat 3)",
-          "prompt": "Use **`repeat 3`** to deliver a package to all 3 houses along the street in just **3 blocks**.",
-          "gridSize": 4,
-          "depot": [
-            0,
-            0
-          ],
-          "startDir": 0,
-          "targets": [
-            [
-              1,
-              0
-            ],
-            [
-              2,
-              0
-            ],
-            [
-              3,
-              0
-            ]
-          ],
-          "bag": 3,
-          "caseLabel": "3-Stop Street",
-          "hintBanner": "Tap `repeat 3 times`, then tap `MOVE forward` and `DELIVER package` inside it.",
-          "bank": [
+          "goalMode": "deliver",
+          "title": "Patrol a Square City Block (`repeat 4`)",
+          "context": "Four glowing houses sit on the corners of a 2×2 city block at **(2,0)**, **(2,2)**, **(0,2)**, and **(0,0)**. The courier starts at Depot **(0,0)** facing **East** with **4 packages**.",
+          "task": "Every side of the square is identical: drive **2 blocks forward**, **deliver**, and **turn right** to face the next side. Complete the pre-loaded `repeat 4` container to deliver all 4 corners in **5 blocks**.",
+          "starter": [
             {
               "kind": "ctrl",
               "ctrl": "repeat",
-              "times": 3,
+              "times": 4,
               "kw": "repeat",
-              "label": "3 times"
-            },
-            {
-              "kind": "act",
-              "id": "move_f",
-              "kw": "MOVE",
-              "label": "forward"
-            },
-            {
-              "kind": "act",
-              "id": "drop",
-              "kw": "DELIVER",
-              "label": "package"
-            },
-            {
-              "kind": "act",
-              "id": "turn_r",
-              "kw": "TURN",
-              "label": "right"
+              "label": "4 times",
+              "children": []
             }
           ],
-          "solution": [
-            "repeat 3 times → MOVE forward, DELIVER package"
-          ],
-          "successNote": "Clean! The loop body ran exactly 3 times from top to bottom."
-        },
-        {
-          "kind": "construct",
-          "required": true,
-          "struct": "repeat",
-          "title": "3. Patrol a Square City Block (repeat 4)",
-          "prompt": "Deliver to **all 4 corners** of the 2×2 city block! Each side is identical: drive 2 blocks forward, deliver, and turn right. Fold the whole patrol inside **`repeat 4`**!",
           "gridSize": 4,
           "depot": [
             0,
@@ -140,7 +119,7 @@
           ],
           "bag": 4,
           "caseLabel": "City Square",
-          "hintBanner": "Inside `repeat 4 times`, put: MOVE forward, MOVE forward, DELIVER package, TURN right.",
+          "hintBanner": "Inside `repeat 4 times`, place: `MOVE forward`, `MOVE forward`, `DELIVER package`, `TURN right`.",
           "bank": [
             {
               "kind": "ctrl",
@@ -148,103 +127,6 @@
               "times": 4,
               "kw": "repeat",
               "label": "4 times"
-            },
-            {
-              "kind": "act",
-              "id": "move_f",
-              "kw": "MOVE",
-              "label": "forward"
-            },
-            {
-              "kind": "act",
-              "id": "turn_r",
-              "kw": "TURN",
-              "label": "right"
-            },
-            {
-              "kind": "act",
-              "id": "drop",
-              "kw": "DELIVER",
-              "label": "package"
-            }
-          ],
-          "solution": [
-            "repeat 4 times → MOVE forward, MOVE forward, DELIVER package, TURN right"
-          ],
-          "successNote": "5 blocks instead of 16! Turning right at the end of each pass resets the courier cleanly for the next side."
-        },
-        {
-          "kind": "stepper",
-          "stepper": {
-            "title": "4. Counting With a FOR Loop (Running Total)",
-            "badge": "FOR LOOP",
-            "mode": "hood",
-            "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR",
-            "presets": [
-              {
-                "label": "Sum 1 to 4",
-                "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR"
-              },
-              {
-                "label": "Step by 2 (Evens)",
-                "code": "total ← 0\nFOR i ← 2 TO 8 STEP 2 DO\n  total ← total + i\nEND FOR"
-              }
-            ]
-          }
-        },
-        {
-          "kind": "check",
-          "required": true,
-          "question": "In pseudocode, `FOR i ← 1 TO 5 DO` includes **both** `1` and `5`. How many times does the loop body run?",
-          "options": [
-            "5 times (for i = 1, 2, 3, 4, 5)",
-            "4 times (stops before 5)",
-            "6 times (starts at 0)",
-            "1 time only"
-          ],
-          "correct": 0,
-          "hint": "Count the values: 1, 2, 3, 4, 5. The formula for inclusive bounds is `end - start + 1`.",
-          "explanation": "With inclusive `TO` bounds, `1 TO 5` executes for `1, 2, 3, 4, 5` — exactly **5 times** (`5 - 1 + 1`)."
-        },
-        {
-          "kind": "construct",
-          "required": true,
-          "challenge": true,
-          "title": "Staircase Express Delivery",
-          "prompt": "Deliver to **all 3 diagonal houses** climbing down the staircase! Spot the repeating step-and-turn pattern and fold it into **`repeat 3`** for 100%.",
-          "gridSize": 4,
-          "depot": [
-            0,
-            0
-          ],
-          "startDir": 0,
-          "targets": [
-            [
-              1,
-              1
-            ],
-            [
-              2,
-              2
-            ],
-            [
-              3,
-              3
-            ]
-          ],
-          "bag": 3,
-          "caseLabel": "Staircase Grid",
-          "optimalBlocks": 6,
-          "optimalStruct": "repeat",
-          "optimalNote": "100% Optimal! One repeating staircase step inside `repeat 3` (6 blocks) replaced 14 manual blocks!",
-          "optimizeHint": "All 3 diagonal houses delivered! To hit 100%, fold one staircase step (`MOVE`, `TURN right`, `MOVE`, `DELIVER`, `TURN left`) inside `repeat 3` (6 blocks total).",
-          "bank": [
-            {
-              "kind": "ctrl",
-              "ctrl": "repeat",
-              "times": 3,
-              "kw": "repeat",
-              "label": "3 times"
             },
             {
               "kind": "act",
@@ -270,6 +152,207 @@
               "kw": "DELIVER",
               "label": "package"
             }
+          ],
+          "solution": [
+            "repeat 4 times → MOVE forward, MOVE forward, DELIVER package, TURN right"
+          ],
+          "successNote": "5 blocks instead of 16! Turning right at the end of each pass resets the courier cleanly for the next side.",
+          "postQlc": {
+            "question": "Why does `TURN right` belong **inside** `repeat 4` rather than outside it?",
+            "options": [
+              "Because the courier must pivot 90° clockwise at the end of EVERY side to face the next edge of the square",
+              "Because `TURN right` is only allowed inside a `repeat` loop",
+              "Because placing it outside would make the courier turn left instead"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Spot on! Each pass of the loop must leave the courier properly aligned for the start of the next pass (a **loop invariant**).",
+              "Action blocks can go anywhere — putting `TURN right` outside would simply make the courier drive straight off the map on pass 2!",
+              "`TURN right` always rotates clockwise; placing it outside means it only runs once *after* the loop crashes at the eastern edge."
+            ]
+          }
+        },
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "Worked Demo: FOR Loop Accumulator (Running Total)",
+            "badge": "FOR LOOP",
+            "mode": "hood",
+            "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR",
+            "presets": [
+              {
+                "label": "Sum 1 to 4",
+                "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR"
+              },
+              {
+                "label": "Step by 2 (Evens)",
+                "code": "total ← 0\nFOR i ← 2 TO 8 STEP 2 DO\n  total ← total + i\nEND FOR"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "role": "trace",
+          "blockModel": "block-execution",
+          "required": true,
+          "context": "In Gradis pseudocode, `FOR i ← start TO end DO` is **inclusive** of both endpoints:\n\n```pseudo\nFOR i ← 1 TO 5 DO\n  DISPLAY(i)\nEND FOR\n```",
+          "task": "How many times does `DISPLAY(i)` execute?",
+          "question": "How many times does the loop body run for i = 1 TO 5?",
+          "options": [
+            "5 times (for i = 1, 2, 3, 4, 5)",
+            "4 times (stops right before 5)",
+            "6 times (includes 0 through 5)",
+            "1 time (only runs when i equals 5)"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! Count them: `1, 2, 3, 4, 5` — inclusive bounds always give `end - start + 1 = 5 - 1 + 1 = 5` passes.",
+            "Watch out for the classic **off-by-one error**! Unlike Python's `range(1, 5)`, pseudocode `1 TO 5` includes `5`.",
+            "Look at the starting value: `i` starts at `1`, not `0`, so there are 5 values (`1..5`), not 6.",
+            "A `FOR` loop runs once for *every* integer from `1` up to `5`, not just the final value."
+          ],
+          "explanation": "With inclusive `TO` bounds, `start TO end` runs `end - start + 1` times (`5 - 1 + 1 = 5`)."
+        },
+        {
+          "kind": "check",
+          "role": "eipe",
+          "blockModel": "macro-function",
+          "required": true,
+          "context": "Read this 4-line loop carefully:\n\n```pseudo\nsum ← 0\nFOR k ← 2 TO 10 STEP 2 DO\n  sum ← sum + k\nEND FOR\n```",
+          "task": "In plain English, what does this algorithm compute inside `sum`?",
+          "question": "What does this loop compute inside sum?",
+          "options": [
+            "The total sum of all even numbers from 2 to 10 (2 + 4 + 6 + 8 + 10 = 30)",
+            "The count of how many even numbers exist between 2 and 10 (5)",
+            "The product of multiplying 2 by 10 (20)",
+            "Only the last even number 10, because each pass overwrites `sum`"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Nailed it! Starting at `2` with `STEP 2` visits `2, 4, 6, 8, 10`, and `sum ← sum + k` adds each one into the running total (`30`).",
+            "Look closely at line 3: it adds `k` (`sum + k`), not `1` (`sum + 1`). Adding `k` sums the values rather than counting them.",
+            "Line 3 uses `+` (addition across 5 passes), not `*` (multiplication).",
+            "Because line 3 reads `sum + k` before overwriting `sum`, it accumulates previous values instead of throwing them away."
+          ],
+          "explanation": "Distinguishing a **sum accumulator** (`sum ← sum + k`) from a **counter** (`count ← count + 1`) is essential for reading loops."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "goalMode": "deliver",
+          "title": "Staircase Express Delivery",
+          "context": "Three glowing houses sit along a diagonal staircase at **(1,1)**, **(2,2)**, and **(3,3)**. The courier starts at Depot **(0,0)** facing **East** with **3 packages**.",
+          "task": "Spot the single repeating staircase step (move East, turn South, move South, deliver, then turn back East) and fold it inside **`repeat 3`** to hit **100% Optimal** (6 blocks)!",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "startDir": 0,
+          "targets": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "bag": 3,
+          "caseLabel": "Staircase Grid",
+          "optimalBlocks": 6,
+          "optimalStruct": "repeat",
+          "optimalNote": "100% Optimal! One repeating staircase step inside `repeat 3` (6 blocks) replaced 14 manual blocks!",
+          "optimizeHint": "All 3 diagonal houses delivered! To hit 100% (6 blocks), fold one staircase step (`MOVE`, `TURN right`, `MOVE`, `DELIVER`, `TURN left`) inside `repeat 3`.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 4,
+              "kw": "repeat",
+              "label": "4 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "postQlc": {
+            "question": "What goes wrong on **pass 2** of `repeat 3` if you forget `TURN left` at the end of the staircase step?",
+            "options": [
+              "The courier starts pass 2 still facing South instead of East, so it drives off course instead of stepping diagonally to `(2,2)`",
+              "The courier automatically resets to face East at the start of every `repeat` pass",
+              "Pass 2 still delivers to `(2,2)`, and only pass 3 fails"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Exactly right! Resetting the courier's heading to East at the end of each pass keeps every iteration identical.",
+              "A loop never resets direction or state automatically — every pass begins in the exact state left by the previous pass.",
+              "Without `TURN left`, pass 2 immediately drives South to `(1,2)` and then turns West to `(0,2)`, missing `(2,2)` right away."
+            ]
+          }
+        },
+        {
+          "kind": "recap",
+          "title": "Lesson 2 Recap & Learning Objectives",
+          "summary": "Review counted loops and accumulators, then toggle each learning objective to confirm mastery.",
+          "definitions": [
+            {
+              "term": "Counted Loop (REPEAT / FOR)",
+              "definition": "A loop that executes its body a known, fixed number of times."
+            },
+            {
+              "term": "Loop Counter (i)",
+              "definition": "A variable that automatically advances on each pass (e.g., `1, 2, 3, 4`)."
+            },
+            {
+              "term": "Accumulator",
+              "definition": "A variable initialized before a loop (like `total ← 0`) that collects a running sum or count across passes."
+            },
+            {
+              "term": "Off-by-One Error",
+              "definition": "A bug where a loop runs 1 time too many or 1 time too few (forgetting inclusive bounds `end - start + 1`)."
+            }
+          ],
+          "objectives": [
+            "Recognize repeating spatial or numeric patterns and fold them into `REPEAT` / `FOR` loops.",
+            "Calculate exact iteration counts for inclusive bounds (`end - start + 1`).",
+            "Distinguish a sum accumulator (`sum ← sum + k`) from a counter (`count ← count + 1`).",
+            "Maintain consistent loop-end state (such as restoring heading) so every pass works identically."
           ]
         }
       ]

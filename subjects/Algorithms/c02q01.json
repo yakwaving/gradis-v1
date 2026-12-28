@@ -22,7 +22,7 @@
       "id": "alg-c02-q01-1",
       "type": "single",
       "marks": 2,
-      "question": "Trace this **shipping fee** ladder when `order ← 4500`:\n```pseudo\nIF order >= 10000 THEN\n  fee ← 0\nELSE IF order >= 3000 THEN\n  fee ← 500\nELSE\n  fee ← 1500\nEND IF\n```\nWhat value is stored in `fee`?",
+      "question": "Trace this **shipping fee** ladder when `order ← 4500`:\n```pseudo\nIF order >= 10000 THEN\n  fee ← 0\nELSE IF order >= 3000 THEN\n  fee ← 500\nELSE\n  fee ← 1500\nEND IF\n```\nWhat value ends up inside `fee`?",
       "options": [
         "500",
         "0",

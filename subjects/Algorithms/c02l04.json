@@ -3,7 +3,7 @@
   "chapter": "Chapter 2",
   "kind": "lesson",
   "difficulty": "medium",
-  "duration": "5 min",
+  "duration": "7 min",
   "tags": [
     "Nested Control",
     "Filtering",
@@ -17,11 +17,52 @@
       "title": "Combining Loops & Decisions (Smart Algorithms)",
       "parts": [
         {
+          "kind": "intro",
+          "badge": "NEW CONCEPT",
+          "title": "Nested Control: Loops + Decisions Together",
+          "goal": "Nest **`IF`** decisions inside **`REPEAT`** / **`WHILE`** loops (the **Filter Pattern**) and calculate execution counts for **nested loops**.",
+          "why": "Real apps rarely use a loop or an `IF` in isolation. Filtering search results, checking collisions in a game frame, and scanning 2D grids all combine loops and decisions together.",
+          "previewCode": "WHILE road_clear DO\n  MOVE forward\n  IF at_house THEN\n    DELIVER package\n  END IF\nEND WHILE",
+          "previewLang": "pseudo",
+          "defineElements": [
+            {
+              "term": "Nested Control Structure",
+              "definition": "Placing one control structure (such as an `IF` or inner loop) inside the body of another loop."
+            },
+            {
+              "term": "Filter Pattern (Loop + IF)",
+              "definition": "Scanning every item in a sequence and acting only on items that satisfy an `IF` condition."
+            },
+            {
+              "term": "Boundary / Sentinel Stop",
+              "definition": "Halting a `WHILE` loop dynamically the moment it detects a boundary (like a cone or map edge)."
+            },
+            {
+              "term": "Nested Loop (2D Scan)",
+              "definition": "A loop inside a loop whose total inner executions multiply: `outer_passes × inner_passes`."
+            }
+          ],
+          "keyIdea": "Inside a **Filter Loop**, you always **step to the next item first**, then test `IF` before acting. And in **nested loops**, total steps **multiply** (`rows × cols`), not add!"
+        },
+        {
           "kind": "construct",
           "required": true,
           "struct": "if",
-          "title": "1. Decisions Inside a Loop (repeat + if)",
-          "prompt": "Along this 3-block street, **only some houses** ordered a package! Tap **Try blind repeat** to see a package get lost on an empty tile, then nest **`if at house`** inside **`repeat 3`**!",
+          "goalMode": "deliver",
+          "runAllCases": true,
+          "title": "Decisions Inside a Loop (`repeat 3` + `if at house`)",
+          "context": "Along a 3-block top street from Depot **(0,0)** facing **East**, **only some houses** ordered a package: **(1) Houses 1 & 3** lights up **(1,0)** and **(3,0)** (`bag = 2`); **(2) House 2 Only** lights up **(2,0)** (`bag = 1`).",
+          "task": "Complete the pre-loaded `repeat 3` loop by moving forward and nesting **`if at house → DELIVER package`** inside it so no parcel is dropped on an empty tile. Press **Run All Cases**!",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times",
+              "children": []
+            }
+          ],
           "cases": [
             {
               "label": "Houses 1 & 3",
@@ -41,6 +82,7 @@
                   0
                 ]
               ],
+              "goalMode": "deliver",
               "bag": 2
             },
             {
@@ -57,10 +99,11 @@
                   0
                 ]
               ],
+              "goalMode": "deliver",
               "bag": 1
             }
           ],
-          "hintBanner": "Tap `repeat 3`, add `MOVE forward`, then tap `if at house` (it nests inside `repeat`!) and add `DELIVER package` inside it.",
+          "hintBanner": "Inside `repeat 3`, add `MOVE forward`, then tap `if at house` (it nests inside `repeat`!) and add `DELIVER package` inside it.",
           "demoDrawback": {
             "label": "Try blind repeat",
             "caseIdx": 0,
@@ -114,19 +157,42 @@
               "id": "drop",
               "kw": "DELIVER",
               "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
             }
           ],
           "solution": [
             "repeat 3 times → MOVE forward, if at house → DELIVER package"
           ],
-          "successNote": "That's the **Filter Pattern**! Looping across every stop while gating the action with an `if` solves both shifts in 4 blocks."
+          "successNote": "That's the **Filter Pattern**! Looping across every stop while gating `DELIVER` with `if at house` solves both shifts in 4 blocks.",
+          "postQlc": {
+            "question": "In your Filter Loop, what happens on **Houses 1 & 3** if you swap the order and put `if at house` **above** `MOVE forward`?",
+            "options": [
+              "It checks `(0,0)`, `(1,0)`, `(2,0)` and misses house `(3,0)` completely because it moved to `(3,0)` on the final line without checking it",
+              "Both shifts still pass identically because order inside a loop doesn't matter",
+              "The courier drops a package at the Depot `(0,0)` on pass 1"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Sharp trace! Checking before moving inspects `(0,0)`, `(1,0)`, `(2,0)` — leaving `(3,0)` unchecked after pass 3 ends.",
+              "Order inside a loop body matters just as much as outside it! Stepping first then checking inspects `(1,0)`, `(2,0)`, `(3,0)`.",
+              "At `(0,0)`, `at house` is FALSE, so it won't drop at the Depot — instead it leaves `(3,0)` undelivered at the end."
+            ]
+          }
         },
         {
           "kind": "construct",
           "required": true,
           "struct": "while",
-          "title": "2. Driving to a Variable Dead-End (while road clear)",
-          "prompt": "A cone blocks the street at a different spot each day, and the customer lives right in front of it. Use **`while road clear`** to cruise right up to the cone, then deliver!",
+          "goalMode": "deliver",
+          "runAllCases": true,
+          "title": "Driving to a Variable Dead-End (`while road clear`)",
+          "context": "Starting at Depot **(0,1)** facing **East** (`bag = 1`), a roadblock cone sits at a different distance each day, and the customer lives right in front of it: **(1) Short Dead-End** has cone **(2,1)** & house **(1,1)**; **(2) Long Dead-End** has cone **(3,1)** & house **(2,1)**.",
+          "task": "Use **`while road clear`** to cruise right up to the cone without crashing, then deliver **after** the loop stops. Press **Run All Cases**!",
           "cases": [
             {
               "label": "Short Dead-End",
@@ -148,6 +214,7 @@
                   1
                 ]
               ],
+              "goalMode": "deliver",
               "bag": 1
             },
             {
@@ -170,10 +237,11 @@
                   1
                 ]
               ],
+              "goalMode": "deliver",
               "bag": 1
             }
           ],
-          "hintBanner": "Place `MOVE forward` inside `while road clear`, then tap 'Place next block outside container' and add `DELIVER package`.",
+          "hintBanner": "Nest `MOVE forward` inside `while road clear`, then click 'Place next block outside container' and add `DELIVER package`.",
           "bank": [
             {
               "kind": "ctrl",
@@ -193,18 +261,38 @@
               "id": "drop",
               "kw": "DELIVER",
               "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
             }
           ],
           "solution": [
             "while road clear → MOVE forward",
             "(outside) DELIVER package"
           ],
-          "successNote": "Dynamic stopping! The courier checks ahead before every move and halts cleanly before the cone."
+          "successNote": "Dynamic boundary stopping! Checking `road clear` before every step halts the courier cleanly right before the cone.",
+          "postQlc": {
+            "question": "Why does `while road clear → MOVE forward` stop right **before** the cone instead of crashing into it?",
+            "options": [
+              "Because `road clear` inspects the tile directly AHEAD before each step, so when the cone is 1 step away it exits immediately",
+              "Because `while` loops automatically undo the last step after a crash",
+              "Because the courier stops after moving 2 blocks maximum"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Spot on! Look-ahead pre-testing lets the courier halt safely right at the boundary without ever colliding.",
+              "A `while` loop never undoes a crash — it prevents the crash by checking the condition *before* running `MOVE forward`.",
+              "`while road clear` has no hard-coded distance limit; it stops at 1 block on Short Dead-End and 2 blocks on Long Dead-End."
+            ]
+          }
         },
         {
           "kind": "stepper",
           "stepper": {
-            "title": "3. Filtering Numbers in Code (FOR + IF)",
+            "title": "Worked Demo: Filtering Numbers in Code (FOR + IF)",
             "badge": "LOOP + IF",
             "mode": "hood",
             "code": "evens ← 0\nFOR i ← 1 TO 6 DO\n  IF i MOD 2 == 0 THEN\n    evens ← evens + 1\n  END IF\nEND FOR",
@@ -222,32 +310,59 @@
         },
         {
           "kind": "check",
+          "role": "trace",
+          "blockModel": "relational-execution",
           "required": true,
-          "question": "Suppose an outer loop runs **3 times**, and inside it an inner loop runs **4 times**:\n```pseudo\nFOR row ← 1 TO 3 DO\n  FOR col ← 1 TO 4 DO\n    count ← count + 1\n  END FOR\nEND FOR\n```\nHow many total times does `count ← count + 1` execute?",
+          "context": "An outer loop runs **3 times**, and inside it an inner loop runs **4 times**:\n\n```pseudo\ncount ← 0\nFOR row ← 1 TO 3 DO\n  FOR col ← 1 TO 4 DO\n    count ← count + 1\n  END FOR\nEND FOR\n```",
+          "task": "What is the final value of `count` when both loops finish?",
+          "question": "How many total times does count ← count + 1 execute?",
           "options": [
-            "12 times (3 × 4)",
-            "7 times (3 + 4)",
-            "4 times (only the inner loop)",
-            "3 times (only the outer loop)"
+            "12 (3 × 4 — the inner loop runs all 4 passes for EACH of the 3 rows)",
+            "7 (3 + 4 — the outer passes plus the inner passes)",
+            "4 (only the inner loop updates `count`)",
+            "3 (only the outer loop controls how many times `count` changes)"
           ],
           "correct": 0,
-          "hint": "For EVERY single pass of `row`, the entire `col` loop runs 4 full times.",
-          "explanation": "Nested loops **multiply**: 3 rows × 4 columns = **12** total executions — the exact same structure used to scan 2D grids and images!"
+          "optionFeedback": [
+            "Exactly right! Nested loops **multiply**: 3 rows × 4 columns = **12** cells — the same structure used to scan 2D game maps and images.",
+            "Adding (`3 + 4 = 7`) only applies to two **consecutive** loops placed one after another — when one is *inside* the other, they multiply!",
+            "The inner loop runs 4 times during `row = 1`, 4 more times during `row = 2`, and 4 more times during `row = 3` (`12` total).",
+            "Each single pass of the outer loop triggers a complete 4-pass inner loop."
+          ],
+          "explanation": "Nested loops multiply: `outer_passes × inner_passes = 3 × 4 = 12`."
         },
         {
-          "kind": "reveal",
+          "kind": "check",
+          "role": "eipe",
+          "blockModel": "macro-function",
           "required": true,
-          "title": "5. Real-World IT Bridge: Game Loops & Search Filters",
-          "prompt": "Where do real apps combine a loop with an `IF` gate every single second?",
-          "button": "REVEAL REAL-WORLD EXAMPLES ›",
-          "body": "1. **2D Games:** Every frame runs `WHILE gameRunning DO`, checking `IF playerHitsTrap THEN reset()` inside.\n2. **E-Commerce Filters:** Filtering products runs `FOR EACH item IN catalog DO` with `IF item.price <= budget THEN show(item)`.\n3. **Data Validation:** Scanning sensor logs for danger alerts uses the exact same loop + decision pattern."
+          "context": "Read this e-commerce algorithm:\n\n```pseudo\nmatches ← 0\nFOR EACH item IN catalog DO\n  IF item.price <= budget THEN\n    DISPLAY(item.name)\n    matches ← matches + 1\n  END IF\nEND FOR\n```",
+          "task": "In plain English, what is the overall **job** of this algorithm?",
+          "question": "What overall job does this algorithm perform?",
+          "options": [
+            "Scans the catalog, displays every product within the customer's budget, and counts how many matched",
+            "Sorts the entire catalog from cheapest to most expensive",
+            "Stops immediately after displaying the very first affordable product",
+            "Lowers every product's price so it fits inside `budget`"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! That's the real-world **Filter + Count** pattern powering every search bar and shopping filter.",
+            "Nothing swaps or reorders elements in `catalog` — it simply inspects each item and displays matching ones.",
+            "There is no `BREAK` or `RETURN` inside the `IF`, so the loop scans *all* items in `catalog`.",
+            "`item.price` is only compared on line 3; it is never overwritten."
+          ],
+          "explanation": "Loop + `IF` + counter is one of the most common algorithmic patterns in real software engineering."
         },
         {
           "kind": "construct",
           "required": true,
           "challenge": true,
-          "title": "Autonomous Street Courier",
-          "prompt": "One road ends at a **cone**, the other runs to the **edge of the map**, and different houses light up in each case! Combine a **loop** and a **decision** into one 4-block autonomous courier. **No clues!**",
+          "goalMode": "deliver",
+          "runAllCases": true,
+          "title": "Chapter 2 Capstone: Autonomous Street Courier",
+          "context": "Starting at Depot **(0,1)** facing **East** (`bag = 2`), your autonomous courier must handle **two completely different streets**: **(1) Blocked Street** ends at a cone on **(3,1)** with houses at **(1,1)** and **(2,1)**; **(2) Open Street** has no cones at all with houses at **(1,1)** and **(3,1)**.",
+          "task": "Combine a **condition loop** and a **nested decision** into **one 4-block autonomous courier** that clears both streets cleanly. Press **Run All Cases**!",
           "cases": [
             {
               "label": "Blocked Street",
@@ -273,6 +388,7 @@
                   1
                 ]
               ],
+              "goalMode": "deliver",
               "bag": 2
             },
             {
@@ -294,13 +410,14 @@
                   1
                 ]
               ],
+              "goalMode": "deliver",
               "bag": 2
             }
           ],
           "optimalBlocks": 4,
           "optimalStruct": "while",
           "optimalNote": "100% Optimal! Nesting `if at house` inside `while road clear` builds a true 4-block autonomous courier that adapts to any street length or delivery list!",
-          "optimizeHint": "Combine `while road clear` with `MOVE forward` and a nested `if at house → DELIVER package` (4 blocks total) to hit 100%!",
+          "optimizeHint": "Combine `while road clear` with `MOVE forward` and a nested `if at house → DELIVER package` (4 blocks total) to hit 100%.",
           "bank": [
             {
               "kind": "ctrl",
@@ -308,6 +425,13 @@
               "cond": "road_clear",
               "kw": "while",
               "label": "road clear"
+            },
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
             },
             {
               "kind": "ctrl",
@@ -328,6 +452,49 @@
               "kw": "DELIVER",
               "label": "package"
             }
+          ],
+          "postQlc": {
+            "question": "Why did `while road clear` stop cleanly at **(3,1)** on **Open Street** even though there was no orange cone ahead?",
+            "options": [
+              "Because the edge of the street map ahead of `(3,1)` is not clear — `road clear` turns FALSE at both cones AND map boundaries",
+              "Because `while road clear` automatically stops as soon as `bag` reaches 0",
+              "Because `if at house` always terminates the outer `while` loop after delivering"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Exactly right! Treating both obstacles and map borders as blocked boundaries keeps the courier safe on streets of any length.",
+              "`while road clear` only tests the road ahead — it doesn't inspect `bag` at all!",
+              "An `if` inside a `while` only decides whether to deliver on the current tile; it never exits the outer loop."
+            ]
+          }
+        },
+        {
+          "kind": "recap",
+          "title": "Chapter 2 Wrap-Up & Learning Objectives",
+          "summary": "Validate all Chapter 2 mastery objectives before taking the Chapter 2 Exam Quizzes.",
+          "definitions": [
+            {
+              "term": "Nested Control Structure",
+              "definition": "Placing one control structure (such as an `IF` or inner loop) inside the body of another loop."
+            },
+            {
+              "term": "Filter Pattern (Loop + IF)",
+              "definition": "Scanning every item in a sequence and acting only on items that satisfy an `IF` condition."
+            },
+            {
+              "term": "Boundary / Sentinel Stop",
+              "definition": "Halting a `WHILE` loop dynamically the moment it detects a boundary (like a cone or map edge)."
+            },
+            {
+              "term": "Nested Loop (2D Scan)",
+              "definition": "A loop inside a loop whose total inner executions multiply: `outer_passes × inner_passes`."
+            }
+          ],
+          "objectives": [
+            "Nest an `IF` condition inside a `REPEAT` or `WHILE` loop to build the Filter Pattern.",
+            "Use boundary conditions (`while road clear`) to stop dynamically on inputs of unknown length.",
+            "Compute total execution counts for nested loops (`outer × inner`).",
+            "Combine loops, decisions, and accumulators to write complete control-flow functions."
           ]
         }
       ]

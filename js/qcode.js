@@ -190,11 +190,22 @@ function bugUI(q,a,ch,R){
   out+=`<div style="height:6px"></div>`}
  return out}
 
-/* ---------- flowchart ---------- */
-function fcShape(shape,w,h,cls){const W=w*10,H=h*10,s=4,k=W*.12;
- const sh={terminator:`<rect x="${s}" y="${s}" width="${W-2*s}" height="${H-2*s}" rx="${(H-2*s)/2}"/>`,process:`<rect x="${s}" y="${s}" width="${W-2*s}" height="${H-2*s}" rx="10"/>`,
-  decision:`<polygon points="${W/2},${s} ${W-s},${H/2} ${W/2},${H-s} ${s},${H/2}"/>`,io:`<polygon points="${k+s},${s} ${W-s},${s} ${W-k},${H-s} ${s},${H-s}"/>`}[shape];
- return `<svg viewBox="0 0 ${W} ${H}" class="${cls||""}" aria-hidden="true">${sh}</svg>`}
+/* ---------- flowchart (Brilliant-Style v2.6.32 — Explicit Arrows + Behind-Node Orb Verify) ---------- */
+const _FC_ICO = `<svg class="lsvg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="1.8" width="7" height="3.2" rx="1.6"/><polygon points="8,7.2 12.2,9.8 8,12.4 3.8,9.8"/><path d="M8 5v2.2M8 12.4v2"/></svg>`;
+let _fcInstSeq = 1;
+const _fcRuns = {};
+const _fcStore = {};
+
+function fcShape(shape,w,h,cls){
+ const W=w*10,H=h*10,s=4,k=W*.12;
+ const sh={
+  terminator:`<rect x="${s}" y="${s}" width="${W-2*s}" height="${H-2*s}" rx="${(H-2*s)/2}"/>`,
+  process:`<rect x="${s}" y="${s}" width="${W-2*s}" height="${H-2*s}" rx="18"/>`,
+  decision:`<polygon points="${W/2},${s} ${W-s},${H/2} ${W/2},${H-s} ${s},${H/2}"/>`,
+  io:`<polygon points="${k+s},${s} ${W-s},${s} ${W-k},${H-s} ${s},${H-s}"/>`
+ }[shape] || `<rect x="${s}" y="${s}" width="${W-2*s}" height="${H-2*s}" rx="18"/>`;
+ return `<svg viewBox="0 0 ${W} ${H}" class="${cls||""}" aria-hidden="true">${sh}</svg>`;
+}
 function fcAnchor(n,s){const[w,h]=fcSize(n);return s==="b"?[n.x,n.y+h/2]:s==="t"?[n.x,n.y-h/2]:s==="r"?[n.x+w/2,n.y]:[n.x-w/2,n.y]}
 function fcSide(n,p){const[w,h]=fcSize(n),dx=p[0]-n.x,dy=p[1]-n.y;return Math.abs(dy)/h>=Math.abs(dx)/w?(dy>0?"b":"t"):(dx>0?"r":"l")}
 function fcRoute(e,N){const A=N[e.from],B=N[e.to];
@@ -202,21 +213,406 @@ function fcRoute(e,N){const A=N[e.from],B=N[e.to];
  const sa=fcSide(A,[B.x,B.y]),sb={b:"t",t:"b",r:"l",l:"r"}[sa],p=fcAnchor(A,sa),r=fcAnchor(B,sb);
  if(sa==="b"||sa==="t"){if(Math.abs(p[0]-r[0])<.5)return[p,r];const m=(p[1]+r[1])/2;return[p,[p[0],m],[r[0],m],r]}
  if(Math.abs(p[1]-r[1])<.5)return[p,r];const m=(p[0]+r[0])/2;return[p,[m,p[1]],[m,r[1]],r]}
+
+function _fcPtsToD(pts){
+ return pts.map((p,i)=>(i===0?"M":"L")+p[0].toFixed(2)+" "+p[1].toFixed(2)).join(" ");
+}
+
+function _fcTrimEnd(pts, dist){
+ const out=pts.map(p=>[p[0],p[1]]);
+ let rem=dist;
+ while(out.length>=2&&rem>0){
+  const a=out[out.length-2],b=out[out.length-1];
+  const seg=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(seg<=rem&&out.length>2){out.pop();rem-=seg}
+  else{
+   const t=seg>0.001?Math.min(0.82,rem/seg):0;
+   out[out.length-1]=[b[0]-(b[0]-a[0])*t,b[1]-(b[1]-a[1])*t];
+   rem=0;
+  }
+ }
+ return out;
+}
+
+function _fcArrowGeom(pts){
+ let i=pts.length-1,j=i-1;
+ while(j>0&&Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1])<0.05)j--;
+ const p0=pts[Math.max(0,j)],p1=pts[i];
+ const dx=p1[0]-p0[0],dy=p1[1]-p0[1];
+ const segLen=Math.hypot(dx,dy)||1;
+ const ux=dx/segLen,uy=dy/segLen;
+ const px=-uy,py=ux;
+
+ /* Keep arrowhead tip cleanly outside target node border; trim shaft cleanly inside chevron notch */
+ const tipPull=Math.min(0.65,segLen*0.18);
+ const tipX=p1[0]-ux*tipPull,tipY=p1[1]-uy*tipPull;
+ const headLen=2.45,headHalfW=1.38,notch=1.55;
+ const lx=tipX-ux*headLen+px*headHalfW,ly=tipY-uy*headLen+py*headHalfW;
+ const nx=tipX-ux*notch,ny=tipY-uy*notch;
+ const rx=tipX-ux*headLen-px*headHalfW,ry=tipY-uy*headLen-py*headHalfW;
+
+ const shaftTrim=Math.min(tipPull+notch+0.12,segLen*0.85);
+ const ptsTrim=_fcTrimEnd(pts,shaftTrim);
+ const headD=`M${tipX.toFixed(2)} ${tipY.toFixed(2)} L${lx.toFixed(2)} ${ly.toFixed(2)} L${nx.toFixed(2)} ${ny.toFixed(2)} L${rx.toFixed(2)} ${ry.toFixed(2)} Z`;
+ return{ptsFull:pts,ptsTrim,dFull:_fcPtsToD(pts),dTrim:_fcPtsToD(ptsTrim),headD,ux,uy};
+}
+
+function _fcEdgeLabel(e, pts){
+ if(!e.label)return "";
+ const [p0,p1]=pts,down=Math.abs(p1[1]-p0[1])>=Math.abs(p1[0]-p0[0]);
+ const raw=String(e.label).trim(),low=raw.toLowerCase();
+ const tone=(low==="yes"||low==="true"||low==="y")?" is-yes":(low==="no"||low==="false"||low==="n")?" is-no":"";
+ const pw=Math.max(10,raw.length*2.25+4.4),ph=5.6;
+ const cx=down?(p0[0]+pw/2+1.6):((p0[0]+p1[0])/2);
+ const cy=down?(p0[1]+4.2):(p0[1]-3.6);
+ return `<g class="fel-pill${tone}"><rect x="${(cx-pw/2).toFixed(1)}" y="${(cy-ph/2).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="2.8"/><text x="${cx.toFixed(1)}" y="${(cy+1.15).toFixed(1)}" text-anchor="middle">${esc(raw)}</text></g>`;
+}
+
+function _fcCorrectionHint(n, a){
+ const ask=fcAsk(n);
+ const parts=[];
+ if(ask.includes("shape")&&!fcOk(n,"shape",a))parts.push(FSHAPES[n.shape]);
+ if(ask.includes("text")&&!fcOk(n,"text",a)&&Array.isArray(n.accepted)&&n.accepted.length)parts.push(n.accepted[0]);
+ return parts.length?"Use "+parts.join(" · "):"";
+}
+
+function _fcWait(ms){return new Promise(r=>setTimeout(r,ms))}
+
+function _fcMakeOrbPath(pts, N, e){
+ const A=N[e.from],B=N[e.to];
+ const out=pts.map(p=>[p[0],p[1]]);
+ if(A&&out.length){
+  const p0=out[0],dx=A.x-p0[0],dy=A.y-p0[1],len=Math.hypot(dx,dy)||1;
+  const pull=Math.min(3.2,len*0.6);
+  out.unshift([p0[0]+(dx/len)*pull,p0[1]+(dy/len)*pull]);
+ }
+ if(B&&out.length){
+  const pL=out[out.length-1],dx=B.x-pL[0],dy=B.y-pL[1],len=Math.hypot(dx,dy)||1;
+  const push=Math.min(3.8,len*0.65);
+  out.push([pL[0]+(dx/len)*push,pL[1]+(dy/len)*push]);
+ }
+ return out;
+}
+
+function _fcSamplePolyline(pts, t){
+ if(!pts||!pts.length)return[0,0];
+ if(pts.length===1)return pts[0];
+ let total=0;const segs=[];
+ for(let i=0;i<pts.length-1;i++){
+  const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
+  segs.push(d);total+=d;
+ }
+ if(total<=0.001)return pts[pts.length-1];
+ let target=Math.max(0,Math.min(1,t))*total;
+ for(let i=0;i<segs.length;i++){
+  if(target<=segs[i]||i===segs.length-1){
+   const u=segs[i]>0.001?Math.max(0,Math.min(1,target/segs[i])):1;
+   return[pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u];
+  }
+  target-=segs[i];
+ }
+ return pts[pts.length-1];
+}
+
+function _fcAnimateEdge(card, ei, orbPts, durationMs, token, instId){
+ return new Promise(resolve=>{
+  const trail=card.querySelector(`[data-fc-trail="${ei}"]`);
+  const head=card.querySelector(`[data-fc-head="${ei}"]`);
+  const orbLayer=card.querySelector(".fc-orb-layer");
+  if(!trail||!orbLayer){resolve();return}
+
+  let len=20;
+  try{len=trail.getTotalLength()||20}catch(_){}
+  trail.classList.remove("is-ok","is-bad");
+  trail.classList.add("is-scan");
+  trail.style.transition="none";
+  trail.style.strokeDasharray=`${len}`;
+  trail.style.strokeDashoffset=`${len}`;
+  trail.style.opacity="1";
+  if(head){head.classList.remove("is-ok","is-bad");head.classList.add("is-scan")}
+
+  const NS="http://www.w3.org/2000/svg";
+  const g=document.createElementNS(NS,"g");
+  g.setAttribute("class","fc-orb");
+  const halo=document.createElementNS(NS,"circle");
+  halo.setAttribute("r","3.1");halo.setAttribute("class","fc-orb-halo");
+  const core=document.createElementNS(NS,"circle");
+  core.setAttribute("r","1.55");core.setAttribute("class","fc-orb-core");
+  g.appendChild(halo);g.appendChild(core);
+  orbLayer.appendChild(g);
+
+  const t0=performance.now();
+  function frame(now){
+   if(_fcRuns[instId]!==token||!document.body.contains(card)){g.remove();resolve();return}
+   const raw=Math.min(1,(now-t0)/Math.max(120,durationMs));
+   const ease=raw<0.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2;
+   const [x,y]=_fcSamplePolyline(orbPts,ease);
+   g.setAttribute("transform",`translate(${x.toFixed(2)},${y.toFixed(2)})`);
+   /* Emerge smoothly from behind source node and fade cleanly behind target node */
+   let op=1;
+   if(raw<0.14)op=raw/0.14;
+   else if(raw>0.80)op=Math.max(0,(1-raw)/0.20);
+   g.setAttribute("opacity",op.toFixed(2));
+   const trailProg=Math.min(1,raw/0.86);
+   trail.style.strokeDashoffset=`${(len*(1-trailProg)).toFixed(2)}`;
+   if(raw<1)requestAnimationFrame(frame);
+   else{
+    trail.style.strokeDashoffset="0";
+    g.remove();
+    resolve();
+   }
+  }
+  requestAnimationFrame(frame);
+ });
+}
+
+async function _fcRunVerify(instId, q, a){
+ const card=document.getElementById(instId);
+ if(!card||!q||!Array.isArray(q.nodes))return;
+ const token=(_fcRuns[instId]||0)+1;
+ _fcRuns[instId]=token;
+ const alive=()=>_fcRuns[instId]===token&&document.body.contains(card);
+
+ const N={};q.nodes.forEach(n=>N[n.id]=n);
+ const edges=q.edges||[];
+ const outMap={};
+ q.nodes.forEach(n=>outMap[n.id]=[]);
+ edges.forEach((e,ei)=>{if(outMap[e.from])outMap[e.from].push({e,ei})});
+
+ /* Reset card to neutral pre-scan state for clean replay */
+ const pill=card.querySelector("[data-fc-pill]");
+ if(pill){pill.className="fc-cnt is-checking";pill.textContent="Checking…"}
+ card.querySelectorAll(".fc-orb-layer").forEach(l=>l.innerHTML="");
+ card.querySelectorAll("[data-fc-trail]").forEach(el=>{
+  el.classList.remove("is-scan","is-ok","is-bad");
+  el.style.opacity="0";
+  try{const L=el.getTotalLength()||20;el.style.strokeDasharray=`${L}`;el.style.strokeDashoffset=`${L}`}catch(_){}
+ });
+ card.querySelectorAll("[data-fc-head]").forEach(el=>el.classList.remove("is-scan","is-ok","is-bad"));
+ card.querySelectorAll("[data-fc-node]").forEach(el=>{
+  el.classList.remove("ok","bad","is-scan","is-visited","fc-shake");
+  const rb=el.querySelector(".fc-res-badge");if(rb)rb.classList.remove("is-show","ok","bad");
+  const tp=el.querySelector(".fc-tip");if(tp)tp.classList.remove("is-show");
+  const inp=el.querySelector(".fcin");if(inp)inp.classList.remove("ok","bad");
+ });
+
+ const startNode=q.nodes.find(n=>n.shape==="terminator")||q.nodes[0];
+ if(!startNode)return;
+
+ const evalNode=async(nid, incomingEdgeIdxs)=>{
+  if(!alive())return true;
+  const n=N[nid];
+  const el=card.querySelector(`[data-fc-node="${nid}"]`);
+  const ask=fcAsk(n);
+  if(!ask.length){
+   if(el){el.classList.add("is-visited")}
+   incomingEdgeIdxs.forEach(ei=>{
+    const tr=card.querySelector(`[data-fc-trail="${ei}"]`);
+    const hd=card.querySelector(`[data-fc-head="${ei}"]`);
+    if(tr){tr.classList.remove("is-scan","is-bad");tr.classList.add("is-ok")}
+    if(hd){hd.classList.remove("is-scan","is-bad");hd.classList.add("is-ok")}
+   });
+   await _fcWait(150);
+   return true;
+  }
+
+  /* Behind-node scanning beat (orb is already hidden behind node) */
+  if(el)el.classList.add("is-scan");
+  await _fcWait(270);
+  if(!alive())return false;
+
+  const ok=ask.every(k=>fcOk(n,k,a));
+  const stCls=ok?"is-ok":"is-bad";
+  incomingEdgeIdxs.forEach(ei=>{
+   const tr=card.querySelector(`[data-fc-trail="${ei}"]`);
+   const hd=card.querySelector(`[data-fc-head="${ei}"]`);
+   if(tr){tr.classList.remove("is-scan","is-ok","is-bad");tr.classList.add(stCls)}
+   if(hd){hd.classList.remove("is-scan","is-ok","is-bad");hd.classList.add(stCls)}
+  });
+  if(el){
+   el.classList.remove("is-scan");
+   el.classList.add(ok?"ok":"bad");
+   if(!ok){el.classList.remove("fc-shake");void el.offsetWidth;el.classList.add("fc-shake")}
+   const inp=el.querySelector(".fcin");
+   if(inp)inp.classList.add(fcOk(n,"text",a)?"ok":"bad");
+   const rb=el.querySelector(".fc-res-badge");
+   if(rb){rb.textContent=ok?"✓":"✗";rb.classList.add("is-show",ok?"ok":"bad")}
+   const tp=el.querySelector(".fc-tip");
+   if(tp&&!ok)tp.classList.add("is-show");
+  }
+  await _fcWait(ok?220:360);
+  return ok;
+ };
+
+ const doneEdges=new Set();
+ const visited=new Set([startNode.id]);
+ const deferredExits=[];
+ const sEl=card.querySelector(`[data-fc-node="${startNode.id}"]`);
+ if(sEl)sEl.classList.add("is-visited");
+ await _fcWait(140);
+
+ let frontier=[startNode.id];
+ let safety=0;
+ while((frontier.length||deferredExits.length)&&safety++<30){
+  if(!alive())return;
+  let batch=[];
+  if(frontier.length){
+   for(const uid of frontier){
+    const outs=(outMap[uid]||[]).filter(o=>!doneEdges.has(o.ei));
+    if(!outs.length)continue;
+    const nonTerm=outs.filter(o=>N[o.e.to]&&N[o.e.to].shape!=="terminator");
+    const directTerm=outs.filter(o=>N[o.e.to]&&N[o.e.to].shape==="terminator");
+    if(nonTerm.length&&directTerm.length){
+     batch.push(...nonTerm);
+     deferredExits.push(...directTerm);
+    }else{
+     batch.push(...outs);
+    }
+   }
+  }
+  if(!batch.length&&deferredExits.length){
+   const nextEx=deferredExits.shift();
+   if(!doneEdges.has(nextEx.ei))batch.push(nextEx);
+  }
+  if(!batch.length)break;
+
+  batch.forEach(o=>doneEdges.add(o.ei));
+  await Promise.all(batch.map(o=>{
+   const pts=fcRoute(o.e,N);
+   const orbPts=_fcMakeOrbPath(pts,N,o.e);
+   const segTotal=pts.reduce((s,p,idx)=>idx?s+Math.hypot(p[0]-pts[idx-1][0],p[1]-pts[idx-1][1]):0,0);
+   const dur=Math.max(300,Math.min(620,220+segTotal*5.5));
+   return _fcAnimateEdge(card,o.ei,orbPts,dur,token,instId);
+  }));
+  if(!alive())return;
+
+  /* Group arrived edges by target node so merged branches resolve cleanly once */
+  const byTarget={};
+  batch.forEach(o=>{
+   const tid=o.e.to;
+   if(!byTarget[tid])byTarget[tid]=[];
+   byTarget[tid].push(o.ei);
+  });
+
+  const nextFrontier=[];
+  await Promise.all(Object.keys(byTarget).map(async tid=>{
+   const edgeIdxs=byTarget[tid];
+   if(visited.has(tid)){
+    /* Loop-back return arrow arrived behind an already-checked node */
+    edgeIdxs.forEach(ei=>{
+     const tr=card.querySelector(`[data-fc-trail="${ei}"]`);
+     const hd=card.querySelector(`[data-fc-head="${ei}"]`);
+     if(tr){tr.classList.remove("is-scan","is-bad");tr.classList.add("is-ok")}
+     if(hd){hd.classList.remove("is-scan","is-bad");hd.classList.add("is-ok")}
+    });
+    return;
+   }
+   visited.add(tid);
+   await evalNode(tid,edgeIdxs);
+   nextFrontier.push(tid);
+  }));
+  frontier=nextFrontier;
+ }
+
+ if(!alive())return;
+ /* Ensure any remaining untouched edges/nodes show final static status */
+ const [got,tot]=flowScore(q,a);
+ if(pill){
+  const perfect=got===tot;
+  pill.className="fc-cnt "+(perfect?"is-done":"is-bad");
+  pill.textContent=perfect?`✓ Verified (${got}/${tot})`:`✗ ${got}/${tot} Correct`;
+ }
+}
+
+document.addEventListener("click",e=>{
+ const btn=e.target&&e.target.closest&&e.target.closest("[data-fc-replay]");
+ if(!btn)return;
+ const instId=btn.getAttribute("data-fc-replay");
+ const rec=_fcStore[instId];
+ if(rec)_fcRunVerify(instId,rec.q,rec.a);
+});
+
 function flowUI(q,a,ch,R){
  const H=fcHeight(q),N={};q.nodes.forEach(n=>N[n.id]=n);let num=0;
- const edges=(q.edges||[]).map(e=>{const pts=fcRoute(e,N),d=pts.map(p=>p.map(v=>Math.round(v*10)/10).join(",")).join(" ");
-  const[p0,p1]=pts,down=Math.abs(p1[1]-p0[1])>=Math.abs(p1[0]-p0[0]);
-  const lb=e.label?(down?`<text x="${p0[0]+1.6}" y="${p0[1]+4.6}" class="fel">${esc(e.label)}</text>`:`<text x="${(p0[0]+p1[0])/2}" y="${p0[1]-1.8}" class="fel" text-anchor="middle">${esc(e.label)}</text>`):"";
-  return `<polyline points="${d}" class="fep" marker-end="url(#fca)"/>${lb}`}).join("");
+ const instId=`fc-card-${++_fcInstSeq}`;
+ const animKey=ch?`${q.id||"fc"}:${JSON.stringify(a||{})}`:"";
+ const isCalm=typeof calm==="function"&&calm();
+ const shouldAnim=!!(ch&&R&&R.ui&&!isCalm&&R.ui._fcAnimDone!==animKey);
+ if(!ch&&R&&R.ui)delete R.ui._fcAnimDone;
+ if(shouldAnim)R.ui._fcAnimDone=animKey;
+
+ const edges=(q.edges||[]).map((e,ei)=>{
+  const pts=fcRoute(e,N);
+  const g=_fcArrowGeom(pts);
+  const targetN=N[e.to];
+  const staticEdgeCls=(ch&&!shouldAnim)
+   ? (targetN&&fcAsk(targetN).length?(fcAsk(targetN).every(k=>fcOk(targetN,k,a))?" is-ok":" is-bad"):" is-ok")
+   : "";
+  const trailStyle=(ch&&!shouldAnim)?"":" style=\"opacity:0\"";
+  return `<g class="fc-edge" data-ei="${ei}">` +
+   `<path d="${g.dTrim}" class="fep-base"/>` +
+   `<path d="${g.dTrim}" class="fep-trail${staticEdgeCls}" data-fc-trail="${ei}"${trailStyle}/>` +
+   `<path d="${g.headD}" class="fc-head${staticEdgeCls}" data-fc-head="${ei}"/>` +
+   `${_fcEdgeLabel(e,pts)}` +
+  `</g>`;
+ }).join("");
+
+ let totalSlots=0,filledSlots=0;
  const nodes=q.nodes.map(n=>{
   const[w,h]=fcSize(n),ask=fcAsk(n),aS=ask.includes("shape"),aT=ask.includes("text"),shp=aS?(a.shapes||{})[n.id]:n.shape;
-  let c=ask.length?" ask":"";if(aS)c+=" slot"+(shp?"":" empty");if(R.ui.n===n.id)c+=" sel";if(shp&&aS)c+=sxc(R,"n"+n.id);
-  if(ch&&ask.length)c+=ask.every(k=>fcOk(n,k,a))?" ok":" bad";
+  if(aS){totalSlots++;if(shp)filledSlots++}
+  if(aT){totalSlots++;if(((a.text||{})[n.id]||"").trim())filledSlots++}
+  const visShape=aS?(shp||"slot"):n.shape;
+  const nodeOk=ask.length?ask.every(k=>fcOk(n,k,a)):true;
+  let c=ask.length?" ask":"";
+  if(aS)c+=" slot"+(shp?"":" empty");
+  if(R&&R.ui&&R.ui.n===n.id)c+=" sel";
+  if(shp&&aS&&R)c+=sxc(R,"n"+n.id);
+  if(ch&&!shouldAnim&&ask.length)c+=nodeOk?" ok":" bad";
   const badge=ask.length?`<i class="fnb">${++num}</i>`:"";
-  const txt=aT?`<input class="fcin${ch?(fcOk(n,"text",a)?" ok":" bad"):""}" data-fc="${esc(n.id)}" value="${esc((a.text||{})[n.id]||"")}" ${ch?"readonly":""} autocomplete="off" autocapitalize="off" aria-label="Text for shape ${num}">`:esc(n.text||"");
-  return `<div class="fn ${n.shape}${c}" style="left:${n.x-w/2}%;top:${(n.y-h/2)/H*100}%;width:${w}%;height:${h/H*100}%"><div class="fs"${aS&&!ch?` data-a="fcn:${esc(n.id)}"`:""}>${fcShape(shp||"process",w,h)}</div><div class="ft${n.shape==="decision"?" dc":""}">${txt}</div>${badge}</div>`}).join("");
+  const resBadge=ask.length
+   ? `<i class="fc-res-badge${ch&&!shouldAnim?(" is-show "+(nodeOk?"ok":"bad")):""}" aria-hidden="true">${ch&&!shouldAnim?(nodeOk?"✓":"✗"):""}</i>`
+   : "";
+  const hintTxt=ask.length?_fcCorrectionHint(n,a):"";
+  const tipHtml=(ask.length&&hintTxt)
+   ? `<span class="fc-tip${ch&&!shouldAnim&&!nodeOk?" is-show":""}">${esc(hintTxt)}</span>`
+   : "";
+  const inpCls=ch&&!shouldAnim?(fcOk(n,"text",a)?" ok":" bad"):"";
+  const txt=aT
+   ? `<input class="fcin${inpCls}" data-fc="${esc(n.id)}" value="${esc((a.text||{})[n.id]||"")}" placeholder="Type…" ${ch?"readonly":""} autocomplete="off" autocapitalize="off" aria-label="Text for shape ${num}">`
+   : esc(n.text||"");
+  const isDec=aS?(shp==="decision"):(n.shape==="decision");
+  return `<div class="fn fc-s-${visShape}${c}" data-fc-node="${esc(n.id)}" style="left:${n.x-w/2}%;top:${(n.y-h/2)/H*100}%;width:${w}%;height:${h/H*100}%"><div class="fs"${aS&&!ch?` data-a="fcn:${esc(n.id)}"`:""}>${fcShape(shp||"process",w,h)}</div><div class="ft${isDec?" dc":""}">${txt}</div>${badge}${resBadge}${tipHtml}</div>`;
+ }).join("");
+
  const anyShape=q.nodes.some(n=>fcAsk(n).includes("shape"));
- const pal=anyShape?`<div class="fpal-box" data-fc-left="1"><div class="lbl fpal-lbl">FLOWCHART SHAPES</div><div class="fpal">${(q.shapes||Object.keys(FSHAPES)).map(s=>`<button class="fps" data-a="fcs:${s}">${fcShape(s,5.2,3,"fpi")}<span>${FSHAPES[s]}</span></button>`).join("")}</div></div>`:"";
- const note=anyShape?"Tap a dashed slot, then the shape that belongs there. Tap a placed shape to remove it."+(q.nodes.some(n=>fcAsk(n).includes("text"))?" Type the missing text into the boxes.":""):"Type the missing text into the boxes.";
- return `<div class="note" data-fc-left="1">${note}</div><div class="card fcb"><div class="fcw" style="aspect-ratio:100/${H}"><svg class="fce" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="fca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1c2a5e"/></marker></defs>${edges}</svg>${nodes}</div></div>${pal}`
- +`<div style="height:14px"></div>`}
+ const pal=anyShape
+  ? `<div class="fpal-box" data-fc-left="1"><div class="lbl fpal-lbl">FLOWCHART SHAPES</div><div class="fpal">${(q.shapes||Object.keys(FSHAPES)).map(s=>`<button type="button" class="fps fc-s-${s}" data-a="fcs:${s}">${fcShape(s,5.2,3,"fpi")}<span>${FSHAPES[s]}</span></button>`).join("")}</div></div>`
+  : "";
+ const note=anyShape
+  ? "Tap a dashed slot, then pick the matching flowchart shape. Tap a placed shape to remove it."+(q.nodes.some(n=>fcAsk(n).includes("text"))?" Type the missing text into the boxes.":"")
+  : "Type the missing condition or step inside each numbered box.";
+
+ let hdrPill="";
+ if(ch){
+  const [got,tot]=flowScore(q,a);
+  if(shouldAnim){
+   hdrPill=`<button type="button" class="fc-cnt is-checking" data-fc-pill="1" data-fc-replay="${instId}" title="Tap to replay verification">Checking…</button>`;
+  }else{
+   const perfect=got===tot;
+   hdrPill=`<button type="button" class="fc-cnt ${perfect?"is-done":"is-bad"}" data-fc-pill="1" data-fc-replay="${instId}" title="Tap to replay verification">${perfect?`✓ Verified (${got}/${tot})`:`✗ ${got}/${tot} Correct`}</button>`;
+  }
+  _fcStore[instId]={q,a};
+  if(shouldAnim)setTimeout(()=>_fcRunVerify(instId,q,a),35);
+ }else if(totalSlots){
+  const allFilled=filledSlots>=totalSlots;
+  hdrPill=`<span class="fc-cnt${allFilled?" is-done":""}">${filledSlots} / ${totalSlots} filled</span>`;
+ }
+
+ return `<div class="note" data-fc-left="1">${note}</div>` +
+  `<div class="card fcb" id="${instId}">` +
+   `<div class="fc-bar"><span class="fc-lbl">${_FC_ICO}<span>Flowchart</span></span>${hdrPill}</div>` +
+   `<div class="fc-stage"><div class="fcw" style="aspect-ratio:100/${H}"><svg class="fce" viewBox="0 0 100 ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${edges}<g class="fc-orb-layer"></g></svg>${nodes}</div></div>` +
+  `</div>` +
+  `${pal}<div style="height:14px"></div>`;
+}

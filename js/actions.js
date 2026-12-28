@@ -49,14 +49,17 @@
 
   function countRepeatedRuns(blocks) {
     if (!Array.isArray(blocks) || blocks.length < 2) return 0;
-    const sig = b => b.kind === "act" ? `act:${b.id}` : `ctrl:${b.ctrl}:${b.times || ""}:${b.cond || ""}`;
-    let maxRun = 1, cur = 1;
-    for (let i = 1; i < blocks.length; i++) {
-      if (sig(blocks[i]) === sig(blocks[i - 1])) {
-        cur++;
-        if (cur > maxRun) maxRun = cur;
-      } else {
-        cur = 1;
+    const sigs = blocks.map(b => b.kind === "act" ? `act:${b.id}` : `ctrl:${b.ctrl}:${b.times || ""}:${b.cond || ""}`);
+    let maxRun = 1;
+    for (let patLen = 1; patLen <= 3; patLen++) {
+      if (sigs.length < patLen * 2) continue;
+      for (let i = 0; i <= sigs.length - patLen * 2; i++) {
+        const pat = sigs.slice(i, i + patLen).join("|");
+        let reps = 1;
+        while (i + (reps + 1) * patLen <= sigs.length && sigs.slice(i + reps * patLen, i + (reps + 1) * patLen).join("|") === pat) {
+          reps++;
+        }
+        if (reps > maxRun) maxRun = reps;
       }
     }
     return maxRun;
@@ -123,7 +126,7 @@
       reasons.push(`capped at **60%** because you did not use a **\`${optStruct}\`** block`);
     }
     if (repRun >= 2) {
-      reasons.push(`repeated the same block **${repRun}× in a row**`);
+      reasons.push(`repeated the same pattern **${repRun}× by hand**`);
     }
     if (cancelTurns) {
       reasons.push("included opposite moves/turns that cancel each other out");

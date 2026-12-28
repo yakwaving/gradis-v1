@@ -36,7 +36,7 @@
           "shape": "process",
           "text": "i ← 3",
           "x": 50,
-          "y": 24,
+          "y": 23,
           "ask": [
             "shape"
           ]
@@ -46,7 +46,7 @@
           "shape": "decision",
           "text": "i > 0 ?",
           "x": 50,
-          "y": 44,
+          "y": 45,
           "ask": [
             "shape"
           ]
@@ -92,7 +92,7 @@
           "via": [
             [
               22,
-              44
+              45
             ]
           ]
         },
@@ -105,16 +105,16 @@
           "to": "cond",
           "via": [
             [
-              6,
+              3,
               82
             ],
             [
-              6,
-              36
+              3,
+              32
             ],
             [
               50,
-              36
+              32
             ]
           ]
         },
@@ -125,7 +125,7 @@
           "via": [
             [
               78,
-              44
+              45
             ]
           ]
         }
@@ -151,7 +151,7 @@
       "type": "bugline",
       "marks": 2,
       "language": "Pseudocode",
-      "question": "This script should count how many numbers from `1` to `5` are greater than `2`, but it always ends with `count = 1` instead of `3`! Tap the **one line** that causes the bug.",
+      "question": "This script should count how many integers from `1` to `5` are greater than `2` (expected `count = 3`), but it always finishes with `count = 1`! Tap the **one line** that resets the counter too often.",
       "code": "FOR i ← 1 TO 5 DO\n  count ← 0\n  IF i > 2 THEN\n    count ← count + 1\n  END IF\nEND FOR",
       "bugs": [
         2

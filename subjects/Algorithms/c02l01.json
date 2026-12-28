@@ -3,7 +3,7 @@
   "chapter": "Chapter 2",
   "kind": "lesson",
   "difficulty": "easy",
-  "duration": "5 min",
+  "duration": "7 min",
   "tags": [
     "IF / ELSE",
     "Decisions",
@@ -17,106 +17,76 @@
       "title": "Branching Decisions (IF, ELSE & Boolean Logic)",
       "parts": [
         {
-          "kind": "construct",
+          "kind": "intro",
+          "badge": "NEW CONCEPT",
+          "title": "Branching: Two Exclusive Paths & Boolean Logic",
+          "goal": "Use **`IF / ELSE`**, **`ELSE IF`** ladders, and Boolean gates (**`AND`**, **`OR`**, **`NOT`**) so one algorithm adapts cleanly to changing conditions.",
+          "why": "A straight list of commands breaks the moment reality changes. Real software checks conditions at runtime and chooses the exact right branch — never both, and never neither.",
+          "previewCode": "IF road_blocked THEN\n  TURN right\nELSE\n  TURN left\nEND IF\nMOVE forward",
+          "previewLang": "pseudo",
+          "defineElements": [
+            {
+              "term": "Conditional (IF)",
+              "definition": "A control structure that runs a block only when a Boolean test evaluates to TRUE."
+            },
+            {
+              "term": "ELSE Branch",
+              "definition": "The fallback path that runs automatically whenever the IF condition is FALSE."
+            },
+            {
+              "term": "Boolean Operators (AND / OR / NOT)",
+              "definition": "Logic gates that combine or invert TRUE/FALSE tests (`AND`: both true, `OR`: at least one true, `NOT`: flips truth)."
+            },
+            {
+              "term": "Dead Code (Unreachable Branch)",
+              "definition": "A branch in an `ELSE IF` chain that can never run because an earlier, broader condition always matches first."
+            }
+          ],
+          "keyIdea": "In an **`IF / ELSE`** structure, **exactly one** branch executes. In an **`IF / ELSE IF / ELSE`** ladder, always place the **strictest (highest)** threshold first!"
+        },
+        {
+          "kind": "check",
+          "role": "predict",
+          "blockModel": "block-execution",
           "required": true,
-          "struct": "if",
-          "title": "1. One Fork, Two Worlds (if)",
-          "prompt": "A fixed list of moves breaks whenever conditions change! Tap **Try fixed move** first, then build one **`if road blocked`** algorithm that passes **both** street cases.",
-          "cases": [
-            {
-              "label": "Clear Road",
-              "gridSize": 4,
-              "depot": [
-                0,
-                1
-              ],
-              "startDir": 0,
-              "obstacles": [],
-              "targets": [
-                [
-                  1,
-                  1
-                ]
-              ],
-              "reachGoal": true,
-              "starTarget": true
-            },
-            {
-              "label": "Blocked Road",
-              "gridSize": 4,
-              "depot": [
-                0,
-                1
-              ],
-              "startDir": 0,
-              "obstacles": [
-                [
-                  1,
-                  1
-                ]
-              ],
-              "targets": [
-                [
-                  0,
-                  2
-                ]
-              ],
-              "reachGoal": true,
-              "starTarget": true
-            }
+          "context": "A courier stands at **(1,1)** facing **North**, and the street ahead at **(1,0)** is **CLEAR** (no cone). It runs:\n\n```pseudo\nIF road_blocked THEN\n  TURN right\nELSE\n  TURN left\nEND IF\nMOVE forward\n```",
+          "task": "Predict which direction the courier faces and moves.",
+          "question": "Predict what the courier does when road_blocked is FALSE.",
+          "options": [
+            "Skips `TURN right`, runs `TURN left` (to face West), then moves 1 block West",
+            "Runs `TURN right` first, then runs `TURN left`, ending up facing North again",
+            "Skips both turns and moves 1 block straight North",
+            "Stops at `(1,1)` without running `MOVE forward`"
           ],
-          "hintBanner": "Place `if road blocked` → `TURN right`, then tap 'Place next block outside container' and add `MOVE forward`.",
-          "demoDrawback": {
-            "label": "Try fixed move",
-            "caseIdx": 1,
-            "blocks": [
-              {
-                "kind": "act",
-                "id": "move_f",
-                "kw": "MOVE",
-                "label": "forward"
-              }
-            ]
-          },
-          "bank": [
-            {
-              "kind": "ctrl",
-              "ctrl": "if",
-              "cond": "road_blocked",
-              "kw": "if",
-              "label": "road blocked"
-            },
-            {
-              "kind": "act",
-              "id": "turn_r",
-              "kw": "TURN",
-              "label": "right"
-            },
-            {
-              "kind": "act",
-              "id": "turn_l",
-              "kw": "TURN",
-              "label": "left"
-            },
-            {
-              "kind": "act",
-              "id": "move_f",
-              "kw": "MOVE",
-              "label": "forward"
-            }
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! Because `road_blocked` is FALSE, the `IF` branch is skipped, the `ELSE` branch (`TURN left` → West) runs, and then `MOVE forward` runs outside the block.",
+            "With `IF / ELSE`, the two branches are **mutually exclusive** — the computer NEVER runs both `THEN` and `ELSE` on the same check.",
+            "That would happen with a plain `IF` (no `ELSE`), but here the `ELSE` branch explicitly commands `TURN left` when the road is clear.",
+            "After finishing either the `IF` or the `ELSE` branch, execution always continues immediately to `MOVE forward` below `END IF`."
           ],
-          "solution": [
-            "if road blocked → TURN right",
-            "(outside if) MOVE forward"
-          ],
-          "successNote": "Clean branch! One 3-block `if` handled both the clear street and the blocked street."
+          "explanation": "With `IF / ELSE`, **exactly one** branch runs: `THEN` when TRUE, `ELSE` when FALSE. Then execution continues below `END IF`."
         },
         {
           "kind": "construct",
           "required": true,
           "struct": "if",
-          "title": "2. Two Exclusive Paths (if / else)",
-          "prompt": "Now the courier faces **North**. If a cone blocks the street ahead, turn **right** (East); otherwise, turn **left** (West) — then move forward to the green goal!",
+          "goalMode": "arrive",
+          "runAllCases": true,
+          "title": "Two Exclusive Paths (`if / else`)",
+          "context": "The courier starts at Depot **(1,1)** facing **North** across **two streets**: **(1) Blocked Ahead** has a cone at **(1,0)** and the green goal East at **(2,1)**; **(2) Clear Ahead** has no cone and the green goal West at **(0,1)**.",
+          "task": "Complete the pre-loaded `if / else` block so the courier turns **right** if blocked, turns **left** otherwise, and moves forward into the goal on **both** streets. Press **Run All Cases**!",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if_else",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked",
+              "children": [],
+              "elseChildren": []
+            }
+          ],
           "cases": [
             {
               "label": "Blocked Ahead",
@@ -138,6 +108,7 @@
                   1
                 ]
               ],
+              "goalMode": "arrive",
               "reachGoal": true,
               "starTarget": true
             },
@@ -156,11 +127,12 @@
                   1
                 ]
               ],
+              "goalMode": "arrive",
               "reachGoal": true,
               "starTarget": true
             }
           ],
-          "hintBanner": "Add `if / else`, put `TURN right` inside `if`, tap `else` to add `TURN left`, then place `MOVE forward` outside.",
+          "hintBanner": "Nest `TURN right` inside `if`, tap `else` to nest `TURN left`, then click 'Place next block outside container' and add `MOVE forward`.",
           "demoDrawback": {
             "label": "Watch missing else",
             "caseIdx": 1,
@@ -213,6 +185,12 @@
               "id": "move_f",
               "kw": "MOVE",
               "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
             }
           ],
           "solution": [
@@ -220,12 +198,26 @@
             "else → TURN left",
             "(outside) MOVE forward"
           ],
-          "successNote": "Spot on! With `if / else`, **exactly one** branch runs — never both, and never neither."
+          "successNote": "Both paths solved cleanly! With `if / else`, **exactly one** branch runs on every street.",
+          "postQlc": {
+            "question": "Why couldn't a single `if road blocked` (without `else`) solve **both** streets here?",
+            "options": [
+              "On Clear Ahead, a plain `if` skips `TURN right` and keeps facing North — so the courier never turns West toward `(0,1)`",
+              "Because a plain `if` block always turns right on both streets",
+              "Because `MOVE forward` cannot run after a plain `if` block"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Exactly right! When two opposite actions are needed for TRUE vs. FALSE, `if / else` guarantees the FALSE case gets its own turn.",
+              "A plain `if` only runs its body when the condition is TRUE — on Clear Ahead it does nothing at all.",
+              "`MOVE forward` runs fine after a plain `if`, it would just drive straight North to `(1,0)` instead of West to `(0,1)`."
+            ]
+          }
         },
         {
           "kind": "stepper",
           "stepper": {
-            "title": "3. Chained Decisions (IF / ELSE IF / ELSE)",
+            "title": "Worked Demo: Chained Decisions (IF / ELSE IF / ELSE)",
             "badge": "BRANCH TRACE",
             "mode": "hood",
             "code": "score ← 78\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF",
@@ -247,32 +239,59 @@
         },
         {
           "kind": "check",
+          "role": "transfer",
+          "blockModel": "relational-function",
           "required": true,
-          "question": "**Real-World IT Bridge:** A bank app checks two-factor login with `IF pinOK AND otpOK THEN unlock()`. What security bug happens if a programmer accidentally writes **`OR`** instead of **`AND`**?",
+          "context": "A mobile banking app uses two-factor login: `IF pinOK AND otpOK THEN unlock()`.",
+          "task": "A developer accidentally replaces **`AND`** with **`OR`**. What security bug does this create?",
+          "question": "What breaks when AND is replaced with OR in a two-factor login check?",
           "options": [
-            "An attacker with ONLY the PIN (or ONLY the SMS code) gets unlocked access",
-            "Nobody can ever log in, even when both codes are right",
-            "The app asks for the PIN twice before checking",
-            "Nothing changes because `AND` and `OR` evaluate identically"
+            "An attacker with ONLY the PIN (or ONLY the SMS code) unlocks the account",
+            "Even the real owner with both codes gets locked out forever",
+            "The app asks for the PIN twice before checking the SMS code",
+            "Nothing changes because `AND` and `OR` both check two variables"
           ],
           "correct": 0,
-          "hint": "`AND` requires **both** conditions to be TRUE; `OR` succeeds if **at least one** is TRUE.",
-          "explanation": "`OR` returns `TRUE` when either side is `TRUE`, bypassing two-factor protection. Security gates require `AND`."
+          "optionFeedback": [
+            "Spot on! `OR` evaluates to TRUE if **either** side is TRUE, bypassing two-factor protection. Security gates must use `AND`.",
+            "When both `pinOK` and `otpOK` are TRUE, `TRUE OR TRUE` is still TRUE — the real bug is that `TRUE OR FALSE` ALSO lets an attacker in!",
+            "Changing `AND` to `OR` doesn't repeat any prompt; it weakens the logic test from 'both required' to 'at least one required'.",
+            "`AND` and `OR` behave very differently whenever one condition is TRUE and the other is FALSE."
+          ],
+          "explanation": "`AND` requires **both** conditions to be TRUE; `OR` succeeds if **at least one** is TRUE."
         },
         {
-          "kind": "reveal",
+          "kind": "check",
+          "role": "eipe",
+          "blockModel": "macro-execution",
           "required": true,
-          "title": "5. Real-World IT Bridge: Branch Order Matters!",
-          "prompt": "Why did we test `score >= 80` **before** `score >= 50` in the grading ladder above? What breaks if you swap those two lines?",
-          "button": "REVEAL THE TIER TRAP ›",
-          "body": "In an `IF / ELSE IF` chain, the computer stops at the **first** `TRUE` condition and skips the rest. If `score >= 50` comes first, a score of **95** matches `>= 50` immediately and gets `\"Pass\"` — the `>= 80` branch becomes **unreachable dead code**!"
+          "context": "A programmer writes this grading ladder in the wrong order:\n\n```pseudo\nIF score >= 50 THEN\n  grade ← \"Pass\"\nELSE IF score >= 80 THEN\n  grade ← \"Distinction\"\nELSE\n  grade ← \"Fail\"\nEND IF\n```",
+          "task": "What happens when `score ← 95` runs through this ladder, and why?",
+          "question": "What grade does score = 95 get in this buggy ladder?",
+          "options": [
+            "\"Pass\" — line 1 matches `95 >= 50` first and skips the rest, making `>= 80` unreachable dead code",
+            "\"Distinction\" — the computer automatically picks the highest matching threshold",
+            "Both \"Pass\" and \"Distinction\" are assigned to `grade`",
+            "\"Fail\" — because 95 is outside the expected range"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Exactly right! An `IF / ELSE IF` ladder stops at the **first** TRUE test. Putting the broad `>= 50` check first starves `>= 80` completely.",
+            "Computers never scan ahead for a 'better' match — they test top-to-bottom and exit on the very first TRUE branch.",
+            "`ELSE IF` branches are mutually exclusive; once line 1 is TRUE, line 3 is never even evaluated.",
+            "`95 >= 50` is TRUE on line 1, so execution never reaches the `ELSE` branch."
+          ],
+          "explanation": "Always order `IF / ELSE IF` thresholds from **strictest (highest) to broadest (lowest)** so no branch becomes unreachable dead code."
         },
         {
           "kind": "construct",
           "required": true,
           "challenge": true,
+          "goalMode": "deliver",
+          "runAllCases": true,
           "title": "Smart Intersection Delivery",
-          "prompt": "Deliver the package cleanly in **both** cases! If the road ahead is blocked, turn right and drive 1 block South; if clear, drive 2 blocks East. **No clues** — factor out repeated steps for 100%!",
+          "context": "The courier starts at **(1,1)** facing **East** with **1 package** across **two streets**: **(1) Road Blocked** has a cone at **(2,1)** and the delivery house 1 block South at **(1,2)**; **(2) Road Clear** has no cone and the delivery house 2 blocks East at **(3,1)**.",
+          "task": "Build **one** optimal `if / else` algorithm (6 blocks) that delivers cleanly in **both** cases. Hint: think about whether `DELIVER package` belongs inside both branches or once outside!",
           "cases": [
             {
               "label": "Road Blocked",
@@ -294,6 +313,7 @@
                   2
                 ]
               ],
+              "goalMode": "deliver",
               "bag": 1
             },
             {
@@ -311,13 +331,14 @@
                   1
                 ]
               ],
+              "goalMode": "deliver",
               "bag": 1
             }
           ],
           "optimalBlocks": 6,
           "optimalStruct": "if_else",
-          "optimalNote": "100% Optimal! Placing `DELIVER package` once outside the `if / else` solves both routes in just 6 blocks!",
-          "optimizeHint": "Both routes pass! To hit 100%, move `DELIVER package` outside `if / else` so you only write it once (6 blocks total).",
+          "optimalNote": "100% Optimal! Factoring `DELIVER package` once outside the `if / else` handles both routes cleanly in just 6 blocks!",
+          "optimizeHint": "Both routes work! To hit 100% (6 blocks), remove the duplicate `DELIVER package` from inside each branch and place one `DELIVER package` after `if / else`.",
           "bank": [
             {
               "kind": "ctrl",
@@ -350,6 +371,49 @@
               "kw": "DELIVER",
               "label": "package"
             }
+          ],
+          "postQlc": {
+            "question": "Why is putting one `DELIVER package` **after** `if / else` better software design than repeating it inside both branches?",
+            "options": [
+              "Both paths end at a delivery house, so factoring the shared step outside avoids duplicate code",
+              "Because `DELIVER package` causes an error if placed inside an `else` branch",
+              "Because placing it outside makes the courier deliver two packages at once"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Clean engineering! Factoring shared post-branch actions outside `if / else` keeps code shorter and prevents future edit bugs.",
+              "`DELIVER package` works inside branches too — factoring it outside is about avoiding unnecessary duplication (DRY principle).",
+              "Code placed after `if / else` executes once after whichever branch ran."
+            ]
+          }
+        },
+        {
+          "kind": "recap",
+          "title": "Lesson 1 Recap & Learning Objectives",
+          "summary": "Review the branching terms from this lesson and toggle each objective once you feel confident.",
+          "definitions": [
+            {
+              "term": "Conditional (IF)",
+              "definition": "A control structure that runs a block only when a Boolean test evaluates to TRUE."
+            },
+            {
+              "term": "ELSE Branch",
+              "definition": "The fallback path that runs automatically whenever the IF condition is FALSE."
+            },
+            {
+              "term": "Boolean Operators (AND / OR / NOT)",
+              "definition": "Logic gates that combine or invert TRUE/FALSE tests (`AND`: both true, `OR`: at least one true, `NOT`: flips truth)."
+            },
+            {
+              "term": "Dead Code (Unreachable Branch)",
+              "definition": "A branch in an `ELSE IF` chain that can never run because an earlier, broader condition always matches first."
+            }
+          ],
+          "objectives": [
+            "Explain the difference between a single `IF` and a mutually exclusive `IF / ELSE`.",
+            "Choose between `AND`, `OR`, and `NOT` to build accurate security or eligibility checks.",
+            "Order `IF / ELSE IF / ELSE` thresholds from strictest to broadest to prevent unreachable dead code.",
+            "Factor shared actions outside an `IF / ELSE` block to eliminate duplicate steps."
           ]
         }
       ]

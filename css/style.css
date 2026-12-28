@@ -14961,3 +14961,612 @@ button.segs-btn {
 :root[data-theme="dark"] .br-def-item b{color:#93c5fd}
 :root[data-theme="dark"] .br-obj-row.is-on{background:#143638;border-color:var(--teal)}
 :root[data-theme="dark"] .blk-opt-cta{background:#3d3416;border-color:var(--yd);color:#ffcb3d}
+
+/* ==========================================================================
+   v2.6.31 - Brilliant-Style Flowcharts (.fcb, .fn, .fpal) & Fluid Flow (.fw)
+   ========================================================================== */
+
+/* 1. Framed Brilliant Flowchart Card (.fcb) */
+.fcb {
+  padding: 0 !important;
+  margin-bottom: 14px;
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  overflow: hidden;
+}
+.fc-bar {
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #edf2f7;
+  background: #ffffff;
+}
+.fc-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 11px/1 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.fc-lbl .lsvg {
+  color: #10b981;
+}
+.fc-cnt {
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font: 700 11px/1 'DM Sans', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.fc-cnt.is-done {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+.fc-stage {
+  padding: 12px 10px;
+  background: #f8fafc;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.24) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+/* 2. Calm Slate Connectors & Yes/No Pill Labels */
+.fep {
+  fill: none;
+  stroke: #94a3b8 !important;
+  stroke-width: 0.65 !important;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.fca-head {
+  fill: #64748b;
+}
+.fel-pill rect {
+  fill: #ffffff;
+  stroke: #cbd5e1;
+  stroke-width: 0.4;
+}
+.fel-pill text {
+  font: 800 2.9px 'DM Sans', sans-serif;
+  fill: #334155;
+  letter-spacing: 0.02em;
+}
+.fel-pill.is-yes rect {
+  fill: #dcfce7;
+  stroke: #86efac;
+}
+.fel-pill.is-yes text {
+  fill: #15803d;
+}
+.fel-pill.is-no rect {
+  fill: #fee2e2;
+  stroke: #fca5a5;
+}
+.fel-pill.is-no text {
+  fill: #b91c1c;
+}
+
+/* 3. Semantic Brilliant Shapes (.fn.fc-s-*) */
+.fn .fs svg * {
+  fill: #ffffff;
+  stroke: #cbd5e1;
+  stroke-width: 4.5 !important;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 0 rgba(15, 23, 42, 0.06));
+  transition: fill 160ms ease, stroke 160ms ease, filter 160ms ease;
+}
+/* Start / End (Terminator) — Slate */
+.fn.fc-s-terminator .fs svg * {
+  fill: #f1f5f9;
+  stroke: #64748b;
+}
+.fn.fc-s-terminator .ft {
+  color: #0f172a;
+  font-weight: 800;
+}
+/* Process — Soft Brilliant Blue */
+.fn.fc-s-process .fs svg * {
+  fill: #eff6ff;
+  stroke: #3b82f6;
+}
+.fn.fc-s-process .ft {
+  color: #1e3a8a;
+}
+/* Decision — Soft Brilliant Emerald */
+.fn.fc-s-decision .fs svg * {
+  fill: #ecfdf5;
+  stroke: #10b981;
+}
+.fn.fc-s-decision .ft {
+  color: #065f46;
+}
+/* Input / Output — Soft Brilliant Violet */
+.fn.fc-s-io .fs svg * {
+  fill: #f5f3ff;
+  stroke: #8b5cf6;
+}
+.fn.fc-s-io .ft {
+  color: #4c1d95;
+}
+
+/* Unfilled Shape Drop Slot (anti-guessing neutral dashed box) */
+.fn.slot.empty .fs svg *,
+.fn.fc-s-slot .fs svg * {
+  fill: #ffffff !important;
+  stroke: #94a3b8 !important;
+  stroke-width: 4.2 !important;
+  stroke-dasharray: 22 14 !important;
+  filter: none !important;
+  animation: none !important;
+}
+.fn.slot.empty:hover .fs svg * {
+  fill: #eff6ff !important;
+  stroke: #3b82f6 !important;
+}
+.fn.sel .fs svg *,
+.fn.slot.empty.sel .fs svg * {
+  fill: #eff6ff !important;
+  stroke: #2563eb !important;
+  stroke-width: 5.5 !important;
+  stroke-dasharray: none !important;
+  filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.35)) !important;
+  animation: none !important;
+}
+
+/* Checked Feedback States */
+.fn.ok .fs svg * {
+  fill: #dcfce7 !important;
+  stroke: #16a34a !important;
+  stroke-dasharray: none !important;
+}
+.fn.ok .ft {
+  color: #14532d !important;
+}
+.fn.bad .fs svg * {
+  fill: #fee2e2 !important;
+  stroke: #dc2626 !important;
+  stroke-dasharray: none !important;
+}
+.fn.bad .ft {
+  color: #7f1d1d !important;
+}
+
+/* Crisp Text, Number Badge & Inline Input */
+.fn .ft {
+  font: 700 clamp(10px, 3.4cqw, 14px)/1.18 'DM Sans', sans-serif !important;
+  color: #0f172a;
+}
+.fnb {
+  left: -7px;
+  top: -7px;
+  width: 20px;
+  height: 20px;
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff;
+  font: 800 10.5px/16px 'DM Sans', sans-serif !important;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.16);
+}
+.fcin {
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font: 700 clamp(10px, 3.3cqw, 13.5px) ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.fcin:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+}
+.fcin.ok {
+  border-color: #16a34a !important;
+  background: #f0fdf4 !important;
+  color: #14532d !important;
+}
+.fcin.bad {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+  color: #7f1d1d !important;
+}
+
+/* 4. Brilliant Shape Palette Tray (.fpal-box & .fps) */
+.fpal-box {
+  padding: 11px 12px 12px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+}
+.fpal-lbl {
+  font: 800 10.5px/1 'DM Sans', sans-serif !important;
+  letter-spacing: 0.09em !important;
+  color: #64748b !important;
+  margin-bottom: 9px !important;
+}
+.fps {
+  height: 46px !important;
+  padding: 0 11px !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 11px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  font: 700 12.5px/1.15 'DM Sans', sans-serif !important;
+  box-shadow: 0 2px 0 #e2e8f0 !important;
+  transition: transform 80ms ease, border-color 120ms ease, box-shadow 120ms ease !important;
+}
+.fps:hover {
+  border-color: #94a3b8 !important;
+}
+.fps:active {
+  transform: translateY(1px) !important;
+  box-shadow: none !important;
+}
+.fpi {
+  width: 38px !important;
+  height: 24px !important;
+}
+.fpi * {
+  stroke-width: 5.5 !important;
+}
+.fps.fc-s-terminator .fpi * { fill: #f1f5f9; stroke: #64748b; }
+.fps.fc-s-process .fpi *    { fill: #eff6ff; stroke: #3b82f6; }
+.fps.fc-s-decision .fpi *   { fill: #ecfdf5; stroke: #10b981; }
+.fps.fc-s-io .fpi *         { fill: #f5f3ff; stroke: #8b5cf6; }
+
+/* 5. Brilliant Polish for Animated Fluid-Flow Demos (.fw in qflow.js) */
+.fw {
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  padding: 14px !important;
+}
+.fw .dmh b {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 7px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+}
+.fw .dmd {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px;
+}
+.fw .dms {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  color: #334155;
+  font-size: 13.5px;
+}
+.fw .flpg {
+  background: #e2e8f0;
+}
+.fw .flpg i {
+  background: #10b981;
+}
+.fw .dbtn {
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 11px !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  box-shadow: 0 2px 0 #e2e8f0 !important;
+}
+.fw .dbtn.big {
+  border: 0 !important;
+  background: var(--y) !important;
+  color: #0f172a !important;
+  box-shadow: 0 3px 0 var(--yd) !important;
+}
+
+/* 6. Native Dark Mode Parity for Flowcharts & Fluid Flow */
+:root[data-theme="dark"] .fcb,
+:root[data-theme="dark"] .fw {
+  background: var(--surf) !important;
+  border-color: var(--bdr) !important;
+  color: var(--navy) !important;
+}
+:root[data-theme="dark"] .fc-bar {
+  background: var(--surf);
+  border-bottom-color: var(--bdr);
+}
+:root[data-theme="dark"] .fc-lbl {
+  color: var(--ink2);
+}
+:root[data-theme="dark"] .fc-cnt {
+  background: var(--surf2);
+  border-color: var(--bdr);
+  color: var(--ink2);
+}
+:root[data-theme="dark"] .fc-cnt.is-done {
+  background: #143638;
+  border-color: var(--teal);
+  color: #8cf0df;
+}
+:root[data-theme="dark"] .fc-stage,
+:root[data-theme="dark"] .fpal-box,
+:root[data-theme="dark"] .fw .dmd,
+:root[data-theme="dark"] .fw .dms {
+  background-color: var(--surf2) !important;
+  border-color: var(--bdr) !important;
+  color: var(--navy) !important;
+}
+:root[data-theme="dark"] .fep {
+  stroke: #64748b !important;
+}
+:root[data-theme="dark"] .fca-head {
+  fill: #94a3b8;
+}
+:root[data-theme="dark"] .fel-pill rect {
+  fill: var(--surf);
+  stroke: var(--bdr);
+}
+:root[data-theme="dark"] .fel-pill text {
+  fill: var(--navy);
+}
+:root[data-theme="dark"] .fel-pill.is-yes rect {
+  fill: #143638;
+  stroke: var(--teal);
+}
+:root[data-theme="dark"] .fel-pill.is-yes text {
+  fill: #8cf0df;
+}
+:root[data-theme="dark"] .fel-pill.is-no rect {
+  fill: #3d1f21;
+  stroke: var(--cor);
+}
+:root[data-theme="dark"] .fel-pill.is-no text {
+  fill: #ffb4a2;
+}
+:root[data-theme="dark"] .fn.fc-s-terminator .fs svg * { fill: #253052; stroke: #94a3b8; }
+:root[data-theme="dark"] .fn.fc-s-process .fs svg *    { fill: #1c2c54; stroke: #60a5fa; }
+:root[data-theme="dark"] .fn.fc-s-decision .fs svg *   { fill: #143638; stroke: #34d399; }
+:root[data-theme="dark"] .fn.fc-s-io .fs svg *         { fill: #2b224c; stroke: #a78bfa; }
+:root[data-theme="dark"] .fn .ft {
+  color: var(--navy) !important;
+}
+:root[data-theme="dark"] .fn.slot.empty .fs svg *,
+:root[data-theme="dark"] .fn.fc-s-slot .fs svg * {
+  fill: var(--surf) !important;
+  stroke: #64748b !important;
+}
+:root[data-theme="dark"] .fn.sel .fs svg *,
+:root[data-theme="dark"] .fn.slot.empty.sel .fs svg * {
+  fill: #1e3160 !important;
+  stroke: #60a5fa !important;
+}
+:root[data-theme="dark"] .fn.ok .fs svg * {
+  fill: #143638 !important;
+  stroke: #2fb5a3 !important;
+}
+:root[data-theme="dark"] .fn.ok .ft { color: #8cf0df !important; }
+:root[data-theme="dark"] .fn.bad .fs svg * {
+  fill: #3d1f21 !important;
+  stroke: #ff7a59 !important;
+}
+:root[data-theme="dark"] .fn.bad .ft { color: #ffb4a2 !important; }
+:root[data-theme="dark"] .fnb {
+  background: var(--blud) !important;
+  border-color: var(--surf);
+}
+:root[data-theme="dark"] .fcin {
+  background: var(--surf) !important;
+  border-color: var(--bdr) !important;
+  color: var(--navy) !important;
+}
+:root[data-theme="dark"] .fps,
+:root[data-theme="dark"] .fw .dbtn {
+  background: var(--surf) !important;
+  border-color: var(--bdr) !important;
+  color: var(--navy) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] .fps.fc-s-terminator .fpi * { fill: #253052; stroke: #94a3b8; }
+:root[data-theme="dark"] .fps.fc-s-process .fpi *    { fill: #1c2c54; stroke: #60a5fa; }
+:root[data-theme="dark"] .fps.fc-s-decision .fpi *   { fill: #143638; stroke: #34d399; }
+:root[data-theme="dark"] .fps.fc-s-io .fpi *         { fill: #2b224c; stroke: #a78bfa; }
+
+/* ==========================================================================
+   v2.6.32 - Flowchart Explicit Chevron Arrows, Behind-Node Orb Layering &
+             Sequential Verification Animation (Light + Dark Mode)
+   ========================================================================== */
+
+/* Keep header pill crisp on one line even on narrow phones */
+.fc-cnt {
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: default;
+}
+button.fc-cnt {
+  cursor: pointer;
+}
+.fc-cnt.is-checking {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+.fc-cnt.is-bad {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+/* Strict behind-node z-index layering so the energy orb ducks behind opaque shapes */
+.fcw {
+  position: relative;
+  isolation: isolate;
+}
+.fce {
+  z-index: 1;
+  pointer-events: none;
+}
+.fn {
+  z-index: 2;
+}
+.fnb {
+  z-index: 5;
+}
+/* Compact readable text fit inside every shape */
+.fn .ft {
+  font: 700 clamp(9.5px, 3.1cqw, 12.5px)/1.18 'DM Sans', sans-serif !important;
+  padding: 0 9% !important;
+}
+.fn .ft.dc {
+  padding: 0 20% !important;
+}
+
+/* Explicit unstretched shaft + chevron-dart arrowhead (synchronized recoloring) */
+.fep-base {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 0.78;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.fep-trail {
+  fill: none;
+  stroke: #3b82f6;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke 200ms ease, opacity 180ms ease;
+}
+.fep-trail.is-scan { stroke: #3b82f6; }
+.fep-trail.is-ok   { stroke: #10b981; }
+.fep-trail.is-bad  { stroke: #ef4444; }
+
+.fc-head {
+  fill: #64748b;
+  stroke: none;
+  transition: fill 200ms ease;
+}
+.fc-head.is-scan { fill: #3b82f6; }
+.fc-head.is-ok   { fill: #10b981; }
+.fc-head.is-bad  { fill: #ef4444; }
+
+/* Behind-node traveling energy orb */
+.fc-orb-halo {
+  fill: rgba(59, 130, 246, 0.28);
+}
+.fc-orb-core {
+  fill: #2563eb;
+  stroke: #ffffff;
+  stroke-width: 0.45;
+}
+
+/* Scanning halo pulse on active node during check beat */
+.fn.is-scan .fs svg * {
+  stroke: #2563eb !important;
+  stroke-width: 5.8 !important;
+  filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.48)) !important;
+}
+.fn.is-visited .fs svg * {
+  transition: stroke 180ms ease, filter 180ms ease;
+}
+.fn.fc-shake {
+  animation: fc-shake-kf 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes fc-shake-kf {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  88% { transform: translateX(3px); }
+}
+
+/* Floating per-node check/cross badge & correction tooltip */
+.fc-res-badge {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font: 800 11px/1 'DM Sans', sans-serif;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2);
+  z-index: 5;
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fc-res-badge.is-show {
+  opacity: 1;
+  transform: scale(1);
+}
+.fc-res-badge.ok  { background: #16a34a; }
+.fc-res-badge.bad { background: #dc2626; }
+
+.fc-tip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translateX(-50%) translateY(-3px);
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #dc2626;
+  color: #ffffff;
+  font: 800 10px/1.25 'DM Sans', sans-serif;
+  white-space: nowrap;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 3px 8px rgba(220, 38, 38, 0.28);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.fc-tip.is-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Dark Mode parity for v2.6.32 */
+:root[data-theme="dark"] .fc-cnt.is-checking {
+  background: #1e3160;
+  border-color: var(--blu);
+  color: #b4cbff;
+}
+:root[data-theme="dark"] .fc-cnt.is-bad {
+  background: #3d1f21;
+  border-color: var(--cor);
+  color: #ffb4a2;
+}
+:root[data-theme="dark"] .fep-base {
+  stroke: #475569;
+}
+:root[data-theme="dark"] .fc-head {
+  fill: #64748b;
+}
+:root[data-theme="dark"] .fep-trail.is-scan { stroke: #60a5fa; }
+:root[data-theme="dark"] .fep-trail.is-ok   { stroke: #34d399; }
+:root[data-theme="dark"] .fep-trail.is-bad  { stroke: #f87171; }
+:root[data-theme="dark"] .fc-head.is-scan   { fill: #60a5fa; }
+:root[data-theme="dark"] .fc-head.is-ok     { fill: #34d399; }
+:root[data-theme="dark"] .fc-head.is-bad    { fill: #f87171; }
+:root[data-theme="dark"] .fc-res-badge {
+  border-color: var(--surf);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fn.fc-shake,
+  .fc-res-badge,
+  .fc-tip {
+    animation: none !important;
+    transition: none !important;
+  }
+}

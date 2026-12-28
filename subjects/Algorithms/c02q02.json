@@ -152,7 +152,7 @@
       "id": "alg-c02-q02-5",
       "type": "single",
       "marks": 1,
-      "question": "How many times does the body of this loop execute?\n```pseudo\nx ← 5\nWHILE x > 10 DO\n  x ← x - 1\nEND WHILE\n```",
+      "question": "How many times does the body (`x ← x - 1`) execute in this pre-test loop?\n```pseudo\nx ← 5\nWHILE x > 10 DO\n  x ← x - 1\nEND WHILE\n```",
       "options": [
         "0 times",
         "1 time",
