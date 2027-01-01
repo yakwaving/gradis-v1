@@ -1,0 +1,110 @@
+{
+  "title": "2.2 Safe Swaps & Protecting State",
+  "chapter": "Chapter 2",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "6 min",
+  "tags": [
+    "Two-Cup Swap",
+    "Overwrite"
+  ],
+  "questions": [
+    {
+      "id": "a1c02l02_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "2.2 Safe Swaps & Protecting State",
+      "parts": [
+        {
+          "kind": "explore",
+          "widget": "cupswap",
+          "mode": "break",
+          "required": true,
+          "title": "Break It: Swapping Without a Spare Box",
+          "prompt": "**Situation:** `cup_A` holds **Orange** and `cup_B` holds **Purple**. **Your Task:** Add **`POUR cup_B → cup_A`** on the right and press **Run** to see what happens when you overwrite a box directly without saving its old value.",
+          "labelA": "cup_A",
+          "labelB": "cup_B",
+          "a": "Orange",
+          "b": "Purple",
+          "statusHint": "Add `POUR cup_B → cup_A` (or `cup_A → cup_B`) and press Run to witness data loss.",
+          "goal": "Trigger a direct overwrite to see why two cups alone cannot swap safely."
+        },
+        {
+          "kind": "explore",
+          "widget": "cupswap",
+          "mode": "solve",
+          "required": true,
+          "title": "Unlock the Spare Cup (`temp`)",
+          "prompt": "**Situation:** We unlocked a 3rd empty cup named **`temp`**. `cup_A` starts with **Orange** and `cup_B` starts with **Purple**. **Your Task:** Assemble 3 `POUR` blocks so `cup_A` ends with **Purple** and `cup_B` ends with **Orange** without losing either drink.",
+          "labelA": "cup_A",
+          "labelB": "cup_B",
+          "a": "Orange",
+          "b": "Purple",
+          "statusHint": "Step 1: Back up one drink into `temp`. Step 2: Overwrite that backed-up cup. Step 3: Pour `temp` into the other cup.",
+          "goal": "End with `cup_A = Purple` and `cup_B = Orange` with zero data lost."
+        },
+        {
+          "kind": "explore",
+          "widget": "cupswap",
+          "mode": "solve",
+          "showHints": false,
+          "required": true,
+          "title": "Independent Challenge: Swap Two Numbers",
+          "prompt": "**Situation:** `box_X` holds **10**, `box_Y` holds **25**, and `temp` is empty. Solution hints are turned off. **Your Task:** Assemble 3 `POUR` blocks so `box_X` ends with **25** and `box_Y` ends with **10**.",
+          "labelA": "box_X",
+          "labelB": "box_Y",
+          "a": "10",
+          "b": "25",
+          "statusHint": "No hints this time — save one value in `temp`, overwrite its box, then restore from `temp`.",
+          "goal": "End with `box_X = 25` and `box_Y = 10`."
+        },
+        {
+          "kind": "check",
+          "role": "eipe",
+          "blockModel": "relational-function",
+          "required": true,
+          "context": "Suppose `player1` and `player2` already hold two different player names, and a game runs these 3 lines:\n\n```pseudo\nbackup ← player1\nplayer1 ← player2\nplayer2 ← backup\n```",
+          "task": "In plain English, what is the overall **purpose** of these 3 lines?",
+          "question": "What is the overall purpose of these 3 lines?",
+          "options": [
+            "They swap the names stored in `player1` and `player2` without losing either one",
+            "They copy `player1` into all three boxes so both players have the same name",
+            "They erase `player2` and move it permanently into `backup`",
+            "They combine `player1` and `player2` into a single team name"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! Even when variable names change (`backup`, `player1`, `player2`), you recognized the exact 3-step swap pattern.",
+            "Line 1 backs up `player1`, then line 2 replaces `player1` with `player2`, and line 3 puts the saved original into `player2` — they end up traded, not identical.",
+            "Line 2 copies `player2` into `player1`, and line 3 puts `backup` into `player2` — nothing ends up erased.",
+            "Assignment (`←`) copies one whole value into a box; it never joins two strings together."
+          ],
+          "explanation": "A variable holds one value at a time. To swap any two variables `A` and `B`, always back one up first: `temp ← A`, `A ← B`, `B ← temp`."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Swap Chip",
+          "summary": "Name the bug you caused and the trick that fixed it.",
+          "definitions": [
+            {
+              "term": "Overwrite",
+              "definition": "Permanently losing a variable's old value because a new value was assigned into it before saving a copy."
+            },
+            {
+              "term": "Temporary Variable (`temp`)",
+              "definition": "An extra spare memory box used to safely hold one value while two variables trade places."
+            },
+            {
+              "term": "Swap",
+              "definition": "Exchanging the contents of two variables cleanly in 3 steps without losing either value."
+            }
+          ],
+          "objectives": [
+            "Demonstrate why direct `A ← B` destroys `A`'s original value.",
+            "Perform a clean 3-step swap using a spare `temp` variable."
+          ]
+        }
+      ]
+    }
+  ]
+}

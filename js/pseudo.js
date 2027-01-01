@@ -1533,7 +1533,7 @@
     "←": "Assignment arrow: stores the evaluated value on the right into the box on the left.",
     "<-": "Assignment arrow: stores the evaluated value on the right into the box on the left.",
     DIRECTION: "Special Snake input block: listens for the Arrow / WASD key you press so the snake moves in that direction.",
-    INIT_SNAKE: "Special Snake block: initializes the snake head, first apple, and resets score to 0.",
+    INIT_SNAKE: "Special Snake block: initializes the snake head, orange apple block, and resets score to 0.",
     MOVE_SNAKE: "Special Snake block: steps the snake head forward one cell in the active direction.",
     TOUCHING_APPLE: "Returns TRUE when the snake head lands on the orange apple block.",
     GROW_SNAKE: "Keeps the snake tail segment so the snake grows by 1 block.",

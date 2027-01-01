@@ -1,0 +1,226 @@
+{
+  "title": "3.2 Combining Hazards (`AND`, `OR`, `NOT`)",
+  "chapter": "Chapter 3",
+  "kind": "lesson",
+  "difficulty": "medium",
+  "duration": "7 min",
+  "tags": [
+    "Boolean Logic",
+    "Collisions"
+  ],
+  "questions": [
+    {
+      "id": "a1c03l02_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "3.2 Combining Hazards (`AND`, `OR`, `NOT`)",
+      "parts": [
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "Worked Demo: Chained Decisions (IF / ELSE IF / ELSE)",
+            "badge": "BRANCH TRACE",
+            "mode": "hood",
+            "code": "score ← 78\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF",
+            "presets": [
+              {
+                "label": "score = 78 (Pass)",
+                "code": "score ← 78\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF"
+              },
+              {
+                "label": "score = 92 (A)",
+                "code": "score ← 92\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF"
+              },
+              {
+                "label": "score = 35 (Fail)",
+                "code": "score ← 35\nIF score >= 80 THEN\n  grade ← \"A\"\nELSE IF score >= 50 THEN\n  grade ← \"Pass\"\nELSE\n  grade ← \"Fail\"\nEND IF"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "role": "transfer",
+          "blockModel": "relational-function",
+          "required": true,
+          "context": "A mobile banking app uses two-factor login: `IF pinOK AND otpOK THEN unlock()`.",
+          "task": "A developer accidentally replaces **`AND`** with **`OR`**. What security bug does this create?",
+          "question": "What breaks when AND is replaced with OR in a two-factor login check?",
+          "options": [
+            "An attacker with ONLY the PIN (or ONLY the SMS code) unlocks the account",
+            "Even the real owner with both codes gets locked out forever",
+            "The app asks for the PIN twice before checking the SMS code",
+            "Nothing changes because `AND` and `OR` both check two variables"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! `OR` evaluates to TRUE if **either** side is TRUE, bypassing two-factor protection. Security gates must use `AND`.",
+            "When both `pinOK` and `otpOK` are TRUE, `TRUE OR TRUE` is still TRUE — the real bug is that `TRUE OR FALSE` ALSO lets an attacker in!",
+            "Changing `AND` to `OR` doesn't repeat any prompt; it weakens the logic test from 'both required' to 'at least one required'.",
+            "`AND` and `OR` behave very differently whenever one condition is TRUE and the other is FALSE."
+          ],
+          "explanation": "`AND` requires **both** conditions to be TRUE; `OR` succeeds if **at least one** is TRUE."
+        },
+        {
+          "kind": "check",
+          "role": "eipe",
+          "blockModel": "macro-execution",
+          "required": true,
+          "context": "A programmer writes this grading ladder in the wrong order:\n\n```pseudo\nIF score >= 50 THEN\n  grade ← \"Pass\"\nELSE IF score >= 80 THEN\n  grade ← \"Distinction\"\nELSE\n  grade ← \"Fail\"\nEND IF\n```",
+          "task": "What happens when `score ← 95` runs through this ladder, and why?",
+          "question": "What grade does score = 95 get in this buggy ladder?",
+          "options": [
+            "\"Pass\" — line 1 matches `95 >= 50` first and skips the rest, making `>= 80` unreachable dead code",
+            "\"Distinction\" — the computer automatically picks the highest matching threshold",
+            "Both \"Pass\" and \"Distinction\" are assigned to `grade`",
+            "\"Fail\" — because 95 is outside the expected range"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Exactly right! An `IF / ELSE IF` ladder stops at the **first** TRUE test. Putting the broad `>= 50` check first starves `>= 80` completely.",
+            "Computers never scan ahead for a 'better' match — they test top-to-bottom and exit on the very first TRUE branch.",
+            "`ELSE IF` branches are mutually exclusive; once line 1 is TRUE, line 3 is never even evaluated.",
+            "`95 >= 50` is TRUE on line 1, so execution never reaches the `ELSE` branch."
+          ],
+          "explanation": "Always order `IF / ELSE IF` thresholds from **strictest (highest) to broadest (lowest)** so no branch becomes unreachable dead code."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "goalMode": "deliver",
+          "runAllCases": true,
+          "title": "Smart Intersection Delivery",
+          "context": "The courier starts at **(1,1)** facing **East** with **1 package** across **two streets**: **(1) Road Blocked** has a cone at **(2,1)** and the delivery house 1 block South at **(1,2)**; **(2) Road Clear** has no cone and the delivery house 2 blocks East at **(3,1)**.",
+          "task": "Build **one** optimal `if / else` algorithm (6 blocks) that delivers cleanly in **both** cases. Hint: think about whether `DELIVER package` belongs inside both branches or once outside!",
+          "cases": [
+            {
+              "label": "Road Blocked",
+              "gridSize": 4,
+              "depot": [
+                1,
+                1
+              ],
+              "startDir": 0,
+              "obstacles": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "targets": [
+                [
+                  1,
+                  2
+                ]
+              ],
+              "goalMode": "deliver",
+              "bag": 1
+            },
+            {
+              "label": "Road Clear",
+              "gridSize": 4,
+              "depot": [
+                1,
+                1
+              ],
+              "startDir": 0,
+              "obstacles": [],
+              "targets": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "goalMode": "deliver",
+              "bag": 1
+            }
+          ],
+          "optimalBlocks": 6,
+          "optimalStruct": "if_else",
+          "optimalNote": "100% Optimal! Factoring `DELIVER package` once outside the `if / else` handles both routes cleanly in just 6 blocks!",
+          "optimizeHint": "Both routes work! To hit 100% (6 blocks), remove the duplicate `DELIVER package` from inside each branch and place one `DELIVER package` after `if / else`.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if_else",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "postQlc": {
+            "question": "Why is putting one `DELIVER package` **after** `if / else` better software design than repeating it inside both branches?",
+            "options": [
+              "Both paths end at a delivery house, so factoring the shared step outside avoids duplicate code",
+              "Because `DELIVER package` causes an error if placed inside an `else` branch",
+              "Because placing it outside makes the courier deliver two packages at once"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Clean engineering! Factoring shared post-branch actions outside `if / else` keeps code shorter and prevents future edit bugs.",
+              "`DELIVER package` works inside branches too — factoring it outside is about avoiding unnecessary duplication (DRY principle).",
+              "Code placed after `if / else` executes once after whichever branch ran."
+            ]
+          }
+        },
+        {
+          "kind": "act1_snake",
+          "required": true,
+          "title": "Restore Memory 4: Collision Guard (`OR`)",
+          "prompt": "Right now your snake glides straight through walls! Wire **`IF touching_wall() OR touching_body() THEN end_game()`** so hitting ANY hazard ends the run.",
+          "previewChip": "boolean_logic",
+          "requiredBlock": "if_snake_crash",
+          "successNote": "Collision Guard active! Why `OR` and not `AND`? Because Snake can hit a wall without hitting its own body."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Boolean Guard Chip",
+          "summary": "Complete the gate to unlock the **Boolean Guard Chip** (also unlocks Flappy Bird pipe/ground collision!).",
+          "definitions": [
+            {
+              "term": "Logical `OR`",
+              "definition": "Evaluates to TRUE when **at least one** condition is true — ideal for checking multiple game-over hazards."
+            },
+            {
+              "term": "Logical `AND`",
+              "definition": "Evaluates to TRUE only when **every** combined condition is true at the same time."
+            },
+            {
+              "term": "Dead Code",
+              "definition": "A branch that can never execute because an earlier condition already catches all its cases."
+            }
+          ],
+          "objectives": [
+            "Distinguish when a rule requires `AND` versus `OR`.",
+            "Restore Snake's wall and self-collision guard."
+          ]
+        }
+      ]
+    }
+  ]
+}

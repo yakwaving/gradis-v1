@@ -1,0 +1,66 @@
+{
+  "title": "Bonus: Discernment Duels & Blueprint Assembly",
+  "chapter": "Chapter 4",
+  "kind": "lesson",
+  "difficulty": "medium",
+  "duration": "6 min",
+  "tags": [
+    "Look-Alike Duels",
+    "Decision Compass"
+  ],
+  "questions": [
+    {
+      "id": "a1c04l01_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "Bonus: Discernment Duels & Blueprint Assembly",
+      "parts": [
+        {
+          "kind": "act1_memories",
+          "title": "All 7 Snake Memories Restored",
+          "prompt": "You repaired every piece of Snake. Before facing a blank page in **Flappy Bird**, train your instinct to tell similar Logic Chips apart — knowing **where to use each chip and why its look-alike breaks**."
+        },
+        {
+          "kind": "act1_duels",
+          "required": true,
+          "title": "Look-Alike Trap Duels",
+          "prompt": "Pick the right Logic Chip for each scenario. Picking the tempting look-alike reveals **why** it fails in that exact spot."
+        },
+        {
+          "kind": "act1_snake",
+          "required": false,
+          "title": "Full Snake Sandbox — Break & Rebuild Freely",
+          "prompt": "Try toggling individual blocks (like removing `direction()` or `if_snake_crash`) to observe live cause-and-effect before starting the Flappy Bird Boss.",
+          "unlockAllPreview": true
+        },
+        {
+          "kind": "recap",
+          "title": "Lock In Your Portable Decision Compass",
+          "summary": "Verify your blank-page tool selection rules before entering the Flappy Bird Open Sandbox.",
+          "definitions": [
+            {
+              "term": "Use `WHILE` (not `FOR`)",
+              "definition": "When the stopping moment depends on an unpredictable live event (like crashing in Snake or Flappy Bird)."
+            },
+            {
+              "term": "Use `FOR` (not `WHILE`)",
+              "definition": "When you know the exact count ahead of time (like drawing `LEN(body)` snake blocks)."
+            },
+            {
+              "term": "Use `OR` (not `AND`)",
+              "definition": "When **any single hazard** (wall, body, pipe, or floor) should trigger Game Over."
+            },
+            {
+              "term": "Use `IF / ELSE` (not two `IF`s)",
+              "definition": "When two actions are mutually exclusive on the same tick (eat apple & grow vs. normal step & drop tail)."
+            }
+          ],
+          "objectives": [
+            "Reject look-alike structures that introduce subtle runtime bugs.",
+            "Select the right Logic Chip from a blank page using your Decision Compass."
+          ]
+        }
+      ]
+    }
+  ]
+}

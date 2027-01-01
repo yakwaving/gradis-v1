@@ -1,0 +1,278 @@
+{
+  "title": "1.2 Breaking Big Tasks Into Blueprints",
+  "chapter": "Chapter 1",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "6 min",
+  "tags": [
+    "Decomposition",
+    "Patterns"
+  ],
+  "questions": [
+    {
+      "id": "a1c01l02_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "1.2 Breaking Big Tasks Into Blueprints",
+      "parts": [
+        {
+          "kind": "act1_memories",
+          "title": "One Game, Seven Small Jobs",
+          "prompt": "Instead of building all of Snake in one giant blob, engineers split it into **7 separate memories** (Setup, Loop, Direction, Collisions, Apple, Score, Rendering). Let's practice breaking big tasks into small steps."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "title": "Break a Detour into Small Steps",
+          "context": "The courier starts at **(1,2)** facing **North** (upward). The green destination is straight ahead at **(1,0)**, but an orange **roadblock cone** blocks **(1,1)**.",
+          "task": "Break the detour into small relative turns and moves to drive **around** the cone (left or right side) and reach **(1,0)**.",
+          "gridSize": 4,
+          "depot": [
+            1,
+            2
+          ],
+          "startDir": 270,
+          "obstacles": [
+            [
+              1,
+              1
+            ]
+          ],
+          "targets": [
+            [
+              1,
+              0
+            ]
+          ],
+          "reachGoal": true,
+          "starTarget": true,
+          "caseLabel": "Blocked Road",
+          "hintBanner": "Step sideways 1 block, drive 2 blocks North past the cone, then turn back in toward (1,0).",
+          "demoDrawback": {
+            "label": "Try going straight",
+            "caseIdx": 0,
+            "blocks": [
+              {
+                "kind": "act",
+                "id": "move_f",
+                "kw": "MOVE",
+                "label": "forward"
+              },
+              {
+                "kind": "act",
+                "id": "move_f",
+                "kw": "MOVE",
+                "label": "forward"
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "move_b",
+              "kw": "MOVE",
+              "label": "back"
+            }
+          ],
+          "solution": [
+            "TURN right",
+            "MOVE forward",
+            "TURN left",
+            "MOVE forward",
+            "MOVE forward",
+            "TURN left",
+            "MOVE forward"
+          ],
+          "successNote": "Clean detour! Breaking one tricky obstacle into tiny, unambiguous sub-steps is called **problem decomposition**.",
+          "postQlc": {
+            "question": "Splitting one big obstacle detour into tiny, simple `TURN` and `MOVE` sub-steps is an example of:",
+            "options": [
+              "Problem decomposition — breaking a complex task into manageable steps",
+              "Variable overwriting — replacing a stored value in memory",
+              "Infinite looping — repeating instructions forever"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Exactly! Decomposition lets programmers solve large problems by combining tiny, verifiable pieces.",
+              "Variable overwriting happens when you store a new value into a memory box; here you broke a route into sub-steps.",
+              "Your detour stopped cleanly at the target after a finite number of steps — no loop was involved."
+            ]
+          }
+        },
+        {
+          "kind": "merge",
+          "required": true,
+          "title": "Spotting Patterns: Folding Repeated Steps",
+          "prompt": "Suppose **3 glowing houses** sit in a straight line ahead. Doing it by hand means copying `MOVE forward` + `DELIVER` **three times** (6 blocks). Tap **Merge** to see how a **`repeat 3`** block folds identical steps into one clean pattern!",
+          "stacks": [
+            [
+              "MOVE forward",
+              "DELIVER"
+            ],
+            [
+              "MOVE forward",
+              "DELIVER"
+            ],
+            [
+              "MOVE forward",
+              "DELIVER"
+            ]
+          ],
+          "mergedKw": "repeat 3",
+          "mergedBody": [
+            "MOVE forward",
+            "DELIVER"
+          ],
+          "button": "MERGE INTO REPEAT ›",
+          "afterNote": "All 3 identical pairs folded into **`repeat 3`** — cutting 6 blocks down to 3! Next, build this exact 3-house route yourself using `repeat 3`."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "title": "3-House Express Route",
+          "context": "Three glowing houses line the top street at **(1,0)**, **(2,0)**, and **(3,0)**. The courier starts at Depot **(0,0)** facing **East** with 3 packages.",
+          "task": "Deliver to all 3 houses using the **fewest blocks possible** by nesting the repeated pattern inside a **`repeat 3`** container.",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "startDir": 0,
+          "targets": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "bag": 3,
+          "caseLabel": "Express Street",
+          "optimalBlocks": 3,
+          "optimalStruct": "repeat",
+          "optimalNote": "100% Optimal! You folded 6 repetitive steps into just 3 blocks using `repeat 3`.",
+          "optimizeHint": "Your route works! To hit 100%, nest `MOVE forward` and `DELIVER package` inside `repeat 3` instead of copying them.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 2,
+              "kw": "repeat",
+              "label": "2 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            }
+          ],
+          "postQlc": {
+            "question": "If this street suddenly grew to **5 houses** in a row, how much of your `repeat` algorithm would need to change?",
+            "options": [
+              "Just 1 number — change `repeat 3` to `repeat 5`",
+              "You would have to add 4 brand-new blocks (`MOVE` and `DELIVER` twice more)",
+              "You would have to delete `repeat` and write all 10 steps by hand"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "That's the power of loops! Changing one single count scales the whole pattern effortlessly.",
+              "Adding 4 new blocks is what you'd have to do *without* a loop. Inside a `repeat` container, only the count changes.",
+              "Counted loops work for 5, 50, or 5,000 houses just by updating the repeat count."
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "role": "transfer",
+          "blockModel": "relational-function",
+          "required": true,
+          "context": "An online store runs 3 steps when a buyer pays for sneakers: **(1)** Check card balance → **(2)** Deduct money → **(3)** Send *'Order Confirmed'* email.",
+          "task": "A developer accidentally puts **Step (3)** on line 1 (before checking the card). What happens when a buyer with **$0** clicks Pay?",
+          "question": "What happens when Step (3) runs before Step (1)?",
+          "options": [
+            "The buyer receives an 'Order Confirmed' email even though their card has $0",
+            "The server automatically reorders the steps to protect the store",
+            "The email waits in a queue until Step (2) succeeds",
+            "Nothing goes wrong because all three steps are still present"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! Just like dropping a package at the Depot before moving, sending confirmation before checking the balance creates a real-world bug.",
+            "Servers obey code literally from top to bottom — they never detect or reorder logic bugs on their own.",
+            "Nothing pauses Step (3) unless you explicitly place it *after* a successful check.",
+            "Having the right ingredients is not enough; an algorithm's **order** determines its behavior."
+          ],
+          "explanation": "Exact execution order applies everywhere in software — from delivery routes to banking and checkout systems."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Decomposition",
+          "summary": "Match the concepts you just used to navigate detours and fold repeated courier steps.",
+          "definitions": [
+            {
+              "term": "Problem Decomposition",
+              "definition": "Splitting a large, intimidating task (like a full game or detour) into small, independent sub-steps."
+            },
+            {
+              "term": "Pattern Recognition",
+              "definition": "Spotting identical repeated steps so they can be folded into one clean block instead of copy-pasting."
+            },
+            {
+              "term": "Blueprint",
+              "definition": "A high-level plan of smaller modules that can be built and tested one piece at a time."
+            }
+          ],
+          "objectives": [
+            "Break a blocked route into smaller turns and moves.",
+            "Fold repeated delivery steps into a clean `repeat` block."
+          ]
+        }
+      ]
+    }
+  ]
+}

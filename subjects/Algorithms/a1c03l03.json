@@ -1,0 +1,333 @@
+{
+  "title": "3.3 Bringing Snake Alive (`WHILE` Loop)",
+  "chapter": "Chapter 3",
+  "kind": "lesson",
+  "difficulty": "medium",
+  "duration": "7 min",
+  "tags": [
+    "WHILE Loop",
+    "Game Loop"
+  ],
+  "questions": [
+    {
+      "id": "a1c03l03_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "3.3 Bringing Snake Alive (`WHILE` Loop)",
+      "parts": [
+        {
+          "kind": "check",
+          "role": "predict",
+          "blockModel": "block-execution",
+          "required": true,
+          "context": "A courier starts at Depot **(0,0)** with an **empty bag (`bag ← 0`)** and runs:\n\n```pseudo\nWHILE bag > 0 DO\n  MOVE forward\n  DELIVER package\nEND WHILE\n```",
+          "task": "Predict how many times the courier moves forward.",
+          "question": "How many times does WHILE bag > 0 execute when bag starts at 0?",
+          "options": [
+            "0 times — `0 > 0` is immediately FALSE, so the courier stays safely at the Depot",
+            "1 time — every loop always runs its body at least once before checking",
+            "Infinitely many times — because `bag` never changes",
+            "It crashes immediately because `bag` is zero"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! `WHILE` is a **pre-test** loop: it checks `bag > 0` *before* the first step. Since `0 > 0` is FALSE, the body runs **0 times**.",
+            "Running at least once is the rule for **`REPEAT … UNTIL`** (post-test), NOT `WHILE` (pre-test)!",
+            "An infinite loop only happens if the condition stays **TRUE** forever. Here `0 > 0` is FALSE right away, so it exits immediately.",
+            "Checking `0 > 0` is completely safe and evaluates cleanly to FALSE without crashing."
+          ],
+          "explanation": "`WHILE` tests its condition before entering — making it the safest loop whenever inputs can start empty (0 items)."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "while",
+          "goalMode": "deliver",
+          "runAllCases": true,
+          "title": "Check Before You Move (`while bag > 0`)",
+          "context": "Your courier starts at Depot **(0,0)** facing **East** across **two shifts**: **(1) 3 Packages** has 3 houses at **(1,0)**, **(2,0)**, **(3,0)** (`bag = 3`); **(2) Empty Bag (0)** has 0 houses (`bag = 0`).",
+          "task": "Complete the pre-loaded `while bag > 0` loop so **both** shifts finish cleanly with zero lost packages. Press **Run All Cases**!",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "while",
+              "cond": "bag_gt_0",
+              "kw": "while",
+              "label": "bag > 0",
+              "children": []
+            }
+          ],
+          "cases": [
+            {
+              "label": "3 Packages",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              "goalMode": "deliver",
+              "bag": 3
+            },
+            {
+              "label": "Empty Bag (0)",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [],
+              "goalMode": "deliver",
+              "bag": 0
+            }
+          ],
+          "hintBanner": "Nest `MOVE forward` and `DELIVER package` inside `while bag > 0`, then press Run All Cases.",
+          "demoDrawback": {
+            "label": "Try fixed repeat 3",
+            "caseIdx": 1,
+            "blocks": [
+              {
+                "kind": "ctrl",
+                "ctrl": "repeat",
+                "times": 3,
+                "kw": "repeat",
+                "label": "3 times",
+                "children": [
+                  {
+                    "kind": "act",
+                    "id": "move_f",
+                    "kw": "MOVE",
+                    "label": "forward"
+                  },
+                  {
+                    "kind": "act",
+                    "id": "drop",
+                    "kw": "DELIVER",
+                    "label": "package"
+                  }
+                ]
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "while",
+              "cond": "bag_gt_0",
+              "kw": "while",
+              "label": "bag > 0"
+            },
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "while bag > 0 → MOVE forward, DELIVER package"
+          ],
+          "successNote": "Safe on every shift! Because `while` is a **pre-test** loop, it skips the body completely (0 runs) when the bag starts empty.",
+          "postQlc": {
+            "question": "Why did `while bag > 0` succeed on **Empty Bag (0)** where `repeat 3` failed?",
+            "options": [
+              "`while` checked `bag > 0` BEFORE moving, saw `0 > 0` was FALSE, and skipped the loop completely",
+              "`while` moved forward 1 block, saw no house, and drove back to the Depot",
+              "`repeat 3` cannot work with `DELIVER package` blocks"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Exactly right! Pre-testing the condition before entering guards against empty inputs automatically.",
+              "`while` never moved at all on the empty shift — it exited on line 1 with 0 steps.",
+              "`repeat 3` works with `DELIVER` when there really are 3 houses, but it blindly tries to deliver even when the bag is empty."
+            ]
+          }
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "until",
+          "goalMode": "deliver",
+          "runAllCases": true,
+          "title": "Move First, Check After (`repeat … until at house`)",
+          "context": "One glowing house sits at an **unknown distance** down the top street (at least 1 block East of Depot **(0,0)**): **(1) Near House (1)** is at **(1,0)**, and **(2) Far House (3)** is at **(3,0)** (`bag = 1`).",
+          "task": "Complete the pre-loaded `repeat … until at house` loop so the courier steps forward until it lands on the house, then delivers **after** exiting the loop!",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "until",
+              "cond": "at_target",
+              "kw": "repeat",
+              "label": "",
+              "footerCond": "at house",
+              "children": []
+            }
+          ],
+          "cases": [
+            {
+              "label": "Near House (1)",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "goalMode": "deliver",
+              "bag": 1
+            },
+            {
+              "label": "Far House (3)",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  3,
+                  0
+                ]
+              ],
+              "goalMode": "deliver",
+              "bag": 1
+            }
+          ],
+          "hintBanner": "Nest `MOVE forward` inside `repeat … until at house`, then click 'Place next block outside container' and add `DELIVER package`.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "until",
+              "cond": "at_target",
+              "kw": "repeat",
+              "label": "",
+              "footerCond": "at house"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            }
+          ],
+          "solution": [
+            "repeat → MOVE forward → until at house",
+            "(outside) DELIVER package"
+          ],
+          "successNote": "Clean post-test loop! `repeat … until` always steps at least once, then exits the instant `at house` turns **TRUE**.",
+          "postQlc": {
+            "question": "Why did `DELIVER package` have to go **outside** (below) `repeat … until at house`?",
+            "options": [
+              "Because on Far House (3), placing `DELIVER` inside the loop would drop the package at `(1,0)` before reaching `(3,0)`",
+              "Because `repeat … until` loops can only hold 1 block inside them",
+              "Because `at house` only becomes TRUE after `DELIVER` runs"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Nailed it! The loop's job is purely to *find* the house; once the loop exits, you are guaranteed to be standing on the target house and ready to deliver.",
+              "A `repeat … until` body can hold many blocks — the bug would be delivering on empty tiles along the way.",
+              "Actually the opposite: `at house` is TRUE when standing on an *undelivered* house, and becomes FALSE after you deliver."
+            ]
+          }
+        },
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "Worked Demo: Tracing WHILE & Termination",
+            "badge": "PRE-TEST TRACE",
+            "mode": "hood",
+            "code": "n ← 3\nsteps ← 0\nWHILE n > 0 DO\n  steps ← steps + 1\n  n ← n - 1\nEND WHILE",
+            "presets": [
+              {
+                "label": "n = 3 (3 Passes)",
+                "code": "n ← 3\nsteps ← 0\nWHILE n > 0 DO\n  steps ← steps + 1\n  n ← n - 1\nEND WHILE"
+              },
+              {
+                "label": "n = 0 (0 Passes!)",
+                "code": "n ← 0\nsteps ← 0\nWHILE n > 0 DO\n  steps ← steps + 1\n  n ← n - 1\nEND WHILE"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "act1_snake",
+          "required": true,
+          "title": "Restore Memory 2: Main Game Loop (`WHILE`)",
+          "prompt": "Up to now you had to click **Step 1 Tick** manually. Wire **`WHILE game_active DO`** to keep Snake ticking live automatically until a collision sets `game_active ← FALSE`!",
+          "previewChip": "while_loop",
+          "requiredBlock": "while_active",
+          "successNote": "Snake is alive in real time! The `WHILE` loop ticks continuously without needing manual clicks."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Condition Loop Chip (`WHILE`)",
+          "summary": "Match the loop mechanics to earn your **Condition Loop Chip** (also unlocks `apply_gravity()` for Flappy Bird!).",
+          "definitions": [
+            {
+              "term": "Pre-Test Loop (`WHILE`)",
+              "definition": "Checks its condition **before** each pass (runs 0 or more times) — ideal when you don't know ahead of time when a game will end."
+            },
+            {
+              "term": "Post-Test Loop (`REPEAT…UNTIL`)",
+              "definition": "Runs its body **at least once** and checks the stopping condition at the end."
+            },
+            {
+              "term": "Infinite Loop",
+              "definition": "A loop whose stopping condition never becomes false, trapping the program forever."
+            }
+          ],
+          "objectives": [
+            "Choose between `WHILE` and `REPEAT…UNTIL` based on whether 0 runs must be allowed.",
+            "Wire Snake's continuous `WHILE game_active DO` game loop."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "title": "1.3 Reading the Flow (IPO & Flowcharts)",
+  "chapter": "Chapter 1",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "6 min",
+  "tags": [
+    "IPO",
+    "Flowcharts"
+  ],
+  "questions": [
+    {
+      "id": "a1c01l03_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "1.3 Reading the Flow (IPO & Flowcharts)",
+      "parts": [
+        {
+          "kind": "reveal",
+          "required": true,
+          "title": "Every Machine Has 3 Stages + 4 Flowchart Shapes",
+          "prompt": "Think of a kitchen **mango blender** before touching software jargon. Tap below to see how **IPO** maps directly onto the **4 standard flowchart shapes**.",
+          "button": "SHOW IPO & FLOWCHART SHAPES ›",
+          "body": "**Input → Process → Output (Juice Blender):**\n1. **Input** (*Parallelogram*): Fresh mangoes + cold water go IN.\n2. **Process** (*Rectangle*): Spin the blades for 30 seconds.\n3. **Output** (*Parallelogram*): Smooth mango juice comes OUT.\n\n**Plus 2 Control Shapes:**\n• **Oval (Terminator):** Marks `Start` and `End`.\n• **Diamond (Decision):** Asks a **Yes / No** question (`road blocked?` or `balance ≥ amount?`) that splits the path into two branches."
+        },
+        {
+          "kind": "check",
+          "role": "transfer",
+          "blockModel": "macro-function",
+          "required": true,
+          "context": "A customer uses a bank **ATM** to withdraw cash: inserts their card, enters PIN and amount, the machine verifies the balance and subtracts the withdrawal, then dispenses cash bills.",
+          "task": "Which step is the **Process** (drawn as a **Rectangle** in a flowchart)?",
+          "question": "Which ATM step is the Process?",
+          "options": [
+            "Checking if the account balance is enough and subtracting the withdrawal amount",
+            "Typing your PIN and withdrawal amount on the keypad",
+            "Dispensing the paper cash bills to the customer",
+            "Inserting your bank card into the card reader"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! Calculating and updating the account balance is the internal **Process** work.",
+            "Typing your PIN and amount sends data **into** the ATM — that's an **Input** (Parallelogram).",
+            "Handing out cash bills is the result sent **out** to the user — that's an **Output** (Parallelogram).",
+            "Inserting your bank card feeds your account info **into** the machine — that's an **Input**."
+          ],
+          "explanation": "Card & PIN are **Inputs**, balance verification & subtraction are the **Process**, and cash bills are the **Output**."
+        },
+        {
+          "kind": "check",
+          "role": "predict",
+          "blockModel": "block-execution",
+          "required": true,
+          "context": "A courier starts at **(0,1)** facing **East**, and the street directly ahead is **CLEAR** (no roadblock cone). It runs:\n\n```pseudo\nIF road_blocked THEN\n  TURN right\nEND IF\nMOVE forward\n```",
+          "task": "Predict what the courier does on this **Clear Road**.",
+          "question": "What does the courier do when road_blocked is FALSE?",
+          "options": [
+            "Skips `TURN right` and moves 1 block East",
+            "Turns right to face South and moves 1 block South",
+            "Stops immediately at `(0,1)` and never runs `MOVE forward`",
+            "Turns left instead of turning right"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Exactly right! When `road_blocked` is FALSE, only the indented body (`TURN right`) is skipped — execution continues cleanly to `MOVE forward` below.",
+            "Look closely: `TURN right` sits *inside* the `IF`, so it only executes when `road_blocked` is TRUE.",
+            "A FALSE `IF` condition does **not** stop the whole program; it only skips the indented block and continues right after `END IF`.",
+            "An `IF` without an `ELSE` never invents an opposite turn — it simply skips the body."
+          ],
+          "explanation": "When an `IF` condition is FALSE, the computer skips the indented body and immediately runs the next line outside the `IF`."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "if",
+          "runAllCases": true,
+          "title": "Build One Decision for Two Streets",
+          "context": "Your courier will be tested on **two streets back-to-back** from Depot **(0,1)** facing **East**: **(1) Clear Road** has the green goal straight ahead at **(1,1)**, and **(2) Blocked Road** has a cone at **(1,1)** with the goal South at **(0,2)**.",
+          "task": "Complete the `if road blocked` algorithm so the courier turns right **only** when blocked, then moves forward on **both** streets. Press **Run All Cases** to watch both scenarios animate!",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked",
+              "children": []
+            }
+          ],
+          "cases": [
+            {
+              "label": "Clear Road",
+              "gridSize": 4,
+              "depot": [
+                0,
+                1
+              ],
+              "startDir": 0,
+              "obstacles": [],
+              "targets": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            },
+            {
+              "label": "Blocked Road",
+              "gridSize": 4,
+              "depot": [
+                0,
+                1
+              ],
+              "startDir": 0,
+              "obstacles": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "targets": [
+                [
+                  0,
+                  2
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            }
+          ],
+          "hintBanner": "Nest `TURN right` inside `if road blocked`, then click 'Place next block outside container' and add `MOVE forward`.",
+          "demoDrawback": {
+            "label": "Try fixed move",
+            "caseIdx": 0,
+            "blocks": [
+              {
+                "kind": "act",
+                "id": "move_f",
+                "kw": "MOVE",
+                "label": "forward"
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "if road blocked → TURN right",
+            "(outside if) MOVE forward"
+          ],
+          "successNote": "Both streets passed with one 3-block decision! That is a Flowchart Decision Diamond in live action.",
+          "postQlc": {
+            "question": "Why did `MOVE forward` have to sit **outside** (below) the `if road blocked` container?",
+            "options": [
+              "So `MOVE forward` runs on BOTH streets — whether the courier turned right or stayed facing East",
+              "Because `MOVE forward` is never allowed inside an `if` block",
+              "So the courier moves twice on the Blocked Road"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Spot on! Putting `MOVE forward` after the `if` shares that action across both the Clear and Blocked branches.",
+              "Any action block can go inside an `if` — placing `MOVE forward` inside would simply make the courier never move on Clear Road!",
+              "Code placed below an `if` runs once after the `if` finishes, not twice."
+            ]
+          },
+          "goalMode": "arrive"
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — IPO & Flowcharts",
+          "summary": "Deduce the formal names for the 3-stage machine model and visual diagrams you just used.",
+          "definitions": [
+            {
+              "term": "IPO Model",
+              "definition": "Describing any system as **Input** (data coming in) → **Process** (work done) → **Output** (result shown)."
+            },
+            {
+              "term": "Flowchart",
+              "definition": "A visual diagram using standard shapes (Ovals, Parallelograms, Rectangles, Diamonds) to map how control flows."
+            },
+            {
+              "term": "Decision Diamond",
+              "definition": "A flowchart shape that asks a YES/NO question and splits the path into two branches."
+            }
+          ],
+          "objectives": [
+            "Classify steps into Input, Process, and Output.",
+            "Use a single `if` decision so one route handles two different streets."
+          ]
+        }
+      ]
+    }
+  ]
+}

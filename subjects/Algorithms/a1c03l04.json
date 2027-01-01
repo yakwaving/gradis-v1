@@ -1,0 +1,340 @@
+{
+  "title": "3.4 Drawing Every Block (`FOR` & Nesting)",
+  "chapter": "Chapter 3",
+  "kind": "lesson",
+  "difficulty": "medium",
+  "duration": "7 min",
+  "tags": [
+    "FOR Loop",
+    "Body Renderer"
+  ],
+  "questions": [
+    {
+      "id": "a1c03l04_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "3.4 Drawing Every Block (`FOR` & Nesting)",
+      "parts": [
+        {
+          "kind": "merge",
+          "required": true,
+          "title": "Spotting the Repeating Pattern",
+          "prompt": "Delivering to **4 houses** in a row by hand takes 8 copy-pasted blocks. Tap **Merge** to watch all 4 identical copies collapse into one **`repeat 4`** container!",
+          "stacks": [
+            [
+              "MOVE forward",
+              "DELIVER"
+            ],
+            [
+              "MOVE forward",
+              "DELIVER"
+            ],
+            [
+              "MOVE forward",
+              "DELIVER"
+            ],
+            [
+              "MOVE forward",
+              "DELIVER"
+            ]
+          ],
+          "mergedKw": "repeat 4",
+          "mergedBody": [
+            "MOVE forward",
+            "DELIVER"
+          ],
+          "button": "FOLD INTO REPEAT 4 ›",
+          "afterNote": "4 repeated pairs collapsed from 8 blocks into 3! Now let's fold a 16-step square city patrol into just 5 blocks."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "repeat",
+          "goalMode": "deliver",
+          "title": "Patrol a Square City Block (`repeat 4`)",
+          "context": "Four glowing houses sit on the corners of a 2×2 city block at **(2,0)**, **(2,2)**, **(0,2)**, and **(0,0)**. The courier starts at Depot **(0,0)** facing **East** with **4 packages**.",
+          "task": "Every side of the square is identical: drive **2 blocks forward**, **deliver**, and **turn right** to face the next side. Complete the pre-loaded `repeat 4` container to deliver all 4 corners in **5 blocks**.",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 4,
+              "kw": "repeat",
+              "label": "4 times",
+              "children": []
+            }
+          ],
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "startDir": 0,
+          "targets": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "bag": 4,
+          "caseLabel": "City Square",
+          "hintBanner": "Inside `repeat 4 times`, place: `MOVE forward`, `MOVE forward`, `DELIVER package`, `TURN right`.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 4,
+              "kw": "repeat",
+              "label": "4 times"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "repeat 4 times → MOVE forward, MOVE forward, DELIVER package, TURN right"
+          ],
+          "successNote": "5 blocks instead of 16! Turning right at the end of each pass resets the courier cleanly for the next side.",
+          "postQlc": {
+            "question": "Why does `TURN right` belong **inside** `repeat 4` rather than outside it?",
+            "options": [
+              "Because the courier must pivot 90° clockwise at the end of EVERY side to face the next edge of the square",
+              "Because `TURN right` is only allowed inside a `repeat` loop",
+              "Because placing it outside would make the courier turn left instead"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Spot on! Each pass of the loop must leave the courier properly aligned for the start of the next pass (a **loop invariant**).",
+              "Action blocks can go anywhere — putting `TURN right` outside would simply make the courier drive straight off the map on pass 2!",
+              "`TURN right` always rotates clockwise; placing it outside means it only runs once *after* the loop crashes at the eastern edge."
+            ]
+          }
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "if",
+          "goalMode": "deliver",
+          "runAllCases": true,
+          "title": "Decisions Inside a Loop (`repeat 3` + `if at house`)",
+          "context": "Along a 3-block top street from Depot **(0,0)** facing **East**, **only some houses** ordered a package: **(1) Houses 1 & 3** lights up **(1,0)** and **(3,0)** (`bag = 2`); **(2) House 2 Only** lights up **(2,0)** (`bag = 1`).",
+          "task": "Complete the pre-loaded `repeat 3` loop by moving forward and nesting **`if at house → DELIVER package`** inside it so no parcel is dropped on an empty tile. Press **Run All Cases**!",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times",
+              "children": []
+            }
+          ],
+          "cases": [
+            {
+              "label": "Houses 1 & 3",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              "goalMode": "deliver",
+              "bag": 2
+            },
+            {
+              "label": "House 2 Only",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "targets": [
+                [
+                  2,
+                  0
+                ]
+              ],
+              "goalMode": "deliver",
+              "bag": 1
+            }
+          ],
+          "hintBanner": "Inside `repeat 3`, add `MOVE forward`, then tap `if at house` (it nests inside `repeat`!) and add `DELIVER package` inside it.",
+          "demoDrawback": {
+            "label": "Try blind repeat",
+            "caseIdx": 0,
+            "blocks": [
+              {
+                "kind": "ctrl",
+                "ctrl": "repeat",
+                "times": 3,
+                "kw": "repeat",
+                "label": "3 times",
+                "children": [
+                  {
+                    "kind": "act",
+                    "id": "move_f",
+                    "kw": "MOVE",
+                    "label": "forward"
+                  },
+                  {
+                    "kind": "act",
+                    "id": "drop",
+                    "kw": "DELIVER",
+                    "label": "package"
+                  }
+                ]
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "ctrl",
+              "ctrl": "if",
+              "cond": "at_target",
+              "kw": "if",
+              "label": "at house"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            }
+          ],
+          "solution": [
+            "repeat 3 times → MOVE forward, if at house → DELIVER package"
+          ],
+          "successNote": "That's the **Filter Pattern**! Looping across every stop while gating `DELIVER` with `if at house` solves both shifts in 4 blocks.",
+          "postQlc": {
+            "question": "In your Filter Loop, what happens on **Houses 1 & 3** if you swap the order and put `if at house` **above** `MOVE forward`?",
+            "options": [
+              "It checks `(0,0)`, `(1,0)`, `(2,0)` and misses house `(3,0)` completely because it moved to `(3,0)` on the final line without checking it",
+              "Both shifts still pass identically because order inside a loop doesn't matter",
+              "The courier drops a package at the Depot `(0,0)` on pass 1"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Sharp trace! Checking before moving inspects `(0,0)`, `(1,0)`, `(2,0)` — leaving `(3,0)` unchecked after pass 3 ends.",
+              "Order inside a loop body matters just as much as outside it! Stepping first then checking inspects `(1,0)`, `(2,0)`, `(3,0)`.",
+              "At `(0,0)`, `at house` is FALSE, so it won't drop at the Depot — instead it leaves `(3,0)` undelivered at the end."
+            ]
+          }
+        },
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "Worked Demo: Filtering Numbers in Code (FOR + IF)",
+            "badge": "LOOP + IF",
+            "mode": "hood",
+            "code": "evens ← 0\nFOR i ← 1 TO 6 DO\n  IF i MOD 2 == 0 THEN\n    evens ← evens + 1\n  END IF\nEND FOR",
+            "presets": [
+              {
+                "label": "Count Evens (1..6)",
+                "code": "evens ← 0\nFOR i ← 1 TO 6 DO\n  IF i MOD 2 == 0 THEN\n    evens ← evens + 1\n  END IF\nEND FOR"
+              },
+              {
+                "label": "Sum Evens (1..6)",
+                "code": "total ← 0\nFOR i ← 1 TO 6 DO\n  IF i MOD 2 == 0 THEN\n    total ← total + i\n  END IF\nEND FOR"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "act1_snake",
+          "required": true,
+          "title": "Restore Memory 7: Draw Every Snake Segment (`FOR`)",
+          "prompt": "Right now only the head block draws while trailing segments stay invisible. Because we know the exact count (`LEN(body)`), wire **`FOR i ← 0 TO LEN(body) - 1 DO draw_block(body[i])`**!",
+          "previewChip": "for_loop",
+          "requiredBlock": "draw_snake",
+          "successNote": "All 7 Snake Memories are restored! Your flat-3D Snake game is now 100% playable."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Counted & Assembly Chip",
+          "summary": "Complete this final Chapter 3 gate to unlock **Body Rendering** and **Pipe Scoring** for the Flappy Bird Boss!",
+          "definitions": [
+            {
+              "term": "Counted Loop (`FOR` / `repeat N`)",
+              "definition": "Repeats a block an exact, known number of times (such as every segment from `0` to `LEN(body) - 1`)."
+            },
+            {
+              "term": "Nested Control Structure",
+              "definition": "Placing an `IF` decision inside a loop (or a loop inside another loop) to test every item visited."
+            },
+            {
+              "term": "Filter Pattern",
+              "definition": "Looping through a sequence and acting only on items that pass an inner `IF` check."
+            }
+          ],
+          "objectives": [
+            "Use `FOR` / `repeat N` when the exact repetition count is known.",
+            "Restore Snake's final Body Renderer memory."
+          ]
+        }
+      ]
+    }
+  ]
+}

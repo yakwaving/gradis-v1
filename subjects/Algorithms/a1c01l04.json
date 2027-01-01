@@ -1,0 +1,157 @@
+{
+  "title": "1.4 Precision & Pseudocode Blueprints",
+  "chapter": "Chapter 1",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "5 min",
+  "tags": [
+    "Pseudocode",
+    "Snake Check"
+  ],
+  "questions": [
+    {
+      "id": "a1c01l04_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "1.4 Precision & Pseudocode Blueprints",
+      "parts": [
+        {
+          "kind": "construct",
+          "required": true,
+          "challenge": true,
+          "runAllCases": true,
+          "title": "Chapter 1 Capstone: Smart Express Avenue",
+          "context": "Combine **Decisions (`if`)** and **Loops (`repeat 3`)**! Your courier starts at Depot **(0,0)** facing **East** across **two avenues**: **(1) Open Avenue** has the green goal 3 blocks East at **(3,0)**, and **(2) Blocked Avenue** has a cone at **(1,0)** with the goal 3 blocks South at **(0,3)**.",
+          "task": "Build **one** optimal algorithm (4 blocks) that clears **both** avenues cleanly. Press **Run All Cases** to test both!",
+          "cases": [
+            {
+              "label": "Open Avenue",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "obstacles": [],
+              "targets": [
+                [
+                  3,
+                  0
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            },
+            {
+              "label": "Blocked Avenue",
+              "gridSize": 4,
+              "depot": [
+                0,
+                0
+              ],
+              "startDir": 0,
+              "obstacles": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "targets": [
+                [
+                  0,
+                  3
+                ]
+              ],
+              "reachGoal": true,
+              "starTarget": true
+            }
+          ],
+          "optimalBlocks": 4,
+          "optimalStruct": "repeat",
+          "optimalNote": "100% Optimal! You combined `if road blocked` (to pick the open avenue) with `repeat 3` (to drive all 3 blocks) in just 4 blocks!",
+          "optimizeHint": "Your algorithm clears both avenues! To hit 100% (4 blocks), fold the 3 `MOVE forward` steps inside `repeat 3` right below `if road blocked`.",
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked"
+            },
+            {
+              "kind": "ctrl",
+              "ctrl": "repeat",
+              "times": 3,
+              "kw": "repeat",
+              "label": "3 times"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            }
+          ],
+          "postQlc": {
+            "question": "What would break on **Blocked Avenue** if you put `repeat 3 → MOVE forward` **above** `if road blocked`?",
+            "options": [
+              "The courier would immediately crash into the cone at `(1,0)` before ever checking `if road blocked`",
+              "The courier would still turn right automatically before moving",
+              "Open Avenue would fail, while Blocked Avenue would still succeed"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Nailed it! Order + decisions work together: you must check for the roadblock *before* committing to move forward.",
+              "Computers never look ahead to later lines — `repeat 3` would drive straight into the cone on step 1.",
+              "Open Avenue has no cone so it would still reach `(3,0)`, whereas Blocked Avenue would crash immediately at `(1,0)`."
+            ]
+          },
+          "goalMode": "arrive"
+        },
+        {
+          "kind": "act1_snake",
+          "required": false,
+          "title": "Inspect Your Broken Snake Before Chapter 2",
+          "prompt": "Press Arrow / WASD keys or click **Step 1 Tick**. Notice that even with `init_snake()` active, the snake sits **completely still** — because no input block tells it which direction to move yet.",
+          "previewChip": "sequence",
+          "successNote": "You spotted the missing piece! Next chapter we wire `direction()` and variables."
+        },
+        {
+          "kind": "recap",
+          "title": "Chapter 1 Definition Gate — Pseudocode",
+          "summary": "Lock in what makes pseudocode useful before stepping into Chapter 2.",
+          "definitions": [
+            {
+              "term": "Pseudocode",
+              "definition": "Human-readable, language-neutral structured steps that describe an algorithm clearly without strict compiler syntax."
+            },
+            {
+              "term": "Unambiguous Instruction",
+              "definition": "A command with one exact meaning so any computer or person executing it gets the same result."
+            },
+            {
+              "term": "Edge Case",
+              "definition": "An unusual or alternate street/game condition (like a blocked lane) that your algorithm must still handle cleanly."
+            }
+          ],
+          "objectives": [
+            "Build an algorithm that passes multiple street test cases at once.",
+            "Explain why Snake currently stays motionless until key input is wired."
+          ]
+        }
+      ]
+    }
+  ]
+}

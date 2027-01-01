@@ -1,0 +1,95 @@
+{
+  "title": "2.4 Counting & Score Accumulators",
+  "chapter": "Chapter 2",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "6 min",
+  "tags": [
+    "Accumulators",
+    "Snake Score"
+  ],
+  "questions": [
+    {
+      "id": "a1c02l04_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "2.4 Counting & Score Accumulators",
+      "parts": [
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "Worked Demo: FOR Loop Accumulator (Running Total)",
+            "badge": "FOR LOOP",
+            "mode": "hood",
+            "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR",
+            "presets": [
+              {
+                "label": "Sum 1 to 4",
+                "code": "total ← 0\nFOR i ← 1 TO 4 DO\n  total ← total + i\nEND FOR"
+              },
+              {
+                "label": "Step by 2 (Evens)",
+                "code": "total ← 0\nFOR i ← 2 TO 8 STEP 2 DO\n  total ← total + i\nEND FOR"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "check",
+          "role": "eipe",
+          "blockModel": "macro-function",
+          "required": true,
+          "context": "Read this 4-line algorithm carefully:\n\n```pseudo\nsubtotal ← itemPrice * quantity\ndiscount ← subtotal * 0.10\nfinalTotal ← subtotal - discount\nPRINT finalTotal\n```",
+          "task": "In plain English, what overall **job** does this algorithm perform?",
+          "question": "What overall job does this algorithm perform?",
+          "options": [
+            "Computes the total cost of multiple items, applies a 10% discount, and displays the final bill",
+            "Adds a 10% tax onto the price of a single item",
+            "Displays only how much money the customer saved on the discount",
+            "Permanently lowers `itemPrice` by 10% inside memory"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Exactly right! You read past individual symbols and captured the macro purpose of the whole algorithm.",
+            "Look at line 1 (`itemPrice * quantity` handles multiple items) and line 3 (`subtotal - discount` **subtracts** 10%, rather than adding tax).",
+            "Look at line 4: it prints `finalTotal` (the bill after subtracting the discount), not `discount`.",
+            "`itemPrice` is only read on the right side of line 1 — its memory box is never overwritten."
+          ],
+          "explanation": "Being able to read 4 lines of code and state their plain-English goal (not just crunch numbers) is the bridge to writing your own programs."
+        },
+        {
+          "kind": "act1_snake",
+          "required": true,
+          "title": "Restore Memory 6: Unfreeze Snake's Score",
+          "prompt": "Right now Snake's score stays frozen at `0`. Wire **`score ← score + 1`** so the HUD counter tracks progress cleanly.",
+          "previewChip": "trace",
+          "requiredBlock": "add_score",
+          "successNote": "Score Accumulator wired! Memory 6 is ready to unlock."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Score Accumulator Chip",
+          "summary": "Complete the Definition Gate to lock in Memory 6 (Score Counter) on your Snake Blueprint.",
+          "definitions": [
+            {
+              "term": "Counter",
+              "definition": "A variable initialized to `0` that increases by `1` each time an event happens (like eating an apple)."
+            },
+            {
+              "term": "Accumulator",
+              "definition": "A variable that builds up a running total by repeatedly adding new values onto its previous total."
+            },
+            {
+              "term": "Initialization",
+              "definition": "Setting a starting value (such as `score ← 0`) before any updates run."
+            }
+          ],
+          "objectives": [
+            "Distinguish initializing a variable from updating it.",
+            "Wire `score ← score + 1` to unfreeze Snake's score counter."
+          ]
+        }
+      ]
+    }
+  ]
+}

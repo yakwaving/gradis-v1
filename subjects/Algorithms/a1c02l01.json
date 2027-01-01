@@ -1,0 +1,95 @@
+{
+  "title": "2.1 Teaching Snake to Move (`direction()`)",
+  "chapter": "Chapter 2",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "6 min",
+  "tags": [
+    "Variables",
+    "direction()"
+  ],
+  "questions": [
+    {
+      "id": "a1c02l01_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "2.1 Teaching Snake to Move (`direction()`)",
+      "parts": [
+        {
+          "kind": "stepper",
+          "stepper": {
+            "title": "Watch a Variable Overwrite Itself (Game Score)",
+            "badge": "MEMORY BOXES",
+            "mode": "hood",
+            "code": "score ← 0\nscore ← score + 10\nscore ← score + 5\nscore ← 0",
+            "presets": [
+              {
+                "label": "Start at 0",
+                "code": "score ← 0\nscore ← score + 10\nscore ← score + 5\nscore ← 0"
+              },
+              {
+                "label": "Bonus Round",
+                "code": "score ← 50\nbonus ← 20\nscore ← score + bonus"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "act1_snake",
+          "required": true,
+          "title": "Wire `direction()` So Snake Moves on Key Press",
+          "prompt": "In Snake, reading keyboard input is handled by a special pseudocode block named **`direction()`** — **this is the block that lets you press an Arrow / WASD key so the snake moves in that direction**. Wire `direction()` below, then press a direction key or click **Step 1 Tick**!",
+          "previewChip": "variable",
+          "requiredBlock": "direction",
+          "successNote": "Snake moved! Storing `dir ← direction()` updates the snake's heading every time you press a key."
+        },
+        {
+          "kind": "check",
+          "role": "trace",
+          "blockModel": "relational-execution",
+          "required": true,
+          "context": "A beginner tries to swap `x` and `y` in pseudocode **without** a `temp` variable:\n\n```pseudo\nx ← 10\ny ← 25\nx ← y\ny ← x\n```",
+          "task": "What values are stored inside `x` and `y` after line 4 finishes?",
+          "question": "What values are stored in x and y after line 4?",
+          "options": [
+            "x = 25 and y = 25 (the original 10 was erased on line 3)",
+            "x = 25 and y = 10 (the two variables swapped cleanly)",
+            "x = 10 and y = 10 (the original 25 was erased on line 3)",
+            "x = 35 and y = 25 (the two numbers combined together)"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Exactly right! Line 3 overwrote `x` with `25` (destroying `10`). Then line 4 copied `x` (`25`) right back into `y`.",
+            "Careful — `x ← y` does NOT trade values; it copies `y` (`25`) into `x` and permanently erases `10` before line 4 even runs.",
+            "Watch the arrow direction! `x ← y` copies **from right (`y`) into left (`x`)**, so `x` becomes `25`, not `y` becoming `10`.",
+            "Assignment (`←`) replaces what was inside the box — it never adds numbers unless you explicitly write `+`."
+          ],
+          "explanation": "Without saving `x` in `temp` first, `x ← y` destroys the original value of `x`, leaving both variables equal to `25`."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Variable & Direction Chip",
+          "summary": "Match what you just experienced to earn your **Variable & Direction Chip** and permanently restore Memory 3 (`direction()`).",
+          "definitions": [
+            {
+              "term": "Variable",
+              "definition": "A labeled memory box that holds one changing value at a time (such as `dir`, `x`, `y`, or `score`)."
+            },
+            {
+              "term": "Assignment (←)",
+              "definition": "Storing a new value into a variable box, replacing whatever was inside before."
+            },
+            {
+              "term": "direction() Block",
+              "definition": "The special Snake pseudocode function that reads the key you press so the snake moves in that direction."
+            }
+          ],
+          "objectives": [
+            "Predict how reassigning a variable replaces its previous value.",
+            "Wire `dir ← direction()` so Snake responds to key presses."
+          ]
+        }
+      ]
+    }
+  ]
+}

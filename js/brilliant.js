@@ -23,10 +23,11 @@
   const _md = s => typeof md === "function" ? md(String(s == null ? "" : s)) : _esc(s);
   const _appS = () => (typeof S !== "undefined" ? S : null);
   const _appCurQ = () => (typeof curQ === "function" ? curQ() : null);
+
+  const BR_KINDS = new Set(["intro", "check", "explore", "reveal", "cmem", "construct", "merge", "recap", "act1_hook", "act1_memories", "act1_snake", "act1_duels", "act1_flappy"]);
+  const _isAct1Beat = k => k === "act1_hook" || k === "act1_memories" || k === "act1_snake" || k === "act1_duels" || k === "act1_flappy";
   const _isAct1Discovery = () => { const s = _appS(); return !!(s && s.subj === "Algorithms"); };
   const _curLessonId = () => { const s = _appS(); const qz = s && s.run && s.run.qz; return (qz && (qz.file || qz.qid) || "").replace(/^.*\//, "").replace(/\.json$/i, ""); };
-
-  const BR_KINDS = new Set(["intro", "check", "explore", "reveal", "cmem", "construct", "merge", "recap"]);
 
   function isBrilliantPage(q) {
     if (!q || q.type !== "teach" || !Array.isArray(q.parts)) return false;
@@ -72,6 +73,9 @@
       const st = br.explores[pi];
       return !(st && st.done);
     }
+    if (_isAct1Beat(p.kind) && typeof global.GradisAct1 !== "undefined") {
+      return global.GradisAct1.isBeatLocked(p, pi, br);
+    }
     if (p.kind === "recap" && _isAct1Discovery() && Array.isArray(p.definitions) && p.definitions.length) {
       const st = br.recaps[pi];
       return !(st && st.gatePassed);
@@ -102,6 +106,7 @@
       return true;
     }
     if (br.shown < q.parts.length) {
+      if (typeof global.GradisAct1 !== "undefined") global.GradisAct1.stopEngines();
       br.shown++;
       if (typeof renderQ === "function") renderQ();
       requestAnimationFrame(() => {
@@ -2478,7 +2483,7 @@
 
   /* ---------- End-of-Lesson Recap Beat (kind: "recap", GPS v1.1 + Act 1 Definition Gate) ---------- */
   function _renderRecap(p, pi, br) {
-    const st = br.recaps[pi] || (br.recaps[pi] = { checked: {}, picks: {}, wrong: {}, order: null, gatePassed: false });
+    const st = br.recaps[pi] || (br.recaps[pi] = { checked: {}, picks: {}, order: null, gatePassed: false });
     const defs = Array.isArray(p.definitions) ? p.definitions : [];
     const objs = Array.isArray(p.objectives) ? p.objectives : [];
     const doneCount = objs.filter((_, oi) => !!st.checked[oi]).length;
@@ -2487,19 +2492,15 @@
     let defsHtml = "";
     let rewardHtml = "";
     if (useGate) {
-      if (!Array.isArray(st.order) || st.order.length !== defs.length) {
-        st.order = _chkShuffle(defs.length);
-      }
-      const solvedCount = defs.filter((_, di) => st.picks[di] === di).length;
+      if (!Array.isArray(st.order) || st.order.length !== defs.length) st.order = _chkShuffle(defs.length);
+      const solvedCount = defs.filter((_, di) => st.picks && st.picks[di] === di).length;
       const allSolved = solvedCount === defs.length;
       if (allSolved && !st.gatePassed) {
         st.gatePassed = true;
-        if (typeof global.GradisAct1 !== "undefined") {
-          global.GradisAct1.awardForLesson(_curLessonId());
-        }
+        if (typeof global.GradisAct1 !== "undefined") global.GradisAct1.awardForLesson(_curLessonId());
       }
       const itemsHtml = defs.map((d, di) => {
-        const picked = st.picks[di];
+        const picked = st.picks ? st.picks[di] : null;
         const isOk = picked === di;
         const isBad = picked != null && picked !== di;
         const btns = st.order.map(ti => {
@@ -2507,7 +2508,7 @@
           return `<button type="button" class="a1-dg-opt${tCls}" data-a="br:defpick:${pi}:${di}:${ti}"${isOk ? " disabled" : ""}>${_esc(defs[ti].term)}</button>`;
         }).join("");
         const remHtml = isBad
-          ? `<div class="a1-dg-rem"><span>Not quite — revisit the interactive beat and deduce the name from what happened.</span><button type="button" class="a1-dg-revbtn" data-a="br:defreview:${pi}">Review in Lesson</button></div>`
+          ? `<div class="a1-dg-rem"><span>Not quite — revisit the interactive experience to deduce the term.</span><button type="button" class="a1-dg-revbtn" data-a="br:defreview:${pi}">REVISIT STEP</button></div>`
           : "";
         return `<div class="a1-dg-item${isOk ? " ok" : isBad ? " bad" : ""}">` +
           `<div class="a1-dg-def">${_md(d.definition)}</div>` +
@@ -2516,7 +2517,7 @@
         `</div>`;
       }).join("");
       defsHtml = `<div class="a1-dgate">` +
-        `<div class="a1-dgate-hd"><span class="a1-kicker">DEFINITION GATE — DERIVE FROM EXPERIENCE</span><span class="br-recap-cnt">${solvedCount} / ${defs.length}</span></div>` +
+        `<div class="a1-dgate-hd"><span class="lbl">DEFINITION GATE · DERIVE FROM EXPERIENCE</span><span class="br-recap-cnt">${solvedCount} / ${defs.length}</span></div>` +
         `<div class="a1-dgate-sub">Match each concept you just experienced to its term to earn this lesson's Logic Chip and restore a Snake Memory.</div>` +
         itemsHtml +
       `</div>`;
@@ -2644,6 +2645,7 @@
     else if (p.kind === "reveal") inner = _renderReveal(p, curIdx, br);
     else if (p.kind === "cmem") inner = _renderCMemBeat(p, curIdx, br);
     else if (p.kind === "recap") inner = _renderRecap(p, curIdx, br);
+    else if (_isAct1Beat(p.kind) && typeof global.GradisAct1 !== "undefined") inner = global.GradisAct1.renderBeat(p, curIdx, br, idx => _repaintBeat(idx, q, R));
     else if (p.kind === "stepper" && typeof stepperCard === "function") inner = stepperCard({ id: q.id + "_s" + curIdx, stepper: p.stepper }, R);
     else if (p.kind === "steps") {
       inner = `<div class="tsteps">${p.items.map((x, k) => `<div class="tst"><span class="tn">${k + 1}</span><div>${_md(x.say)}</div></div>`).join("")}</div>`;
@@ -2672,6 +2674,7 @@
     else if (p.kind === "reveal") el.outerHTML = _renderReveal(p, pi, br);
     else if (p.kind === "cmem") el.outerHTML = _renderCMemBeat(p, pi, br);
     else if (p.kind === "recap") el.outerHTML = _renderRecap(p, pi, br);
+    else if (_isAct1Beat(p.kind) && typeof global.GradisAct1 !== "undefined") el.outerHTML = global.GradisAct1.renderBeat(p, pi, br, idx => _repaintBeat(idx, q, R));
 
     const btn = document.getElementById("main");
     if (btn) btn.classList.toggle("off", brilliantLocked(q, R));
@@ -2688,7 +2691,7 @@
 
 
     if (cmd === "prevstep") {
-      _dlvStop(); _blkStop(); _cupStop(); _cupStopAnim(); _mrgStop(); _cmBeatStop();
+      _dlvStop(); _blkStop(); _cupStop(); _cupStopAnim(); _mrgStop(); _cmBeatStop(); if (typeof global.GradisAct1 !== "undefined") global.GradisAct1.stopEngines();
       if (br.shown > 1) {
         br.shown--;
         if (typeof renderQ === "function") renderQ();
@@ -3037,7 +3040,7 @@
       const pi = +parts[1], di = +parts[2], ti = +parts[3];
       const p = q.parts[pi];
       if (!p || !Array.isArray(p.definitions)) return true;
-      const st = br.recaps[pi] || (br.recaps[pi] = { checked: {}, picks: {}, wrong: {}, order: null, gatePassed: false });
+      const st = br.recaps[pi] || (br.recaps[pi] = { checked: {}, picks: {}, order: null, gatePassed: false });
       st.picks = st.picks || {};
       st.picks[di] = ti;
       const ok = ti === di;
@@ -3050,7 +3053,7 @@
       return true;
     }
     if (cmd === "defreview") {
-      const targetIdx = q.parts.findIndex(pt => pt && (pt.kind === "construct" || pt.kind === "explore" || pt.kind === "stepper"));
+      const targetIdx = q.parts.findIndex(pt => pt && (pt.kind === "construct" || pt.kind === "explore" || pt.kind === "stepper" || pt.kind === "act1_snake"));
       br.shown = targetIdx >= 0 ? targetIdx + 1 : 1;
       if (typeof renderQ === "function") renderQ();
       return true;

@@ -1,0 +1,46 @@
+{
+  "title": "Act 1 Boss: Build Flappy Bird (Open Sandbox)",
+  "chapter": "Chapter 4",
+  "kind": "lesson",
+  "difficulty": "hard",
+  "duration": "8 min",
+  "tags": [
+    "Transfer Boss",
+    "Flappy Bird"
+  ],
+  "questions": [
+    {
+      "id": "a1c04l02_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "Act 1 Boss: Build Flappy Bird (Open Sandbox)",
+      "parts": [
+        {
+          "kind": "act1_flappy",
+          "required": true,
+          "title": "Act 1 Transfer Boss — Flappy Bird Sandbox",
+          "prompt": "Zero step-by-step hand-holding. Pick from your earned Act 1 **Logic Chips** to wire **Gravity**, **Flap Impulse**, **Pipe/Ground Collision**, and **Pipe Scoring** on the flat yellow block bird, then play to verify all 4 live checks!"
+        },
+        {
+          "kind": "recap",
+          "title": "Act 1 Mastered — Transfer Complete",
+          "summary": "You used the exact same Logic Chips from Package Delivery and Snake to bring a brand-new game (Flappy Bird) to life from scratch.",
+          "definitions": [
+            {
+              "term": "Algorithmic Transfer",
+              "definition": "Reusing the same core Logic Chips (Sequence, Variables, IF/ELSE, Boolean OR, WHILE, FOR) to build a completely different game."
+            },
+            {
+              "term": "Behavioral Verification",
+              "definition": "Proving an algorithm works by testing live outcomes (gravity, flap, collision, score) rather than memorizing code."
+            }
+          ],
+          "objectives": [
+            "Wire Gravity, Flap, Collision, and Score independently using earned Logic Chips.",
+            "Prove all 4 live Flappy Bird behaviors on the canvas."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -4,29 +4,31 @@
   ],
   "subjects": {
     "Algorithms": {
-      "description": "Systems-builder mastery · Visual intuition to real code",
+      "description": "Act 1 · Learn by playing, repairing Snake & building Flappy Bird",
       "color": "#2fb5a3",
       "dark": "#1d8174",
       "icon": "chip",
       "chapters": {
-        "Chapter 1": "Problem Decomposition, State & Execution Models",
-        "Chapter 2": "Control Flow: Decisions & Loops"
+        "Chapter 1": "Play First: Broken Snake & Blueprints",
+        "Chapter 2": "Variables, direction() & Live State",
+        "Chapter 3": "Collisions, Rules & Live Game Loops",
+        "Chapter 4": "Bonus Duels & Flappy Bird Transfer Boss"
       },
       "quizzes": [
-        "c01l01",
-        "c01l02",
-        "c01l03",
-        "c01l04",
-        "c01q01",
-        "c01q02",
-        "c01q03",
-        "c02l01",
-        "c02l02",
-        "c02l03",
-        "c02l04",
-        "c02q01",
-        "c02q02",
-        "c02q03"
+        "a1c01l01",
+        "a1c01l02",
+        "a1c01l03",
+        "a1c01l04",
+        "a1c02l01",
+        "a1c02l02",
+        "a1c02l03",
+        "a1c02l04",
+        "a1c03l01",
+        "a1c03l02",
+        "a1c03l03",
+        "a1c03l04",
+        "a1c04l01",
+        "a1c04l02"
       ]
     },
     "FUNDAMENTALS OF ALGORITHMS": {

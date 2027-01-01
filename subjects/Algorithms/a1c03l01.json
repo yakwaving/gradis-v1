@@ -1,0 +1,223 @@
+{
+  "title": "3.1 Branching Rules (`IF / ELSE` & Apples)",
+  "chapter": "Chapter 3",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "7 min",
+  "tags": [
+    "IF / ELSE",
+    "Snake Apple"
+  ],
+  "questions": [
+    {
+      "id": "a1c03l01_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "3.1 Branching Rules (`IF / ELSE` & Apples)",
+      "parts": [
+        {
+          "kind": "check",
+          "role": "predict",
+          "blockModel": "block-execution",
+          "required": true,
+          "context": "A courier stands at **(1,1)** facing **North**, and the street ahead at **(1,0)** is **CLEAR** (no cone). It runs:\n\n```pseudo\nIF road_blocked THEN\n  TURN right\nELSE\n  TURN left\nEND IF\nMOVE forward\n```",
+          "task": "Predict which direction the courier faces and moves.",
+          "question": "Predict what the courier does when road_blocked is FALSE.",
+          "options": [
+            "Skips `TURN right`, runs `TURN left` (to face West), then moves 1 block West",
+            "Runs `TURN right` first, then runs `TURN left`, ending up facing North again",
+            "Skips both turns and moves 1 block straight North",
+            "Stops at `(1,1)` without running `MOVE forward`"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Spot on! Because `road_blocked` is FALSE, the `IF` branch is skipped, the `ELSE` branch (`TURN left` → West) runs, and then `MOVE forward` runs outside the block.",
+            "With `IF / ELSE`, the two branches are **mutually exclusive** — the computer NEVER runs both `THEN` and `ELSE` on the same check.",
+            "That would happen with a plain `IF` (no `ELSE`), but here the `ELSE` branch explicitly commands `TURN left` when the road is clear.",
+            "After finishing either the `IF` or the `ELSE` branch, execution always continues immediately to `MOVE forward` below `END IF`."
+          ],
+          "explanation": "With `IF / ELSE`, **exactly one** branch runs: `THEN` when TRUE, `ELSE` when FALSE. Then execution continues below `END IF`."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "struct": "if",
+          "goalMode": "arrive",
+          "runAllCases": true,
+          "title": "Two Exclusive Paths (`if / else`)",
+          "context": "The courier starts at Depot **(1,1)** facing **North** across **two streets**: **(1) Blocked Ahead** has a cone at **(1,0)** and the green goal East at **(2,1)**; **(2) Clear Ahead** has no cone and the green goal West at **(0,1)**.",
+          "task": "Complete the pre-loaded `if / else` block so the courier turns **right** if blocked, turns **left** otherwise, and moves forward into the goal on **both** streets. Press **Run All Cases**!",
+          "starter": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if_else",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked",
+              "children": [],
+              "elseChildren": []
+            }
+          ],
+          "cases": [
+            {
+              "label": "Blocked Ahead",
+              "gridSize": 4,
+              "depot": [
+                1,
+                1
+              ],
+              "startDir": 270,
+              "obstacles": [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "targets": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "goalMode": "arrive",
+              "reachGoal": true,
+              "starTarget": true
+            },
+            {
+              "label": "Clear Ahead",
+              "gridSize": 4,
+              "depot": [
+                1,
+                1
+              ],
+              "startDir": 270,
+              "obstacles": [],
+              "targets": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "goalMode": "arrive",
+              "reachGoal": true,
+              "starTarget": true
+            }
+          ],
+          "hintBanner": "Nest `TURN right` inside `if`, tap `else` to nest `TURN left`, then click 'Place next block outside container' and add `MOVE forward`.",
+          "demoDrawback": {
+            "label": "Watch missing else",
+            "caseIdx": 1,
+            "blocks": [
+              {
+                "kind": "ctrl",
+                "ctrl": "if",
+                "cond": "road_blocked",
+                "kw": "if",
+                "label": "road blocked",
+                "children": [
+                  {
+                    "kind": "act",
+                    "id": "turn_r",
+                    "kw": "TURN",
+                    "label": "right"
+                  }
+                ]
+              },
+              {
+                "kind": "act",
+                "id": "move_f",
+                "kw": "MOVE",
+                "label": "forward"
+              }
+            ]
+          },
+          "bank": [
+            {
+              "kind": "ctrl",
+              "ctrl": "if_else",
+              "cond": "road_blocked",
+              "kw": "if",
+              "label": "road blocked"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "if road blocked → TURN right",
+            "else → TURN left",
+            "(outside) MOVE forward"
+          ],
+          "successNote": "Both paths solved cleanly! With `if / else`, **exactly one** branch runs on every street.",
+          "postQlc": {
+            "question": "Why couldn't a single `if road blocked` (without `else`) solve **both** streets here?",
+            "options": [
+              "On Clear Ahead, a plain `if` skips `TURN right` and keeps facing North — so the courier never turns West toward `(0,1)`",
+              "Because a plain `if` block always turns right on both streets",
+              "Because `MOVE forward` cannot run after a plain `if` block"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Exactly right! When two opposite actions are needed for TRUE vs. FALSE, `if / else` guarantees the FALSE case gets its own turn.",
+              "A plain `if` only runs its body when the condition is TRUE — on Clear Ahead it does nothing at all.",
+              "`MOVE forward` runs fine after a plain `if`, it would just drive straight North to `(1,0)` instead of West to `(0,1)`."
+            ]
+          }
+        },
+        {
+          "kind": "act1_snake",
+          "required": true,
+          "title": "Restore Memory 5: Apple & Tail Rule",
+          "prompt": "On every tick, Snake must do ONE of two exclusive things: **IF** `touching_apple()` → keep the tail so it grows (`grow_snake()`), **ELSE** → remove the tail (`drop_tail()`) so it glides forward. Wire the `IF / ELSE` block below!",
+          "previewChip": "if_else",
+          "requiredBlock": "if_apple",
+          "successNote": "Apple & Tail Rule active! Eating the orange apple block now grows your snake."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Decision Chip (`IF / ELSE`)",
+          "summary": "Solve the Definition Gate to earn the **Decision Chip** (also unlocks `IF key_pressed() THEN flap()` for Flappy Bird!).",
+          "definitions": [
+            {
+              "term": "Conditional (`IF`)",
+              "definition": "A decision structure that runs a block of steps only when a test condition evaluates to TRUE."
+            },
+            {
+              "term": "Exclusive Branch (`ELSE`)",
+              "definition": "The fallback path that runs ONLY when the `IF` condition is FALSE, guaranteeing both paths never run together."
+            },
+            {
+              "term": "Condition",
+              "definition": "An expression (such as `touching_apple()`) that evaluates to either TRUE or FALSE."
+            }
+          ],
+          "objectives": [
+            "Choose between two exclusive courier paths using `if / else`.",
+            "Wire Snake's `IF touching_apple() THEN grow_snake() ELSE drop_tail()` memory."
+          ]
+        }
+      ]
+    }
+  ]
+}

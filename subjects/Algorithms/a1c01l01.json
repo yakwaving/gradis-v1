@@ -1,0 +1,187 @@
+{
+  "title": "1.1 Your First Game Is Broken",
+  "chapter": "Chapter 1",
+  "kind": "lesson",
+  "difficulty": "easy",
+  "duration": "6 min",
+  "tags": [
+    "Snake Hook",
+    "Execution Order"
+  ],
+  "questions": [
+    {
+      "id": "a1c01l01_teach",
+      "type": "teach",
+      "interactive": true,
+      "title": "1.1 Your First Game Is Broken",
+      "parts": [
+        {
+          "kind": "act1_hook",
+          "required": true,
+          "title": "Play First — Get the Highest Score You Can",
+          "goal": "Play Snake freely. No rules lecture, no definitions yet — feel how the game works with your hands.",
+          "minSec": 180,
+          "maxSec": 300,
+          "skipAfterSec": 12
+        },
+        {
+          "kind": "act1_memories",
+          "title": "Your Snake Lost Its Memories",
+          "prompt": "Right now your own Snake blueprint is broken and padlocked. Each lesson earns a **Logic Chip** that unlocks usable pseudocode blocks and restores one **Snake Memory**.",
+          "highlightMemory": "mem_init"
+        },
+        {
+          "kind": "check",
+          "role": "predict",
+          "blockModel": "block-execution",
+          "required": true,
+          "context": "A courier starts at Depot **(0,0)** facing **East** with 1 package. The delivery house is **2 blocks ahead** at **(2,0)**.",
+          "task": "Predict what happens when the computer runs these 3 lines:\n\n```pseudo\nDELIVER package\nMOVE forward\nMOVE forward\n```",
+          "question": "Predict what happens when DELIVER package runs before MOVE forward.",
+          "options": [
+            "The package is dropped immediately at the Depot and lost, before the courier even moves",
+            "The computer waits until the courier reaches the house, then drops the package",
+            "The courier moves 2 blocks forward first, then runs line 1",
+            "The program refuses to run because DELIVER must always be on the last line"
+          ],
+          "correct": 0,
+          "optionFeedback": [
+            "Exactly right. Because `DELIVER package` is on line 1, the computer obeys it immediately while still at the Depot — losing the package on an empty street.",
+            "Computers never wait or look ahead to guess what you meant. They execute line 1 completely before even looking at line 2.",
+            "Execution always starts at line 1 and moves strictly downward — it never jumps ahead to line 2 first.",
+            "There is no syntax rule forcing `DELIVER` to be last; the computer gladly runs valid commands in the wrong order, creating a **logic bug**."
+          ],
+          "explanation": "Computers obey instructions strictly from top to bottom. Right commands in the wrong order still fail."
+        },
+        {
+          "kind": "construct",
+          "required": true,
+          "title": "Fix the Buggy Route (Corner House)",
+          "context": "The courier starts at Depot **(0,0)** facing **East** with 1 package. The delivery house is around the corner: **1 block East**, then **1 block South** at **(1,1)**.",
+          "task": "A broken starter script is loaded on the right (`DELIVER` is on line 1!). Remove the misplaced block and place `DELIVER package` at the right spot so the parcel lands at **(1,1)**.",
+          "gridSize": 4,
+          "depot": [
+            0,
+            0
+          ],
+          "startDir": 0,
+          "targets": [
+            [
+              1,
+              1
+            ]
+          ],
+          "bag": 1,
+          "caseLabel": "Corner House",
+          "hintBanner": "Remove `DELIVER package` from line 1 using its × button, then add `DELIVER package` at the end and press Run.",
+          "starter": [
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            }
+          ],
+          "bank": [
+            {
+              "kind": "act",
+              "id": "move_f",
+              "kw": "MOVE",
+              "label": "forward"
+            },
+            {
+              "kind": "act",
+              "id": "turn_r",
+              "kw": "TURN",
+              "label": "right"
+            },
+            {
+              "kind": "act",
+              "id": "turn_l",
+              "kw": "TURN",
+              "label": "left"
+            },
+            {
+              "kind": "act",
+              "id": "drop",
+              "kw": "DELIVER",
+              "label": "package"
+            }
+          ],
+          "solution": [
+            "MOVE forward",
+            "TURN right",
+            "MOVE forward",
+            "DELIVER package"
+          ],
+          "successNote": "Fixed! Moving first, pivoting right toward South, stepping to (1,1), and delivering last solved the corner route cleanly.",
+          "postQlc": {
+            "question": "In the route you just fixed, why did `TURN right` make the courier face **South**?",
+            "options": [
+              "Turns are relative to the courier's current heading — turning right from East points South",
+              "TURN right always points South no matter which way the courier starts",
+              "The courier automatically rotates toward the nearest glowing house"
+            ],
+            "correct": 0,
+            "optionFeedback": [
+              "Spot on! Relative turns depend on the courier's current direction (East → right → South).",
+              "Careful — if the courier started facing South, `TURN right` would point West, not South. Turns are always relative to current heading.",
+              "The courier never steers toward targets on its own; it only rotates 90° clockwise because you commanded `TURN right`."
+            ]
+          }
+        },
+        {
+          "kind": "act1_snake",
+          "required": true,
+          "title": "Restore Memory 1: World Setup (`init_snake()`)",
+          "prompt": "Your broken Snake grid has no apple yet. Wire **`init_snake()`** from your unlocked Sequence blocks to spawn the orange apple block on the grid.",
+          "previewChip": "sequence",
+          "requiredBlock": "init_snake",
+          "successNote": "The orange apple block spawned! Notice the snake still won't move yet — we'll give it `direction()` in Chapter 2."
+        },
+        {
+          "kind": "recap",
+          "title": "Derive the Definitions — Sequence Chip",
+          "summary": "No definitions were given upfront. Match each term to what you just experienced to earn your **Sequence Chip**.",
+          "definitions": [
+            {
+              "term": "Algorithm",
+              "definition": "A finite, step-by-step set of instructions in an exact order to solve a problem (like delivering a parcel or setting up Snake)."
+            },
+            {
+              "term": "Sequence (Execution Order)",
+              "definition": "Running instructions strictly one after another from top to bottom — because a computer never guesses your intention."
+            },
+            {
+              "term": "Live Testing",
+              "definition": "Running a broken or incomplete program early to see which exact piece is missing."
+            }
+          ],
+          "objectives": [
+            "Spot why valid instructions still fail when placed in the wrong order.",
+            "Fix a package delivery route by putting MOVE and DELIVER in sequence.",
+            "Restore Snake's `init_snake()` World Setup memory."
+          ]
+        }
+      ]
+    }
+  ]
+}
