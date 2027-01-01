@@ -1,5 +1,5 @@
 /* Gradis service worker: fast install + background batched offline warm-up. */
-const VERSION = "gradis-2.6.34";
+const VERSION = "gradis-2.6.35";
 const OFFLINE_CACHE = "gradis-offline-v1";
 const CORE_SHELL=[
   "./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css", "css/act1.css",
@@ -90,6 +90,7 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
     const mr=await fetch(MANIFEST,{cache:"reload"});
     if(mr.ok)await c.put(MANIFEST,mr);
   }catch(_){}
+  await self.skipWaiting();
 })()));
 
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
@@ -112,6 +113,14 @@ self.addEventListener("fetch",e=>{
   if(url.origin!==location.origin||url.pathname.includes("/.well-known/")||url.pathname.startsWith("/api/"))return;
   e.respondWith((async()=>{
     const c=await caches.open(VERSION);
+    /* Network-first for subjects-manifest.json and navigations so updates show immediately when online */
+    const isManifest=url.pathname.endsWith("/"+MANIFEST)||url.pathname===MANIFEST;
+    if(isManifest||req.mode==="navigate"){
+      try{
+        const fresh=await fetch(req,{cache:"no-cache"});
+        if(fresh&&fresh.ok){c.put(req,fresh.clone());return fresh}
+      }catch(_){}
+    }
     /* current app cache first, then the persistent offline cache (downloaded subjects) */
     const hit=(await c.match(req,{ignoreSearch:true}))||(await caches.match(req,{ignoreSearch:true}));
     if(hit&&(isShell(url)||req.mode==="navigate"))return hit;

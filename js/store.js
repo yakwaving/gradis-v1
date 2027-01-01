@@ -203,15 +203,25 @@ async function loadSubject(subOrName) {
 function subjectStats(sub) {
   const hist = typeof HIST !== "undefined" && Array.isArray(HIST) ? HIST : [];
   const name = sub.name || sub.n;
-  const subHist = hist.filter(h => (h.sub || h.s || h.subject) === name);
-  const doneFiles = new Set(subHist.map(h => h.file || h.quiz || (h.q && h.q.split("/").pop())).filter(Boolean));
+  const validFiles = Array.isArray(sub.files) && sub.files.length
+    ? new Set(sub.files.map(f => String(f).replace(/\.json$/i, "")))
+    : null;
+  const keep = stem => !validFiles || validFiles.has(String(stem).replace(/\.json$/i, ""));
+  const subHist = hist.filter(h => {
+    if ((h.sub || h.s || h.subject) !== name) return false;
+    const stem = h.file || h.quiz || (h.q && h.q.split("/").pop());
+    return !stem || keep(stem);
+  });
+  const doneFiles = new Set(
+    subHist.map(h => h.file || h.quiz || (h.q && h.q.split("/").pop())).filter(s => s && keep(s))
+  );
   if (typeof loadLessons === "function") {
     const lmap = loadLessons();
     Object.keys(lmap).forEach(qid => {
       const rec = lmap[qid];
       if ((rec && rec.s === name) || qid.startsWith(name + "/")) {
         const stem = qid.split("/").pop();
-        if (stem) doneFiles.add(stem);
+        if (stem && keep(stem)) doneFiles.add(stem);
       }
     });
   }
