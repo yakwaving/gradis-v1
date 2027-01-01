@@ -23,6 +23,8 @@
   const _md = s => typeof md === "function" ? md(String(s == null ? "" : s)) : _esc(s);
   const _appS = () => (typeof S !== "undefined" ? S : null);
   const _appCurQ = () => (typeof curQ === "function" ? curQ() : null);
+  const _isAct1Discovery = () => { const s = _appS(); return !!(s && s.subj === "Algorithms"); };
+  const _curLessonId = () => { const s = _appS(); const qz = s && s.run && s.run.qz; return (qz && (qz.file || qz.qid) || "").replace(/^.*\//, "").replace(/\.json$/i, ""); };
 
   const BR_KINDS = new Set(["intro", "check", "explore", "reveal", "cmem", "construct", "merge", "recap"]);
 
@@ -69,6 +71,10 @@
     if (p.kind === "merge" && p.required) {
       const st = br.explores[pi];
       return !(st && st.done);
+    }
+    if (p.kind === "recap" && _isAct1Discovery() && Array.isArray(p.definitions) && p.definitions.length) {
+      const st = br.recaps[pi];
+      return !(st && st.gatePassed);
     }
     return false;
   }
@@ -2373,7 +2379,7 @@
         (p.body ? `<div class="br-intro-txt">${_md(p.body)}</div>` : "") +
       `</div>` +
       previewHtml +
-      (Array.isArray(p.defineElements) && p.defineElements.length
+      (Array.isArray(p.defineElements) && p.defineElements.length && !(_isAct1Discovery() && !p.showUpfrontDefinitions)
         ? `<div class="br-intro-defs">` +
             `<div class="br-defs-hd">ELEMENTS YOU WILL USE</div>` +
             `<div class="br-defs-list">${p.defineElements.map(d =>
@@ -2470,21 +2476,61 @@
     `</div>`;
   }
 
-  /* ---------- End-of-Lesson Recap Beat (kind: "recap", GPS v1.1) ---------- */
+  /* ---------- End-of-Lesson Recap Beat (kind: "recap", GPS v1.1 + Act 1 Definition Gate) ---------- */
   function _renderRecap(p, pi, br) {
-    const st = br.recaps[pi] || (br.recaps[pi] = { checked: {} });
+    const st = br.recaps[pi] || (br.recaps[pi] = { checked: {}, picks: {}, wrong: {}, order: null, gatePassed: false });
     const defs = Array.isArray(p.definitions) ? p.definitions : [];
     const objs = Array.isArray(p.objectives) ? p.objectives : [];
     const doneCount = objs.filter((_, oi) => !!st.checked[oi]).length;
+    const useGate = _isAct1Discovery() && defs.length > 0;
 
-    const defsHtml = defs.length
-      ? `<div class="br-recap-sec">` +
-          `<div class="br-defs-hd">KEY TERMS &amp; DEFINITIONS</div>` +
-          `<div class="br-defs-list">${defs.map(d =>
-            `<div class="br-def-item"><b>${_esc(d.term)}</b><span>${_md(d.definition)}</span></div>`
-          ).join("")}</div>` +
-        `</div>`
-      : "";
+    let defsHtml = "";
+    let rewardHtml = "";
+    if (useGate) {
+      if (!Array.isArray(st.order) || st.order.length !== defs.length) {
+        st.order = _chkShuffle(defs.length);
+      }
+      const solvedCount = defs.filter((_, di) => st.picks[di] === di).length;
+      const allSolved = solvedCount === defs.length;
+      if (allSolved && !st.gatePassed) {
+        st.gatePassed = true;
+        if (typeof global.GradisAct1 !== "undefined") {
+          global.GradisAct1.awardForLesson(_curLessonId());
+        }
+      }
+      const itemsHtml = defs.map((d, di) => {
+        const picked = st.picks[di];
+        const isOk = picked === di;
+        const isBad = picked != null && picked !== di;
+        const btns = st.order.map(ti => {
+          const tCls = (isOk && ti === di) ? " is-ok" : (picked === ti && isBad ? " is-bad" : "");
+          return `<button type="button" class="a1-dg-opt${tCls}" data-a="br:defpick:${pi}:${di}:${ti}"${isOk ? " disabled" : ""}>${_esc(defs[ti].term)}</button>`;
+        }).join("");
+        const remHtml = isBad
+          ? `<div class="a1-dg-rem"><span>Not quite — revisit the interactive beat and deduce the name from what happened.</span><button type="button" class="a1-dg-revbtn" data-a="br:defreview:${pi}">Review in Lesson</button></div>`
+          : "";
+        return `<div class="a1-dg-item${isOk ? " ok" : isBad ? " bad" : ""}">` +
+          `<div class="a1-dg-def">${_md(d.definition)}</div>` +
+          `<div class="a1-dg-opts">${btns}</div>` +
+          remHtml +
+        `</div>`;
+      }).join("");
+      defsHtml = `<div class="a1-dgate">` +
+        `<div class="a1-dgate-hd"><span class="a1-kicker">DEFINITION GATE — DERIVE FROM EXPERIENCE</span><span class="br-recap-cnt">${solvedCount} / ${defs.length}</span></div>` +
+        `<div class="a1-dgate-sub">Match each concept you just experienced to its term to earn this lesson's Logic Chip and restore a Snake Memory.</div>` +
+        itemsHtml +
+      `</div>`;
+      if (allSolved && typeof global.GradisAct1 !== "undefined") {
+        rewardHtml = global.GradisAct1.recapRewardCardHtml(_curLessonId());
+      }
+    } else if (defs.length) {
+      defsHtml = `<div class="br-recap-sec">` +
+        `<div class="br-defs-hd">KEY TERMS &amp; DEFINITIONS</div>` +
+        `<div class="br-defs-list">${defs.map(d =>
+          `<div class="br-def-item"><b>${_esc(d.term)}</b><span>${_md(d.definition)}</span></div>`
+        ).join("")}</div>` +
+      `</div>`;
+    }
 
     const objsHtml = objs.length
       ? `<div class="br-recap-sec">` +
@@ -2510,6 +2556,7 @@
       `</div>` +
       (p.summary ? `<div class="br-btxt">${_md(p.summary)}</div>` : "") +
       defsHtml +
+      rewardHtml +
       objsHtml +
     `</div>`;
   }
@@ -2984,6 +3031,28 @@
       const st = br.recaps[pi] || (br.recaps[pi] = { checked: {} });
       st.checked[oi] = !st.checked[oi];
       _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "defpick") {
+      const pi = +parts[1], di = +parts[2], ti = +parts[3];
+      const p = q.parts[pi];
+      if (!p || !Array.isArray(p.definitions)) return true;
+      const st = br.recaps[pi] || (br.recaps[pi] = { checked: {}, picks: {}, wrong: {}, order: null, gatePassed: false });
+      st.picks = st.picks || {};
+      st.picks[di] = ti;
+      const ok = ti === di;
+      if (typeof Sfx !== "undefined" && typeof Sfx.answer === "function") Sfx.answer(q, { got: ok ? 1 : 0, max: 1 });
+      if (p.definitions.every((_, idx) => st.picks[idx] === idx) && !st.gatePassed) {
+        st.gatePassed = true;
+        if (typeof global.GradisAct1 !== "undefined") global.GradisAct1.awardForLesson(_curLessonId());
+      }
+      _repaintBeat(pi, q, R);
+      return true;
+    }
+    if (cmd === "defreview") {
+      const targetIdx = q.parts.findIndex(pt => pt && (pt.kind === "construct" || pt.kind === "explore" || pt.kind === "stepper"));
+      br.shown = targetIdx >= 0 ? targetIdx + 1 : 1;
+      if (typeof renderQ === "function") renderQ();
       return true;
     }
 

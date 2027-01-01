@@ -1960,6 +1960,9 @@ function markLessonDone(subName, qid) {
   const map = loadLessons();
   map[qid] = { s: subName || "", ts: Date.now() };
   saveLessons();
+  if (subName === "Algorithms" && typeof GradisAct1 !== "undefined") {
+    GradisAct1.awardForLesson(qid, true);
+  }
 }
 
 function _normChapNum(v) {

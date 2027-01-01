@@ -488,8 +488,9 @@ SCR.list=()=>{const s=sub(S.subj),subject=getSubject(S.subj),qs=DATA[S.subj]||[]
     : "") +
  `</div>`;
  const hmCard = grouped ? heatmapCardHtml(s.n, "list") : "";
+ const act1Banner = (s.n === "Algorithms" && typeof GradisAct1 !== "undefined") ? GradisAct1.subjectBannerHtml() : "";
  return `<div class="scr"><div class="ph"><button class="iconb" data-a="backlist" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2>${bkHead}</div>
-<div class="body bleed" id="list-body"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${(()=>{const lc=qs.filter(z=>typeof isLesson==="function"&&isLesson(z)).length,ec=qs.length-lc;return lc?(ec?`${lc} lesson${lc===1?"":"s"} · ${ec} exam${ec===1?"":"s"}`:`${lc} lesson${lc===1?"":"s"}`):`${qs.length} quiz${qs.length>1?"zes":""}`})()}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div class="list-pad">${mvkBanner}${toolsHtml}${hmCard}${body}</div></div></div>`};
+<div class="body bleed" id="list-body"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${(()=>{const lc=qs.filter(z=>typeof isLesson==="function"&&isLesson(z)).length,ec=qs.length-lc;return lc?(ec?`${lc} lesson${lc===1?"":"s"} · ${ec} exam${ec===1?"":"s"}`:`${lc} lesson${lc===1?"":"s"}`):`${qs.length} quiz${qs.length>1?"zes":""}`})()}</h1><p>${esc(s.desc||[qs[0].topic,qs[0].level].filter(Boolean).join(" · "))}</p></div><div class="list-pad">${act1Banner}${mvkBanner}${toolsHtml}${hmCard}${body}</div></div></div>`};
 SCR.landing=()=>{const qz=S.quiz;S.mode="exam";if(S.mark!=="instant"&&S.mark!=="overall")S.mark="overall";const nq=qz.questions.filter(q=>!q.studyOnly).length,s=sub(S.subj),tp=[...new Set(qz.questions.map(q=>q.type))],tm=qz.questions.reduce((a,q)=>a+q.marks,0);return `<div class="scr"><div class="ph"><button class="iconb" data-a="back-list" aria-label="Back">${icoB}</button><h2>${esc(s.n)}</h2></div>
 <div class="body bleed"><div class="hero" style="background:${s.c};box-shadow:1px 1px 0 ${s.d},2px 2px 0 ${s.d},3px 3px 0 ${s.d},4px 4px 0 ${s.d}"><h1>${esc(qz.title)}</h1><p>${esc(qz.description)}</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${qz.level?`<span class="chip n">${esc(qz.level)}</span>`:""}${qz.difficulty?`<span class="chip n">${esc(qz.difficulty.toUpperCase())}</span>`:""}${qz.confidence?'<span class="chip y">CONFIDENCE ON</span>':''}</div></div>
 <div class="stats"><div class="card stat"><b>${nq}</b><small>QUESTIONS</small></div><div class="card stat"><b>${tm}</b><small>MARKS</small></div><div class="card stat"><b>${qz.timerType==="wholeQuiz"?Math.round(qz.totalTime/60)+"m":qz.totalTime+"s"}</b><small>${qz.timerType==="wholeQuiz"?"TOTAL":"PER QUESTION"}</small></div></div>
@@ -912,3 +913,5 @@ SCR.home=()=>{
 SCR.error=()=>`<div class="scr"><div class="boot">${LOGO.badge(84)}<div>Couldn't load the quizzes</div><div style="font:600 14px 'DM Sans';letter-spacing:0;padding:0 30px">${(S.err&&S.err.message)||"Check your connection and try again."}</div><button class="btn" data-a="retry">TRY AGAIN</button></div></div>`;
 
 SCR.community=()=>typeof commScreen==="function"?commScreen():SCR.home();
+
+SCR.act1=()=>typeof GradisAct1!=="undefined"?GradisAct1.renderScreen():SCR.home();

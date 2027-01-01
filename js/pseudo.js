@@ -22,7 +22,10 @@
     "LENGTH", "LEN", "APPEND", "PUSH", "POP", "DEQUEUE", "SHIFT", "PEEK", "IS_EMPTY",
     "KEYS", "HAS_KEY", "SORTED", "COPY", "SLICE", "ARRAY", "MATRIX",
     "ABS", "FLOOR", "CEIL", "ROUND", "MIN", "MAX", "SQRT", "POW", "STR", "INT", "FLOAT",
-    "CHAR_AT", "SUBSTR", "UPPER", "LOWER", "CONTAINS"
+    "CHAR_AT", "SUBSTR", "UPPER", "LOWER", "CONTAINS",
+    "DIRECTION", "INIT_SNAKE", "MOVE_SNAKE", "TOUCHING_APPLE", "GROW_SNAKE", "DROP_TAIL",
+    "TOUCHING_WALL", "TOUCHING_BODY", "TOUCHING_WALL_OR_BODY", "DRAW_BLOCK", "DRAW_SNAKE",
+    "APPLY_GRAVITY", "KEY_PRESSED", "FLAP", "TOUCHING_PIPE", "TOUCHING_GROUND", "PASSED_PIPE", "END_GAME"
   ]);
 
   const PS_PTR_NAMES = new Set([
@@ -1067,6 +1070,24 @@
           if (args[0] && typeof args[0] === "object") return Object.prototype.hasOwnProperty.call(args[0], String(args[1]));
           return false;
         }
+        case "DIRECTION": return (opts && opts.keyDir) || "RIGHT";
+        case "INIT_SNAKE": return "SNAKE_READY";
+        case "MOVE_SNAKE": return "MOVED_1_CELL";
+        case "TOUCHING_APPLE": return Boolean(opts && opts.onApple);
+        case "GROW_SNAKE": return "SNAKE_GREW";
+        case "DROP_TAIL": return "TAIL_DROPPED";
+        case "TOUCHING_WALL":
+        case "TOUCHING_BODY":
+        case "TOUCHING_WALL_OR_BODY": return Boolean(opts && opts.hitHazard);
+        case "DRAW_BLOCK":
+        case "DRAW_SNAKE": return "DRAWN";
+        case "APPLY_GRAVITY": return "GRAVITY_APPLIED";
+        case "KEY_PRESSED": return Boolean(opts && opts.keyPressed);
+        case "FLAP": return "FLAPPED";
+        case "TOUCHING_PIPE":
+        case "TOUCHING_GROUND": return Boolean(opts && opts.hitPipeOrGround);
+        case "PASSED_PIPE": return Boolean(opts && opts.passedPipe);
+        case "END_GAME": return false;
         default: return undefined;
       }
     }
@@ -1510,7 +1531,23 @@
     OR: "TRUE when at least one side is TRUE (short-circuits if left is TRUE).",
     NOT: "Flips TRUE to FALSE and FALSE to TRUE.",
     "←": "Assignment arrow: stores the evaluated value on the right into the box on the left.",
-    "<-": "Assignment arrow: stores the evaluated value on the right into the box on the left."
+    "<-": "Assignment arrow: stores the evaluated value on the right into the box on the left.",
+    DIRECTION: "Special Snake input block: listens for the Arrow / WASD key you press so the snake moves in that direction.",
+    INIT_SNAKE: "Special Snake block: initializes the snake head, first apple, and resets score to 0.",
+    MOVE_SNAKE: "Special Snake block: steps the snake head forward one cell in the active direction.",
+    TOUCHING_APPLE: "Returns TRUE when the snake head lands on the orange apple block.",
+    GROW_SNAKE: "Keeps the snake tail segment so the snake grows by 1 block.",
+    DROP_TAIL: "Removes the last tail block so the snake glides forward without growing.",
+    TOUCHING_WALL: "Returns TRUE when the snake head crosses any border of the grid.",
+    TOUCHING_BODY: "Returns TRUE when the snake head collides with one of its own body blocks.",
+    DRAW_BLOCK: "Draws one flat fake-3D block segment onto the Snake grid.",
+    APPLY_GRAVITY: "Special Flappy Bird block: accelerates the flat yellow bird downward each frame.",
+    KEY_PRESSED: "Returns TRUE when the player taps the canvas or presses Space.",
+    FLAP: "Special Flappy Bird block: gives the flat yellow bird an upward velocity impulse.",
+    TOUCHING_PIPE: "Returns TRUE when the flat bird hits a green pipe.",
+    TOUCHING_GROUND: "Returns TRUE when the flat bird hits the floor or ceiling.",
+    PASSED_PIPE: "Returns TRUE once as the flat bird clears a pipe gap.",
+    END_GAME: "Stops the active game loop (sets game_active ← FALSE)."
   };
 
   function pseudoExplainLine(code, lineNum) {
